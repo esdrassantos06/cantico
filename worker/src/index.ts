@@ -1,6 +1,10 @@
 import { Pool, type PoolClient } from "pg";
 import webpush from "web-push";
 import { z } from "zod";
+import {
+  createDatabaseSslConfig,
+  stripSslModeFromUrl,
+} from "./db-ssl.js";
 import { logWorker } from "./logger.js";
 import {
   buildNotificationPayload,
@@ -18,6 +22,11 @@ const workerEnvSchema = z.object({
   DATABASE_SSL: z
     .enum(["true", "false"])
     .default("false")
+    .transform((v) => v === "true"),
+  DATABASE_SSL_CA: z.string().optional(),
+  DATABASE_SSL_REJECT_UNAUTHORIZED: z
+    .enum(["true", "false"])
+    .default("true")
     .transform((v) => v === "true"),
   APP_TIMEZONE: z.string().min(1).default("Europe/Lisbon"),
   WORKER_BATCH_SIZE: z.coerce.number().int().min(1).max(200).default(50),
@@ -248,8 +257,12 @@ async function processJob(
 async function runWorkerTick(): Promise<void> {
   const env = workerEnvSchema.parse(process.env);
   const pool = new Pool({
-    connectionString: env.DATABASE_URL,
-    ssl: env.DATABASE_SSL ? { rejectUnauthorized: true } : false,
+    connectionString: stripSslModeFromUrl(env.DATABASE_URL),
+    ssl: createDatabaseSslConfig(
+      env.DATABASE_SSL,
+      env.DATABASE_SSL_CA,
+      env.DATABASE_SSL_REJECT_UNAUTHORIZED,
+    ),
     max: 3,
     connectionTimeoutMillis: 5_000,
   });

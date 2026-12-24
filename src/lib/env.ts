@@ -5,6 +5,11 @@ const booleanStringSchema = z
   .default("false")
   .transform((value) => value === "true");
 
+const strictBooleanStringSchema = z
+  .enum(["true", "false"])
+  .default("true")
+  .transform((value) => value === "true");
+
 export const serverEnvSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
@@ -21,6 +26,8 @@ export const serverEnvSchema = z.object({
       "DATABASE_URL deve usar o protocolo postgres:// ou postgresql://",
     ),
   DATABASE_SSL: booleanStringSchema,
+  DATABASE_SSL_CA: z.string().optional(),
+  DATABASE_SSL_REJECT_UNAUTHORIZED: strictBooleanStringSchema,
   BETTER_AUTH_SECRET: z.string().min(32).optional(),
   BETTER_AUTH_URL: z.url().optional(),
   GOOGLE_CLIENT_ID: z.string().optional(),

@@ -14,6 +14,31 @@ describe("env validation", () => {
     expect(parsed.DATABASE_SSL).toBe(true);
   });
 
+  it("aceita DATABASE_SSL_CA para CA privada em base64", () => {
+    const parsed = parseServerEnv({
+      DATABASE_URL: "postgresql://user:pass@db.internal:5432/cantico",
+      DATABASE_SSL: "true",
+      DATABASE_SSL_CA: "Y2VydGlmaWNhZG8=",
+    });
+
+    expect(parsed.DATABASE_SSL_CA).toBe("Y2VydGlmaWNhZG8=");
+  });
+
+  it("mantém verificação de certificado ativa por defeito", () => {
+    const strict = parseServerEnv({
+      DATABASE_URL: "postgresql://user:pass@db.internal:5432/cantico",
+      DATABASE_SSL: "true",
+    });
+    const relaxed = parseServerEnv({
+      DATABASE_URL: "postgresql://user:pass@db.internal:5432/cantico",
+      DATABASE_SSL: "true",
+      DATABASE_SSL_REJECT_UNAUTHORIZED: "false",
+    });
+
+    expect(strict.DATABASE_SSL_REJECT_UNAUTHORIZED).toBe(true);
+    expect(relaxed.DATABASE_SSL_REJECT_UNAUTHORIZED).toBe(false);
+  });
+
   it("rejeita DATABASE_URL inválida ou com protocolo incorreto", () => {
     expect(() =>
       parseServerEnv({
