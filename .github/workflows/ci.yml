@@ -72,3 +72,5 @@ jobs:
         env:
           NEXT_PUBLIC_APP_URL: http://localhost:3000
           NEXT_PUBLIC_APP_NAME: Cântico
+          BETTER_AUTH_SECRET: ci-only-build-secret-not-used-in-production-32chars
+          BETTER_AUTH_URL: http://localhost:3000
