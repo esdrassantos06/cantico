@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0] - Fase 7: Testes, Segurança e Produção
+
+### Adicionado
+- `pnpm check:secrets` e `src/lib/security/secret-scan.ts` (também no CI).
+- Cabeçalhos de segurança no Next.js e `poweredByHeader: false`.
+- Testes adicionais de autenticação, eventos, tags e reordenação (43 testes).
+- Documentação de checklist de produção, backups/restauro, monitorização e revisão de segurança.
+
 ## [0.6.0] - Fase 6: Compartilhamento Público
 
 ### Adicionado

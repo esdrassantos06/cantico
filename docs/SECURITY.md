@@ -13,6 +13,14 @@
 5. **Isolamento de cache**: Dados sensíveis (sessões, permissões, preferências, rascunhos, inscrições push) estão explicitamente proibidos de entrar em cache compartilhado (`NON_CACHEABLE_DOMAINS` em `src/lib/cache/tags.ts`).
 6. **Health check seguro**: `GET /api/health` devolve apenas estado agregado (`ok`/`degraded`/`error`), nunca connection strings ou stack traces.
 
+## Revisão de Produção (Fase 7)
+
+1. **Segredos**: `pnpm check:secrets` falha se encontrar chaves privadas, VAPID/Better Auth/Brevo/Google preenchidos ou passwords de BD hardcoded em ficheiros versionados; CI executa o scan.
+2. **Cabeçalhos HTTP**: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy` restritiva e `poweredByHeader: false`.
+3. **Dependências**: `pnpm audit --audit-level high` sem high/critical; 1 moderada em dependência transitiva para acompanhar.
+4. **Permissões**: operações administrativas, setlist contextual, páginas públicas sanitizadas e notificações por proprietário revistas.
+5. **Limitações**: sem rate limiting dedicado em rotas públicas; testes em dispositivos reais e procedimentos operacionais de backup/alertas continuam pendentes.
+
 ## Compartilhamento Público (Fase 6)
 
 1. **Tokens seguros**: 32 bytes aleatórios em base64url; nunca IDs sequenciais.

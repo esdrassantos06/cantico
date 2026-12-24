@@ -25,11 +25,23 @@ pnpm test:watch
 - `src/lib/notifications/policy.test.ts`: fusos horários, horário padrão, lembretes, chaves de idempotência e backoff.
 - `worker/src/notifications.test.ts`: mensagens de publicação/lembrete e revogação de inscrições 404/410.
 - `src/lib/sharing/policy.test.ts`: tokens aleatórios, visibilidade de eventos finalizados e rotas públicas.
+- `src/lib/security/secret-scan.test.ts`: deteção de segredos reais e tolerância a placeholders.
+- Verificação de segredos em ficheiros versionados: `pnpm check:secrets`.
 
 - `src/lib/env.test.ts`: Validação de variáveis de servidor e públicas, protocolos `postgres://`/`postgresql://`, formato `HH:MM` e fallbacks.
 - `src/lib/cache/tags.test.ts`: Geração determinística de cache tags e lista explícita de domínios não cacheáveis.
 - `src/app/manifest.test.ts`: Validação do Web App Manifest (`standalone`, `start_url`, `scope`, ícones).
 - `worker/src/logger.test.ts`: Redação de chaves sensíveis nos logs estruturados do worker.
+
+## Testes de Integração (PostgreSQL)
+
+Requer PostgreSQL local (`docker compose up -d` e `pnpm db:migrate`):
+
+```bash
+pnpm test:integration
+```
+
+Cobre sincronização/idempotência/reagendamento de jobs de notificação, revogação imediata de links públicos e preservação de snapshots do setlist. No CI é usado um serviço PostgreSQL 17 com migrations antes dos testes.
 
 ## Verificações Adicionais (CI)
 

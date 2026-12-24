@@ -1250,6 +1250,10 @@ A documentação é uma entrega obrigatória de cada fase, não uma tarefa opcio
 - Escalas mensais.
 - Agenda pessoal.
 - Substituições.
+- Adicionar bulk de músicas com playlist do youtube ou spotify. E ao adicionar, verificar se estão todas certas.
+- Músicas adicionadas com o Tom original
+- Adicionar cifras das músicas pelo cifraclub, e verificação depois.
+- Rodar impeccable polish, typeset, layout, colorize, critique, audit, animate, clarify, shape, adapt, optimize, harden, onboard e overdrive em todas as páginas (RODAR TUDO). O layout está muito simples, quero algo mais bonito e responsivo para mobile first e depois computadores.
 
 ## 20. Critérios de aceitação
 

@@ -10,6 +10,7 @@ import {
   isUserRole,
   loginSchema,
   normalizeEmail,
+  updateNameSchema,
 } from "./policy";
 
 describe("auth policy", () => {
@@ -67,6 +68,12 @@ describe("auth policy", () => {
     expect(isPublicPath("/admin/convites")).toBe(false);
     expect(isPublicPath("/partilhar/eventos/token")).toBe(true);
     expect(isPublicPath("/partilhar/musicas/id")).toBe(true);
+  });
+
+  it("valida atualização do próprio nome", () => {
+    expect(updateNameSchema.safeParse({ name: "Ana Paula" }).success).toBe(true);
+    expect(updateNameSchema.safeParse({ name: "A" }).success).toBe(false);
+    expect(updateNameSchema.safeParse({ name: "a".repeat(121) }).success).toBe(false);
   });
 
   it("limita o tamanho dos campos de autenticação", () => {

@@ -13,3 +13,4 @@
 
 - Configurar backups automáticos diários do PostgreSQL no Coolify (retenção mínima recomendada: 14 dias, com cópia externa encriptada).
 - Testar periodicamente o restauro de um dump num banco temporário antes de considerar o procedimento operacional.
+- Monitorização recomendada: health check `/api/health`, logs JSON do worker no Coolify e consultas de `notification_job`/`notification_log` documentadas em `docs/NOTIFICATIONS.md`.

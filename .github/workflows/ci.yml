@@ -14,6 +14,25 @@ jobs:
     name: Typecheck, Lint, Tests & Build
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: cantico
+          POSTGRES_PASSWORD: change_me_local_password
+          POSTGRES_DB: cantico_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cantico -d cantico_dev"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://cantico:change_me_local_password@127.0.0.1:5432/cantico_dev
+      DATABASE_SSL: "false"
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,8 +55,17 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Secret scan
+        run: pnpm check:secrets
+
       - name: Unit tests
         run: pnpm test
+
+      - name: Migrations
+        run: pnpm db:migrate
+
+      - name: Integration tests
+        run: pnpm test:integration
 
       - name: Build Next.js
         run: pnpm build

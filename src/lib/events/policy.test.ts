@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   addEventSongSchema,
   createEventSchema,
+  instrumentTagsSchema,
+  reorderEventSongsSchema,
   isDuplicateSetlistSong,
   isValidDateString,
   isValidTimeString,
@@ -73,6 +75,24 @@ describe("events policy", () => {
         musicalKey: "G",
       }).success,
     ).toBe(true);
+  });
+
+  it("valida reordenação e tags de instrumentos", () => {
+    expect(
+      reorderEventSongsSchema.safeParse({
+        eventId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        orderedIds: [],
+      }).success,
+    ).toBe(true);
+    expect(
+      reorderEventSongsSchema.safeParse({
+        eventId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        orderedIds: ["not-uuid"],
+      }).success,
+    ).toBe(false);
+    expect(instrumentTagsSchema.safeParse(["Violão", "Vocal"]).success).toBe(true);
+    expect(instrumentTagsSchema.safeParse(["Violão", "Violão"]).success).toBe(false);
+    expect(instrumentTagsSchema.safeParse(["Piano"]).success).toBe(false);
   });
 
   it("deteta músicas repetidas no setlist", () => {

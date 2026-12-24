@@ -1,6 +1,6 @@
 {
   "name": "cantico-app",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "check:secrets": "tsx scripts/verify-secrets.ts",
+    "test:integration": "tsx scripts/run-integration-tests.ts",
     "auth:create-admin": "tsx --env-file=.env.local scripts/create-admin.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
