@@ -83,7 +83,7 @@ export function LoginForm() {
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
-        className="space-y-4"
+        className="space-y-5"
       >
         <FormField
           id="email"
@@ -112,7 +112,7 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={pending}
-          className="w-full inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn btn-primary w-full"
         >
           {pending ? "Entrando..." : "Entrar"}
         </button>
@@ -123,7 +123,7 @@ export function LoginForm() {
           <div className="w-full border-t border-border" />
         </div>
         <div className="relative flex justify-center">
-          <span className="bg-background px-3 text-xs text-muted-foreground">
+          <span className="bg-card px-3 text-xs text-muted-foreground">
             ou
           </span>
         </div>
@@ -133,13 +133,13 @@ export function LoginForm() {
         type="button"
         onClick={handleGoogle}
         disabled={pending}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-border bg-background px-5 text-sm font-medium min-h-11 hover:bg-secondary transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+        className="btn btn-outline w-full"
       >
         <GoogleIcon />
         Continuar com Google
       </button>
 
-      <p className="text-xs text-muted-foreground text-center">
+      <p className="text-center text-xs leading-relaxed text-muted-foreground">
         O acesso é apenas por convite enviado por um administrador.
       </p>
     </div>

@@ -9,10 +9,7 @@ export function AdminLink() {
   if (role !== "admin") return null;
 
   return (
-    <Link
-      href="/admin/convites"
-      className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity"
-    >
+    <Link href="/admin/convites" className="btn btn-secondary btn-sm">
       Convites
     </Link>
   );

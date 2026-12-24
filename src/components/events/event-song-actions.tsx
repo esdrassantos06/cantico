@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {Trash2} from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { deleteEventSongAction } from "@/app/eventos/actions";
 
 interface EventSongActionsProps {
@@ -27,7 +27,7 @@ export function EventSongActions({
       onClick={() => void remove()}
       disabled={pending}
       aria-label="Remover música do setlist"
-      className="inline-flex items-center justify-center size-11 rounded-full text-destructive hover:bg-destructive/10 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+      className="inline-flex size-11 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Trash2 className="size-4" aria-hidden="true" />
     </button>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import {} from "lucide-react";
 import { updateEventSongKeyAction } from "@/app/eventos/actions";
 import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
 
@@ -30,23 +29,21 @@ export function EventSongKeySelect({
   }
 
   return (
-    <div className="relative inline-flex items-center">
-      <select
-        aria-label="Tom da música neste evento"
-        value={value}
-        disabled={pending}
-        onChange={(event) => void handleChange(event.target.value)}
-        className="h-9 appearance-none rounded-lg border border-input bg-background pl-3 pr-8 text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        <option value="" disabled>
-          Tom
+    <select
+      aria-label="Tom da música neste evento"
+      value={value}
+      disabled={pending}
+      onChange={(event) => void handleChange(event.target.value)}
+      className="h-11 w-[4.5rem] appearance-none rounded-lg border border-input bg-background pl-2.5 font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      <option value="" disabled>
+        Tom
+      </option>
+      {MUSICAL_KEYS.map((key) => (
+        <option key={key} value={key}>
+          {key}
         </option>
-        {MUSICAL_KEYS.map((key) => (
-          <option key={key} value={key}>
-            {key}
-          </option>
-        ))}
-      </select>
-    </div>
+      ))}
+    </select>
   );
 }

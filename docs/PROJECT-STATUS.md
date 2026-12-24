@@ -1,6 +1,6 @@
 # Estado do Projeto
 
-- **Fase atual**: Fase 8: Funcionalidades Avançadas (parte funcional concluída; revisão visual Impeccable e verificações manuais pendentes)
+- **Fase atual**: Fase 8 concluída; revisão visual Impeccable, marca SVG e emails custom aplicados
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
@@ -15,13 +15,15 @@
 - Fase 8: membros/ministérios, agenda mensal, substituições, importação em lote de playlists com verificação, tom original e cifras CifraClub.
 - Homepage ligada a dados reais (próxima escala, setlist e próximos eventos) e selects com estilo global espaçado.
 - UI: tema claro/escuro/automático com `next-themes`, tom obrigatório no setlist e melhorias de seleção/drag em mobile.
+- Revisão visual Impeccable em todas as páginas (mobile-first e desktop): PageHeader, superfícies, tabs >=44px, erros inline junto ao label sem layout shift, skeletons com shimmer, foco visível e `prefers-reduced-motion`.
+- Identidade visual: logo SVG (`Logo`/`LogoMark` e variantes em `public/brand/`), favicon, ícones PWA (normal, maskable, apple-touch e badge) e selo de marca nas páginas de autenticação e públicas.
+- Emails transacionais customizados (convite e redefinição de senha) com layout de marca, tema claro/escuro, CTA, fallback textual e escape de HTML.
 
 ## Funcionalidades em Desenvolvimento
 - Fase 7 concluída em código/automação; faltam verificações manuais em dispositivos reais, deploy, backups automáticos e alertas operacionais.
 
 ## Pendências Conhecidas
 - Verificações manuais: Android/iPhone reais, Web Push em segundo plano, deploy Vercel/Coolify e teste de restauro de backup.
-- Revisão visual Impeccable em todas as páginas (polish, typeset, layout, colorize, critique, audit, animate, clarify, shape, adapt, optimize, harden, onboard, overdrive), adiada para outra sessão por decisão do utilizador.
 - Verificações manuais da Fase 7: dispositivos reais, deploy, backups/restauro e alertas.
 - OAuth de utilizador para playlists privadas e verificação automática de cifras CifraClub.
 

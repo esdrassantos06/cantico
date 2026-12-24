@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import {Bell, Smartphone, Trash2} from "lucide-react";
+import { Bell, Smartphone, Trash2 } from "lucide-react";
+import { PageHeader } from "@/components/ui/page-header";
 import {
   removePushSubscriptionAction,
   removePushSubscriptionByEndpointAction,
@@ -295,9 +296,19 @@ export function NotificationsClient({
 
   if (!device) {
     return (
-      <div role="status" aria-busy="true" aria-label="A detetar dispositivo" className="space-y-4">
-        <div className="h-7 w-72 rounded-md bg-secondary motion-safe:animate-pulse" />
-        <div className="h-4 w-full max-w-md rounded-md bg-secondary motion-safe:animate-pulse" />
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="A detetar dispositivo"
+        className="space-y-6"
+      >
+        <div className="space-y-2 border-b border-border pb-5">
+          <div aria-hidden="true" className="skeleton-shimmer h-7 w-72 max-w-full rounded-md" />
+          <div aria-hidden="true" className="skeleton-shimmer h-4 w-56 max-w-full rounded-md" />
+        </div>
+        <div aria-hidden="true" className="skeleton-shimmer h-28 w-full rounded-2xl" />
+        <div aria-hidden="true" className="skeleton-shimmer h-44 w-full rounded-2xl" />
+        <div aria-hidden="true" className="skeleton-shimmer h-28 w-full rounded-2xl" />
       </div>
     );
   }
@@ -305,50 +316,88 @@ export function NotificationsClient({
   const deviceBlocked =
     (isIOS && !device.iosPushSupported) ||
     (isIOS && !device.standalone);
+  const permissionLabel =
+    device.permission === "granted"
+      ? "Autorizada"
+      : device.permission === "denied"
+        ? "Negada"
+        : device.permission === "default"
+          ? "Não solicitada"
+          : "Indisponível";
+  const permissionTone =
+    device.permission === "granted"
+      ? "text-success"
+      : device.permission === "denied"
+        ? "text-destructive"
+        : "text-foreground";
 
   return (
     <div className="space-y-8">
-      <div className="pb-4 border-b border-border space-y-1">
-        <h1 className="text-2xl font-semibold tracking-[-0.03em]">
-          Instalar aplicação e ativar notificações
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {device.platformLabel} · {device.browser} ·{" "}
-          {device.standalone ? "App instalada" : "No navegador"}
-        </p>
-      </div>
+      <PageHeader
+        title="Instalar aplicação e ativar notificações"
+        description={`${device.platformLabel} · ${device.browser} · ${
+          device.standalone ? "App instalada" : "No navegador"
+        }`}
+      />
 
-      <section aria-label="Estado do dispositivo" className="space-y-2 text-sm">
-        <p>
-          Suporte a notificações push:{" "}
-          <span className="font-medium">
-            {device.supportsPush ? "Sim" : "Não"}
-          </span>
-        </p>
-        <p>
-          Estado da permissão:{" "}
-          <span className="font-medium">
-            {device.permission === "granted"
-              ? "Autorizada"
-              : device.permission === "denied"
-                ? "Negada"
-                : device.permission === "default"
-                  ? "Não solicitada"
-                  : "Indisponível"}
-          </span>
-        </p>
+      <section
+        aria-label="Estado do dispositivo"
+        className="surface grid gap-3 p-4 sm:grid-cols-2 sm:p-5"
+      >
+        <div className="rounded-xl bg-secondary/60 px-4 py-3">
+          <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+            Notificações push
+          </p>
+          <p className="mt-1 flex items-center gap-2 text-sm font-medium">
+            <span
+              className={
+                device.supportsPush
+                  ? "size-2 rounded-full bg-success"
+                  : "size-2 rounded-full bg-muted-foreground"
+              }
+              aria-hidden="true"
+            />
+            {device.supportsPush ? "Suportadas" : "Não suportadas"}
+          </p>
+        </div>
+        <div className="rounded-xl bg-secondary/60 px-4 py-3">
+          <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+            Permissão
+          </p>
+          <p className={`mt-1 flex items-center gap-2 text-sm font-medium ${permissionTone}`}>
+            <span
+              className={
+                device.permission === "granted"
+                  ? "size-2 rounded-full bg-success"
+                  : device.permission === "denied"
+                    ? "size-2 rounded-full bg-destructive"
+                    : "size-2 rounded-full bg-muted-foreground"
+              }
+              aria-hidden="true"
+            />
+            {permissionLabel}
+          </p>
+        </div>
         {isIOS && !device.iosPushSupported ? (
-          <p role="alert" className="text-xs text-destructive">
+          <p
+            role="alert"
+            className="rounded-xl bg-destructive/10 px-4 py-3 text-xs leading-relaxed text-destructive sm:col-span-2"
+          >
             O Web Push em iPhone requer iOS/iPadOS 16.4 ou posterior. Pode
             consultar as suas escalas diretamente na aplicação.
           </p>
         ) : null}
       </section>
 
-      <section aria-label="Tutorial passo a passo" className="space-y-4">
-        <h2 className="text-sm font-medium text-muted-foreground">
-          Instalação e ativação
-        </h2>
+      <section aria-label="Tutorial passo a passo" className="surface space-y-4 p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="section-title">Instalação e ativação</h2>
+          {!tutorialDone && steps.length > 0 ? (
+            <span className="font-mono text-xs text-muted-foreground tabular-nums">
+              Passo {stepIndex + 1} de {steps.length}
+            </span>
+          ) : null}
+        </div>
         {tutorialDone ? (
           <div className="space-y-3">
             <p className="text-sm font-medium text-primary">
@@ -360,24 +409,38 @@ export function NotificationsClient({
                 setTutorialDone(false);
                 setStepIndex(0);
               }}
-              className="inline-flex items-center rounded-full bg-secondary px-4 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity"
+              className="btn btn-secondary btn-sm"
             >
               Rever instruções
             </button>
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="text-xs text-muted-foreground font-mono tabular-nums">
-              Passo {stepIndex + 1} de {steps.length}
+            {steps.length > 1 ? (
+              <div
+                className="h-1.5 overflow-hidden rounded-full bg-secondary"
+                aria-hidden="true"
+              >
+                <div
+                  className="h-full rounded-full bg-primary transition-[width] duration-300"
+                  style={{
+                    width: `${((stepIndex + 1) / steps.length) * 100}%`,
+                  }}
+                />
+              </div>
+            ) : null}
+            <p className="text-sm leading-relaxed text-foreground">
+              {steps[stepIndex]}
             </p>
-            <p className="text-sm leading-relaxed">{steps[stepIndex]}</p>
             <div className="flex flex-wrap items-center gap-2">
               {steps.length > 1 ? (
                 <button
                   type="button"
-                  onClick={() => setStepIndex((current) => Math.max(0, current - 1))}
+                  onClick={() =>
+                    setStepIndex((current) => Math.max(0, current - 1))
+                  }
                   disabled={stepIndex === 0}
-                  className="inline-flex items-center rounded-full bg-secondary px-4 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+                  className="btn btn-secondary btn-sm"
                 >
                   Anterior
                 </button>
@@ -386,7 +449,7 @@ export function NotificationsClient({
                 <button
                   type="button"
                   onClick={() => setStepIndex((current) => current + 1)}
-                  className="inline-flex items-center rounded-full bg-foreground text-background px-4 text-xs font-medium min-h-11 hover:opacity-90 transition-opacity"
+                  className="btn btn-primary btn-sm"
                 >
                   Próximo
                 </button>
@@ -394,7 +457,7 @@ export function NotificationsClient({
                 <button
                   type="button"
                   onClick={() => setTutorialDone(true)}
-                  className="inline-flex items-center rounded-full bg-foreground text-background px-4 text-xs font-medium min-h-11 hover:opacity-90 transition-opacity"
+                  className="btn btn-primary btn-sm"
                 >
                   Concluir
                 </button>
@@ -404,28 +467,26 @@ export function NotificationsClient({
         )}
       </section>
 
-      <section aria-label="Ativar notificações" className="space-y-3 pt-2 border-t border-border">
-        <h2 className="text-sm font-medium text-muted-foreground">
-          Notificações neste dispositivo
-        </h2>
+      <section aria-label="Ativar notificações" className="surface space-y-3 p-5 sm:p-6">
+        <h2 className="section-title">Notificações neste dispositivo</h2>
         {deviceBlocked ? (
-          <p className="text-xs text-muted-foreground">
+          <p className="rounded-xl bg-secondary/70 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
             {isIOS && !device.iosPushSupported
               ? "Este dispositivo não suporta Web Push nesta versão."
               : "No iPhone, adicione a aplicação ao ecrã inicial e abra-a pelo ícone para ativar notificações."}
           </p>
         ) : null}
         {device.permission === "denied" ? (
-          <p className="text-xs text-destructive">
+          <p className="rounded-xl bg-destructive/10 px-4 py-3 text-xs leading-relaxed text-destructive">
             As notificações estão bloqueadas nas definições do navegador.
           </p>
         ) : null}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 pt-1">
           <button
             type="button"
             onClick={() => void handleActivate()}
             disabled={busy || !activationAllowed}
-            className="inline-flex items-center gap-2 rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+            className="btn btn-primary"
           >
             <Bell className="size-4" aria-hidden="true" />
             {currentEndpoint
@@ -437,23 +498,32 @@ export function NotificationsClient({
               type="button"
               onClick={() => void handleDeactivateCurrent()}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn btn-secondary btn-sm"
             >
               Desativar neste dispositivo
             </button>
           ) : null}
         </div>
-        <p role={error ? "alert" : undefined} className={cn("text-sm", error ? "text-destructive" : "text-primary")}>
+        <p
+          role={error ? "alert" : "status"}
+          className={cn(
+            "text-sm",
+            error ? "text-destructive" : "text-primary",
+          )}
+        >
           {error ?? message ?? ""}
         </p>
       </section>
 
-      <section aria-label="Dispositivos inscritos" className="space-y-2 pt-2 border-t border-border">
-        <h2 className="text-sm font-medium text-muted-foreground">
-          Dispositivos inscritos
-        </h2>
+      <section aria-label="Dispositivos inscritos" className="surface space-y-4 p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="section-title">Dispositivos inscritos</h2>
+          <span className="chip font-mono tabular-nums">
+            {initialSubscriptions.length}
+          </span>
+        </div>
         {initialSubscriptions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="rounded-xl border border-dashed border-border bg-background/60 px-4 py-5 text-center text-sm text-muted-foreground">
             Nenhum dispositivo inscrito.
           </p>
         ) : (
@@ -461,20 +531,24 @@ export function NotificationsClient({
             {initialSubscriptions.map((subscription) => (
               <div
                 key={subscription.id}
-                className="flex items-center justify-between gap-3 py-3"
+                className="flex min-h-14 items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Smartphone
-                    className="size-4 text-muted-foreground shrink-0"
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground"
                     aria-hidden="true"
-                  />
+                  >
+                    <Smartphone className="size-4" />
+                  </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium truncate">
+                    <p className="truncate text-sm font-medium">
                       {subscription.deviceLabel ?? "Dispositivo"}
                     </p>
-                    <p className="text-xs text-muted-foreground font-mono tabular-nums mt-0.5">
+                    <p className="mt-0.5 font-mono text-xs text-muted-foreground tabular-nums">
                       Desde{" "}
-                      {new Date(subscription.createdAt).toLocaleDateString("pt-BR")}
+                      {new Date(subscription.createdAt).toLocaleDateString(
+                        "pt-BR",
+                      )}
                     </p>
                   </div>
                 </div>
@@ -483,7 +557,7 @@ export function NotificationsClient({
                   onClick={() => void handleRemoveSubscription(subscription.id)}
                   disabled={busy}
                   aria-label="Remover inscrição deste dispositivo"
-                  className="inline-flex items-center justify-center size-11 rounded-full text-destructive hover:bg-destructive/10 transition-colors shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Trash2 className="size-4" aria-hidden="true" />
                 </button>

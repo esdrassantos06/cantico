@@ -40,15 +40,15 @@ export function InviteAcceptForm({ token, email }: InviteAcceptFormProps) {
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="space-y-4"
+      className="space-y-5"
     >
       <input type="hidden" {...register("token")} />
 
-      <div className="space-y-1.5">
-        <p className="text-sm font-medium">Email</p>
-        <p className="text-sm text-muted-foreground font-mono break-all">
-          {email}
+      <div className="rounded-lg bg-secondary/70 px-3.5 py-3">
+        <p className="text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+          Email
         </p>
+        <p className="mt-1 text-sm font-medium break-all">{email}</p>
       </div>
 
       <FormField
@@ -81,7 +81,7 @@ export function InviteAcceptForm({ token, email }: InviteAcceptFormProps) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+        className="btn btn-primary w-full"
       >
         {isSubmitting ? "Criando conta..." : "Aceitar convite"}
       </button>

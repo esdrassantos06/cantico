@@ -1,7 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import {ExternalLink} from "lucide-react";
+import { ExternalLink, Layers, Music2 } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { PublicPageSkeleton } from "@/components/ui/skeletons";
+import { PublicShell } from "@/components/sharing/public-shell";
 import { getPublicSongById } from "@/lib/sharing/queries";
 
 export const metadata: Metadata = { title: "Música" };
@@ -16,67 +19,76 @@ async function PublicSongContent({
 
   if (!song) {
     return (
-      <main className="min-h-dvh bg-background text-foreground px-5 py-16">
-        <div className="mx-auto max-w-2xl space-y-2">
-          <p className="text-xs font-medium text-primary">Cântico</p>
-          <h1 className="text-2xl font-semibold tracking-[-0.03em]">
-            Música não encontrada
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Esta página pública não está disponível.
-          </p>
-        </div>
-      </main>
+      <PublicShell>
+        <EmptyState
+          icon={Music2}
+          title="Música não encontrada"
+          description="Esta página pública não está disponível."
+        />
+      </PublicShell>
     );
   }
 
   return (
-    <main className="min-h-dvh bg-background text-foreground px-5 py-10">
-      <div className="mx-auto max-w-2xl space-y-8">
-        <header className="pb-4 border-b border-border space-y-2">
-          <p className="text-xs font-medium text-primary">Cântico</p>
-          <h1 className="text-2xl font-semibold tracking-[-0.03em]">
-            {song.title}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {song.mainArtist} ·{" "}
-            {song.bank === "official" ? "Repertório Oficial" : "Músicas Externas"}
-            {song.originalKey ? ` · Tom original ${song.originalKey}` : ""}
-          </p>
-          {song.chordsUrl ? (
-            <a
-              href={song.chordsUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline py-2"
-            >
-              Cifra{song.chordsVerified ? " · verificada" : ""}
-              <ExternalLink className="size-3.5" aria-hidden="true" />
-            </a>
-          ) : null}
-        </header>
-
-        <section aria-label="Versões" className="space-y-2">
-          <h2 className="text-sm font-medium text-muted-foreground">
-            Versões
-          </h2>
-          {song.versions.length === 0 ? (
+    <PublicShell>
+      <div className="space-y-8">
+        <PageHeader
+          badge={
+            <span className="chip bg-accent text-accent-foreground">
+              {song.bank === "official" ? "Repertório Oficial" : "Músicas Externas"}
+            </span>
+          }
+          title={song.title}
+          meta={
             <p className="text-sm text-muted-foreground">
-              Sem versões cadastradas.
+              {song.mainArtist}
+              {song.originalKey ? ` · Tom original ${song.originalKey}` : ""}
             </p>
+          }
+          actions={
+            song.chordsUrl ? (
+              <a
+                href={song.chordsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-outline btn-sm"
+              >
+                Cifra{song.chordsVerified ? " · verificada" : ""}
+                <ExternalLink className="size-3.5" aria-hidden="true" />
+              </a>
+            ) : undefined
+          }
+        />
+
+        <section aria-label="Versões" className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="section-title flex items-center gap-2">
+              <Layers className="size-4 text-primary" aria-hidden="true" />
+              Versões
+            </h2>
+            <span className="chip font-mono tabular-nums">
+              {song.versions.length}
+            </span>
+          </div>
+          {song.versions.length === 0 ? (
+            <div className="surface px-4 py-6 text-center">
+              <p className="text-sm text-muted-foreground">
+                Sem versões cadastradas.
+              </p>
+            </div>
           ) : (
-            <div className="divide-y divide-border">
+            <div className="surface divide-y divide-border px-4 sm:px-5">
               {song.versions.map((version, index) => (
                 <div
                   key={version.id}
-                  className="flex items-center justify-between gap-3 py-3.5"
+                  className="flex min-h-16 items-center justify-between gap-3 py-3.5"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium truncate">
+                    <p className="truncate text-sm font-medium">
                       {version.label ??
                         (index === 0 ? "Original" : "Versão")}
                     </p>
-                    <p className="text-xs text-muted-foreground truncate mt-0.5">
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
                       {version.performer ?? song.mainArtist}
                     </p>
                   </div>
@@ -84,7 +96,7 @@ async function PublicSongContent({
                     href={version.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline py-2 px-2 shrink-0"
+                    className="btn btn-secondary btn-sm shrink-0"
                   >
                     Ouvir
                     <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -94,12 +106,8 @@ async function PublicSongContent({
             </div>
           )}
         </section>
-
-        <p className="pt-4 border-t border-border text-xs text-muted-foreground">
-          Página pública somente de leitura.
-        </p>
       </div>
-    </main>
+    </PublicShell>
   );
 }
 

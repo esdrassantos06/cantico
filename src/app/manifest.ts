@@ -10,9 +10,9 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#faf9f6",
-    theme_color: "#145349",
-    lang: "pt",
+    background_color: "#fcfcfa",
+    theme_color: "#0f766e",
+    lang: "pt-BR",
     icons: [
       {
         src: "/icons/icon-192x192.png",
@@ -22,6 +22,18 @@ export default function manifest(): MetadataRoute.Manifest {
       },
       {
         src: "/icons/icon-512x512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/brand/icon-tile.svg",
+        sizes: "any",
+        type: "image/svg+xml",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-maskable-512x512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

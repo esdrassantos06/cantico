@@ -2,8 +2,18 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import {ExternalLink, Pencil, Plus, Search, Upload} from "lucide-react";
+import {
+  ChevronDown,
+  ExternalLink,
+  Music2,
+  Pencil,
+  Plus,
+  Search,
+  Upload,
+} from "lucide-react";
 import { setPreferredKeyAction } from "@/app/repertorio/actions";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
 import {
   createSongsSearchIndex,
@@ -68,39 +78,29 @@ export function RepertoireClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-end justify-between gap-3 pb-4 border-b border-border">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-[-0.03em]">
-            Repertório
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Músicas agrupadas com seleção de gravação.
-          </p>
-        </div>
-        {isAdmin ? (
-          <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
-            <Link
-              href="/repertorio/importar"
-              className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity"
-            >
-              <Upload className="size-3.5" aria-hidden="true" />
-              Importar
-            </Link>
-            <Link
-              href="/repertorio/nova"
-              className="inline-flex items-center gap-1.5 rounded-full bg-foreground text-background px-4 text-xs font-medium min-h-11 hover:opacity-90 transition-opacity"
-            >
-              <Plus className="size-4" aria-hidden="true" />
-              Adicionar
-            </Link>
-          </div>
-        ) : null}
-      </div>
+      <PageHeader
+        title="Repertório"
+        description="Músicas agrupadas com seleção de gravação."
+        actions={
+          isAdmin ? (
+            <>
+              <Link href="/repertorio/importar" className="btn btn-secondary btn-sm">
+                <Upload className="size-3.5" aria-hidden="true" />
+                Importar
+              </Link>
+              <Link href="/repertorio/nova" className="btn btn-primary btn-sm">
+                <Plus className="size-4" aria-hidden="true" />
+                Adicionar
+              </Link>
+            </>
+          ) : undefined
+        }
+      />
 
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search
-            className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <input
@@ -110,14 +110,14 @@ export function RepertoireClient({
             placeholder="Buscar título, artista ou intérprete..."
             aria-label="Buscar músicas"
             maxLength={160}
-            className="w-full h-11 pl-10 pr-4 rounded-full border border-input bg-background text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 w-full rounded-full border border-input bg-background pl-10 pr-4 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           />
         </div>
 
         <div
           role="tablist"
           aria-label="Banco de músicas"
-          className="inline-flex rounded-full bg-secondary p-1 h-11 self-start"
+          className="grid shrink-0 grid-cols-2 gap-1 rounded-xl bg-secondary p-1 sm:w-auto sm:min-w-56"
         >
           <button
             type="button"
@@ -125,9 +125,9 @@ export function RepertoireClient({
             aria-selected={bank === "official"}
             onClick={() => setBank("official")}
             className={cn(
-              "px-4 rounded-full text-xs font-medium transition-colors",
+              "min-h-11 rounded-lg px-4 text-xs font-medium transition-colors",
               bank === "official"
-                ? "bg-background text-foreground shadow-xs"
+                ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -139,9 +139,9 @@ export function RepertoireClient({
             aria-selected={bank === "external"}
             onClick={() => setBank("external")}
             className={cn(
-              "px-4 rounded-full text-xs font-medium transition-colors",
+              "min-h-11 rounded-lg px-4 text-xs font-medium transition-colors",
               bank === "external"
-                ? "bg-background text-foreground shadow-xs"
+                ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -156,94 +156,113 @@ export function RepertoireClient({
         </p>
       ) : null}
 
-      <div className="divide-y divide-border">
-        {filtered.length === 0 ? (
-          <div className="py-12 text-center space-y-1">
-            <p className="text-sm font-medium">Nenhuma música encontrada</p>
-            <p className="text-xs text-muted-foreground">
-              Tente outro termo ou alterne entre Oficial e Externas.
-            </p>
-          </div>
-        ) : (
-          filtered.map((song) => {
+      {filtered.length === 0 ? (
+        <EmptyState
+          icon={Search}
+          title="Nenhuma música encontrada"
+          description="Tente outro termo ou alterne entre Oficial e Externas."
+        />
+      ) : (
+        <div className="surface divide-y divide-border overflow-hidden">
+          {filtered.map((song) => {
             const isExpanded = expandedId === song.id;
             const preferredKey = preferredKeys[song.id];
             return (
-              <div key={song.id} className="py-1">
+              <div key={song.id} className="px-4 sm:px-5">
                 <button
                   type="button"
                   onClick={() => setExpandedId(isExpanded ? null : song.id)}
                   aria-expanded={isExpanded}
-                  className="w-full flex items-center justify-between gap-3 py-3.5 text-left min-h-14 hover:opacity-80 transition-opacity"
+                  className="flex min-h-14 w-full items-center justify-between gap-3 py-3.5 text-left transition-colors hover:bg-secondary/40"
                 >
-                  <div className="min-w-0">
-                    <p className="text-[15px] font-medium truncate">
-                      {song.title}
-                    </p>
-                    <p className="text-xs text-muted-foreground truncate mt-0.5">
-                      {song.mainArtist} · {song.versions.length}{" "}
-                      {song.versions.length === 1 ? "versão" : "versões"}
-                    </p>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground"
+                      aria-hidden="true"
+                    >
+                      <Music2 className="size-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-[15px] font-medium">
+                        {song.title}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                        {song.mainArtist} · {song.versions.length}{" "}
+                        {song.versions.length === 1 ? "versão" : "versões"}
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-mono font-semibold tabular-nums">
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="inline-flex items-center justify-center rounded-full bg-accent px-2.5 py-1 font-mono text-xs font-semibold text-accent-foreground tabular-nums">
                       {preferredKey ?? song.originalKey ?? "-"}
                     </span>
+                    <ChevronDown
+                      className={cn(
+                        "size-4 text-muted-foreground transition-transform",
+                        isExpanded && "rotate-180",
+                      )}
+                      aria-hidden="true"
+                    />
                   </div>
                 </button>
 
                 {isExpanded ? (
-                  <div className="pl-4 pb-3 space-y-3 border-l border-border ml-1.5">
-                    {song.versions.length === 0 ? (
-                      <p className="text-xs text-muted-foreground py-1.5">
-                        Nenhuma versão cadastrada.
-                      </p>
-                    ) : (
-                      song.versions.map((version, versionIndex) => (
-                        <div
-                          key={version.id}
-                          className="flex items-center justify-between gap-3 py-1.5"
-                        >
-                          <div className="min-w-0">
-                            <p className="text-xs font-medium truncate">
-                              {version.label ??
-                                (versionIndex === 0 ? "Original" : "Versão")}
-                            </p>
-                            <p className="text-xs text-muted-foreground truncate">
-                              {version.performer ?? song.mainArtist}
-                            </p>
+                  <div className="space-y-3 pb-4">
+                    <div className="space-y-1 rounded-xl border border-border bg-secondary/40 p-2">
+                      {song.versions.length === 0 ? (
+                        <p className="px-2 py-2 text-xs text-muted-foreground">
+                          Nenhuma versão cadastrada.
+                        </p>
+                      ) : (
+                        song.versions.map((version, versionIndex) => (
+                          <div
+                            key={version.id}
+                            className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-medium">
+                                {version.label ??
+                                  (versionIndex === 0 ? "Original" : "Versão")}
+                              </p>
+                              <p className="truncate text-xs text-muted-foreground">
+                                {version.performer ?? song.mainArtist}
+                              </p>
+                            </div>
+                            <a
+                              href={version.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-medium text-primary transition-colors hover:bg-background"
+                            >
+                              Ouvir
+                              <ExternalLink className="size-3.5" aria-hidden="true" />
+                            </a>
                           </div>
-                          <a
-                            href={version.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline py-2 px-2 shrink-0"
-                          >
-                            Ouvir
-                            <ExternalLink className="size-3.5" aria-hidden="true" />
-                          </a>
-                        </div>
-                      ))
-                    )}
+                        ))
+                      )}
+                    </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span className="text-xs text-muted-foreground">
-                          Tom original:{" "}
-                          <span className="font-mono">
-                            {song.originalKey ?? "-"}
-                          </span>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                      <span className="text-xs text-muted-foreground">
+                        Tom original:{" "}
+                        <span className="font-mono font-medium text-foreground">
+                          {song.originalKey ?? "-"}
                         </span>
-                        {song.chordsUrl ? (
-                          <a
-                            href={song.chordsUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-xs font-medium text-primary hover:underline py-1"
-                          >
-                            Cifra{song.chordsVerified ? " · verificada" : ""}
-                          </a>
-                        ) : null}
+                      </span>
+                      {song.chordsUrl ? (
+                        <a
+                          href={song.chordsUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
+                        >
+                          Cifra{song.chordsVerified ? " · verificada" : ""}
+                        </a>
+                      ) : null}
+                    </div>
+
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                      <div className="flex items-center gap-2">
                         <label
                           htmlFor={`key-${song.id}`}
                           className="text-xs text-muted-foreground"
@@ -256,7 +275,7 @@ export function RepertoireClient({
                           onChange={(event) =>
                             void handleKeyChange(song.id, event.target.value)
                           }
-                          className="h-9 rounded-lg border border-input bg-background px-2.5 text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="h-11 rounded-lg border border-input bg-background px-3 font-mono text-xs focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                         >
                           <option value="">Sem preferência</option>
                           {MUSICAL_KEYS.map((key) => (
@@ -269,7 +288,7 @@ export function RepertoireClient({
                       {isAdmin ? (
                         <Link
                           href={`/repertorio/${song.id}`}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline py-2 px-1"
+                          className="btn btn-secondary btn-sm"
                         >
                           <Pencil className="size-3.5" aria-hidden="true" />
                           Editar
@@ -280,9 +299,9 @@ export function RepertoireClient({
                 ) : null}
               </div>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
     </div>
   );
 }

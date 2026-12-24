@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { InvitePageSkeleton } from "@/components/ui/skeletons";
 import { eq } from "drizzle-orm";
 import { InviteAcceptForm } from "@/components/auth/invite-accept-form";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { isInviteUsable } from "@/lib/auth/policy";
 import { getDb } from "@/lib/db";
 import { invitation } from "@/lib/db/schema";
@@ -23,11 +24,11 @@ async function InviteContent({
 
   if (!invite || !isInviteUsable(invite)) {
     return (
-      <div className="space-y-2">
+      <div className="surface space-y-2 p-6">
         <h1 className="text-2xl font-semibold tracking-[-0.03em]">
           Convite inválido
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           Este convite expirou ou já foi utilizado. Peça um novo convite ao
           administrador.
         </p>
@@ -38,14 +39,16 @@ async function InviteContent({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-[-0.03em]">
+        <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
           Aceitar convite
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           Defina seu nome e uma senha para acessar o Cântico.
         </p>
       </div>
-      <InviteAcceptForm token={token} email={invite.email} />
+      <div className="surface p-5 sm:p-6">
+        <InviteAcceptForm token={token} email={invite.email} />
+      </div>
     </div>
   );
 }
@@ -56,16 +59,10 @@ export default function InvitePage({
   params: Promise<{ token: string }>;
 }) {
   return (
-    <main className="min-h-dvh bg-background text-foreground flex flex-col">
-      <div className="flex-1 flex items-center justify-center px-5 py-10">
-        <div className="w-full max-w-sm">
-          <Suspense
-            fallback={<InvitePageSkeleton />}
-          >
-            <InviteContent params={params} />
-          </Suspense>
-        </div>
-      </div>
-    </main>
+    <AuthShell>
+      <Suspense fallback={<InvitePageSkeleton />}>
+        <InviteContent params={params} />
+      </Suspense>
+    </AuthShell>
   );
 }

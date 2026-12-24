@@ -20,11 +20,11 @@ export function AddSongPanel({
   const [mode, setMode] = useState<"existing" | "new">("existing");
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div
         role="tablist"
         aria-label="Adicionar música ao setlist"
-        className="inline-flex rounded-full bg-secondary p-1 h-11"
+        className="grid w-full grid-cols-2 gap-1 rounded-xl bg-secondary p-1 sm:inline-grid sm:w-auto"
       >
         <button
           type="button"
@@ -32,9 +32,9 @@ export function AddSongPanel({
           aria-selected={mode === "existing"}
           onClick={() => setMode("existing")}
           className={cn(
-            "px-4 rounded-full text-xs font-medium transition-colors",
+            "min-h-11 rounded-lg px-4 text-xs font-medium transition-colors",
             mode === "existing"
-              ? "bg-background text-foreground shadow-xs"
+              ? "bg-background text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground",
           )}
         >
@@ -46,9 +46,9 @@ export function AddSongPanel({
           aria-selected={mode === "new"}
           onClick={() => setMode("new")}
           className={cn(
-            "px-4 rounded-full text-xs font-medium transition-colors",
+            "min-h-11 rounded-lg px-4 text-xs font-medium transition-colors",
             mode === "new"
-              ? "bg-background text-foreground shadow-xs"
+              ? "bg-background text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground",
           )}
         >

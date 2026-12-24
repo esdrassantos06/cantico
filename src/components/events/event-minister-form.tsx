@@ -13,12 +13,10 @@ import {
   type EventMinisterInput,
 } from "@/lib/events/policy";
 import type { UserOption } from "@/lib/events/types";
-import {
-  createUsersSearchIndex,
-  searchUserIds,
-} from "@/lib/search";
+import { createUsersSearchIndex, searchUserIds } from "@/lib/search";
 import { useDebouncedValue } from "@/lib/search/use-debounced-value";
 import { cn } from "@/lib/utils";
+import { Check, Search } from "lucide-react";
 
 interface EventMinisterFormProps {
   eventId: string;
@@ -29,10 +27,7 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
   const [result, setResult] = useState<EventFormState | null>(null);
   const [memberQuery, setMemberQuery] = useState("");
   const debouncedQuery = useDebouncedValue(memberQuery);
-  const userSearchIndex = useMemo(
-    () => createUsersSearchIndex(users),
-    [users],
-  );
+  const userSearchIndex = useMemo(() => createUsersSearchIndex(users), [users]);
   const {
     register,
     handleSubmit,
@@ -54,9 +49,7 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
   const filteredUsers = useMemo(() => {
     if (!debouncedQuery.trim()) return users;
     const ids = searchUserIds(userSearchIndex, debouncedQuery);
-    const byId = new Map(
-      users.map((userOption) => [userOption.id, userOption]),
-    );
+    const byId = new Map(users.map((userOption) => [userOption.id, userOption]));
     return ids
       .map((id) => byId.get(id))
       .filter((userOption): userOption is UserOption => userOption !== undefined);
@@ -69,59 +62,74 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="space-y-4"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       <input type="hidden" {...register("eventId")} />
 
       <div className="space-y-1.5">
-        <label htmlFor="minister-search" className="text-sm font-medium">
-          Membro
-        </label>
-        <input
-          id="minister-search"
-          type="search"
-          value={memberQuery}
-          onChange={(event) => setMemberQuery(event.target.value)}
-          maxLength={120}
-          placeholder="Buscar por nome ou email..."
-          className="w-full h-11 rounded-lg border border-input bg-background px-3.5 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
+        <div className="flex items-baseline justify-between gap-3">
+          <label htmlFor="minister-search" className="text-sm font-medium text-foreground">
+            Membro
+          </label>
+          {errors.userId ? (
+            <p
+              id="userId-error"
+              role="alert"
+              className="text-right text-[11px] leading-4 font-medium text-destructive"
+            >
+              {errors.userId.message}
+            </p>
+          ) : null}
+        </div>
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <input
+            id="minister-search"
+            type="search"
+            value={memberQuery}
+            onChange={(event) => setMemberQuery(event.target.value)}
+            maxLength={120}
+            placeholder="Buscar por nome ou email..."
+            className="h-11 w-full rounded-lg border border-input bg-background pr-4 pl-10 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          />
+        </div>
         <input type="hidden" {...register("userId")} />
         {filteredUsers.length === 0 ? (
-          <p className="text-xs text-muted-foreground py-2">
+          <p className="rounded-xl border border-dashed border-border px-4 py-3 text-xs text-muted-foreground">
             Nenhum membro encontrado.
           </p>
         ) : (
-          <div className="max-h-56 overflow-y-auto divide-y divide-border rounded-lg border border-border">
+          <div className="max-h-56 divide-y divide-border overflow-y-auto rounded-xl border border-border bg-background">
             {filteredUsers.map((userOption) => {
               const active = userOption.id === selectedUserId;
               return (
                 <button
                   key={userOption.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() =>
                     setValue("userId", userOption.id, {
                       shouldValidate: true,
                     })
                   }
                   className={cn(
-                    "w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left min-h-11 transition-colors",
-                    active ? "bg-secondary" : "hover:bg-secondary/60",
+                    "flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors",
+                    active ? "bg-accent" : "hover:bg-secondary/60",
                   )}
                 >
                   <span className="min-w-0">
-                    <span className="block text-sm font-medium truncate">
+                    <span className="block truncate text-sm font-medium">
                       {userOption.name}
                     </span>
-                    <span className="block text-xs text-muted-foreground truncate">
+                    <span className="block truncate text-xs text-muted-foreground">
                       {userOption.email}
                     </span>
                   </span>
                   {active ? (
-                    <span className="text-xs font-medium text-primary shrink-0">
+                    <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-accent-foreground">
+                      <Check className="size-3.5" aria-hidden="true" />
                       Selecionado
                     </span>
                   ) : null}
@@ -130,11 +138,6 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
             })}
           </div>
         )}
-        {errors.userId ? (
-        <p role="alert" className="text-xs text-destructive">
-          {errors.userId?.message}
-        </p>
-      ) : null}
       </div>
 
       <FormField
@@ -147,25 +150,28 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
         {...register("assignment")}
       />
 
-      <label className="inline-flex items-center gap-2 text-sm min-h-11">
+      <div className="flex min-h-11 items-center gap-2.5">
         <input
+          id="isMinister"
           type="checkbox"
-          className="size-4 rounded border-input accent-foreground"
+          className="size-4 rounded border-input accent-primary"
           {...register("isMinister")}
         />
-        Autorizar como ministro neste evento
-      </label>
+        <label htmlFor="isMinister" className="cursor-pointer text-sm">
+          Autorizar como ministro neste evento
+        </label>
+      </div>
 
       <FormMessage
         message={result?.error ?? result?.success}
         tone={result?.error ? "error" : "success"}
       />
 
-      <div className="pt-3">
+      <div>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn btn-primary w-full sm:w-auto"
         >
           {isSubmitting ? "Salvando..." : "Adicionar ou atualizar membro"}
         </button>

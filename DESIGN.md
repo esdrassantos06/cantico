@@ -7,21 +7,43 @@
 ## Paleta
 - **Claro (Alabastro)**:
   - Fundo (`--background`): `#fcfcfa`
-  - Superfície sutil (`--secondary` / `--muted`): `#f4f4f2`
+  - Superfície (`--card`): `#ffffff`
+  - Superfície sutil (`--secondary` / `--muted`): `#f2f2ef`
   - Tinta principal (`--foreground`): `#18181b`
-  - Tinta secundária (`--muted-foreground`): `#71717a`
+  - Tinta secundária (`--muted-foreground`): `#5c5c66`
   - Linhas divisórias (`--border`): `#e4e4e7`
-  - Acento primário (`--primary`): `#0d9488` (teal editorial)
+  - Acento primário (`--primary`): `#0f766e` (teal editorial)
+  - Acento suave (`--accent` / `--accent-foreground`): `#e6f7f3` / `#0b5f57`
 - **Escuro (Grafite de Palco)**:
   - Fundo (`--background`): `#111214`
+  - Superfície (`--card`): `#16181b`
   - Superfície sutil (`--secondary` / `--muted`): `#1a1c20`
   - Tinta principal (`--foreground`): `#f4f4f0`
   - Tinta secundária (`--muted-foreground`): `#a1a1aa`
   - Linhas divisórias (`--border`): `#27272a`
   - Acento primário (`--primary`): `#2dd4bf`
+  - Acento suave (`--accent` / `--accent-foreground`): `#132a27` / `#5eead4`
+- **Estados**: `--destructive`, `--warning`, `--success`, `--info` com variantes claras/escuras para contraste AA.
 
 ## Tipografia e Ritmo
 - **Interface e Títulos**: `Plus Jakarta Sans` (`--font-sans`), títulos principais com `tracking-[-0.03em]`.
 - **Tons, Horários e Posições**: `JetBrains Mono` (`--font-mono`) com `tabular-nums`.
 - **Hierarquia sem caixas pesadas**: Evitar cartões aninhados e bordas redundantes; estruturar listas e blocos com divisores `1px` (`divide-y`) e respiro generoso.
-- **Alvos táteis**: Mínimo `44px` (`min-h-11`) em links, botões e itens de navegação móvel.
+- **Títulos de secção e metadados**: `.section-title` (título curto de secção) e `.meta-label` (rótulo monoespaçado em maiúsculas pequenas).
+- **Alvos táteis**: Mínimo `44px` (`min-h-11`) em links, botões, tabs e itens de navegação móvel.
+
+## Componentes e Padrões
+- **PageHeader**: cabeçalho consistente com `back`, `badge`, `title`, `meta`, `description` e `actions`; usado em todas as páginas autenticadas e públicas.
+- **AuthShell / PublicShell**: login/convite com painel editorial em desktop e marca no topo; páginas públicas com `Logo`, selo "Somente leitura" e conteúdo centrado.
+- **Superfícies (`.surface`)**: `rounded-2xl border border-border/80 bg-card` com sombra subtil (`--shadow-color`) e padding gerado por página; listas internas usam `divide-y`.
+- **Botões (`.btn`)**: pill com `min-h-11`; variantes `btn-primary` (tinta), `btn-brand` (teal), `btn-secondary`, `btn-outline`, `btn-danger`, `btn-sm` e `btn-icon` (`size-11`).
+- **Formulários**: `fieldClassName` global (`h-11`, `user-invalid:` e `aria-invalid:`); `FormField`/`FieldLabelRow` colocam o erro inline à direita do label (`role="alert"`), sem espaço reservado nem deslocamento; `FormMessage` é caixa tingida de erro ou sucesso. Selects recebem seta e padding via CSS global.
+- **Tabs**: controlos segmentados em `rounded-xl bg-secondary p-1`, botões com `min-h-11` e item ativo `bg-background shadow-sm`.
+- **Skeletons**: `skeleton-shimmer` com `aria-label` em português ("Carregando ...") e `aria-busy="true"`, mantendo a geometria final.
+- **Movimento**: animações sutis (`page-enter`, shimmer) desativadas ou reduzidas em `prefers-reduced-motion`; `scroll-smooth` desligado nesse modo.
+
+## Marca
+- **Símbolo**: arco "C" aberto com três barras verticais de louvor; wordmark "Cântico" em Plus Jakarta Sans.
+- **Ficheiros**: `public/brand/logo-primary-{light,dark}.svg`, `logo-icon-{light,dark}.svg`, `logo-mono-{light,dark}.svg`, `logo-mono-mark.svg`, `icon-tile.svg`, `icon-maskable.svg`.
+- **Uso**: componente `Logo`/`LogoMark` (`tone`: `brand`, `mono`, `inverse`), ícone de app em `src/app/icon.svg`, ícones PWA em `public/icons/` e favicon/manifest alinhados.
+- **Emails**: templates HTML em `src/lib/email/templates.ts` com marca Cântico, suporte a tema claro/escuro, CTA e fallback textual; dados do utilizador sempre escapados.

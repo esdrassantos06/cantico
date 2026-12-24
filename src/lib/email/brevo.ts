@@ -1,12 +1,8 @@
 import { parseServerEnv } from "@/lib/env";
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
+import {
+  renderInviteEmail,
+  renderPasswordResetEmail,
+} from "@/lib/email/templates";
 
 function getSender(): { name?: string; email: string } {
   const env = parseServerEnv();
@@ -65,12 +61,16 @@ export async function sendInviteEmail(input: {
   role: "admin" | "user";
   invitedByName: string;
 }): Promise<void> {
-  const roleLabel = input.role === "admin" ? "Administrador" : "Membro";
+  const { subject, text, html } = renderInviteEmail({
+    invitedByName: input.invitedByName,
+    role: input.role,
+    inviteUrl: input.inviteUrl,
+  });
   await sendEmail({
     to: input.to,
-    subject: "Convite para o Cântico",
-    text: `${input.invitedByName} convidou você para o Cântico como ${roleLabel}.\n\nAceite o convite em: ${input.inviteUrl}\n\nO link expira em 7 dias.`,
-    html: `<p>${escapeHtml(input.invitedByName)} convidou você para o <strong>Cântico</strong> como ${roleLabel}.</p><p><a href="${escapeHtml(input.inviteUrl)}">Aceitar convite</a></p><p>O link expira em 7 dias.</p>`,
+    subject,
+    text,
+    html,
   });
 }
 
@@ -79,10 +79,14 @@ export async function sendPasswordResetEmail(input: {
   name: string;
   url: string;
 }): Promise<void> {
+  const { subject, text, html } = renderPasswordResetEmail({
+    name: input.name,
+    url: input.url,
+  });
   await sendEmail({
     to: input.to,
-    subject: "Redefinir senha do Cântico",
-    text: `Olá, ${input.name}.\n\nRedefina sua senha em: ${input.url}`,
-    html: `<p>Olá, ${escapeHtml(input.name)}.</p><p><a href="${escapeHtml(input.url)}">Redefinir senha</a></p>`,
+    subject,
+    text,
+    html,
   });
 }

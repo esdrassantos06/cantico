@@ -1,0 +1,39 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
+
+export function PublicShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between gap-3 px-5 sm:px-8">
+          <Link
+            href="/"
+            aria-label="Cântico, página inicial"
+            className="rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Logo size={28} wordmarkClassName="text-base" />
+          </Link>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[11px] font-medium text-muted-foreground">
+            <span
+              className="size-1.5 rounded-full bg-primary"
+              aria-hidden="true"
+            />
+            Somente leitura
+          </span>
+        </div>
+      </header>
+
+      <main className="page-enter mx-auto w-full max-w-3xl flex-1 px-5 py-7 sm:px-8 sm:py-10">
+        {children}
+      </main>
+
+      <footer className="mx-auto w-full max-w-3xl px-5 pb-10 sm:px-8">
+        <p className="border-t border-border pt-5 text-xs leading-relaxed text-muted-foreground">
+          Página pública do Cântico, apenas para consulta durante a preparação
+          e o culto.
+        </p>
+      </footer>
+    </div>
+  );
+}

@@ -49,25 +49,28 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
         if (justAdded) setJustAdded(false);
       }}
       noValidate
-      className="space-y-4"
+      className="space-y-5"
     >
       <input type="hidden" {...register("songId")} />
 
-      <FormField
-        id="label"
-        label="Nome da versão (opcional)"
-        maxLength={160}
-        error={errors.label?.message}
-        {...register("label")}
-      />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <FormField
+          id="label"
+          label="Nome da versão (opcional)"
+          maxLength={160}
+          placeholder="Ao vivo, acústico..."
+          error={errors.label?.message}
+          {...register("label")}
+        />
 
-      <FormField
-        id="performer"
-        label="Intérprete (opcional)"
-        maxLength={160}
-        error={errors.performer?.message}
-        {...register("performer")}
-      />
+        <FormField
+          id="performer"
+          label="Intérprete (opcional)"
+          maxLength={160}
+          error={errors.performer?.message}
+          {...register("performer")}
+        />
+      </div>
 
       <FormField
         id="url"
@@ -89,7 +92,7 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+        className="btn btn-primary w-full sm:w-auto"
       >
         {isSubmitting ? "Adicionando..." : "Adicionar versão"}
       </button>

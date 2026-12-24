@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AppShell } from "@/components/layout/app-shell";
 import { EventForm } from "@/components/events/event-form";
+import { PageHeader } from "@/components/ui/page-header";
 import { SongFormPageSkeleton } from "@/components/ui/skeletons";
 import { requireAdmin } from "@/lib/auth/session";
 import { getEventDates, getEventDetail, getUsersList } from "@/lib/events/queries";
@@ -20,28 +21,29 @@ async function NewEventContent({
 
   return (
     <div className="space-y-6">
-      <div className="pb-4 border-b border-border space-y-1">
-        <h1 className="text-2xl font-semibold tracking-[-0.03em]">
-          {source ? "Duplicar evento" : "Novo evento"}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {source
+      <PageHeader
+        back={{ href: "/eventos", label: "Eventos" }}
+        title={source ? "Duplicar evento" : "Novo evento"}
+        description={
+          source
             ? "Escolha uma nova data. Membros, atribuições e setlist serão copiados."
-            : "Defina os dados administrativos do evento."}
-        </p>
-      </div>
-      <EventForm
-        mode="create"
-        duplicateFromId={source ? source.id : undefined}
-        users={users}
-        existingDates={dates}
-        defaultValues={{
-          name: source?.name ?? "",
-          eventDate: "",
-          startTime: source?.startTime ?? "",
-          responsibleId: source?.responsibleId ?? "",
-        }}
+            : "Defina os dados administrativos do evento."
+        }
       />
+      <div className="surface p-5 sm:p-6">
+        <EventForm
+          mode="create"
+          duplicateFromId={source ? source.id : undefined}
+          users={users}
+          existingDates={dates}
+          defaultValues={{
+            name: source?.name ?? "",
+            eventDate: "",
+            startTime: source?.startTime ?? "",
+            responsibleId: source?.responsibleId ?? "",
+          }}
+        />
+      </div>
     </div>
   );
 }

@@ -7,12 +7,17 @@ import {
   createSongAction,
   type SongFormState,
 } from "@/app/repertorio/actions";
-import { FormField, FormMessage, fieldClassName } from "@/components/ui/form-field";
+import {
+  FieldLabelRow,
+  FormField,
+  FormMessage,
+  fieldClassName,
+} from "@/components/ui/form-field";
 import {
   createSongSchema,
+  MUSICAL_KEYS,
   type CreateSongInput,
 } from "@/lib/repertoire/policy";
-import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
 import { cn } from "@/lib/utils";
 
 export function SongCreateForm() {
@@ -44,32 +49,14 @@ export function SongCreateForm() {
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="space-y-4"
+      className="space-y-5"
     >
-      <div className="space-y-1.5">
-        <label htmlFor="bank" className="text-sm font-medium">
-          Banco
-        </label>
-        <select
-          id="bank"
-          className={cn(fieldClassName)}
-          {...register("bank")}
-        >
-          <option value="official">Oficial</option>
-          <option value="external">Externas</option>
-        </select>
-        {errors.bank ? (
-        <p role="alert" className="text-xs text-destructive">
-          {errors.bank?.message}
-        </p>
-      ) : null}
-      </div>
-
       <FormField
         id="title"
         label="Título"
         required
         maxLength={160}
+        placeholder="Nome da música"
         error={errors.title?.message}
         {...register("title")}
       />
@@ -79,32 +66,53 @@ export function SongCreateForm() {
         label="Artista principal"
         required
         maxLength={160}
+        placeholder="Intérprete ou banda"
         error={errors.mainArtist?.message}
         {...register("mainArtist")}
       />
 
-      <div className="space-y-1.5">
-        <label htmlFor="originalKey" className="text-sm font-medium">
-          Tom original
-        </label>
-        <select
-          id="originalKey"
-          required
-          className={cn(fieldClassName, "appearance-none pr-9")}
-          {...register("originalKey")}
-        >
-          <option value="">Selecione o tom original</option>
-          {MUSICAL_KEYS.map((key) => (
-            <option key={key} value={key}>
-              {key}
-            </option>
-          ))}
-        </select>
-        {errors.originalKey ? (
-          <p role="alert" className="text-xs text-destructive">
-            {errors.originalKey.message}
-          </p>
-        ) : null}
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <FieldLabelRow
+            id="originalKey"
+            label="Tom original"
+            error={errors.originalKey?.message}
+          />
+          <select
+            id="originalKey"
+            required
+            aria-invalid={errors.originalKey ? true : undefined}
+            aria-describedby={
+              errors.originalKey ? "originalKey-error" : undefined
+            }
+            className={cn(fieldClassName)}
+            {...register("originalKey")}
+          >
+            <option value="">Selecione o tom original</option>
+            {MUSICAL_KEYS.map((key) => (
+              <option key={key} value={key}>
+                {key}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <FieldLabelRow
+            id="bank"
+            label="Banco"
+            error={errors.bank?.message}
+          />
+          <select
+            id="bank"
+            aria-invalid={errors.bank ? true : undefined}
+            className={cn(fieldClassName)}
+            {...register("bank")}
+          >
+            <option value="official">Oficial</option>
+            <option value="external">Externas</option>
+          </select>
+        </div>
       </div>
 
       <FormField
@@ -117,10 +125,13 @@ export function SongCreateForm() {
         {...register("chordsUrl")}
       />
 
-      <div className="pt-2 border-t border-border space-y-4">
-        <p className="text-sm font-medium text-muted-foreground">
-          Primeira versão
-        </p>
+      <div className="space-y-4 border-t border-border pt-5">
+        <div className="space-y-1">
+          <p className="section-title">Primeira versão</p>
+          <p className="text-xs text-muted-foreground">
+            Associe uma gravação para o setlist e o modo de palco.
+          </p>
+        </div>
         <FormField
           id="versionUrl"
           label="Link da primeira versão (http ou https)"
@@ -138,7 +149,7 @@ export function SongCreateForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+        className="btn btn-primary w-full sm:w-auto"
       >
         {isSubmitting ? "Salvando..." : "Salvar música"}
       </button>

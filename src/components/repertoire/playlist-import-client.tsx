@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {Trash2} from "lucide-react";
+import { ClipboardPaste, ListMusic, Trash2, Upload } from "lucide-react";
 import {
   importSongsAction,
   previewPlaylistAction,
@@ -83,9 +83,7 @@ export function PlaylistImportClient() {
   ) {
     setItems((current) =>
       current.map((item, itemIndex) =>
-        itemIndex === index
-          ? { ...item, [field]: value, issues: [] }
-          : item,
+        itemIndex === index ? { ...item, [field]: value, issues: [] } : item,
       ),
     );
   }
@@ -118,18 +116,18 @@ export function PlaylistImportClient() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1.5">
-        <label htmlFor="import-bank" className="text-sm font-medium">
-          Banco de destino
-        </label>
-        <div className="relative max-w-xs">
+      <div className="surface space-y-5 p-4 sm:p-5">
+        <div className="space-y-1.5 sm:max-w-xs">
+          <label htmlFor="import-bank" className="text-sm font-medium text-foreground">
+            Banco de destino
+          </label>
           <select
             id="import-bank"
             value={bank}
             onChange={(event) =>
               setBank(event.target.value as "official" | "external")
             }
-            className={cn(fieldClassName, "appearance-none pr-9")}
+            className={cn(fieldClassName)}
           >
             {SONG_BANKS.map((option) => (
               <option key={option} value={option}>
@@ -138,125 +136,140 @@ export function PlaylistImportClient() {
             ))}
           </select>
         </div>
-      </div>
 
-      <div
-        role="tablist"
-        aria-label="Modo de importação"
-        className="inline-flex rounded-full bg-secondary p-1 h-11"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "playlist"}
-          onClick={() => setMode("playlist")}
-          className={cn(
-            "px-4 rounded-full text-xs font-medium transition-colors",
-            mode === "playlist"
-              ? "bg-background text-foreground shadow-xs"
-              : "text-muted-foreground hover:text-foreground",
-          )}
+        <div
+          role="tablist"
+          aria-label="Modo de importação"
+          className="grid w-full grid-cols-2 gap-1 rounded-xl bg-secondary p-1 sm:inline-grid sm:w-auto"
         >
-          Playlist YouTube/Spotify
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "manual"}
-          onClick={() => setMode("manual")}
-          className={cn(
-            "px-4 rounded-full text-xs font-medium transition-colors",
-            mode === "manual"
-              ? "bg-background text-foreground shadow-xs"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          Colar lista
-        </button>
-      </div>
-
-      {mode === "playlist" ? (
-        <div className="space-y-2">
-          <label htmlFor="playlist-url" className="text-sm font-medium">
-            Link da playlist
-          </label>
-          <input
-            id="playlist-url"
-            type="url"
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
-            maxLength={2048}
-            placeholder="https://www.youtube.com/playlist?list=... ou https://open.spotify.com/playlist/..."
-            className="w-full h-11 rounded-lg border border-input bg-background px-3.5 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          />
           <button
             type="button"
-            onClick={() => void analyzePlaylist()}
-            disabled={loading || !url.trim()}
-            className="inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+            role="tab"
+            aria-selected={mode === "playlist"}
+            onClick={() => setMode("playlist")}
+            className={cn(
+              "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors",
+              mode === "playlist"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground",
+            )}
           >
-            {loading ? "A analisar..." : "Analisar playlist"}
+            <ListMusic className="size-3.5" aria-hidden="true" />
+            Playlist YouTube/Spotify
           </button>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          <label htmlFor="manual-list" className="text-sm font-medium">
-            Linhas: Título | Artista | URL | Tom original | Cifra (opcional)
-          </label>
-          <textarea
-            id="manual-list"
-            value={manualText}
-            onChange={(event) => setManualText(event.target.value)}
-            rows={6}
-            maxLength={20000}
-            placeholder={"A Casa É Sua | Casa Worship | https://youtu.be/... | G | https://www.cifraclub.com.br/..."}
-            className="w-full rounded-lg border border-input bg-background px-3.5 py-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          />
           <button
             type="button"
-            onClick={() => void verifyManual()}
-            disabled={loading || !manualText.trim()}
-            className="inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+            role="tab"
+            aria-selected={mode === "manual"}
+            onClick={() => setMode("manual")}
+            className={cn(
+              "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors",
+              mode === "manual"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground",
+            )}
           >
-            {loading ? "A validar..." : "Validar lista"}
+            <ClipboardPaste className="size-3.5" aria-hidden="true" />
+            Colar lista
           </button>
         </div>
-      )}
 
-      <FormMessage message={error ?? undefined} />
-      {message ? (
-        <FormMessage message={message} tone="success" />
-      ) : null}
+        {mode === "playlist" ? (
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <label htmlFor="playlist-url" className="text-sm font-medium text-foreground">
+                Link da playlist
+              </label>
+              <input
+                id="playlist-url"
+                type="url"
+                value={url}
+                onChange={(event) => setUrl(event.target.value)}
+                maxLength={2048}
+                placeholder="https://www.youtube.com/playlist?list=... ou https://open.spotify.com/playlist/..."
+                className={fieldClassName}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => void analyzePlaylist()}
+              disabled={loading || !url.trim()}
+              className="btn btn-primary w-full sm:w-auto"
+            >
+              {loading ? "A analisar..." : "Analisar playlist"}
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <label htmlFor="manual-list" className="text-sm font-medium text-foreground">
+                Linhas: Título | Artista | URL | Tom original | Cifra (opcional)
+              </label>
+              <textarea
+                id="manual-list"
+                value={manualText}
+                onChange={(event) => setManualText(event.target.value)}
+                rows={6}
+                maxLength={20000}
+                placeholder={
+                  "A Casa É Sua | Casa Worship | https://youtu.be/... | G | https://www.cifraclub.com.br/..."
+                }
+                className="w-full rounded-lg border border-input bg-background px-3.5 py-3 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => void verifyManual()}
+              disabled={loading || !manualText.trim()}
+              className="btn btn-primary w-full sm:w-auto"
+            >
+              {loading ? "A validar..." : "Validar lista"}
+            </button>
+          </div>
+        )}
+
+        <FormMessage message={error ?? undefined} />
+        {message ? <FormMessage message={message} tone="success" /> : null}
+      </div>
 
       {items.length > 0 ? (
         <section aria-label="Pré-visualização" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-medium text-muted-foreground">
-              Verificação ({items.length} músicas)
-            </h2>
+            <div className="flex items-center gap-2">
+              <h2 className="section-title">Verificação</h2>
+              <span className="chip font-mono tabular-nums">
+                {items.length}
+              </span>
+            </div>
             {hasIssues ? (
-              <p className="text-xs text-destructive">
+              <p className="text-xs font-medium text-destructive">
                 Corrija os itens com problemas.
               </p>
             ) : (
-              <p className="text-xs text-primary">Tudo válido.</p>
+              <p className="chip bg-accent text-accent-foreground">Tudo válido</p>
             )}
           </div>
-          <div className="space-y-4">
+
+          <div className="space-y-3">
             {items.map((item, index) => (
               <div
                 key={index}
-                className="rounded-xl border border-border p-4 space-y-3"
+                className="surface space-y-4 p-4 sm:p-5"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    #{index + 1}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2">
+                    <span className="inline-flex size-8 items-center justify-center rounded-lg bg-secondary font-mono text-xs font-semibold text-muted-foreground tabular-nums">
+                      {index + 1}
+                    </span>
+                    <span className="text-sm font-medium">
+                      {item.title.trim() || "Sem título"}
+                    </span>
                   </span>
                   <button
                     type="button"
                     onClick={() => removeItem(index)}
                     aria-label={`Remover música ${index + 1}`}
-                    className="inline-flex items-center justify-center size-9 rounded-full text-destructive hover:bg-destructive/10 transition-colors"
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                   </button>
@@ -298,7 +311,7 @@ export function PlaylistImportClient() {
                     onChange={(event) =>
                       updateItem(index, "originalKey", event.target.value)
                     }
-                    className={cn(fieldClassName, "appearance-none text-sm")}
+                    className={cn(fieldClassName, "text-sm")}
                   >
                     <option value="">Tom original</option>
                     {MUSICAL_KEYS.map((key) => (
@@ -319,7 +332,7 @@ export function PlaylistImportClient() {
                   />
                 </div>
                 {item.issues.length > 0 ? (
-                  <ul className="text-xs text-destructive space-y-1">
+                  <ul className="space-y-1 rounded-lg bg-destructive/8 px-3 py-2 text-xs leading-relaxed text-destructive">
                     {item.issues.map((issue) => (
                       <li key={issue}>• {issue}</li>
                     ))}
@@ -328,17 +341,19 @@ export function PlaylistImportClient() {
               </div>
             ))}
           </div>
+
           <button
             type="button"
             onClick={() => void handleImport()}
             disabled={loading || hasIssues || items.length === 0}
-            className="inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn btn-primary w-full sm:w-auto"
           >
+            <Upload className="size-4" aria-hidden="true" />
             {loading ? "A importar..." : `Importar ${items.length} música(s)`}
           </button>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Depois de importar podes continuar a editar versões em{" "}
-            <Link href="/repertorio" className="text-primary hover:underline">
+            <Link href="/repertorio" className="font-medium text-primary hover:underline">
               Repertório
             </Link>
             .

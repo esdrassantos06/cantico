@@ -1,12 +1,22 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {Copy, Pencil, Trash2} from "lucide-react";
+import {
+  AlertTriangle,
+  Copy,
+  Link2,
+  ListMusic,
+  Music2,
+  Pencil,
+  Trash2,
+  Users,
+} from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { AddSongPanel } from "@/components/events/add-song-panel";
 import { EventMinisterForm } from "@/components/events/event-minister-form";
 import { EventSongRow } from "@/components/events/event-song-row";
 import { SortableSetlist } from "@/components/events/sortable-setlist";
+import { PageHeader } from "@/components/ui/page-header";
 import { EventDetailPageSkeleton } from "@/components/ui/skeletons";
 import {
   deleteEventAction,
@@ -27,10 +37,7 @@ import {
   SETLIST_CATEGORY_LABELS,
   SPECIAL_CATEGORIES,
 } from "@/lib/events/policy";
-import {
-  getEventDetail,
-  getUsersList,
-} from "@/lib/events/queries";
+import { getEventDetail, getUsersList } from "@/lib/events/queries";
 import {
   getSongsByBank,
   getUserPreferredKeys,
@@ -68,117 +75,105 @@ async function EventDetailContent({
 
   return (
     <div className="space-y-8">
-      <div className="pb-5 border-b border-border space-y-4">
-        <div className="space-y-1">
-          <Link
-            href="/eventos"
-            className="text-xs text-muted-foreground hover:text-foreground"
-          >
-            Eventos
-          </Link>
-          <p
+      <PageHeader
+        back={{ href: "/eventos", label: "Eventos" }}
+        badge={
+          <span
             className={
               event.status === "finalized"
-                ? "text-xs font-medium text-primary"
-                : "text-xs font-medium text-muted-foreground"
+                ? "chip bg-accent text-accent-foreground"
+                : "chip"
             }
           >
             {event.status === "finalized" ? "Publicado" : "Rascunho"}
-          </p>
-          <h1 className="text-2xl font-semibold tracking-[-0.03em]">
-            {event.name}
-          </h1>
-          <p className="text-sm text-muted-foreground font-mono tabular-nums">
+          </span>
+        }
+        title={event.name}
+        meta={
+          <p className="font-mono text-sm text-muted-foreground tabular-nums">
             {formatEventDate(event.eventDate)}
             {event.startTime ? ` · ${event.startTime}` : ""}
-            {event.responsibleName
-              ? ` · Resp. ${event.responsibleName}`
-              : ""}
+            {event.responsibleName ? ` · Resp. ${event.responsibleName}` : ""}
           </p>
-        </div>
-
-        {isAdmin ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href={`/eventos/${event.id}/editar`}
-              className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity"
-            >
-              <Pencil className="size-3.5" aria-hidden="true" />
-              Editar dados
-            </Link>
-            <form action={duplicateEventAction}>
-              <input type="hidden" name="eventId" value={event.id} />
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity"
+        }
+        actions={
+          isAdmin ? (
+            <>
+              <Link
+                href={`/eventos/${event.id}/editar`}
+                className="btn btn-outline btn-sm"
               >
-                <Copy className="size-3.5" aria-hidden="true" />
-                Duplicar sem data
-              </button>
-            </form>
-            <form action={setEventStatusFormAction}>
-              <input type="hidden" name="eventId" value={event.id} />
-              <input
-                type="hidden"
-                name="status"
-                value={
-                  event.status === "finalized" ? "draft" : "finalized"
-                }
-              />
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 rounded-full bg-foreground text-background px-3.5 text-xs font-medium min-h-11 hover:opacity-90 transition-opacity"
-              >
-                {event.status === "finalized"
-                  ? "Guardar como rascunho"
-                  : "Finalizar escala"}
-              </button>
-            </form>
-          </div>
-        ) : null}
-      </div>
+                <Pencil className="size-3.5" aria-hidden="true" />
+                Editar dados
+              </Link>
+              <form action={duplicateEventAction}>
+                <input type="hidden" name="eventId" value={event.id} />
+                <button type="submit" className="btn btn-secondary btn-sm">
+                  <Copy className="size-3.5" aria-hidden="true" />
+                  Duplicar sem data
+                </button>
+              </form>
+              <form action={setEventStatusFormAction}>
+                <input type="hidden" name="eventId" value={event.id} />
+                <input
+                  type="hidden"
+                  name="status"
+                  value={event.status === "finalized" ? "draft" : "finalized"}
+                />
+                <button type="submit" className="btn btn-primary btn-sm">
+                  {event.status === "finalized"
+                    ? "Guardar como rascunho"
+                    : "Finalizar escala"}
+                </button>
+              </form>
+            </>
+          ) : undefined
+        }
+      />
 
       {isAdmin ? (
-        <section aria-label="Link público" className="space-y-2">
-          <h2 className="text-sm font-medium text-muted-foreground">
-            Link público
-          </h2>
+        <section aria-label="Link público" className="surface space-y-3 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="section-title flex items-center gap-2">
+              <Link2 className="size-4 text-primary" aria-hidden="true" />
+              Link público
+            </h2>
+            {event.status === "finalized" && activeShare ? (
+              <span className="chip bg-accent text-accent-foreground">
+                Somente leitura
+              </span>
+            ) : null}
+          </div>
           {event.status !== "finalized" ? (
             <p className="text-sm text-muted-foreground">
               Finalize a escala para criar o link público.
             </p>
           ) : activeShare ? (
-            <div className="space-y-2">
+            <div className="space-y-3">
               <input
                 readOnly
                 aria-label="Link público do evento"
                 value={`${appUrl}${publicEventPath(activeShare.token)}`}
-                className="w-full h-11 rounded-lg border border-input bg-background px-3.5 text-xs font-mono text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-11 w-full rounded-lg border border-input bg-background px-3.5 font-mono text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   href={publicEventPath(activeShare.token)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity"
+                  className="btn btn-secondary btn-sm"
                 >
                   Abrir link público
                 </Link>
                 <form action={createEventShareFormAction}>
                   <input type="hidden" name="eventId" value={event.id} />
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity"
-                  >
+                  <button type="submit" className="btn btn-outline btn-sm">
                     Gerar novo link
                   </button>
                 </form>
                 <form action={revokeEventShareFormAction}>
                   <input type="hidden" name="eventId" value={event.id} />
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 text-destructive px-3.5 text-xs font-medium min-h-11 hover:bg-destructive/20 transition-colors"
-                  >
+                  <button type="submit" className="btn btn-danger btn-sm">
                     Revogar link
                   </button>
                 </form>
@@ -187,10 +182,7 @@ async function EventDetailContent({
           ) : (
             <form action={createEventShareFormAction}>
               <input type="hidden" name="eventId" value={event.id} />
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 rounded-full bg-foreground text-background px-4 text-xs font-medium min-h-11 hover:opacity-90 transition-opacity"
-              >
+              <button type="submit" className="btn btn-primary btn-sm">
                 Criar link público
               </button>
             </form>
@@ -199,123 +191,143 @@ async function EventDetailContent({
       ) : null}
 
       <section aria-label="Equipe escalada" className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">
-          Equipe e atribuições
-        </h2>
-        {event.ministers.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Nenhum membro escalado ainda.
-          </p>
-        ) : (
-          <div className="divide-y divide-border">
-            {event.ministers.map((minister) => (
-              <div
-                key={minister.id}
-                className="flex items-center justify-between gap-3 py-3 min-h-12"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-medium truncate">
-                    {minister.name}
-                  </p>
-                  <p className="text-xs text-muted-foreground truncate mt-0.5">
-                    {minister.assignment}
-                    {minister.isMinister ? " · Ministro" : ""}
-                  </p>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="section-title flex items-center gap-2">
+            <Users className="size-4 text-primary" aria-hidden="true" />
+            Equipe e atribuições
+          </h2>
+          <span className="chip font-mono tabular-nums">
+            {event.ministers.length}
+          </span>
+        </div>
+        <div className="surface space-y-4 p-4 sm:p-5">
+          {event.ministers.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Nenhum membro escalado ainda.
+            </p>
+          ) : (
+            <div className="divide-y divide-border">
+              {event.ministers.map((minister) => (
+                <div
+                  key={minister.id}
+                  className="flex min-h-14 items-center justify-between gap-3 py-3 first:pt-0"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {minister.name}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                      {minister.assignment}
+                      {minister.isMinister ? " · Ministro" : ""}
+                    </p>
+                  </div>
+                  {isAdmin ? (
+                    <form action={removeEventMinisterAction}>
+                      <input type="hidden" name="eventId" value={event.id} />
+                      <input
+                        type="hidden"
+                        name="userId"
+                        value={minister.userId}
+                      />
+                      <button
+                        type="submit"
+                        aria-label={`Remover ${minister.name} da equipe`}
+                        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10"
+                      >
+                        <Trash2 className="size-4" aria-hidden="true" />
+                      </button>
+                    </form>
+                  ) : null}
                 </div>
-                {isAdmin ? (
-                  <form action={removeEventMinisterAction}>
-                    <input type="hidden" name="eventId" value={event.id} />
-                    <input type="hidden" name="userId" value={minister.userId} />
-                    <button
-                      type="submit"
-                      aria-label={`Remover ${minister.name} da equipe`}
-                      className="inline-flex items-center justify-center size-11 rounded-full text-destructive hover:bg-destructive/10 transition-colors"
+              ))}
+            </div>
+          )}
+
+          {isAdmin ? (
+            <div className="space-y-4 border-t border-border pt-4">
+              <EventMinisterForm eventId={event.id} users={users} />
+              {event.ministers.length > 0 &&
+              users.some(
+                (userOption) =>
+                  !event.ministers.some(
+                    (minister) => minister.userId === userOption.id,
+                  ),
+              ) ? (
+                <form
+                  action={substituteEventMinisterAction}
+                  className="space-y-3 border-t border-border pt-4"
+                >
+                  <input type="hidden" name="eventId" value={event.id} />
+                  <p className="meta-label">Substituir membro</p>
+                  <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] sm:items-center">
+                    <select
+                      name="fromUserId"
+                      required
+                      aria-label="Membro a substituir"
+                      className="h-11 w-full rounded-lg border border-input bg-background pl-3 text-xs"
                     >
-                      <Trash2 className="size-4" aria-hidden="true" />
-                    </button>
-                  </form>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        )}
-        {isAdmin ? (
-          <div className="pt-2 space-y-4">
-            <EventMinisterForm eventId={event.id} users={users} />
-            {event.ministers.length > 0 &&
-            users.some(
-              (userOption) =>
-                !event.ministers.some(
-                  (minister) => minister.userId === userOption.id,
-                ),
-            ) ? (
-              <form
-                action={substituteEventMinisterAction}
-                className="space-y-2 pt-3 border-t border-border"
-              >
-                <p className="text-sm font-medium">Substituir membro</p>
-                <input type="hidden" name="eventId" value={event.id} />
-                <div className="flex flex-wrap items-center gap-2">
-                  <select
-                    name="fromUserId"
-                    required
-                    aria-label="Membro a substituir"
-                    className="h-11 rounded-lg border border-input bg-background px-3 text-xs"
-                  >
-                    {event.ministers.map((minister) => (
-                      <option key={minister.userId} value={minister.userId}>
-                        {minister.name} · {minister.assignment}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="text-xs text-muted-foreground">por</span>
-                  <select
-                    name="toUserId"
-                    required
-                    aria-label="Novo membro"
-                    className="h-11 rounded-lg border border-input bg-background px-3 text-xs"
-                  >
-                    {users
-                      .filter(
-                        (userOption) =>
-                          !event.ministers.some(
-                            (minister) =>
-                              minister.userId === userOption.id,
-                          ),
-                      )
-                      .map((userOption) => (
-                        <option key={userOption.id} value={userOption.id}>
-                          {userOption.name}
+                      {event.ministers.map((minister) => (
+                        <option key={minister.userId} value={minister.userId}>
+                          {minister.name} · {minister.assignment}
                         </option>
                       ))}
-                  </select>
-                  <button
-                    type="submit"
-                    className="inline-flex items-center rounded-full bg-secondary px-4 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity"
-                  >
-                    Substituir
-                  </button>
-                </div>
-              </form>
-            ) : null}
-          </div>
-        ) : null}
+                    </select>
+                    <span className="hidden text-xs text-muted-foreground sm:block">
+                      por
+                    </span>
+                    <select
+                      name="toUserId"
+                      required
+                      aria-label="Novo membro"
+                      className="h-11 w-full rounded-lg border border-input bg-background pl-3 text-xs"
+                    >
+                      {users
+                        .filter(
+                          (userOption) =>
+                            !event.ministers.some(
+                              (minister) =>
+                                minister.userId === userOption.id,
+                            ),
+                        )
+                        .map((userOption) => (
+                          <option key={userOption.id} value={userOption.id}>
+                            {userOption.name}
+                          </option>
+                        ))}
+                    </select>
+                    <button type="submit" className="btn btn-secondary btn-sm">
+                      Substituir
+                    </button>
+                  </div>
+                </form>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </section>
 
-      <section aria-label="Setlist numerado" className="space-y-2">
+      <section aria-label="Setlist numerado" className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-medium text-muted-foreground">
-            Setlist numerado ({numbered.length}/10)
+          <h2 className="section-title flex items-center gap-2">
+            <ListMusic className="size-4 text-primary" aria-hidden="true" />
+            Setlist numerado
           </h2>
+          <span className="chip font-mono tabular-nums">
+            {numbered.length}/10
+          </span>
         </div>
         {numbered.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-2">
-            Nenhuma música numerada adicionada.
-          </p>
+          <div className="surface px-4 py-6 text-center">
+            <p className="text-sm text-muted-foreground">
+              Nenhuma música numerada adicionada.
+            </p>
+          </div>
         ) : canEditSetlist ? (
-          <SortableSetlist eventId={event.id} items={numbered} />
+          <div className="surface px-4 sm:px-5">
+            <SortableSetlist eventId={event.id} items={numbered} />
+          </div>
         ) : (
-          <div className="divide-y divide-border">
+          <div className="surface divide-y divide-border px-4 sm:px-5">
             {numbered.map((item, index) => (
               <EventSongRow
                 key={item.id}
@@ -329,11 +341,12 @@ async function EventDetailContent({
         )}
       </section>
 
-      <section aria-label="Categorias especiais" className="space-y-2">
-        <h2 className="text-sm font-medium text-muted-foreground">
+      <section aria-label="Categorias especiais" className="space-y-3">
+        <h2 className="section-title flex items-center gap-2">
+          <Music2 className="size-4 text-primary" aria-hidden="true" />
           Categorias especiais
         </h2>
-        <div className="divide-y divide-border">
+        <div className="surface divide-y divide-border px-4 sm:px-5">
           {SPECIAL_CATEGORIES.map((category) => {
             const item = special(category);
             return item ? (
@@ -347,9 +360,9 @@ async function EventDetailContent({
             ) : (
               <div
                 key={category}
-                className="flex items-center gap-3 py-3.5 min-h-14"
+                className="flex min-h-14 items-center gap-3 py-3.5"
               >
-                <span className="text-xs font-medium text-primary w-20 shrink-0">
+                <span className="w-16 shrink-0 text-[10px] leading-tight font-semibold tracking-wide text-muted-foreground uppercase">
                   {SETLIST_CATEGORY_LABELS[category]}
                 </span>
                 <span className="text-xs text-muted-foreground">
@@ -362,35 +375,36 @@ async function EventDetailContent({
       </section>
 
       {canEditSetlist ? (
-        <section aria-label="Adicionar músicas ao setlist" className="space-y-3 pt-2 border-t border-border">
-          <h2 className="text-sm font-medium text-muted-foreground">
-            Adicionar música
-          </h2>
-          <AddSongPanel
-            eventId={event.id}
-            songs={allSongs}
-            preferredKeys={preferredKeys}
-          />
+        <section
+          aria-label="Adicionar músicas ao setlist"
+          className="space-y-3"
+        >
+          <h2 className="section-title">Adicionar música</h2>
+          <div className="surface p-4 sm:p-5">
+            <AddSongPanel
+              eventId={event.id}
+              songs={allSongs}
+              preferredKeys={preferredKeys}
+            />
+          </div>
         </section>
       ) : null}
 
       {isAdmin ? (
         <section
           aria-label="Zona de risco"
-          className="pt-6 border-t border-border space-y-3"
+          className="rounded-2xl border border-destructive/20 bg-destructive/[0.04] p-5 space-y-3"
         >
-          <h2 className="text-sm font-medium text-muted-foreground">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-destructive">
+            <AlertTriangle className="size-4" aria-hidden="true" />
             Excluir evento
           </h2>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Remove o evento, a equipe e o setlist associados.
           </p>
           <form action={deleteEventAction}>
             <input type="hidden" name="eventId" value={event.id} />
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 text-destructive px-4 text-xs font-medium min-h-11 hover:bg-destructive/20 transition-colors"
-            >
+            <button type="submit" className="btn btn-danger btn-sm">
               <Trash2 className="size-3.5" aria-hidden="true" />
               Excluir evento
             </button>

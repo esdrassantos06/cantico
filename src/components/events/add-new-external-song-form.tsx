@@ -3,12 +3,16 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import {} from "lucide-react";
 import {
   addNewExternalEventSongAction,
   type EventFormState,
 } from "@/app/eventos/actions";
-import { FormField, FormMessage, fieldClassName } from "@/components/ui/form-field";
+import {
+  FieldLabelRow,
+  FormField,
+  FormMessage,
+  fieldClassName,
+} from "@/components/ui/form-field";
 import {
   addNewExternalEventSongSchema,
   SETLIST_CATEGORIES,
@@ -70,7 +74,7 @@ export function AddNewExternalSongForm({
         if (justAdded) setJustAdded(false);
       }}
       noValidate
-      className="space-y-4"
+      className="space-y-5"
     >
       <input type="hidden" {...register("eventId")} />
 
@@ -106,49 +110,49 @@ export function AddNewExternalSongForm({
         {...register("versionUrl")}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <label htmlFor="external-category" className="text-sm font-medium">
-            Categoria
-          </label>
-          <div className="relative">
-            <select
-              id="external-category"
-              className={cn(fieldClassName, "appearance-none pr-9")}
-              {...register("category")}
-            >
-              {SETLIST_CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {SETLIST_CATEGORY_LABELS[category]}
-                </option>
-              ))}
-            </select>
-          </div>
+          <FieldLabelRow
+            id="external-category"
+            label="Categoria"
+            error={errors.category?.message}
+          />
+          <select
+            id="external-category"
+            aria-invalid={errors.category ? true : undefined}
+            className={cn(fieldClassName)}
+            {...register("category")}
+          >
+            {SETLIST_CATEGORIES.map((category) => (
+              <option key={category} value={category}>
+                {SETLIST_CATEGORY_LABELS[category]}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="space-y-1.5">
-          <label htmlFor="external-key" className="text-sm font-medium">
-            Tom
-          </label>
-          <div className="relative">
-            <select
-              id="external-key"
-              required
-              className={cn(fieldClassName, "appearance-none pr-9")}
-              {...register("musicalKey")}
-            >
-              <option value="">Selecione o tom</option>
-              {MUSICAL_KEYS.map((key) => (
-                <option key={key} value={key}>
-                  {key}
-                </option>
-              ))}
-            </select>
-          </div>
-          {errors.musicalKey ? (
-            <p role="alert" className="text-xs text-destructive">
-              {errors.musicalKey.message}
-            </p>
-          ) : null}
+          <FieldLabelRow
+            id="external-key"
+            label="Tom"
+            error={errors.musicalKey?.message}
+          />
+          <select
+            id="external-key"
+            required
+            aria-invalid={errors.musicalKey ? true : undefined}
+            aria-describedby={
+              errors.musicalKey ? "external-key-error" : undefined
+            }
+            className={cn(fieldClassName)}
+            {...register("musicalKey")}
+          >
+            <option value="">Selecione o tom</option>
+            {MUSICAL_KEYS.map((key) => (
+              <option key={key} value={key}>
+                {key}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -160,11 +164,9 @@ export function AddNewExternalSongForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+        className="btn btn-primary w-full sm:w-auto"
       >
-        {isSubmitting
-          ? "Criando..."
-          : "Criar música externa e adicionar"}
+        {isSubmitting ? "Criando..." : "Criar música externa e adicionar"}
       </button>
     </form>
   );

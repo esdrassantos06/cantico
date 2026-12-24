@@ -1,14 +1,24 @@
 import { Suspense } from "react";
-import { AdminInvitesPageSkeleton } from "@/components/ui/skeletons";
-import { desc } from "drizzle-orm";
+import type { Metadata } from "next";
+import { Mail, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { InviteAdminForm } from "@/components/auth/invite-admin-form";
+import { PageHeader } from "@/components/ui/page-header";
+import { AdminInvitesPageSkeleton } from "@/components/ui/skeletons";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { invitation, user } from "@/lib/db/schema";
-import { Metadata } from "next";
+import { desc } from "drizzle-orm";
 
 export const metadata: Metadata = { title: "Convites" };
+
+function getInitials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  const first = parts[0]?.[0] ?? "";
+  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "";
+  return `${first}${last}`.toUpperCase();
+}
 
 async function AdminContent() {
   await requireAdmin();
@@ -40,65 +50,95 @@ async function AdminContent() {
 
   return (
     <div className="space-y-8">
-      <div className="pb-4 border-b border-border space-y-1">
-        <h1 className="text-2xl font-semibold tracking-[-0.03em]">
-          Convites e membros
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Envie convites por email e consulte os membros desta instalação.
-        </p>
-      </div>
+      <PageHeader
+        title="Convites e membros"
+        description="Envie convites por email e consulte os membros desta instalação."
+      />
 
-      <section aria-label="Enviar convite" className="space-y-4">
-        <h2 className="text-sm font-medium text-muted-foreground">
+      <section aria-label="Enviar convite" className="space-y-3">
+        <h2 className="section-title flex items-center gap-2">
+          <Mail className="size-4 text-primary" aria-hidden="true" />
           Novo convite
         </h2>
-        <InviteAdminForm />
-      </section>
-
-      <section aria-label="Convites recentes" className="space-y-2">
-        <h2 className="text-sm font-medium text-muted-foreground">
-          Convites recentes
-        </h2>
-        <div className="divide-y divide-border">
-          {invites.length === 0 ? (
-            <p className="py-6 text-sm text-muted-foreground">
-              Nenhum convite enviado ainda.
-            </p>
-          ) : (
-            invites.map((invite) => (
-              <div
-                key={invite.id}
-                className="flex items-center justify-between gap-3 py-3.5 min-h-12"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-medium truncate">{invite.email}</p>
-                  <p className="text-xs text-muted-foreground font-mono tabular-nums mt-0.5">
-                    {invite.role === "admin" ? "Administrador" : "Membro"} ·{" "}
-                    {invite.acceptedAt ? "Aceito" : "Pendente"}
-                  </p>
-                </div>
-              </div>
-            ))
-          )}
+        <div className="surface p-5 sm:p-6">
+          <InviteAdminForm />
         </div>
       </section>
 
-      <section aria-label="Membros" className="space-y-2">
-        <h2 className="text-sm font-medium text-muted-foreground">Membros</h2>
-        <div className="divide-y divide-border">
+      <section aria-label="Convites recentes" className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="section-title">Convites recentes</h2>
+          <span className="chip font-mono tabular-nums">{invites.length}</span>
+        </div>
+        {invites.length === 0 ? (
+          <div className="surface px-4 py-6 text-center">
+            <p className="text-sm text-muted-foreground">
+              Nenhum convite enviado ainda.
+            </p>
+          </div>
+        ) : (
+          <div className="surface divide-y divide-border overflow-hidden">
+            {invites.map((invite) => (
+              <div
+                key={invite.id}
+                className="flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 sm:px-5"
+              >
+                <div className="min-w-0 space-y-1">
+                  <p className="truncate text-sm font-medium">{invite.email}</p>
+                  <p className="truncate font-mono text-xs text-muted-foreground">
+                    {invite.role === "admin" ? "Administrador" : "Membro"}
+                  </p>
+                </div>
+                <span
+                  className={
+                    invite.acceptedAt
+                      ? "chip shrink-0 bg-accent text-accent-foreground"
+                      : "chip shrink-0"
+                  }
+                >
+                  {invite.acceptedAt ? "Aceito" : "Pendente"}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section aria-label="Membros" className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="section-title flex items-center gap-2">
+            <Users className="size-4 text-primary" aria-hidden="true" />
+            Membros
+          </h2>
+          <span className="chip font-mono tabular-nums">{users.length}</span>
+        </div>
+        <div className="surface divide-y divide-border overflow-hidden">
           {users.map((member) => (
             <div
               key={member.id}
-              className="flex items-center justify-between gap-3 py-3.5 min-h-12"
+              className="flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 sm:px-5"
             >
-              <div className="min-w-0">
-                <p className="text-sm font-medium truncate">{member.name}</p>
-                <p className="text-xs text-muted-foreground truncate mt-0.5">
-                  {member.email}
-                </p>
+              <div className="flex min-w-0 items-center gap-3">
+                <span
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold text-muted-foreground"
+                  aria-hidden="true"
+                >
+                  {getInitials(member.name)}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{member.name}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {member.email}
+                  </p>
+                </div>
               </div>
-              <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium shrink-0">
+              <span
+                className={
+                  member.role === "admin"
+                    ? "chip shrink-0 bg-accent text-accent-foreground"
+                    : "chip shrink-0"
+                }
+              >
                 {member.role === "admin" ? "Administrador" : "Membro"}
               </span>
             </div>
@@ -112,9 +152,7 @@ async function AdminContent() {
 export default function AdminInvitesPage() {
   return (
     <AppShell>
-      <Suspense
-        fallback={<AdminInvitesPageSkeleton />}
-      >
+      <Suspense fallback={<AdminInvitesPageSkeleton />}>
         <AdminContent />
       </Suspense>
     </AppShell>

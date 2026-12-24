@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import {Plus, Trash2} from "lucide-react";
+import { Plus, ShieldCheck, Trash2, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { PageHeader } from "@/components/ui/page-header";
 import { fieldClassName } from "@/components/ui/form-field";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import {
@@ -23,129 +24,138 @@ async function MembersContent() {
 
   return (
     <div className="space-y-8">
-      <div className="pb-4 border-b border-border space-y-1">
-        <h1 className="text-2xl font-semibold tracking-[-0.03em]">
-          Membros e ministérios
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Gerir papéis, ministérios e consultar instrumentos dos membros.
-        </p>
-      </div>
+      <PageHeader
+        title="Membros e ministérios"
+        description="Gerir papéis, ministérios e consultar instrumentos dos membros."
+      />
 
       <section aria-label="Ministérios" className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">
-          Ministérios
-        </h2>
-        <form action={createMinistryAction} className="flex flex-wrap gap-2">
-          <input
-            name="name"
-            required
-            maxLength={80}
-            placeholder="Nome do ministério"
-            aria-label="Nome do novo ministério"
-            className={cn(fieldClassName, "flex-1 min-w-48")}
-          />
-          <button
-            type="submit"
-            className="inline-flex items-center gap-1.5 rounded-full bg-foreground text-background px-4 text-xs font-medium min-h-11 hover:opacity-90 transition-opacity"
+        <h2 className="section-title">Ministérios</h2>
+        <div className="surface space-y-4 p-5">
+          <form
+            action={createMinistryAction}
+            className="flex flex-col gap-2 sm:flex-row"
           >
-            <Plus className="size-4" aria-hidden="true" />
-            Adicionar
-          </button>
-        </form>
-        {allMinistries.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Nenhum ministério criado ainda.
-          </p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {allMinistries.map((item) => (
-              <form key={item.id} action={deleteMinistryAction}>
-                <input type="hidden" name="ministryId" value={item.id} />
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 text-xs font-medium min-h-9 hover:bg-destructive/10 hover:text-destructive transition-colors"
-                >
-                  {item.name}
-                  <Trash2 className="size-3.5" aria-hidden="true" />
-                </button>
-              </form>
-            ))}
-          </div>
-        )}
+            <input
+              name="name"
+              required
+              maxLength={80}
+              placeholder="Nome do ministério"
+              aria-label="Nome do novo ministério"
+              className={cn(fieldClassName, "flex-1")}
+            />
+            <button type="submit" className="btn btn-primary shrink-0">
+              <Plus className="size-4" aria-hidden="true" />
+              Adicionar
+            </button>
+          </form>
+          {allMinistries.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Nenhum ministério criado ainda.
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {allMinistries.map((item) => (
+                <form key={item.id} action={deleteMinistryAction}>
+                  <input type="hidden" name="ministryId" value={item.id} />
+                  <button
+                    type="submit"
+                    aria-label={`Remover ministério ${item.name}`}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-secondary px-3.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
+                  >
+                    {item.name}
+                    <Trash2 className="size-3.5" aria-hidden="true" />
+                  </button>
+                </form>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
       <section aria-label="Membros" className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">
-          Membros ({members.length})
-        </h2>
-        <div className="divide-y divide-border">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="section-title flex items-center gap-2">
+            <Users className="size-4 text-primary" aria-hidden="true" />
+            Membros
+          </h2>
+          <span className="chip font-mono tabular-nums">{members.length}</span>
+        </div>
+        <div className="space-y-3">
           {members.map((member) => {
             const availableMinistries = allMinistries.filter(
-              (item) => !member.ministries.some((assigned) => assigned.id === item.id),
+              (item) =>
+                !member.ministries.some((assigned) => assigned.id === item.id),
             );
             return (
-              <article key={member.id} className="py-4 space-y-3">
+              <article
+                key={member.id}
+                className="surface space-y-4 p-4 sm:p-5"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium truncate">{member.name}</p>
-                    <p className="text-xs text-muted-foreground truncate">
+                  <div className="min-w-0 space-y-1">
+                    <p className="truncate text-[15px] font-semibold tracking-[-0.01em]">
+                      {member.name}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
                       {member.email}
                     </p>
                     {member.tags.length > 0 ? (
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p className="pt-0.5 text-xs text-muted-foreground">
                         {member.tags.join(" · ")}
                       </p>
                     ) : null}
                   </div>
                   <form
                     action={setUserRoleAction}
-                    className="flex items-center gap-2"
+                    className="flex w-full items-center gap-2 sm:w-auto"
                   >
                     <input type="hidden" name="userId" value={member.id} />
                     <select
                       name="role"
                       defaultValue={member.role}
                       aria-label={`Papel de ${member.name}`}
-                      className="h-10 rounded-lg border border-input bg-background px-2.5 text-xs"
+                      className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background pl-3 text-xs sm:flex-none"
                     >
                       <option value="user">Membro</option>
                       <option value="admin">Administrador</option>
                     </select>
-                    <button
-                      type="submit"
-                      className="rounded-full bg-secondary px-3 text-xs font-medium min-h-10 hover:opacity-80 transition-opacity"
-                    >
+                    <button type="submit" className="btn btn-secondary btn-sm">
+                      <ShieldCheck className="size-3.5" aria-hidden="true" />
                       Guardar
                     </button>
                   </form>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
                   {member.ministries.map((item) => (
-                    <form key={item.id} action={removeMinistryAssignmentAction}>
+                    <form
+                      key={item.id}
+                      action={removeMinistryAssignmentAction}
+                    >
                       <input type="hidden" name="userId" value={member.id} />
                       <input type="hidden" name="ministryId" value={item.id} />
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 text-xs font-medium min-h-9 text-accent-foreground"
+                        aria-label={`Remover ${item.name} de ${member.name}`}
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-3.5 text-xs font-medium text-accent-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                       >
                         {item.name}
-                        <Trash2 className="size-3" aria-hidden="true" />
+                        <Trash2 className="size-3.5" aria-hidden="true" />
                       </button>
                     </form>
                   ))}
                   {availableMinistries.length > 0 ? (
                     <form
                       action={assignMinistryAction}
-                      className="flex items-center gap-2"
+                      className="flex w-full items-center gap-2 sm:w-auto"
                     >
                       <input type="hidden" name="userId" value={member.id} />
                       <select
                         name="ministryId"
                         required
                         aria-label={`Ministério para ${member.name}`}
-                        className="h-9 rounded-lg border border-input bg-background px-2.5 text-xs"
+                        className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background pl-3 text-xs sm:flex-none"
                       >
                         <option value="">Adicionar ministério</option>
                         {availableMinistries.map((item) => (
@@ -156,7 +166,7 @@ async function MembersContent() {
                       </select>
                       <button
                         type="submit"
-                        className="rounded-full bg-secondary px-3 text-xs font-medium min-h-9 hover:opacity-80 transition-opacity"
+                        className="btn btn-outline btn-sm shrink-0"
                       >
                         Adicionar
                       </button>

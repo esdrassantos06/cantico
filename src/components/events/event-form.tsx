@@ -8,7 +8,12 @@ import {
   updateEventAction,
   type EventFormState,
 } from "@/app/eventos/actions";
-import { FormField, FormMessage, fieldClassName } from "@/components/ui/form-field";
+import {
+  FieldLabelRow,
+  FormField,
+  FormMessage,
+  fieldClassName,
+} from "@/components/ui/form-field";
 import {
   eventDetailsSchema,
   type EventDetailsInput,
@@ -65,47 +70,59 @@ export function EventForm({
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="space-y-4"
+      className="space-y-5"
     >
       <FormField
         id="name"
         label="Nome do evento"
         required
         maxLength={160}
+        placeholder="Culto de domingo"
         error={errors.name?.message}
         {...register("name")}
       />
 
-      <div className="space-y-1.5">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <FormField
+            id="eventDate"
+            label="Data"
+            type="date"
+            required
+            error={errors.eventDate?.message}
+            {...register("eventDate")}
+          />
+          {hasDateConflict ? (
+            <p
+              role="status"
+              className="rounded-lg bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning"
+            >
+              Já existe outro evento nessa data.
+            </p>
+          ) : null}
+        </div>
+
         <FormField
-          id="eventDate"
-          label="Data"
-          type="date"
-          required
-          error={errors.eventDate?.message}
-          {...register("eventDate")}
+          id="startTime"
+          label="Hora (opcional)"
+          type="time"
+          error={errors.startTime?.message}
+          {...register("startTime")}
         />
-        {hasDateConflict ? (
-          <p role="status" className="text-xs text-amber-600 dark:text-amber-400">
-            Já existe outro evento nessa data.
-          </p>
-        ) : null}
       </div>
 
-      <FormField
-        id="startTime"
-        label="Hora (opcional)"
-        type="time"
-        error={errors.startTime?.message}
-        {...register("startTime")}
-      />
-
       <div className="space-y-1.5">
-        <label htmlFor="responsibleId" className="text-sm font-medium">
-          Responsável (opcional)
-        </label>
+        <FieldLabelRow
+          id="responsibleId"
+          label="Responsável (opcional)"
+          error={errors.responsibleId?.message}
+        />
         <select
           id="responsibleId"
+          aria-invalid={errors.responsibleId ? true : undefined}
+          aria-describedby={
+            errors.responsibleId ? "responsibleId-error" : undefined
+          }
           className={cn(fieldClassName)}
           {...register("responsibleId")}
         >
@@ -116,15 +133,10 @@ export function EventForm({
             </option>
           ))}
         </select>
-        {errors.responsibleId ? (
-          <p role="alert" className="text-xs text-destructive">
-            {errors.responsibleId.message}
-          </p>
-        ) : null}
       </div>
 
       {duplicateFromId ? (
-        <p className="text-xs text-muted-foreground">
+        <p className="rounded-lg bg-accent/60 px-3.5 py-3 text-xs leading-relaxed text-accent-foreground">
           A duplicação copia membros, atribuições e setlist. Escolha uma nova
           data para o novo evento.
         </p>
@@ -138,7 +150,7 @@ export function EventForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+        className="btn btn-primary w-full sm:w-auto"
       >
         {isSubmitting
           ? "Salvando..."

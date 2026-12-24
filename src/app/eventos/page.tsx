@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import {Plus} from "lucide-react";
+import { CalendarDays, ChevronRight, Plus } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { requireUser } from "@/lib/auth/session";
 import { formatEventDate } from "@/lib/events/policy";
@@ -16,58 +18,68 @@ async function EventsContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-end justify-between gap-3 pb-4 border-b border-border">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-[-0.03em]">Eventos</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Cultos, ensaios e escalas da igreja.
-          </p>
-        </div>
-        {user.role === "admin" ? (
-          <Link
-            href="/eventos/novo"
-            className="inline-flex items-center gap-1.5 rounded-full bg-foreground text-background px-4 text-xs font-medium min-h-11 hover:opacity-90 transition-opacity shrink-0"
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            Novo evento
-          </Link>
-        ) : null}
-      </div>
+      <PageHeader
+        title="Eventos"
+        description="Cultos, ensaios e escalas da igreja."
+        actions={
+          user.role === "admin" ? (
+            <Link href="/eventos/novo" className="btn btn-primary btn-sm">
+              <Plus className="size-4" aria-hidden="true" />
+              Novo evento
+            </Link>
+          ) : undefined
+        }
+      />
 
       {events.length === 0 ? (
-        <div className="py-12 text-center space-y-1">
-          <p className="text-sm font-medium">Nenhum evento criado ainda</p>
-          <p className="text-xs text-muted-foreground">
-            {user.role === "admin"
+        <EmptyState
+          icon={CalendarDays}
+          title="Nenhum evento criado ainda"
+          description={
+            user.role === "admin"
               ? "Crie o primeiro evento para montar a escala e o setlist."
-              : "Os eventos publicados pelos administradores aparecerão aqui."}
-          </p>
-        </div>
+              : "Os eventos publicados pelos administradores aparecerão aqui."
+          }
+          action={
+            user.role === "admin" ? (
+              <Link href="/eventos/novo" className="btn btn-brand btn-sm">
+                <Plus className="size-4" aria-hidden="true" />
+                Criar evento
+              </Link>
+            ) : undefined
+          }
+        />
       ) : (
-        <div className="divide-y divide-border">
+        <div className="surface divide-y divide-border overflow-hidden">
           {events.map((item) => (
             <Link
               key={item.id}
               href={`/eventos/${item.id}`}
-              className="flex items-center justify-between gap-3 py-3.5 min-h-14 hover:opacity-80 transition-opacity"
+              className="flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50 sm:px-5"
             >
-              <div className="min-w-0">
-                <p className="text-[15px] font-medium truncate">{item.name}</p>
-                <p className="text-xs text-muted-foreground font-mono tabular-nums mt-0.5">
+              <div className="min-w-0 space-y-1">
+                <p className="truncate text-[15px] font-medium">{item.name}</p>
+                <p className="truncate font-mono text-xs text-muted-foreground tabular-nums">
                   {formatEventDate(item.eventDate)}
                   {item.startTime ? ` · ${item.startTime}` : ""}
                   {item.responsibleName ? ` · Resp. ${item.responsibleName}` : ""}
                 </p>
               </div>
-              <span
-                className={
-                  item.status === "finalized"
-                    ? "text-xs font-medium text-primary shrink-0"
-                    : "text-xs text-muted-foreground shrink-0"
-                }
-              >
-                {item.status === "finalized" ? "Publicado" : "Rascunho"}
-              </span>
+              <div className="flex shrink-0 items-center gap-2">
+                <span
+                  className={
+                    item.status === "finalized"
+                      ? "chip bg-accent text-accent-foreground"
+                      : "chip"
+                  }
+                >
+                  {item.status === "finalized" ? "Publicado" : "Rascunho"}
+                </span>
+                <ChevronRight
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </div>
             </Link>
           ))}
         </div>

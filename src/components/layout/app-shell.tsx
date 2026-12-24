@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {Bell, CalendarDays, CalendarRange, History, ListMusic, Music2} from "lucide-react";
+import {
+  Bell,
+  CalendarDays,
+  CalendarRange,
+  History,
+  ListMusic,
+  Music2,
+} from "lucide-react";
+import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
 import { cn } from "@/lib/utils";
@@ -15,6 +23,16 @@ const NAV_ITEMS = [
   { href: "/historico", label: "Histórico", icon: History },
 ] as const;
 
+const SIDEBAR_ITEMS = [
+  ...NAV_ITEMS,
+  { href: "/notificacoes", label: "Notificações", icon: Bell },
+] as const;
+
+function isRouteActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 interface AppShellProps {
   children: React.ReactNode;
 }
@@ -24,78 +42,82 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <div className="min-h-dvh flex flex-col md:flex-row bg-background text-foreground">
-      <aside className="hidden md:flex md:w-56 md:flex-col md:fixed md:inset-y-0 border-r border-border bg-sidebar">
-        <div className="h-16 px-5 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span
-              className="size-2 rounded-full bg-primary shrink-0"
-              aria-hidden="true"
-            />
-            <span className="font-semibold tracking-tight text-base">
-              Cântico
-            </span>
+      <a
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background"
+      >
+        Saltar para o conteúdo
+      </a>
+
+      <aside className="hidden md:flex md:fixed md:inset-y-0 md:w-64 md:flex-col border-r border-sidebar-border bg-sidebar">
+        <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-4">
+          <Link
+            href="/"
+            className="rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Logo size={30} wordmarkClassName="text-lg" />
           </Link>
           <ThemeToggle />
         </div>
 
-        <nav className="flex-1 px-3 py-2 space-y-0.5" aria-label="Navegação principal">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors min-h-11",
-                  isActive
-                    ? "text-foreground font-semibold bg-secondary"
-                    : "text-muted-foreground font-normal hover:text-foreground hover:bg-secondary/60",
-                )}
-              >
-                <Icon className="size-4 shrink-0" aria-hidden="true" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-
-          <Link
-            href="/notificacoes"
-            className={cn(
-              "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors min-h-11",
-              pathname === "/notificacoes"
-                ? "text-foreground font-semibold bg-secondary"
-                : "text-muted-foreground font-normal hover:text-foreground hover:bg-secondary/60",
-            )}
-          >
-            <Bell className="size-4 shrink-0" aria-hidden="true" />
-            <span>Notificações</span>
-          </Link>
+        <nav
+          className="flex-1 overflow-y-auto px-3 py-4"
+          aria-label="Navegação principal"
+        >
+          <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+            Navegação
+          </p>
+          <div className="space-y-0.5">
+            {SIDEBAR_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = isRouteActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
+                    isActive
+                      ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
+                      : "font-normal text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "size-[18px] shrink-0",
+                      isActive && "text-primary",
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
         </nav>
 
         <UserMenu variant="sidebar" />
       </aside>
 
-      <div className="flex-1 flex flex-col md:pl-56 pb-20 md:pb-0">
-        <header className="sticky top-0 z-30 h-14 px-5 flex items-center justify-between bg-background/95 backdrop-blur-sm md:hidden">
-          <Link href="/" className="flex items-center gap-2">
-            <span
-              className="size-2 rounded-full bg-primary shrink-0"
-              aria-hidden="true"
-            />
-            <span className="font-semibold tracking-tight text-[15px]">
-              Cântico
-            </span>
+      <div className="flex-1 flex flex-col md:pl-64 pb-20 md:pb-0">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 px-5 backdrop-blur-md md:hidden">
+          <Link
+            href="/"
+            className="rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Logo size={28} wordmarkClassName="text-base" />
           </Link>
           <div className="flex items-center gap-1">
             <Link
               href="/notificacoes"
               aria-label="Notificações e instalação do aplicativo"
+              aria-current={pathname === "/notificacoes" ? "page" : undefined}
               className={cn(
-                "inline-flex items-center justify-center size-11 rounded-lg transition-colors",
+                "inline-flex size-11 items-center justify-center rounded-full transition-colors",
                 pathname === "/notificacoes"
-                  ? "text-primary"
-                  : "text-muted-foreground hover:text-foreground",
+                  ? "bg-accent text-accent-foreground"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground",
               )}
             >
               <Bell className="size-5" aria-hidden="true" />
@@ -104,32 +126,43 @@ export function AppShell({ children }: AppShellProps) {
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-2xl mx-auto px-5 py-4 md:px-10 md:py-10">
+        <main
+          id="conteudo"
+          className="page-enter mx-auto w-full max-w-3xl flex-1 px-5 py-5 pb-8 md:px-10 md:py-10"
+        >
           {children}
         </main>
       </div>
 
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)]"
+        className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-md md:hidden"
         aria-label="Navegação móvel"
       >
-        <div className="grid grid-cols-6 h-16">
+        <div className="grid h-16 grid-cols-6">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const isActive = isRouteActive(pathname, item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1 text-[10px] min-h-11 transition-colors",
+                  "flex flex-col items-center justify-center gap-1 text-[10px] transition-colors",
                   isActive
-                    ? "text-foreground font-semibold"
+                    ? "font-semibold text-foreground"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Icon className="size-5" aria-hidden="true" />
-                <span>{item.label}</span>
+                <span
+                  className={cn(
+                    "inline-flex items-center justify-center rounded-full px-3 py-1 transition-colors",
+                    isActive ? "bg-accent text-accent-foreground" : "bg-transparent",
+                  )}
+                >
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
+                <span className="leading-none">{item.label}</span>
               </Link>
             );
           })}

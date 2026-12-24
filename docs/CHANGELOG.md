@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.8.1] - Revisão Visual, Marca e Emails Customizados
+
+### Adicionado
+- Logo SVG do Cântico (`public/brand/*.svg`, `Logo`/`LogoMark`) e variantes clara/escura, monocromática e ícone.
+- Favicon SVG (`src/app/icon.svg`) e ícones PWA atualizados (`icon-maskable-512x512.png`, `apple-touch-icon.png`, `badge-72x72.png`, `icon-192x192.png`, `icon-512x512.png`).
+- Componentes `PageHeader`, `EmptyState`, `AuthShell` e `PublicShell` reutilizados em páginas autenticadas, de autenticação e públicas.
+- Templates de email em `src/lib/email/templates.ts` para convite e redefinição de senha, com marca, tema claro/escuro, CTA e fallback textual.
+- Testes dos templates de email (escape de HTML, URL, imagem de marca e conteúdo).
+
+### Alterado
+- Revisão visual de todas as páginas e formulários: superfícies `rounded-2xl` com sombra subtil, hierarquia tipográfica, tabs com alvos >=44px, foco visível e alinhamento mobile-first.
+- Erros de formulário passaram para a linha do label (`FormField`/`FieldLabelRow`, `role="alert"`), removendo espaços reservados e deslocamentos; `FormMessage` em caixa tingida.
+- Selects com estilo global consistente (seta e padding) e remoção de `appearance-none pr-9` redundantes.
+- Skeletons com shimmer e `aria-busy`, textos "Carregando ..." em português.
+- `scroll-smooth` desativado em `prefers-reduced-motion`.
+- Limpeza de assets padrão não usados (`file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg`, `favicon.ico`).
+
 ## [0.8.0] - Fase 8: Funcionalidades Avançadas
 
 ### Adicionado

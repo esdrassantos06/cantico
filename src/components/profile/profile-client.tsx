@@ -4,7 +4,19 @@ import { useState } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
-import {Check, Drum, Guitar, Mic2, MicVocal, Music2, Piano} from "lucide-react";
+import {
+  Check,
+  Drum,
+  Guitar,
+  KeyRound,
+  Mic2,
+  MicVocal,
+  Music2,
+  Piano,
+  SlidersHorizontal,
+  Tags,
+  UserRound,
+} from "lucide-react";
 import {
   updateInstrumentTagsAction,
   updateProfileNameAction,
@@ -12,6 +24,7 @@ import {
 import { AdminLink } from "@/components/auth/admin-link";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { FormField, FormMessage } from "@/components/ui/form-field";
+import { PageHeader } from "@/components/ui/page-header";
 import { updateNameSchema, type UpdateNameInput } from "@/lib/auth/policy";
 import { INSTRUMENT_TAGS } from "@/lib/events/policy";
 import { cn } from "@/lib/utils";
@@ -93,31 +106,34 @@ export function ProfileClient({
 
   return (
     <div className="space-y-8">
-      <div className="pb-4 border-b border-border space-y-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-[-0.03em]">
-            {displayName}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {user.email} · {user.role === "admin" ? "Administrador" : "Membro"}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <AdminLink />
-          <SignOutButton />
-        </div>
-      </div>
+      <PageHeader
+        title={displayName}
+        description={`${user.email} · ${user.role === "admin" ? "Administrador" : "Membro"}`}
+        badge={
+          ministries.length > 0 ? (
+            <span className="chip bg-accent text-accent-foreground">
+              {ministries.length === 1
+                ? ministries[0]
+                : `${ministries.length} ministérios`}
+            </span>
+          ) : undefined
+        }
+        actions={
+          <>
+            <AdminLink />
+            <SignOutButton />
+          </>
+        }
+      />
 
       {ministries.length > 0 ? (
         <section aria-label="Ministérios" className="space-y-2">
-          <h2 className="text-sm font-medium text-muted-foreground">
-            Ministérios
-          </h2>
+          <h2 className="meta-label">Ministérios</h2>
           <div className="flex flex-wrap gap-2">
             {ministries.map((name) => (
               <span
                 key={name}
-                className="inline-flex items-center rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground"
+                className="inline-flex min-h-8 items-center rounded-full bg-accent px-3 text-xs font-medium text-accent-foreground"
               >
                 {name}
               </span>
@@ -126,10 +142,16 @@ export function ProfileClient({
         </section>
       ) : null}
 
-      <section aria-label="Dados pessoais" className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">
-          Dados pessoais
-        </h2>
+      <section aria-label="Dados pessoais" className="surface space-y-4 p-5 sm:p-6">
+        <div className="space-y-1">
+          <h2 className="section-title flex items-center gap-2">
+            <UserRound className="size-4 text-primary" aria-hidden="true" />
+            Dados pessoais
+          </h2>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            O nome é apresentado nas escalas, atribuições e notificações.
+          </p>
+        </div>
         <form
           onSubmit={handleSubmit(onSubmitName)}
           noValidate
@@ -152,19 +174,23 @@ export function ProfileClient({
           <button
             type="submit"
             disabled={isSubmitting || !canSaveName}
-            className="w-full sm:w-auto disabled:cursor-not-allowed inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn btn-primary w-full disabled:cursor-not-allowed sm:w-auto"
           >
             {isSubmitting ? "Salvando..." : "Salvar nome"}
           </button>
         </form>
       </section>
 
-      <section aria-label="Instrumentos e habilidades" className="space-y-3">
+      <section
+        aria-label="Instrumentos e habilidades"
+        className="surface space-y-4 p-5 sm:p-6"
+      >
         <div className="space-y-1">
-          <h2 className="text-sm font-medium text-muted-foreground">
+          <h2 className="section-title flex items-center gap-2">
+            <SlidersHorizontal className="size-4 text-primary" aria-hidden="true" />
             Instrumentos e habilidades
           </h2>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Suas tags indicam preferências; a escala real e a permissão de
             ministro são definidas pelo administrador.
           </p>
@@ -181,16 +207,16 @@ export function ProfileClient({
                 onClick={() => void toggleTag(tag)}
                 aria-pressed={active}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-3.5 text-xs font-medium min-h-11 transition-colors",
+                  "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors",
                   active
-                    ? "bg-foreground text-background"
-                    : "bg-secondary text-foreground hover:opacity-80",
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border bg-secondary text-foreground hover:border-input hover:bg-secondary/70",
                 )}
               >
                 {active ? (
                   <Check className="size-3.5" aria-hidden="true" />
                 ) : (
-                  <Icon className="size-3.5" aria-hidden="true" />
+                  <Icon className="size-3.5 text-muted-foreground" aria-hidden="true" />
                 )}
                 {tag}
               </button>
@@ -205,20 +231,22 @@ export function ProfileClient({
         ) : null}
       </section>
 
-      <section aria-label="Meus tons preferidos" className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-medium text-muted-foreground">
+      <section
+        aria-label="Meus tons preferidos"
+        className="surface space-y-4 p-5 sm:p-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="section-title flex items-center gap-2">
+            <KeyRound className="size-4 text-primary" aria-hidden="true" />
             Meus tons preferidos
           </h2>
-          <Link
-            href="/repertorio"
-            className="text-xs font-medium text-primary hover:underline py-2"
-          >
+          <Link href="/repertorio" className="btn btn-secondary btn-sm">
+            <Tags className="size-3.5" aria-hidden="true" />
             Abrir repertório
           </Link>
         </div>
         {preferredSongs.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-3">
+          <p className="rounded-xl border border-dashed border-border bg-background/60 px-4 py-5 text-center text-sm text-muted-foreground">
             Nenhum tom preferido definido ainda. Escolha um tom ao expandir uma
             música no repertório.
           </p>
@@ -227,15 +255,15 @@ export function ProfileClient({
             {preferredSongs.map((item) => (
               <div
                 key={item.songId}
-                className="flex items-center justify-between gap-3 py-3.5"
+                className="flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium truncate">{item.title}</p>
-                  <p className="text-xs text-muted-foreground truncate mt-0.5">
+                  <p className="truncate text-sm font-medium">{item.title}</p>
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
                     {item.mainArtist}
                   </p>
                 </div>
-                <span className="rounded-full bg-secondary px-3 py-1 text-xs font-mono font-semibold tabular-nums shrink-0">
+                <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-accent px-3 py-1 font-mono text-xs font-semibold text-accent-foreground tabular-nums">
                   {item.preferredKey}
                 </span>
               </div>

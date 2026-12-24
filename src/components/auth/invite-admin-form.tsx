@@ -3,15 +3,13 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { Send } from "lucide-react";
 import {
   createInvitationAction,
   type InviteActionState,
 } from "@/app/admin/convites/actions";
 import { FormField, FormMessage, fieldClassName } from "@/components/ui/form-field";
-import {
-  createInviteSchema,
-  type CreateInviteInput,
-} from "@/lib/auth/policy";
+import { createInviteSchema, type CreateInviteInput } from "@/lib/auth/policy";
 import { cn } from "@/lib/utils";
 
 export function InviteAdminForm() {
@@ -48,35 +46,40 @@ export function InviteAdminForm() {
       noValidate
       className="space-y-4"
     >
-      <FormField
-        id="email"
-        label="Email do convidado"
-        type="email"
-        required
-        maxLength={254}
-        placeholder="pessoa@igreja.org"
-        suppressInvalid={justSent}
-        error={errors.email?.message}
-        {...register("email")}
-      />
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
+        <FormField
+          id="email"
+          label="Email do convidado"
+          type="email"
+          required
+          maxLength={254}
+          placeholder="pessoa@igreja.org"
+          suppressInvalid={justSent}
+          error={errors.email?.message}
+          {...register("email")}
+        />
 
-      <div className="space-y-1.5">
-        <label htmlFor="role" className="text-sm font-medium">
-          Papel
-        </label>
-        <select
-          id="role"
-          className={cn(fieldClassName)}
-          {...register("role")}
-        >
-          <option value="user">Membro</option>
-          <option value="admin">Administrador</option>
-        </select>
-        {errors.role ? (
-        <p role="alert" className="text-xs text-destructive">
-          {errors.role?.message}
-        </p>
-      ) : null}
+        <div className="space-y-1.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <label htmlFor="role" className="text-sm font-medium text-foreground">
+              Papel
+            </label>
+            {errors.role ? (
+              <p role="alert" className="text-right text-[11px] leading-4 font-medium text-destructive">
+                {errors.role.message}
+              </p>
+            ) : null}
+          </div>
+          <select
+            id="role"
+            aria-invalid={errors.role ? true : undefined}
+            className={cn(fieldClassName)}
+            {...register("role")}
+          >
+            <option value="user">Membro</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
       </div>
 
       <FormMessage
@@ -87,8 +90,9 @@ export function InviteAdminForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+        className="btn btn-primary w-full sm:w-auto"
       >
+        <Send className="size-3.5" aria-hidden="true" />
         {isSubmitting ? "Enviando..." : "Enviar convite"}
       </button>
     </form>

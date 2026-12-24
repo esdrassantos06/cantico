@@ -17,7 +17,7 @@ export function SignOutButton() {
     <button
       type="button"
       onClick={handleSignOut}
-      className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity"
+      className="btn btn-secondary btn-sm"
     >
       <LogOut className="size-3.5" aria-hidden="true" />
       Sair

@@ -19,9 +19,10 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import {GripVertical} from "lucide-react";
+import { GripVertical } from "lucide-react";
 import { reorderEventSongsAction } from "@/app/eventos/actions";
 import { EventSongRow } from "@/components/events/event-song-row";
+import { cn } from "@/lib/utils";
 import type { EventSongDto } from "@/lib/events/types";
 
 function SortableRow({
@@ -51,7 +52,10 @@ function SortableRow({
         zIndex: isDragging ? 10 : undefined,
         opacity: isDragging ? 0.7 : 1,
       }}
-      className="relative bg-background"
+      className={cn(
+        "relative rounded-xl bg-card",
+        isDragging && "z-10 shadow-lg ring-1 ring-border",
+      )}
     >
       <EventSongRow
         eventId={eventId}
@@ -64,7 +68,7 @@ function SortableRow({
             {...attributes}
             {...listeners}
             aria-label={`Arrastar ${item.title} para reordenar`}
-            className="inline-flex items-center justify-center size-11 rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground touch-none cursor-grab active:cursor-grabbing shrink-0"
+            className="inline-flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground active:cursor-grabbing"
           >
             <GripVertical className="size-4" aria-hidden="true" />
           </button>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="cantico-icon-dark-title">
+  <title id="cantico-icon-dark-title">Símbolo Cântico</title>
+  <g fill="none" stroke-linecap="round">
+    <path d="M50 18A23 23 0 1 0 50 46" stroke="#f4f4f0" stroke-width="5.5"/>
+    <path d="M23 27v10M31.5 21v22M40 26v12" stroke="#2dd4bf" stroke-width="4"/>
+  </g>
+</svg>

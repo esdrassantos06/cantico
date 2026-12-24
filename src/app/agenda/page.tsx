@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import {ChevronLeft, ChevronRight} from "lucide-react";
+import { CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { requireUser } from "@/lib/auth/session";
 import { parseServerEnv } from "@/lib/env";
@@ -42,8 +44,9 @@ async function AgendaContent({
 }) {
   const user = await requireUser();
   const params = await searchParams;
+  const currentMonth = getCurrentMonth();
   const month =
-    params.mes && isValidMonth(params.mes) ? params.mes : getCurrentMonth();
+    params.mes && isValidMonth(params.mes) ? params.mes : currentMonth;
   const [year, monthNumber] = month.split("-").map(Number);
   const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
   const startDate = `${month}-01`;
@@ -77,43 +80,55 @@ async function AgendaContent({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-border">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-[-0.03em]">Agenda</h1>
-          <p className="text-sm text-muted-foreground mt-1 capitalize">
+      <PageHeader
+        title="Agenda"
+        description={
+          user.role === "admin"
+            ? "Calendário de eventos e escalas da igreja."
+            : "As tuas escalas e eventos publicados no mês."
+        }
+        meta={
+          <p className="text-sm font-medium text-primary capitalize">
             {monthLabel}
           </p>
-        </div>
-        <div className="flex items-center gap-1">
-          <Link
-            href={`/agenda?mes=${shiftMonth(month, -1)}`}
-            aria-label="Mês anterior"
-            className="inline-flex items-center justify-center size-11 rounded-full bg-secondary hover:opacity-80 transition-opacity"
-          >
-            <ChevronLeft className="size-4" aria-hidden="true" />
-          </Link>
-          <Link
-            href={`/agenda?mes=${shiftMonth(month, 1)}`}
-            aria-label="Próximo mês"
-            className="inline-flex items-center justify-center size-11 rounded-full bg-secondary hover:opacity-80 transition-opacity"
-          >
-            <ChevronRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
-      </div>
+        }
+        actions={
+          <div className="flex items-center gap-1.5">
+            {month !== currentMonth ? (
+              <Link href="/agenda" className="btn btn-outline btn-sm">
+                Hoje
+              </Link>
+            ) : null}
+            <Link
+              href={`/agenda?mes=${shiftMonth(month, -1)}`}
+              aria-label="Mês anterior"
+              className="btn btn-secondary btn-icon"
+            >
+              <ChevronLeft className="size-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href={`/agenda?mes=${shiftMonth(month, 1)}`}
+              aria-label="Próximo mês"
+              className="btn btn-secondary btn-icon"
+            >
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+        }
+      />
 
-      <section aria-label="Calendário mensal" className="space-y-2">
-        <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-muted-foreground">
+      <section aria-label="Calendário mensal" className="surface space-y-2 p-3 sm:p-4">
+        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
           {["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((day) => (
-            <span key={day} className="py-1 font-medium">
+            <span key={day} className="py-1">
               {day}
             </span>
           ))}
         </div>
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
           {cells.map((day, index) => {
             if (day === null) {
-              return <div key={`empty-${index}`} className="h-14 rounded-lg" />;
+              return <div key={`empty-${index}`} className="h-14 sm:h-16" />;
             }
             const dateKey = `${month}-${String(day).padStart(2, "0")}`;
             const dayEvents = eventsByDate.get(dateKey) ?? [];
@@ -122,11 +137,19 @@ async function AgendaContent({
                 key={dateKey}
                 className={
                   dayEvents.length > 0
-                    ? "h-14 rounded-lg border border-primary/30 bg-accent p-1.5 flex flex-col justify-between"
-                    : "h-14 rounded-lg border border-border p-1.5 flex flex-col justify-between"
+                    ? "flex h-14 flex-col justify-between rounded-xl border border-primary/30 bg-accent p-1.5 sm:h-16 sm:p-2"
+                    : "flex h-14 flex-col justify-between rounded-xl border border-border/80 bg-background p-1.5 sm:h-16 sm:p-2"
                 }
               >
-                <span className="font-mono text-xs tabular-nums">{day}</span>
+                <span
+                  className={
+                    dayEvents.length > 0
+                      ? "font-mono text-xs font-semibold text-accent-foreground tabular-nums"
+                      : "font-mono text-xs text-muted-foreground tabular-nums"
+                  }
+                >
+                  {day}
+                </span>
                 {dayEvents.length > 0 ? (
                   <span
                     className="self-center size-2 rounded-full bg-primary"
@@ -139,27 +162,37 @@ async function AgendaContent({
         </div>
       </section>
 
-      <section aria-label="Eventos do mês" className="space-y-2">
-        <h2 className="text-sm font-medium text-muted-foreground">
-          {user.role === "admin"
-            ? "Todos os eventos do mês"
-            : "As minhas escalas no mês"}
-        </h2>
+      <section aria-label="Eventos do mês" className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="section-title flex items-center gap-2">
+            <CalendarRange className="size-4 text-primary" aria-hidden="true" />
+            {user.role === "admin"
+              ? "Todos os eventos do mês"
+              : "As minhas escalas no mês"}
+          </h2>
+          <span className="chip font-mono tabular-nums">{events.length}</span>
+        </div>
         {events.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-4">
-            Nenhum evento neste mês.
-          </p>
+          <EmptyState
+            icon={CalendarRange}
+            title="Nenhum evento neste mês"
+            description={
+              user.role === "admin"
+                ? "Escolha outro mês ou crie um novo evento."
+                : "Quando fores escalado num evento publicado, aparece aqui."
+            }
+          />
         ) : (
-          <div className="divide-y divide-border">
+          <div className="surface divide-y divide-border overflow-hidden">
             {events.map((item) => (
               <Link
                 key={item.id}
                 href={`/eventos/${item.id}`}
-                className="flex items-center justify-between gap-3 py-3.5 min-h-14 hover:opacity-80 transition-opacity"
+                className="flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50 sm:px-5"
               >
-                <div className="min-w-0">
-                  <p className="text-sm font-medium truncate">{item.name}</p>
-                  <p className="text-xs text-muted-foreground font-mono tabular-nums mt-0.5">
+                <div className="min-w-0 space-y-1">
+                  <p className="truncate text-sm font-medium">{item.name}</p>
+                  <p className="truncate font-mono text-xs text-muted-foreground tabular-nums">
                     {formatEventDate(item.eventDate)}
                     {item.startTime ? ` · ${item.startTime}` : ""}
                     {item.responsibleName
@@ -170,8 +203,8 @@ async function AgendaContent({
                 <span
                   className={
                     item.assignment
-                      ? "text-xs font-medium text-primary shrink-0"
-                      : "text-xs text-muted-foreground shrink-0"
+                      ? "chip shrink-0 bg-accent text-accent-foreground"
+                      : "chip shrink-0"
                   }
                 >
                   {item.assignment

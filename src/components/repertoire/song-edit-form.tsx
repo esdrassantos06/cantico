@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import {} from "lucide-react";
 import {
   updateSongAction,
   type SongFormState,
 } from "@/app/repertorio/actions";
 import {
+  FieldLabelRow,
   FormField,
   FormMessage,
   fieldClassName,
@@ -68,28 +68,9 @@ export function SongEditForm({
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="space-y-4"
+      className="space-y-5"
     >
       <input type="hidden" {...register("id")} />
-
-      <div className="space-y-1.5">
-        <label htmlFor="bank" className="text-sm font-medium">
-          Banco
-        </label>
-        <select
-          id="bank"
-          className={cn(fieldClassName)}
-          {...register("bank")}
-        >
-          <option value="official">Oficial</option>
-          <option value="external">Externas</option>
-        </select>
-        {errors.bank ? (
-          <p role="alert" className="text-xs text-destructive">
-            {errors.bank?.message}
-          </p>
-        ) : null}
-      </div>
 
       <FormField
         id="title"
@@ -109,15 +90,21 @@ export function SongEditForm({
         {...register("mainArtist")}
       />
 
-      <div className="space-y-1.5">
-        <label htmlFor="originalKey" className="text-sm font-medium">
-          Tom original
-        </label>
-        <div className="relative">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <FieldLabelRow
+            id="originalKey"
+            label="Tom original"
+            error={errors.originalKey?.message}
+          />
           <select
             id="originalKey"
             required
-            className={cn(fieldClassName, "appearance-none pr-9")}
+            aria-invalid={errors.originalKey ? true : undefined}
+            aria-describedby={
+              errors.originalKey ? "originalKey-error" : undefined
+            }
+            className={cn(fieldClassName)}
             {...register("originalKey")}
           >
             <option value="">Selecione o tom original</option>
@@ -128,11 +115,23 @@ export function SongEditForm({
             ))}
           </select>
         </div>
-        {errors.originalKey ? (
-          <p role="alert" className="text-xs text-destructive">
-            {errors.originalKey.message}
-          </p>
-        ) : null}
+
+        <div className="space-y-1.5">
+          <FieldLabelRow
+            id="bank"
+            label="Banco"
+            error={errors.bank?.message}
+          />
+          <select
+            id="bank"
+            aria-invalid={errors.bank ? true : undefined}
+            className={cn(fieldClassName)}
+            {...register("bank")}
+          >
+            <option value="official">Oficial</option>
+            <option value="external">Externas</option>
+          </select>
+        </div>
       </div>
 
       <FormField
@@ -145,27 +144,32 @@ export function SongEditForm({
         {...register("chordsUrl")}
       />
 
-      <label className="inline-flex items-center gap-2 text-sm min-h-11">
+      <div className="flex min-h-11 items-center gap-2.5">
         <input
+          id="chordsVerified"
           type="checkbox"
-          className="size-4 rounded border-input accent-foreground"
+          className="size-4 rounded border-input accent-primary"
           {...register("chordsVerified")}
         />
-        Cifra verificada
-      </label>
+        <label htmlFor="chordsVerified" className="cursor-pointer text-sm">
+          Cifra verificada
+        </label>
+      </div>
 
       <FormMessage
         message={result?.error ?? result?.success}
         tone={result?.error ? "error" : "success"}
       />
 
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {isSubmitting ? "Salvando..." : "Salvar alterações"}
-      </button>
+      <div>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="btn btn-primary w-full sm:w-auto"
+        >
+          {isSubmitting ? "Salvando..." : "Salvar alterações"}
+        </button>
+      </div>
     </form>
   );
 }
