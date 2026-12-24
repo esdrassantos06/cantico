@@ -12,3 +12,11 @@
 4. **Worker isolado**: `worker/Dockerfile` usa utilizador não-root (`worker`), não expõe portas e redige automaticamente chaves sensíveis (`password`, `secret`, `token`, `database_url`, `vapid_private_key`, etc.) em `worker/src/logger.ts`.
 5. **Isolamento de cache**: Dados sensíveis (sessões, permissões, preferências, rascunhos, inscrições push) estão explicitamente proibidos de entrar em cache compartilhado (`NON_CACHEABLE_DOMAINS` em `src/lib/cache/tags.ts`).
 6. **Health check seguro**: `GET /api/health` devolve apenas estado agregado (`ok`/`degraded`/`error`), nunca connection strings ou stack traces.
+
+## Autenticação e Permissões (Fase 2)
+
+1. **Sem cadastro público**: `emailAndPassword.disableSignUp = true`; contas só entram por convite válido de administrador.
+2. **OAuth restrito**: login Google só cria utilizador se existir convite pendente para o email ou conta já existente.
+3. **Convites de uso único**: token aleatório de 32 bytes, expiração de 7 dias e consumo atómico na criação da conta.
+4. **Sessões**: cookie httpOnly gerido pelo Better Auth, com 90 dias de validade e renovação a cada 30 dias.
+5. **Autorização no servidor**: `requireUser`/`requireAdmin` são chamados em páginas e Server Actions; o proxy apenas faz verificação otimista do cookie.

@@ -17,16 +17,16 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Louvor — Repertório e Escalas",
-    template: "%s · Louvor",
+    default: "Cântico — Repertório e Escalas",
+    template: "%s · Cântico",
   },
   description:
     "Gestão de repertório musical, versões, eventos, setlists e escalas de ministros de louvor.",
-  applicationName: "Louvor",
+  applicationName: "Cântico",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Louvor",
+    title: "Cântico",
   },
   icons: {
     icon: [
@@ -61,6 +61,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt"
+      data-scroll-behavior="smooth"
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

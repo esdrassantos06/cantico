@@ -1,18 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { Check } from "lucide-react";
+import {
+  Check,
+  Drum,
+  Guitar,
+  Mic2,
+  MicVocal,
+  Music2,
+  Piano,
+} from "lucide-react";
+import { AdminLink } from "@/components/auth/admin-link";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { AppShell } from "@/components/layout/app-shell";
 import { cn } from "@/lib/utils";
 
 const INSTRUMENT_TAGS = [
-  "Bateria",
-  "Baixo",
-  "Teclado",
-  "Guitarra",
-  "Violão",
-  "Vocal",
-  "Backing vocal",
+  { label: "Bateria", icon: Drum },
+  { label: "Baixo", icon: Music2 },
+  { label: "Teclado", icon: Piano },
+  { label: "Guitarra", icon: Guitar },
+  { label: "Violão", icon: Guitar },
+  { label: "Vocal", icon: MicVocal },
+  { label: "Backing vocal", icon: Mic2 },
 ] as const;
 
 const PREFERRED_KEYS = [
@@ -36,13 +46,19 @@ export default function ProfilePage() {
   return (
     <AppShell>
       <div className="space-y-8">
-        <div className="pb-4 border-b border-border space-y-1">
-          <h1 className="text-2xl font-semibold tracking-[-0.03em]">
-            Ana Paula
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            ana@igreja.org · Membro
-          </p>
+        <div className="pb-4 border-b border-border space-y-3">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-[-0.03em]">
+              Ana Paula
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              ana@igreja.org · Membro
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <AdminLink />
+            <SignOutButton />
+          </div>
         </div>
 
         <section aria-label="Instrumentos e habilidades" className="space-y-3">
@@ -58,12 +74,13 @@ export default function ProfilePage() {
 
           <div className="flex flex-wrap gap-2">
             {INSTRUMENT_TAGS.map((tag) => {
-              const active = selectedTags.includes(tag);
+              const Icon = tag.icon;
+              const active = selectedTags.includes(tag.label);
               return (
                 <button
-                  key={tag}
+                  key={tag.label}
                   type="button"
-                  onClick={() => toggleTag(tag)}
+                  onClick={() => toggleTag(tag.label)}
                   aria-pressed={active}
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-full px-3.5 text-xs font-medium min-h-11 transition-colors",
@@ -72,8 +89,12 @@ export default function ProfilePage() {
                       : "bg-secondary text-foreground hover:opacity-80",
                   )}
                 >
-                  {active && <Check className="size-3.5" aria-hidden="true" />}
-                  {tag}
+                  {active ? (
+                    <Check className="size-3.5" aria-hidden="true" />
+                  ) : (
+                    <Icon className="size-3.5" aria-hidden="true" />
+                  )}
+                  {tag.label}
                 </button>
               );
             })}

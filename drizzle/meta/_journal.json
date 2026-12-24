@@ -8,6 +8,13 @@
       "when": 1798125912626,
       "tag": "0000_demonic_baron_strucker",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798129538150,
+      "tag": "0001_soft_lifeguard",
+      "breakpoints": true
     }
   ]
 }

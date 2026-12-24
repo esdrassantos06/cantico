@@ -36,7 +36,7 @@ export function logWorker(
   const entry = {
     timestamp: new Date().toISOString(),
     level,
-    service: "louvor-worker",
+    service: "cantico-worker",
     message,
     ...(meta ? { meta: sanitizeMeta(meta) } : {}),
   };

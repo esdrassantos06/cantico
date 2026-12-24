@@ -6,7 +6,26 @@
 - **ORM**: Drizzle ORM (`drizzle-orm/node-postgres`)
 - **Migrations**: Versionadas em `drizzle/` via `drizzle-kit`
 
-## Schema Atual (Fase 1)
+## Schema Atual (Fases 1 e 2)
+
+### `user`, `session`, `account`, `verification`
+
+Tabelas do Better Auth. `user` inclui `role` (`admin`/`user`, predefinido `user`) e tem email único.
+
+### `invitation`
+
+Convites de acesso criados por administradores.
+
+| Coluna | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| `id` | `uuid` | PK, `defaultRandom()` | Identificador único |
+| `email` | `text` | `not null` | Email convidado (normalizado) |
+| `role` | `text` | `not null`, `default 'user'` | Papel atribuído no aceite |
+| `token` | `text` | `not null`, `unique` | Token aleatório do link |
+| `invited_by` | `text` | FK `user.id`, `set null` | Administrador que convidou |
+| `expires_at` | `timestamptz` | `not null` | Expiração (7 dias) |
+| `accepted_at` | `timestamptz` | nullable | Momento do aceite |
+| `created_at` | `timestamptz` | `defaultNow()`, `not null` | Criação |
 
 ### `installation_setting`
 
@@ -24,6 +43,7 @@ Armazena configurações globais desta instalação independente (sem multi-tena
 ## Migrations
 
 - `drizzle/0000_demonic_baron_strucker.sql`: Criação inicial da tabela `installation_setting`.
+- `drizzle/0001_soft_lifeguard.sql`: Tabelas de autenticação Better Auth e `invitation`.
 
 ### Como aplicar
 

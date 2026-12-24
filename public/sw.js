@@ -1,4 +1,4 @@
-// Service Worker base da PWA Louvor.
+// Service Worker base da PWA Cântico.
 // O tratamento completo de eventos push e clique em notificações será expandido na Fase 5.
 
 self.addEventListener("install", () => {

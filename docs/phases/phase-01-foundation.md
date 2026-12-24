@@ -56,4 +56,4 @@ Executados com:
 - O worker atual executa apenas verificação de conectividade (`SELECT 1`), aguardando o schema de `notification_job` na Fase 5.
 
 ## 10. Próxima Fase
-- **Fase 2 — Autenticação e Permissões**: Better Auth, convites via Resend, login email/senha e Google, papéis `admin`/`user`, sessões 90d/30d e proteção de rotas/ações.
+- **Fase 2 — Autenticação e Permissões**: Better Auth, convites via Brevo, login email/senha e Google, papéis `admin`/`user`, sessões 90d/30d e proteção de rotas/ações.

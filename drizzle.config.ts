@@ -7,7 +7,7 @@ export default defineConfig({
   dbCredentials: {
     url:
       process.env.DATABASE_URL ??
-      "postgresql://louvor:change_me_local_password@127.0.0.1:5432/louvor_dev",
+      "postgresql://cantico:change_me_local_password@127.0.0.1:5432/cantico_dev",
   },
   verbose: true,
   strict: true,

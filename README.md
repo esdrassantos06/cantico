@@ -1,4 +1,4 @@
-# Louvor — Repertório, Eventos, Escalas e Notificações
+# Cântico — Repertório, Eventos, Escalas e Notificações
 
 Aplicação web progressiva (PWA), mobile-first, para gestão de repertório musical, versões de músicas, eventos, setlists e escalas de ministros de louvor de uma igreja.
 
@@ -53,6 +53,7 @@ pnpm dev
 - `pnpm typecheck` — Verifica tipos TypeScript (`tsc --noEmit`)
 - `pnpm lint` — Executa o ESLint
 - `pnpm test` — Executa os testes automatizados com Vitest
+- `pnpm auth:create-admin` — Cria o primeiro administrador a partir de `ADMIN_EMAIL`/`ADMIN_PASSWORD`
 - `pnpm db:generate` — Gera migrations a partir do schema Drizzle
 - `pnpm db:migrate` — Aplica migrations pendentes no PostgreSQL
 
@@ -67,3 +68,4 @@ pnpm dev
 - [Testes](docs/TESTING.md)
 - [Estado do Projeto](docs/PROJECT-STATUS.md)
 - [Fase 1 — Fundação](docs/phases/phase-01-foundation.md)
+- [Fase 2 — Autenticação](docs/phases/phase-02-auth.md)

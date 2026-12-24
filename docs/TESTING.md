@@ -16,7 +16,9 @@ Para modo watch durante o desenvolvimento:
 pnpm test:watch
 ```
 
-## Cobertura Atual (Fase 1)
+## Cobertura Atual (Fases 1 e 2)
+
+- `src/lib/auth/policy.test.ts`: duração de sessão (90d/30d), validade de convites, normalização de email, papéis permitidos e rotas públicas.
 
 - `src/lib/env.test.ts`: Validação de variáveis de servidor e públicas, protocolos `postgres://`/`postgresql://`, formato `HH:MM` e fallbacks.
 - `src/lib/cache/tags.test.ts`: Geração determinística de cache tags e lista explícita de domínios não cacheáveis.

@@ -5,7 +5,7 @@ describe("env validation", () => {
   it("valida variáveis de servidor válidas com padrões esperados", () => {
     const parsed = parseServerEnv({
       NODE_ENV: "production",
-      DATABASE_URL: "postgresql://user:pass@db.internal:5432/louvor",
+      DATABASE_URL: "postgresql://user:pass@db.internal:5432/cantico",
       DATABASE_SSL: "true",
     });
 
@@ -25,7 +25,7 @@ describe("env validation", () => {
   it("rejeita DEFAULT_EVENT_TIME fora do formato HH:MM", () => {
     expect(() =>
       parseServerEnv({
-        DATABASE_URL: "postgresql://user:pass@localhost:5432/louvor",
+        DATABASE_URL: "postgresql://user:pass@localhost:5432/cantico",
         DEFAULT_EVENT_TIME: "25:99",
       }),
     ).toThrow();
@@ -34,6 +34,6 @@ describe("env validation", () => {
   it("valida variáveis públicas com fallback seguro", () => {
     const pub = parsePublicEnv({});
     expect(pub.NEXT_PUBLIC_APP_URL).toBe("http://localhost:3000");
-    expect(pub.NEXT_PUBLIC_APP_NAME).toBe("Louvor");
+    expect(pub.NEXT_PUBLIC_APP_NAME).toBe("Cântico");
   });
 });

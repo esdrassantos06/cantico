@@ -6,7 +6,7 @@ Todas as variáveis são validadas no servidor via `src/lib/env.ts` com Zod. Con
 |---|---|---|---|
 | `NODE_ENV` | Não | `development` | Ambiente de execução (`development`, `test`, `production`) |
 | `NEXT_PUBLIC_APP_URL` | Não | `http://localhost:3000` | URL pública da aplicação |
-| `NEXT_PUBLIC_APP_NAME` | Não | `Louvor` | Nome exibido na aplicação |
+| `NEXT_PUBLIC_APP_NAME` | Não | `Cântico` | Nome exibido na aplicação |
 | `APP_TIMEZONE` | Não | `Europe/Lisbon` | Fuso horário da instalação |
 | `DEFAULT_EVENT_TIME` | Não | `10:00` | Horário padrão (`HH:MM`) para eventos sem hora |
 | `DATABASE_URL` | Sim (runtime) | — | Connection string PostgreSQL |
@@ -15,4 +15,6 @@ Todas as variáveis são validadas no servidor via `src/lib/env.ts` com Zod. Con
 | `WORKER_MAX_ATTEMPTS` | Não | `5` | Tentativas máximas por notificação |
 | `WORKER_LOG_LEVEL` | Não | `info` | Nível de log do worker |
 
-As variáveis de autenticação (`BETTER_AUTH_*`, `GOOGLE_*`, `RESEND_*`) e Web Push (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_*`) já estão reservadas no `.env.example` e serão ativadas nas Fases 2 e 5.
+Na Fase 2, `BETTER_AUTH_SECRET` (mínimo 32 caracteres) e `BETTER_AUTH_URL` tornam-se necessárias em runtime para autenticação. `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` ativam o login Google quando definidas. `BREVO_API_KEY` e `EMAIL_FROM` são usadas para enviar convites: o plano gratuito do Brevo permite 300 emails/dia e basta verificar um email remetente no painel (sem domínio próprio). As variáveis Web Push permanecem reservadas para a Fase 5.
+
+O script de bootstrap `pnpm auth:create-admin` lê `ADMIN_EMAIL`, `ADMIN_PASSWORD` e `ADMIN_NAME` (opcional).

@@ -4,7 +4,7 @@ import { parseServerEnv } from "@/lib/env";
 import * as schema from "./schema";
 
 declare global {
-  var __louvorPgPool: Pool | undefined;
+  var __canticoPgPool: Pool | undefined;
 }
 
 function createPool(): Pool {
@@ -20,10 +20,10 @@ function createPool(): Pool {
 }
 
 export function getPool(): Pool {
-  if (!globalThis.__louvorPgPool) {
-    globalThis.__louvorPgPool = createPool();
+  if (!globalThis.__canticoPgPool) {
+    globalThis.__canticoPgPool = createPool();
   }
-  return globalThis.__louvorPgPool;
+  return globalThis.__canticoPgPool;
 }
 
 export function getDb() {

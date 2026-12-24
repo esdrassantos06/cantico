@@ -26,15 +26,15 @@ export const serverEnvSchema = z.object({
   BETTER_AUTH_URL: z.string().url().optional(),
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
-  RESEND_API_KEY: z.string().optional(),
-  RESEND_FROM_EMAIL: z.string().optional(),
+  BREVO_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
   VAPID_SUBJECT: z.string().optional(),
 });
 
 export const publicEnvSchema = z.object({
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
-  NEXT_PUBLIC_APP_NAME: z.string().min(1).default("Louvor"),
+  NEXT_PUBLIC_APP_NAME: z.string().min(1).default("Cântico"),
   NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().optional(),
 });
 

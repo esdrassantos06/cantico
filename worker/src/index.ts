@@ -4,7 +4,6 @@ import { logWorker } from "./logger.js";
 
 const workerEnvSchema = z.object({
   DATABASE_URL: z
-    .string()
     .url()
     .refine(
       (url) => url.startsWith("postgres://") || url.startsWith("postgresql://"),

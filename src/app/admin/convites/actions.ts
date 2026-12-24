@@ -1,0 +1,91 @@
+"use server";
+
+import { randomBytes } from "node:crypto";
+import { and, eq, gt, isNull } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { INVITE_TTL_MS, normalizeEmail } from "@/lib/auth/policy";
+import { requireAdmin } from "@/lib/auth/session";
+import { getDb } from "@/lib/db";
+import { invitation, user } from "@/lib/db/schema";
+import { sendInviteEmail } from "@/lib/email/brevo";
+import { parsePublicEnv } from "@/lib/env";
+
+const inviteSchema = z.object({
+  email: z.email("Email inválido.").trim(),
+  role: z.enum(["admin", "user"]),
+});
+
+export type InviteActionState = { error?: string; success?: string } | undefined;
+
+export async function createInvitationAction(
+  _previousState: InviteActionState,
+  formData: FormData,
+): Promise<InviteActionState> {
+  const admin = await requireAdmin();
+  const parsed = inviteSchema.safeParse({
+    email: formData.get("email"),
+    role: formData.get("role") ?? "user",
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+  }
+
+  const email = normalizeEmail(parsed.data.email);
+  const db = getDb();
+
+  const [existingUser] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.email, email))
+    .limit(1);
+  if (existingUser) {
+    return { error: "Já existe uma conta com este email." };
+  }
+
+  const [existingInvite] = await db
+    .select({ id: invitation.id })
+    .from(invitation)
+    .where(
+      and(
+        eq(invitation.email, email),
+        isNull(invitation.acceptedAt),
+        gt(invitation.expiresAt, new Date()),
+      ),
+    )
+    .limit(1);
+  if (existingInvite) {
+    return { error: "Já existe um convite pendente para este email." };
+  }
+
+  const token = randomBytes(32).toString("base64url");
+  const [created] = await db
+    .insert(invitation)
+    .values({
+      email,
+      role: parsed.data.role,
+      token,
+      invitedBy: admin.id,
+      expiresAt: new Date(Date.now() + INVITE_TTL_MS),
+    })
+    .returning({ id: invitation.id });
+
+  const appUrl = parsePublicEnv().NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+  try {
+    await sendInviteEmail({
+      to: email,
+      inviteUrl: `${appUrl}/convite/${token}`,
+      role: parsed.data.role,
+      invitedByName: admin.name,
+    });
+  } catch {
+    await db.delete(invitation).where(eq(invitation.id, created.id));
+    return {
+      error:
+        "Não foi possível enviar o email de convite. Verifique a configuração do Brevo.",
+    };
+  }
+
+  revalidatePath("/admin/convites");
+  return { success: `Convite enviado para ${email}.` };
+}

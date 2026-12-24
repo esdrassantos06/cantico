@@ -22,7 +22,7 @@ Aplicação independente por igreja (sem multi-tenancy), open-source e pronta pa
 - Instalação inicial configurada para o fuso horário `Europe/Lisbon` (configurável por instalação), com interface e notificações em português do Brasil (`pt-BR`).
 
 ## Capabilities and Constraints
-- **Sem cadastro público**: acesso apenas por convite enviado por administrador (via Resend), com login por email/senha ou Google (Better Auth).
+- **Sem cadastro público**: acesso apenas por convite enviado por administrador (via Brevo, plano gratuito sem domínio próprio), com login por email/senha ou Google (Better Auth).
 - **Permissão contextual de ministro**: ser ministro não é um papel global; tags pessoais de instrumentos não concedem permissão nem definem a escala.
 - **Histórico de eventos**: página dedicada (`/historico`) acessível a todos os membros registrados (`admin` e `user`), exibindo eventos passados com snapshots imutáveis de setlist, versões, tons e equipe.
 - **Dois bancos de músicas independentes**: Repertório Oficial e Músicas Externas, cada música com uma ou várias versões/gravações identificadas por link específico.

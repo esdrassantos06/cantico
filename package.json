@@ -1,6 +1,6 @@
 {
-  "name": "louvor-app",
-  "version": "0.1.0",
+  "name": "cantico-app",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "auth:create-admin": "tsx --env-file=.env.local scripts/create-admin.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
@@ -29,7 +30,6 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "^7.94.0",
-    "resend": "^6.51.2",
     "shadcn": "^4.24.1",
     "tailwind-merge": "^3.7.3",
     "tw-animate-css": "^1.5.0",

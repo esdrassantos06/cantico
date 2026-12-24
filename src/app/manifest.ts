@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Louvor — Repertório e Escalas",
-    short_name: "Louvor",
+    name: "Cântico — Repertório e Escalas",
+    short_name: "Cântico",
     description:
       "Gestão de repertório musical, versões, eventos, setlists e escalas de ministros de louvor.",
     start_url: "/",

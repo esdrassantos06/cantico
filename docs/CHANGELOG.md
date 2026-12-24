@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0] — Fase 2: Autenticação e Permissões
+
+### Adicionado
+- Better Auth com Drizzle ORM e tabelas `user`, `session`, `account`, `verification` e `invitation` (migration `0001_soft_lifeguard.sql`).
+- Login por email/senha e Google, convites via Brevo (plano gratuito, sem domínio próprio), papéis `admin`/`user`, sessões de 90 dias com renovação a cada 30 dias.
+- Páginas `/login`, `/convite/[token]` e `/admin/convites`, proteção de rotas em `src/proxy.ts` e DAL em `src/lib/auth/session.ts`.
+- Script `pnpm auth:create-admin` para o primeiro administrador.
+
 ## [0.1.0] — Fase 1: Fundação e Infraestrutura
 
 ### Adicionado
