@@ -3,7 +3,7 @@
 ## Aplicação Web (Vercel)
 
 1. Importar o repositório no painel da Vercel.
-2. Definir as variáveis de ambiente de produção conforme `.env.example` (incluindo `DATABASE_URL` com SSL e `DATABASE_SSL=true`).
+2. Definir as variáveis de ambiente de produção conforme `.env.example` (incluindo `DATABASE_URL` com SSL, `DATABASE_SSL=true` e, se a BD usar CA privada do Coolify, `DATABASE_SSL_CA` com o certificado CA em base64; em alternativa temporária com CA privada, `DATABASE_SSL_REJECT_UNAUTHORIZED=false`).
 3. Confirmar `Build Command: pnpm build` e `Install Command: pnpm install`.
 
 ## PostgreSQL e Worker (Coolify na VPS)
@@ -13,7 +13,7 @@
    ```bash
    DATABASE_URL="..." pnpm db:migrate
    ```
-3. Criar serviço para `worker/Dockerfile` no Coolify com `DATABASE_URL`, `DATABASE_SSL`, `APP_TIMEZONE`, `WORKER_BATCH_SIZE`, `WORKER_MAX_ATTEMPTS`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT`.
+3. Criar serviço para `worker/Dockerfile` no Coolify com `DATABASE_URL`, `DATABASE_SSL`, `DATABASE_SSL_CA` (quando aplicável), `APP_TIMEZONE`, `WORKER_BATCH_SIZE`, `WORKER_MAX_ATTEMPTS`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT`.
 4. Configurar o Scheduled Task (Cron) no Coolify com frequência `* * * * *` apontando para o comando `npx tsx src/index.ts` do container do worker.
 
 ## Verificação Pós-Deploy
