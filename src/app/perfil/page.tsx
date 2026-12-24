@@ -8,14 +8,16 @@ import {
   getUserInstrumentTags,
   getUserPreferredSongs,
 } from "@/lib/events/queries";
+import { getUserMinistries } from "@/lib/admin/members";
 
 export const metadata: Metadata = { title: "Perfil" };
 
 async function ProfileContent() {
   const user = await requireUser();
-  const [tags, preferredSongs] = await Promise.all([
+  const [tags, preferredSongs, ministries] = await Promise.all([
     getUserInstrumentTags(user.id),
     getUserPreferredSongs(user.id),
+    getUserMinistries(user.id),
   ]);
 
   return (
@@ -23,6 +25,7 @@ async function ProfileContent() {
       user={{ name: user.name, email: user.email, role: user.role }}
       initialTags={tags}
       preferredSongs={preferredSongs}
+      ministries={ministries.map((item) => item.name)}
     />
   );
 }

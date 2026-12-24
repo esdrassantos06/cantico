@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { ChevronDown } from "lucide-react";
+import {} from "lucide-react";
 import {
   addNewExternalEventSongAction,
   type EventFormState,
@@ -123,10 +123,6 @@ export function AddNewExternalSongForm({
                 </option>
               ))}
             </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"
-              aria-hidden="true"
-            />
           </div>
         </div>
         <div className="space-y-1.5">
@@ -147,10 +143,6 @@ export function AddNewExternalSongForm({
                 </option>
               ))}
             </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"
-              aria-hidden="true"
-            />
           </div>
           {errors.musicalKey ? (
             <p role="alert" className="text-xs text-destructive">

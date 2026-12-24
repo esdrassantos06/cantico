@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, Smartphone, Trash2 } from "lucide-react";
+import {Bell, Smartphone, Trash2} from "lucide-react";
 import {
   removePushSubscriptionAction,
   removePushSubscriptionByEndpointAction,

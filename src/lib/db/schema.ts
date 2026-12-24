@@ -141,6 +141,9 @@ export const song = pgTable(
     bank: text("bank", { enum: ["official", "external"] }).notNull(),
     title: text("title").notNull(),
     mainArtist: text("main_artist").notNull(),
+    originalKey: text("original_key"),
+    chordsUrl: text("chords_url"),
+    chordsVerified: boolean("chords_verified").default(false).notNull(),
     createdBy: text("created_by").references(() => user.id, {
       onDelete: "set null",
     }),
@@ -306,6 +309,33 @@ export const eventSong = pgTable(
   ],
 );
 
+export const ministry = pgTable("ministry", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export const userMinistry = pgTable(
+  "user_ministry",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    ministryId: uuid("ministry_id")
+      .notNull()
+      .references(() => ministry.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.ministryId] }),
+    index("user_ministry_ministry_id_idx").on(table.ministryId),
+  ],
+);
+
 export const eventShare = pgTable(
   "event_share",
   {
@@ -446,6 +476,8 @@ export type NewEvent = typeof event.$inferInsert;
 export type EventMinister = typeof eventMinister.$inferSelect;
 export type EventSong = typeof eventSong.$inferSelect;
 export type EventShare = typeof eventShare.$inferSelect;
+export type Ministry = typeof ministry.$inferSelect;
+export type UserMinistry = typeof userMinistry.$inferSelect;
 export type PushSubscription = typeof pushSubscription.$inferSelect;
 export type NotificationJob = typeof notificationJob.$inferSelect;
 export type NotificationLog = typeof notificationLog.$inferSelect;

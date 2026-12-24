@@ -19,7 +19,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical } from "lucide-react";
+import {GripVertical} from "lucide-react";
 import { reorderEventSongsAction } from "@/app/eventos/actions";
 import { EventSongRow } from "@/components/events/event-song-row";
 import type { EventSongDto } from "@/lib/events/types";

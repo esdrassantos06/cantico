@@ -51,6 +51,9 @@ export async function createSongAction(
         bank: parsed.data.bank,
         title: parsed.data.title.trim(),
         mainArtist: parsed.data.mainArtist.trim(),
+        originalKey: parsed.data.originalKey,
+        chordsUrl: parsed.data.chordsUrl?.trim() || null,
+        chordsVerified: false,
         createdBy: admin.id,
       })
       .returning({ id: song.id });
@@ -90,6 +93,9 @@ export async function updateSongAction(
       bank: parsed.data.bank,
       title: parsed.data.title.trim(),
       mainArtist: parsed.data.mainArtist.trim(),
+      originalKey: parsed.data.originalKey,
+      chordsUrl: parsed.data.chordsUrl?.trim() || null,
+      chordsVerified: parsed.data.chordsVerified ?? false,
     })
     .where(eq(song.id, parsed.data.id));
 

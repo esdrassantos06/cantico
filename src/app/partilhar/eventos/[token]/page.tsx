@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { ExternalLink } from "lucide-react";
+import {ExternalLink} from "lucide-react";
 import { PublicPageSkeleton } from "@/components/ui/skeletons";
 import {
   formatEventDate,

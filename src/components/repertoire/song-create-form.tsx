@@ -12,6 +12,7 @@ import {
   createSongSchema,
   type CreateSongInput,
 } from "@/lib/repertoire/policy";
+import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
 import { cn } from "@/lib/utils";
 
 export function SongCreateForm() {
@@ -27,6 +28,8 @@ export function SongCreateForm() {
       bank: "official",
       title: "",
       mainArtist: "",
+      originalKey: "",
+      chordsUrl: "",
       versionUrl: "",
     },
   });
@@ -78,6 +81,40 @@ export function SongCreateForm() {
         maxLength={160}
         error={errors.mainArtist?.message}
         {...register("mainArtist")}
+      />
+
+      <div className="space-y-1.5">
+        <label htmlFor="originalKey" className="text-sm font-medium">
+          Tom original
+        </label>
+        <select
+          id="originalKey"
+          required
+          className={cn(fieldClassName, "appearance-none pr-9")}
+          {...register("originalKey")}
+        >
+          <option value="">Selecione o tom original</option>
+          {MUSICAL_KEYS.map((key) => (
+            <option key={key} value={key}>
+              {key}
+            </option>
+          ))}
+        </select>
+        {errors.originalKey ? (
+          <p role="alert" className="text-xs text-destructive">
+            {errors.originalKey.message}
+          </p>
+        ) : null}
+      </div>
+
+      <FormField
+        id="chordsUrl"
+        label="Link da cifra (CifraClub, opcional)"
+        type="url"
+        maxLength={2048}
+        placeholder="https://www.cifraclub.com.br/..."
+        error={errors.chordsUrl?.message}
+        {...register("chordsUrl")}
       />
 
       <div className="pt-2 border-t border-border space-y-4">

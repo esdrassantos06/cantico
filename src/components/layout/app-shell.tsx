@@ -2,13 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Bell,
-  CalendarDays,
-  History,
-  ListMusic,
-  Music2,
-} from "lucide-react";
+import {Bell, CalendarDays, CalendarRange, History, ListMusic, Music2} from "lucide-react";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
 import { cn } from "@/lib/utils";
@@ -17,6 +11,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Início", icon: CalendarDays },
   { href: "/repertorio", label: "Repertório", icon: Music2 },
   { href: "/eventos", label: "Eventos", icon: ListMusic },
+  { href: "/agenda", label: "Agenda", icon: CalendarRange },
   { href: "/historico", label: "Histórico", icon: History },
 ] as const;
 
@@ -118,7 +113,7 @@ export function AppShell({ children }: AppShellProps) {
         className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)]"
         aria-label="Navegação móvel"
       >
-        <div className="grid grid-cols-5 h-16">
+        <div className="grid grid-cols-6 h-16">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
@@ -127,7 +122,7 @@ export function AppShell({ children }: AppShellProps) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1 text-[11px] min-h-11 transition-colors",
+                  "flex flex-col items-center justify-center gap-1 text-[10px] min-h-11 transition-colors",
                   isActive
                     ? "text-foreground font-semibold"
                     : "text-muted-foreground hover:text-foreground",

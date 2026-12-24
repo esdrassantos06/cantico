@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Search } from "lucide-react";
+import {Search} from "lucide-react";
 import { formatEventDate } from "@/lib/events/policy";
 import type { EventDetail } from "@/lib/events/types";
 import { useDebouncedValue } from "@/lib/search/use-debounced-value";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import {} from "lucide-react";
 import { updateEventSongKeyAction } from "@/app/eventos/actions";
 import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
 
@@ -47,10 +47,6 @@ export function EventSongKeySelect({
           </option>
         ))}
       </select>
-      <ChevronDown
-        className="pointer-events-none absolute right-2.5 size-3.5 text-muted-foreground"
-        aria-hidden="true"
-      />
     </div>
   );
 }

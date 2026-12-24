@@ -36,6 +36,7 @@ describe("repertoire policy", () => {
       bank: "official",
       title: "A Casa É Sua",
       mainArtist: "Casa Worship",
+      originalKey: "G",
       versionUrl: "https://youtube.com/watch?v=1",
     });
     expect(result.success).toBe(true);
@@ -44,6 +45,7 @@ describe("repertoire policy", () => {
       bank: "official",
       title: "",
       mainArtist: "Casa Worship",
+      originalKey: "G",
       versionUrl: "ftp://example.com",
     });
     expect(invalid.success).toBe(false);
@@ -84,6 +86,7 @@ describe("repertoire policy", () => {
         bank: "official",
         title: "a".repeat(161),
         mainArtist: "Casa Worship",
+        originalKey: "G",
         versionUrl: "https://youtube.com/watch?v=1",
       }).success,
     ).toBe(false);

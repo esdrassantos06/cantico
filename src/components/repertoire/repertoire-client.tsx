@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ExternalLink, Pencil, Plus, Search } from "lucide-react";
+import {ExternalLink, Pencil, Plus, Search, Upload} from "lucide-react";
 import { setPreferredKeyAction } from "@/app/repertorio/actions";
 import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
 import {
@@ -78,13 +78,22 @@ export function RepertoireClient({
           </p>
         </div>
         {isAdmin ? (
-          <Link
-            href="/repertorio/nova"
-            className="inline-flex items-center gap-1.5 rounded-full bg-foreground text-background px-4 text-xs font-medium min-h-11 hover:opacity-90 transition-opacity shrink-0"
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            Adicionar
-          </Link>
+          <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
+            <Link
+              href="/repertorio/importar"
+              className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity"
+            >
+              <Upload className="size-3.5" aria-hidden="true" />
+              Importar
+            </Link>
+            <Link
+              href="/repertorio/nova"
+              className="inline-flex items-center gap-1.5 rounded-full bg-foreground text-background px-4 text-xs font-medium min-h-11 hover:opacity-90 transition-opacity"
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              Adicionar
+            </Link>
+          </div>
         ) : null}
       </div>
 
@@ -178,15 +187,8 @@ export function RepertoireClient({
                   </div>
                   <div className="flex items-center gap-2.5 shrink-0">
                     <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-mono font-semibold tabular-nums">
-                      {preferredKey ?? "-"}
+                      {preferredKey ?? song.originalKey ?? "-"}
                     </span>
-                    <ChevronDown
-                      className={cn(
-                        "size-4 text-muted-foreground transition-transform",
-                        isExpanded && "rotate-180",
-                      )}
-                      aria-hidden="true"
-                    />
                   </div>
                 </button>
 
@@ -225,7 +227,23 @@ export function RepertoireClient({
                     )}
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="text-xs text-muted-foreground">
+                          Tom original:{" "}
+                          <span className="font-mono">
+                            {song.originalKey ?? "-"}
+                          </span>
+                        </span>
+                        {song.chordsUrl ? (
+                          <a
+                            href={song.chordsUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-xs font-medium text-primary hover:underline py-1"
+                          >
+                            Cifra{song.chordsVerified ? " · verificada" : ""}
+                          </a>
+                        ) : null}
                         <label
                           htmlFor={`key-${song.id}`}
                           className="text-xs text-muted-foreground"

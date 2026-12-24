@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { requireAdmin, requireUser } from "@/lib/auth/session";
 import { invalidateExternalSongsCache } from "@/lib/cache";
 import { getDb } from "@/lib/db";
@@ -309,6 +310,58 @@ export async function upsertEventMinisterAction(
   return { success: "Equipe atualizada." };
 }
 
+export async function substituteEventMinisterAction(
+  formData: FormData,
+): Promise<void> {
+  await requireAdmin();
+  const parsed = z
+    .object({
+      eventId: z.uuid(),
+      fromUserId: z.string().min(1),
+      toUserId: z.string().min(1),
+    })
+    .safeParse({
+      eventId: textField(formData, "eventId"),
+      fromUserId: textField(formData, "fromUserId"),
+      toUserId: textField(formData, "toUserId"),
+    });
+  if (!parsed.success) return;
+  if (parsed.data.fromUserId === parsed.data.toUserId) return;
+
+  const db = getDb();
+  const [targetUser] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.id, parsed.data.toUserId))
+    .limit(1);
+  if (!targetUser) return;
+  const [existingTarget] = await db
+    .select({ id: eventMinister.id })
+    .from(eventMinister)
+    .where(
+      and(
+        eq(eventMinister.eventId, parsed.data.eventId),
+        eq(eventMinister.userId, parsed.data.toUserId),
+      ),
+    )
+    .limit(1);
+  if (existingTarget) return;
+
+  const updated = await db
+    .update(eventMinister)
+    .set({ userId: parsed.data.toUserId, updatedAt: new Date() })
+    .where(
+      and(
+        eq(eventMinister.eventId, parsed.data.eventId),
+        eq(eventMinister.userId, parsed.data.fromUserId),
+      ),
+    )
+    .returning({ id: eventMinister.id });
+  if (updated.length === 0) return;
+  await syncEventNotifications(parsed.data.eventId);
+  revalidatePath(`/eventos/${parsed.data.eventId}`);
+}
+
 export async function removeEventMinisterAction(
   formData: FormData,
 ): Promise<void> {
@@ -471,6 +524,7 @@ export async function addNewExternalEventSongAction(
         bank: "external",
         title: parsed.data.title.trim(),
         mainArtist: parsed.data.mainArtist.trim(),
+        originalKey: parsed.data.musicalKey,
         createdBy: currentUser.id,
       })
       .returning({ id: song.id });

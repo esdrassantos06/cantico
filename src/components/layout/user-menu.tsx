@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronUp, LogOut, Settings, UserCircle2 } from "lucide-react";
+import {ChevronUp, LogOut, Mail, Settings, UserCircle2, Users} from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 import { signOutWithCleanup } from "@/lib/auth/sign-out-client";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,8 @@ export function UserMenu({ variant }: UserMenuProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const displayName = data?.user?.name ?? "Conta";
   const email = data?.user?.email;
+  const role = (data?.user as { role?: string } | undefined)?.role;
+  const isAdmin = role === "admin";
 
   useEffect(() => {
     if (!open) return;
@@ -70,6 +72,28 @@ export function UserMenu({ variant }: UserMenuProps) {
         <Settings className="size-4 text-muted-foreground" aria-hidden="true" />
         Configurações
       </Link>
+      {isAdmin ? (
+        <>
+          <Link
+            href="/admin/membros"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2.5 rounded-md px-3 text-sm min-h-11 hover:bg-secondary transition-colors"
+          >
+            <Users className="size-4 text-muted-foreground" aria-hidden="true" />
+            Membros
+          </Link>
+          <Link
+            href="/admin/convites"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2.5 rounded-md px-3 text-sm min-h-11 hover:bg-secondary transition-colors"
+          >
+            <Mail className="size-4 text-muted-foreground" aria-hidden="true" />
+            Convites
+          </Link>
+        </>
+      ) : null}
       <button
         type="button"
         role="menuitem"

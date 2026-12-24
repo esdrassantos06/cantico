@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { ExternalLink } from "lucide-react";
+import {ExternalLink} from "lucide-react";
 import { PublicPageSkeleton } from "@/components/ui/skeletons";
 import { getPublicSongById } from "@/lib/sharing/queries";
 
@@ -41,7 +41,19 @@ async function PublicSongContent({
           <p className="text-sm text-muted-foreground">
             {song.mainArtist} ·{" "}
             {song.bank === "official" ? "Repertório Oficial" : "Músicas Externas"}
+            {song.originalKey ? ` · Tom original ${song.originalKey}` : ""}
           </p>
+          {song.chordsUrl ? (
+            <a
+              href={song.chordsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline py-2"
+            >
+              Cifra{song.chordsVerified ? " · verificada" : ""}
+              <ExternalLink className="size-3.5" aria-hidden="true" />
+            </a>
+          ) : null}
         </header>
 
         <section aria-label="Versões" className="space-y-2">

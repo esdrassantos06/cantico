@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Copy, Pencil, Trash2 } from "lucide-react";
+import {Copy, Pencil, Trash2} from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { AddSongPanel } from "@/components/events/add-song-panel";
 import { EventMinisterForm } from "@/components/events/event-minister-form";
@@ -13,6 +13,7 @@ import {
   duplicateEventAction,
   removeEventMinisterAction,
   setEventStatusFormAction,
+  substituteEventMinisterAction,
 } from "@/app/eventos/actions";
 import {
   createEventShareFormAction,
@@ -239,8 +240,64 @@ async function EventDetailContent({
           </div>
         )}
         {isAdmin ? (
-          <div className="pt-2">
+          <div className="pt-2 space-y-4">
             <EventMinisterForm eventId={event.id} users={users} />
+            {event.ministers.length > 0 &&
+            users.some(
+              (userOption) =>
+                !event.ministers.some(
+                  (minister) => minister.userId === userOption.id,
+                ),
+            ) ? (
+              <form
+                action={substituteEventMinisterAction}
+                className="space-y-2 pt-3 border-t border-border"
+              >
+                <p className="text-sm font-medium">Substituir membro</p>
+                <input type="hidden" name="eventId" value={event.id} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    name="fromUserId"
+                    required
+                    aria-label="Membro a substituir"
+                    className="h-11 rounded-lg border border-input bg-background px-3 text-xs"
+                  >
+                    {event.ministers.map((minister) => (
+                      <option key={minister.userId} value={minister.userId}>
+                        {minister.name} · {minister.assignment}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="text-xs text-muted-foreground">por</span>
+                  <select
+                    name="toUserId"
+                    required
+                    aria-label="Novo membro"
+                    className="h-11 rounded-lg border border-input bg-background px-3 text-xs"
+                  >
+                    {users
+                      .filter(
+                        (userOption) =>
+                          !event.ministers.some(
+                            (minister) =>
+                              minister.userId === userOption.id,
+                          ),
+                      )
+                      .map((userOption) => (
+                        <option key={userOption.id} value={userOption.id}>
+                          {userOption.name}
+                        </option>
+                      ))}
+                  </select>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center rounded-full bg-secondary px-4 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity"
+                  >
+                    Substituir
+                  </button>
+                </div>
+              </form>
+            ) : null}
           </div>
         ) : null}
       </section>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
+import {LogOut} from "lucide-react";
 import { signOutWithCleanup } from "@/lib/auth/sign-out-client";
 
 export function SignOutButton() {

@@ -44,6 +44,9 @@ export type PublicSong = {
   title: string;
   mainArtist: string;
   bank: "official" | "external";
+  originalKey: string | null;
+  chordsUrl: string | null;
+  chordsVerified: boolean;
   versions: {
     id: string;
     label: string | null;
@@ -151,6 +154,9 @@ export async function getPublicSongById(
       title: song.title,
       mainArtist: song.mainArtist,
       bank: song.bank,
+      originalKey: song.originalKey,
+      chordsUrl: song.chordsUrl,
+      chordsVerified: song.chordsVerified,
     })
     .from(song)
     .where(eq(song.id, songId))

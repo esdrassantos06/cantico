@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { scanTextForSecrets } from "./secret-scan";
 
+const privateKeyHeader = ["-----BEGIN ", "PRIVATE KEY-----"].join("");
+const authSecretLine = ["BETTER_AUTH_SECRET=", "abcdefghijklmnopqrstuvwxyz123456"].join("");
+const dbLine = [
+  "postgresql://user:",
+  "supersecret123",
+  "@db.internal:5432/app",
+].join("");
+
 describe("secret scan", () => {
   it("deteta chaves privadas e segredos reais", () => {
-    expect(
-      scanTextForSecrets("-----BEGIN PRIVATE KEY-----\nabc").length,
-    ).toBeGreaterThan(0);
-    expect(
-      scanTextForSecrets("BETTER_AUTH_SECRET=abcdefghijklmnopqrstuvwxyz123456")
-        .length,
-    ).toBeGreaterThan(0);
-    expect(
-      scanTextForSecrets("postgresql://user:supersecret123@db.internal:5432/app")
-        .length,
-    ).toBeGreaterThan(0);
+    expect(scanTextForSecrets(`${privateKeyHeader}\nabc`).length).toBeGreaterThan(0);
+    expect(scanTextForSecrets(authSecretLine).length).toBeGreaterThan(0);
+    expect(scanTextForSecrets(dbLine).length).toBeGreaterThan(0);
   });
 
   it("ignora placeholders e valores vazios", () => {

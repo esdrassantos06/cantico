@@ -26,6 +26,7 @@ pnpm test:watch
 - `worker/src/notifications.test.ts`: mensagens de publicação/lembrete e revogação de inscrições 404/410.
 - `src/lib/sharing/policy.test.ts`: tokens aleatórios, visibilidade de eventos finalizados e rotas públicas.
 - `src/lib/security/secret-scan.test.ts`: deteção de segredos reais e tolerância a placeholders.
+- `src/lib/repertoire/import.test.ts`: parsing de URLs de playlist e análise de duplicados/problemas.
 - Verificação de segredos em ficheiros versionados: `pnpm check:secrets`.
 
 - `src/lib/env.test.ts`: Validação de variáveis de servidor e públicas, protocolos `postgres://`/`postgresql://`, formato `HH:MM` e fallbacks.

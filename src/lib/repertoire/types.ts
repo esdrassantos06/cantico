@@ -12,5 +12,8 @@ export type SongWithVersions = {
   bank: SongBank;
   title: string;
   mainArtist: string;
+  originalKey: string | null;
+  chordsUrl: string | null;
+  chordsVerified: boolean;
   versions: SongVersionDto[];
 };

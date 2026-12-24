@@ -79,3 +79,4 @@ pnpm dev
 - [Fase 5: PWA e Notificações](docs/phases/phase-05-pwa-and-notifications.md)
 - [Fase 6: Compartilhamento Público](docs/phases/phase-06-public-sharing.md)
 - [Fase 7: Testes e Produção](docs/phases/phase-07-testing-and-production.md)
+- [Fase 8: Funcionalidades Avançadas](docs/phases/phase-08-advanced-membership.md)

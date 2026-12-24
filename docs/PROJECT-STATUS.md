@@ -1,7 +1,7 @@
 # Estado do Projeto
 
-- **Fase atual**: Fase 7: Testes, Segurança e Produção (automação concluída; verificações manuais de dispositivos e deploy pendentes)
-- **Última fase concluída**: Fase 7: Testes, Segurança e Produção
+- **Fase atual**: Fase 8: Funcionalidades Avançadas (parte funcional concluída; revisão visual Impeccable e verificações manuais pendentes)
+- **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
 ## Funcionalidades Concluídas
@@ -12,6 +12,8 @@
 - Fase 5: PWA push, inscrições por dispositivo, tutorial Android/iPhone/Desktop, agendamentos persistentes e worker independente.
 - Fase 6: links públicos de eventos finalizados com tokens seguros/revogáveis e páginas públicas de músicas.
 - Fase 7: 43 testes unitários, verificação de segredos no CI, cabeçalhos de segurança, auditoria de dependências e documentação de deploy/backups/monitorização.
+- Fase 8: membros/ministérios, agenda mensal, substituições, importação em lote de playlists com verificação, tom original e cifras CifraClub.
+- Homepage ligada a dados reais (próxima escala, setlist e próximos eventos) e selects com estilo global espaçado.
 - UI: tema claro/escuro/automático com `next-themes`, tom obrigatório no setlist e melhorias de seleção/drag em mobile.
 
 ## Funcionalidades em Desenvolvimento
@@ -19,7 +21,9 @@
 
 ## Pendências Conhecidas
 - Verificações manuais: Android/iPhone reais, Web Push em segundo plano, deploy Vercel/Coolify e teste de restauro de backup.
-- Fase 8: gestão avançada de membros, ministérios, calendário/escalas mensais, agenda pessoal, substituições, importação em lote de músicas (playlist YouTube/Spotify) com verificação, tom original, cifras do CifraClub com verificação e revisão visual Impeccable em todas as páginas (mobile-first).
+- Revisão visual Impeccable em todas as páginas (polish, typeset, layout, colorize, critique, audit, animate, clarify, shape, adapt, optimize, harden, onboard, overdrive), adiada para outra sessão por decisão do utilizador.
+- Verificações manuais da Fase 7: dispositivos reais, deploy, backups/restauro e alertas.
+- OAuth de utilizador para playlists privadas e verificação automática de cifras CifraClub.
 
 ## Últimas Migrations
 - `drizzle/0000_demonic_baron_strucker.sql` (`installation_setting`)
@@ -29,6 +33,7 @@
 - `drizzle/0004_quiet_gabe_jones.sql` (`event`, `event_minister`, `event_song`, `user_instrument_tag`)
 - `drizzle/0005_perfect_annihilus.sql` (`push_subscription`, `notification_job`, `notification_log`)
 - `drizzle/0006_magical_james_howlett.sql` (`event_share`)
+- `drizzle/0007_wise_runaways.sql` (`song.original_key`, `song.chords_url`, `song.chords_verified`, `ministry`, `user_ministry`)
 
 ## Últimas Decisões Arquiteturais
 - Links públicos usam token aleatório com revogação imediata e verificação por pedido sem cache partilhado.
@@ -40,4 +45,4 @@
 2. Confirmar que `pnpm typecheck && pnpm lint && pnpm test && pnpm build` passam.
 3. Aplicar migrations com `pnpm db:migrate`.
 4. Executar o checklist de produção em `docs/DEPLOYMENT.md`.
-5. Iniciar a **Fase 8: Funcionalidades avançadas** após validação em produção.
+5. Executar a revisão visual Impeccable em sessão própria.

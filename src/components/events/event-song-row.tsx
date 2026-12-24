@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ExternalLink } from "lucide-react";
+import {ExternalLink} from "lucide-react";
 import { EventSongActions } from "@/components/events/event-song-actions";
 import { EventSongKeySelect } from "@/components/events/event-song-key-select";
 import type { EventSongDto } from "@/lib/events/types";

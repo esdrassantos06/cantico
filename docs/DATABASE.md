@@ -6,7 +6,19 @@
 - **ORM**: Drizzle ORM (`drizzle-orm/node-postgres`)
 - **Migrations**: Versionadas em `drizzle/` via `drizzle-kit`
 
-## Schema Atual (Fases 1 a 6)
+## Schema Atual (Fases 1 a 8)
+
+### `ministry`, `user_ministry`
+
+- `ministry`: ministérios da instalação (`id`, `name` único, `created_at`).
+- `user_ministry`: associação membro/ministério (PK composta, FKs cascade).
+
+### `song` (campos da Fase 8)
+
+- `original_key`: tom original da música.
+- `chords_url`: link de cifra (CifraClub) opcional.
+- `chords_verified`: indica se a cifra foi verificada manualmente.
+
 
 ### `event_share`
 
@@ -77,6 +89,7 @@ Armazena configurações globais desta instalação independente (sem multi-tena
 - `drizzle/0004_quiet_gabe_jones.sql`: Cria `event`, `event_minister`, `event_song` e `user_instrument_tag`.
 - `drizzle/0005_perfect_annihilus.sql`: Cria `push_subscription`, `notification_job` e `notification_log`.
 - `drizzle/0006_magical_james_howlett.sql`: Cria `event_share`.
+- `drizzle/0007_wise_runaways.sql`: Campos de tom/cifra em `song` e tabelas `ministry`/`user_ministry`.
 
 ### Como aplicar
 

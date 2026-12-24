@@ -22,6 +22,9 @@ export async function getSongsByBank(
       bank: song.bank,
       title: song.title,
       mainArtist: song.mainArtist,
+      originalKey: song.originalKey,
+      chordsUrl: song.chordsUrl,
+      chordsVerified: song.chordsVerified,
       versionId: songVersion.id,
       versionLabel: songVersion.label,
       versionPerformer: songVersion.performer,
@@ -41,6 +44,9 @@ export async function getSongsByBank(
         bank: row.bank,
         title: row.title,
         mainArtist: row.mainArtist,
+        originalKey: row.originalKey,
+        chordsUrl: row.chordsUrl,
+        chordsVerified: row.chordsVerified,
         versions: [],
       };
       songs.set(row.id, entry);
@@ -82,6 +88,9 @@ export async function getSongById(songId: string) {
       bank: song.bank,
       title: song.title,
       mainArtist: song.mainArtist,
+      originalKey: song.originalKey,
+      chordsUrl: song.chordsUrl,
+      chordsVerified: song.chordsVerified,
     })
     .from(song)
     .where(eq(song.id, songId))

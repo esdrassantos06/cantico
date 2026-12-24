@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.8.0] - Fase 8: Funcionalidades Avançadas
+
+### Adicionado
+- Tabelas `ministry` e `user_ministry` e campos `song.original_key`, `song.chords_url`, `song.chords_verified` (migration `0007_wise_runaways.sql`).
+- Gestão de membros e ministérios em `/admin/membros`, links admin no menu de utilizador.
+- Agenda mensal `/agenda` com calendário e escalas do utilizador (todos os eventos para admin).
+- Substituição de membro em evento com ressincronização de notificações.
+- Importação em lote de músicas por playlist YouTube/Spotify ou lista manual, com pré-visualização editável, verificação de duplicados e escolha Oficial/Externas.
+- Tom original obrigatório e usado como fallback no setlist; cifra CifraClub opcional com estado verificado.
+- Homepage com dados reais em vez de mock e selects com seta/padding global consistente.
+
 ## [0.7.0] - Fase 7: Testes, Segurança e Produção
 
 ### Adicionado

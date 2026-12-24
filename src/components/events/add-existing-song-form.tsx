@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
-import { Check, ChevronDown, Search } from "lucide-react";
+import {Check, Search} from "lucide-react";
 import {
   addEventSongAction,
   type EventFormState,
@@ -88,7 +88,7 @@ export function AddExistingSongForm({
     setValue("versionId", song.versions[0]?.id ?? "", {
       shouldValidate: true,
     });
-    setValue("musicalKey", preferredKeys[song.id] ?? "");
+    setValue("musicalKey", preferredKeys[song.id] ?? song.originalKey ?? "");
   }
 
   async function onSubmit(values: AddEventSongInput) {
@@ -242,10 +242,6 @@ export function AddExistingSongForm({
                   </option>
                 ))}
               </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"
-                aria-hidden="true"
-              />
             </div>
           </div>
           <div className="space-y-1.5">
@@ -266,10 +262,6 @@ export function AddExistingSongForm({
                   </option>
                 ))}
               </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"
-                aria-hidden="true"
-              />
             </div>
             {errors.musicalKey ? (
               <p role="alert" className="text-xs text-destructive">

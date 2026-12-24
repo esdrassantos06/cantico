@@ -27,6 +27,10 @@ export const serverEnvSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   BREVO_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().optional(),
+  YOUTUBE_API_KEY: z.string().optional(),
+  SPOTIFY_CLIENT_ID: z.string().optional(),
+  SPOTIFY_CLIENT_SECRET: z.string().optional(),
+  SPOTIFY_MARKET: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
   VAPID_SUBJECT: z.string().optional(),
 });

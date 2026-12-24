@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, gte, lte } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
   event,
@@ -17,6 +17,92 @@ import type {
   EventSongDto,
   UserOption,
 } from "./types";
+
+export type AgendaItem = EventListItem & {
+  assignment: string | null;
+  isMinister: boolean | null;
+};
+
+export async function getAgendaEventsForRange(
+  userId: string,
+  isAdmin: boolean,
+  startDate: string,
+  endDate: string,
+): Promise<AgendaItem[]> {
+  const rows = await getDb()
+    .select({
+      id: event.id,
+      name: event.name,
+      eventDate: event.eventDate,
+      startTime: event.startTime,
+      status: event.status,
+      responsibleId: event.responsibleId,
+      responsibleName: user.name,
+      assignment: eventMinister.assignment,
+      isMinister: eventMinister.isMinister,
+    })
+    .from(event)
+    .leftJoin(user, eq(user.id, event.responsibleId))
+    .leftJoin(
+      eventMinister,
+      and(
+        eq(eventMinister.eventId, event.id),
+        eq(eventMinister.userId, userId),
+      ),
+    )
+    .where(
+      isAdmin
+        ? and(gte(event.eventDate, startDate), lte(event.eventDate, endDate))
+        : and(
+            gte(event.eventDate, startDate),
+            lte(event.eventDate, endDate),
+            eq(eventMinister.userId, userId),
+          ),
+    )
+    .orderBy(asc(event.eventDate), asc(event.startTime));
+  return rows;
+}
+
+export async function getUpcomingAgendaEvents(
+  userId: string,
+  isAdmin: boolean,
+  fromDate: string,
+  limit = 6,
+): Promise<AgendaItem[]> {
+  const rows = await getDb()
+    .select({
+      id: event.id,
+      name: event.name,
+      eventDate: event.eventDate,
+      startTime: event.startTime,
+      status: event.status,
+      responsibleId: event.responsibleId,
+      responsibleName: user.name,
+      assignment: eventMinister.assignment,
+      isMinister: eventMinister.isMinister,
+    })
+    .from(event)
+    .leftJoin(user, eq(user.id, event.responsibleId))
+    .leftJoin(
+      eventMinister,
+      and(
+        eq(eventMinister.eventId, event.id),
+        eq(eventMinister.userId, userId),
+      ),
+    )
+    .where(
+      isAdmin
+        ? gte(event.eventDate, fromDate)
+        : and(
+            gte(event.eventDate, fromDate),
+            eq(event.status, "finalized"),
+            eq(eventMinister.userId, userId),
+          ),
+    )
+    .orderBy(asc(event.eventDate), asc(event.startTime))
+    .limit(limit);
+  return rows;
+}
 
 export async function getEventsList(): Promise<EventListItem[]> {
   const rows = await getDb()

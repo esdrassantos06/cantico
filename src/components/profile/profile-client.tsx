@@ -4,15 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
-import {
-  Check,
-  Drum,
-  Guitar,
-  Mic2,
-  MicVocal,
-  Music2,
-  Piano,
-} from "lucide-react";
+import {Check, Drum, Guitar, Mic2, MicVocal, Music2, Piano} from "lucide-react";
 import {
   updateInstrumentTagsAction,
   updateProfileNameAction,
@@ -47,12 +39,14 @@ interface ProfileClientProps {
     title: string;
     mainArtist: string;
   }[];
+  ministries: string[];
 }
 
 export function ProfileClient({
   user,
   initialTags,
   preferredSongs,
+  ministries,
 }: ProfileClientProps) {
   const [selectedTags, setSelectedTags] = useState<string[]>(initialTags);
   const [error, setError] = useState<string | null>(null);
@@ -113,6 +107,24 @@ export function ProfileClient({
           <SignOutButton />
         </div>
       </div>
+
+      {ministries.length > 0 ? (
+        <section aria-label="Ministérios" className="space-y-2">
+          <h2 className="text-sm font-medium text-muted-foreground">
+            Ministérios
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {ministries.map((name) => (
+              <span
+                key={name}
+                className="inline-flex items-center rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground"
+              >
+                {name}
+              </span>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section aria-label="Dados pessoais" className="space-y-3">
         <h2 className="text-sm font-medium text-muted-foreground">

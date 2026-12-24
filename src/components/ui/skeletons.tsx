@@ -146,6 +146,32 @@ export function InvitePageSkeleton() {
   );
 }
 
+export function HomePageSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Carregando início"
+      className="space-y-8"
+    >
+      <div className="pb-6 border-b border-border space-y-2">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-8 w-2/3" />
+        <Skeleton className="h-4 w-56" />
+      </div>
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-20" />
+        <div className="divide-y divide-border">
+          <ListRowSkeleton />
+          <ListRowSkeleton />
+          <ListRowSkeleton />
+        </div>
+      </div>
+      <Skeleton className="h-20 w-full rounded-xl" />
+    </div>
+  );
+}
+
 export function EventsPageSkeleton() {
   return (
     <div

@@ -4,7 +4,7 @@ import { EditSongPageSkeleton } from "@/components/ui/skeletons";
 import { notFound } from "next/navigation";
 
 export const instant = false;
-import { ExternalLink, Trash2 } from "lucide-react";
+import {ExternalLink, Trash2} from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { SongEditForm } from "@/components/repertoire/song-edit-form";
 import { VersionAddForm } from "@/components/repertoire/version-add-form";
@@ -51,6 +51,9 @@ async function EditSongContent({
           bank={song.bank}
           title={song.title}
           mainArtist={song.mainArtist}
+          originalKey={song.originalKey}
+          chordsUrl={song.chordsUrl}
+          chordsVerified={song.chordsVerified}
         />
       </section>
 
