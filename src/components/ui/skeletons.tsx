@@ -215,6 +215,30 @@ export function EventDetailPageSkeleton() {
   );
 }
 
+export function PublicPageSkeleton() {
+  return (
+    <main
+      role="status"
+      aria-busy="true"
+      aria-label="Carregando página pública"
+      className="min-h-dvh bg-background px-5 py-10"
+    >
+      <div className="mx-auto max-w-2xl space-y-6">
+        <Skeleton className="h-4 w-20" />
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-2/3" />
+          <Skeleton className="h-4 w-48" />
+        </div>
+        <div className="divide-y divide-border">
+          <ListRowSkeleton />
+          <ListRowSkeleton />
+          <ListRowSkeleton />
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export function ProfilePageSkeleton() {
   return (
     <div

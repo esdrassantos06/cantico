@@ -43,6 +43,13 @@
       "when": 1798136438627,
       "tag": "0005_perfect_annihilus",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798137437483,
+      "tag": "0006_magical_james_howlett",
+      "breakpoints": true
     }
   ]
 }

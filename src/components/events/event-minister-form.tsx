@@ -165,7 +165,7 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:opacity-50"
+          className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSubmitting ? "Salvando..." : "Adicionar ou atualizar membro"}
         </button>

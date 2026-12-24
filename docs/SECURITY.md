@@ -13,6 +13,14 @@
 5. **Isolamento de cache**: Dados sensíveis (sessões, permissões, preferências, rascunhos, inscrições push) estão explicitamente proibidos de entrar em cache compartilhado (`NON_CACHEABLE_DOMAINS` em `src/lib/cache/tags.ts`).
 6. **Health check seguro**: `GET /api/health` devolve apenas estado agregado (`ok`/`degraded`/`error`), nunca connection strings ou stack traces.
 
+## Compartilhamento Público (Fase 6)
+
+1. **Tokens seguros**: 32 bytes aleatórios em base64url; nunca IDs sequenciais.
+2. **Revogação imediata**: o pedido público valida `revoked_at` e o estado `finalized`; sem cache partilhado.
+3. **Dados mínimos**: DTO público não inclui emails, credenciais, preferências ou inscrições push.
+4. **Administração**: criar/rotar/revogar links exige `requireAdmin`.
+5. **Superfície pública**: o `proxy` apenas liberta `/partilhar/*` além de login/convite/health.
+
 ## Notificações (Fase 5)
 
 1. **Inscrições por utilizador**: operações de inscrição/remoção exigem sessão e verificam o proprietário; endpoints não são expostos publicamente.

@@ -217,14 +217,14 @@ export type EventMinisterInput = z.infer<typeof eventMinisterSchema>;
 const musicalKeyInputSchema = z
   .string()
   .refine(
-    (value) => value === "" || (MUSICAL_KEYS as readonly string[]).includes(value),
-    "Tom inválido.",
+    (value) => (MUSICAL_KEYS as readonly string[]).includes(value),
+    "Informe o tom.",
   );
 
 export const addEventSongSchema = z.object({
   eventId: z.uuid(),
-  songId: z.uuid(),
-  versionId: z.uuid(),
+  songId: z.uuid("Selecione uma música."),
+  versionId: z.uuid("Selecione uma versão."),
   category: z.enum(SETLIST_CATEGORIES),
   musicalKey: musicalKeyInputSchema,
 });

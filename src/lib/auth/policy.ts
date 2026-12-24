@@ -26,6 +26,7 @@ export function isInviteUsable(
 export function isPublicPath(pathname: string): boolean {
   if (pathname === "/login") return true;
   if (pathname.startsWith("/convite/")) return true;
+  if (pathname.startsWith("/partilhar/")) return true;
   if (pathname.startsWith("/api/auth")) return true;
   if (pathname === "/api/health") return true;
   if (pathname === "/manifest.webmanifest") return true;

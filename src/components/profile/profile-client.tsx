@@ -140,7 +140,7 @@ export function ProfileClient({
           <button
             type="submit"
             disabled={isSubmitting || !canSaveName}
-            className="w-full sm:w-auto disabled:cursor-not-allowed inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:opacity-50"
+            className="w-full sm:w-auto disabled:cursor-not-allowed inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? "Salvando..." : "Salvar nome"}
           </button>

@@ -14,7 +14,12 @@ import {
   removeEventMinisterAction,
   setEventStatusFormAction,
 } from "@/app/eventos/actions";
+import {
+  createEventShareFormAction,
+  revokeEventShareFormAction,
+} from "@/app/eventos/share-actions";
 import { requireUser } from "@/lib/auth/session";
+import { parsePublicEnv } from "@/lib/env";
 import { canManageEventSetlist } from "@/lib/events/access";
 import {
   formatEventDate,
@@ -29,6 +34,8 @@ import {
   getSongsByBank,
   getUserPreferredKeys,
 } from "@/lib/repertoire/queries";
+import { getActiveEventShare } from "@/lib/sharing/queries";
+import { publicEventPath } from "@/lib/sharing/policy";
 
 export const instant = false;
 
@@ -44,13 +51,15 @@ async function EventDetailContent({
 
   const isAdmin = currentUser.role === "admin";
   const canEditSetlist = await canManageEventSetlist(event.id, currentUser);
-  const [officialSongs, externalSongs, users, preferredKeys] =
+  const [officialSongs, externalSongs, users, preferredKeys, activeShare] =
     await Promise.all([
       canEditSetlist ? getSongsByBank("official") : Promise.resolve([]),
       canEditSetlist ? getSongsByBank("external") : Promise.resolve([]),
       isAdmin ? getUsersList() : Promise.resolve([]),
       getUserPreferredKeys(currentUser.id),
+      isAdmin ? getActiveEventShare(event.id) : Promise.resolve(null),
     ]);
+  const appUrl = parsePublicEnv().NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   const allSongs = [...officialSongs, ...externalSongs];
   const numbered = event.songs.filter((item) => item.category === "numbered");
   const special = (category: (typeof SPECIAL_CATEGORIES)[number]) =>
@@ -127,6 +136,66 @@ async function EventDetailContent({
           </div>
         ) : null}
       </div>
+
+      {isAdmin ? (
+        <section aria-label="Link público" className="space-y-2">
+          <h2 className="text-sm font-medium text-muted-foreground">
+            Link público
+          </h2>
+          {event.status !== "finalized" ? (
+            <p className="text-sm text-muted-foreground">
+              Finalize a escala para criar o link público.
+            </p>
+          ) : activeShare ? (
+            <div className="space-y-2">
+              <input
+                readOnly
+                aria-label="Link público do evento"
+                value={`${appUrl}${publicEventPath(activeShare.token)}`}
+                className="w-full h-11 rounded-lg border border-input bg-background px-3.5 text-xs font-mono text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={publicEventPath(activeShare.token)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity"
+                >
+                  Abrir link público
+                </Link>
+                <form action={createEventShareFormAction}>
+                  <input type="hidden" name="eventId" value={event.id} />
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity"
+                  >
+                    Gerar novo link
+                  </button>
+                </form>
+                <form action={revokeEventShareFormAction}>
+                  <input type="hidden" name="eventId" value={event.id} />
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 text-destructive px-3.5 text-xs font-medium min-h-11 hover:bg-destructive/20 transition-colors"
+                  >
+                    Revogar link
+                  </button>
+                </form>
+              </div>
+            </div>
+          ) : (
+            <form action={createEventShareFormAction}>
+              <input type="hidden" name="eventId" value={event.id} />
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 rounded-full bg-foreground text-background px-4 text-xs font-medium min-h-11 hover:opacity-90 transition-opacity"
+              >
+                Criar link público
+              </button>
+            </form>
+          )}
+        </section>
+      ) : null}
 
       <section aria-label="Equipe escalada" className="space-y-3">
         <h2 className="text-sm font-medium text-muted-foreground">

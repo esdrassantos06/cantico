@@ -112,7 +112,7 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={pending}
-          className="w-full inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:opacity-50"
+          className="w-full inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
         >
           {pending ? "Entrando..." : "Entrar"}
         </button>
@@ -133,7 +133,7 @@ export function LoginForm() {
         type="button"
         onClick={handleGoogle}
         disabled={pending}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-border bg-background px-5 text-sm font-medium min-h-11 hover:bg-secondary transition-colors disabled:opacity-50"
+        className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-border bg-background px-5 text-sm font-medium min-h-11 hover:bg-secondary transition-colors disabled:cursor-not-allowed disabled:opacity-50"
       >
         <GoogleIcon />
         Continuar com Google

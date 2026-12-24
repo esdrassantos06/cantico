@@ -9,7 +9,7 @@ import { getDb } from "@/lib/db";
 import { pushSubscription } from "@/lib/db/schema";
 
 const subscriptionSchema = z.object({
-  endpoint: z.string().url().max(2048),
+  endpoint: z.url().max(2048),
   keys: z.object({
     p256dh: z.string().min(16).max(512),
     auth: z.string().min(8).max(512),
@@ -63,7 +63,7 @@ export async function removePushSubscriptionByEndpointAction(
   endpoint: string,
 ): Promise<{ ok?: boolean; error?: string }> {
   const currentUser = await requireUser();
-  const parsed = z.string().url().max(2048).safeParse(endpoint);
+  const parsed = z.url().max(2048).safeParse(endpoint);
   if (!parsed.success) return { error: "Endpoint inválido." };
 
   await getDb()
@@ -84,7 +84,7 @@ export async function removePushSubscriptionAction(
   subscriptionId: string,
 ): Promise<{ ok?: boolean; error?: string }> {
   const currentUser = await requireUser();
-  const parsed = z.string().uuid().safeParse(subscriptionId);
+  const parsed = z.uuid().safeParse(subscriptionId);
   if (!parsed.success) return { error: "Inscrição inválida." };
 
   await getDb()

@@ -136,10 +136,11 @@ export function AddNewExternalSongForm({
           <div className="relative">
             <select
               id="external-key"
+              required
               className={cn(fieldClassName, "appearance-none pr-9")}
               {...register("musicalKey")}
             >
-              <option value="">Sem tom</option>
+              <option value="">Selecione o tom</option>
               {MUSICAL_KEYS.map((key) => (
                 <option key={key} value={key}>
                   {key}
@@ -151,6 +152,11 @@ export function AddNewExternalSongForm({
               aria-hidden="true"
             />
           </div>
+          {errors.musicalKey ? (
+            <p role="alert" className="text-xs text-destructive">
+              {errors.musicalKey.message}
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -162,7 +168,7 @@ export function AddNewExternalSongForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:opacity-50"
+        className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isSubmitting
           ? "Criando..."

@@ -1246,11 +1246,9 @@ A documentação é uma entrega obrigatória de cada fase, não uma tarefa opcio
 - Gestão avançada de membros.
 - Classificação de instrumentos e vozes.
 - Ministérios.
-- Disponibilidade dos membros.
 - Calendário mensal.
 - Escalas mensais.
 - Agenda pessoal.
-- Confirmação de presença.
 - Substituições.
 
 ## 20. Critérios de aceitação

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addEventSongSchema,
   createEventSchema,
   isDuplicateSetlistSong,
   isValidDateString,
@@ -51,6 +52,27 @@ describe("events policy", () => {
         { category: "offering", isExternal: false },
       ]).ok,
     ).toBe(false);
+  });
+
+  it("exige tom ao adicionar música ao evento", () => {
+    expect(
+      addEventSongSchema.safeParse({
+        eventId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        songId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        versionId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        category: "numbered",
+        musicalKey: "",
+      }).success,
+    ).toBe(false);
+    expect(
+      addEventSongSchema.safeParse({
+        eventId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        songId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        versionId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        category: "numbered",
+        musicalKey: "G",
+      }).success,
+    ).toBe(true);
   });
 
   it("deteta músicas repetidas no setlist", () => {

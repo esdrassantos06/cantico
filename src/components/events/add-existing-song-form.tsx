@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
-import { ChevronDown, Search } from "lucide-react";
+import { Check, ChevronDown, Search } from "lucide-react";
 import {
   addEventSongAction,
   type EventFormState,
@@ -43,6 +43,7 @@ export function AddExistingSongForm({
     control,
     setValue,
     reset,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<AddEventSongInput>({
     mode: "onTouched",
@@ -76,6 +77,13 @@ export function AddExistingSongForm({
   }, [songs, searchIndex, debouncedQuery]);
 
   function selectSong(song: SongWithVersions) {
+    if (selectedSongId === song.id) {
+      setValue("songId", "");
+      setValue("versionId", "");
+      setValue("musicalKey", "");
+      clearErrors(["songId", "versionId", "musicalKey"]);
+      return;
+    }
     setValue("songId", song.id, { shouldValidate: true });
     setValue("versionId", song.versions[0]?.id ?? "", {
       shouldValidate: true,
@@ -140,9 +148,10 @@ export function AddExistingSongForm({
                 <button
                   key={item.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => selectSong(item)}
                   className={cn(
-                    "w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left min-h-11 transition-colors",
+                    "w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left min-h-11 transition-colors cursor-pointer",
                     active ? "bg-secondary" : "hover:bg-secondary/60",
                   )}
                 >
@@ -154,8 +163,20 @@ export function AddExistingSongForm({
                       {item.mainArtist}
                     </span>
                   </span>
-                  <span className="text-[11px] font-medium text-muted-foreground shrink-0">
-                    {item.bank === "official" ? "Oficial" : "Externa"}
+                  <span
+                    className={cn(
+                      "flex items-center gap-1 text-[11px] font-medium shrink-0",
+                      active ? "text-primary" : "text-muted-foreground",
+                    )}
+                  >
+                    {active ? (
+                      <>
+                        <Check className="size-3.5" aria-hidden="true" />
+                        Selecionada
+                      </>
+                    ) : (
+                      item.bank === "official" ? "Oficial" : "Externa"
+                    )}
                   </span>
                 </button>
               );
@@ -203,53 +224,61 @@ export function AddExistingSongForm({
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label htmlFor="event-category" className="text-sm font-medium">
-            Categoria
-          </label>
-          <div className="relative">
-            <select
-              id="event-category"
-              className={cn(fieldClassName, "appearance-none pr-9")}
-              {...register("category")}
-            >
-              {SETLIST_CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {SETLIST_CATEGORY_LABELS[category]}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"
-              aria-hidden="true"
-            />
+      {selectedSong ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <label htmlFor="event-category" className="text-sm font-medium">
+              Categoria
+            </label>
+            <div className="relative">
+              <select
+                id="event-category"
+                className={cn(fieldClassName, "appearance-none pr-9")}
+                {...register("category")}
+              >
+                {SETLIST_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {SETLIST_CATEGORY_LABELS[category]}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="event-key" className="text-sm font-medium">
+              Tom
+            </label>
+            <div className="relative">
+              <select
+                id="event-key"
+                required
+                className={cn(fieldClassName, "appearance-none pr-9")}
+                {...register("musicalKey")}
+              >
+                <option value="">Selecione o tom</option>
+                {MUSICAL_KEYS.map((key) => (
+                  <option key={key} value={key}>
+                    {key}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </div>
+            {errors.musicalKey ? (
+              <p role="alert" className="text-xs text-destructive">
+                {errors.musicalKey.message}
+              </p>
+            ) : null}
           </div>
         </div>
-        <div className="space-y-1.5">
-          <label htmlFor="event-key" className="text-sm font-medium">
-            Tom
-          </label>
-          <div className="relative">
-            <select
-              id="event-key"
-              className={cn(fieldClassName, "appearance-none pr-9")}
-              {...register("musicalKey")}
-            >
-              <option value="">Sem tom</option>
-              {MUSICAL_KEYS.map((key) => (
-                <option key={key} value={key}>
-                  {key}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"
-              aria-hidden="true"
-            />
-          </div>
-        </div>
-      </div>
+      ) : null}
 
       <FormMessage
         message={result?.error ?? result?.success}
@@ -258,8 +287,8 @@ export function AddExistingSongForm({
 
       <button
         type="submit"
-        disabled={isSubmitting}
-        className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:opacity-50"
+        disabled={isSubmitting || !selectedSongId || !selectedVersionId}
+        className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isSubmitting ? "Adicionando..." : "Adicionar ao setlist"}
       </button>

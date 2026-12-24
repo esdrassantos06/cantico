@@ -76,3 +76,4 @@ pnpm dev
 - [Regras de Negócio](docs/BUSINESS-RULES.md)
 - [Notificações](docs/NOTIFICATIONS.md)
 - [Fase 5: PWA e Notificações](docs/phases/phase-05-pwa-and-notifications.md)
+- [Fase 6: Compartilhamento Público](docs/phases/phase-06-public-sharing.md)

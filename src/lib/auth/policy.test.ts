@@ -65,6 +65,8 @@ describe("auth policy", () => {
     expect(isPublicPath("/")).toBe(false);
     expect(isPublicPath("/eventos")).toBe(false);
     expect(isPublicPath("/admin/convites")).toBe(false);
+    expect(isPublicPath("/partilhar/eventos/token")).toBe(true);
+    expect(isPublicPath("/partilhar/musicas/id")).toBe(true);
   });
 
   it("limita o tamanho dos campos de autenticação", () => {

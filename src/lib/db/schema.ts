@@ -306,6 +306,25 @@ export const eventSong = pgTable(
   ],
 );
 
+export const eventShare = pgTable(
+  "event_share",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => event.id, { onDelete: "cascade" }),
+    token: text("token").notNull().unique(),
+    createdBy: text("created_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [index("event_share_event_id_idx").on(table.eventId)],
+);
+
 export const pushSubscription = pgTable(
   "push_subscription",
   {
@@ -426,6 +445,7 @@ export type Event = typeof event.$inferSelect;
 export type NewEvent = typeof event.$inferInsert;
 export type EventMinister = typeof eventMinister.$inferSelect;
 export type EventSong = typeof eventSong.$inferSelect;
+export type EventShare = typeof eventShare.$inferSelect;
 export type PushSubscription = typeof pushSubscription.$inferSelect;
 export type NotificationJob = typeof notificationJob.$inferSelect;
 export type NotificationLog = typeof notificationLog.$inferSelect;

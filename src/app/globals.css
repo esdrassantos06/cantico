@@ -111,3 +111,10 @@
     text-rendering: optimizeLegibility;
   }
 }
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+}

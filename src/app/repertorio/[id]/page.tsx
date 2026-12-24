@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { EditSongPageSkeleton } from "@/components/ui/skeletons";
 import { notFound } from "next/navigation";
 
@@ -13,6 +14,7 @@ import {
 } from "@/app/repertorio/actions";
 import { requireAdmin } from "@/lib/auth/session";
 import { getSongById } from "@/lib/repertoire/queries";
+import { publicSongPath } from "@/lib/sharing/policy";
 
 async function EditSongContent({
   params,
@@ -33,6 +35,14 @@ async function EditSongContent({
         <p className="text-sm text-muted-foreground">
           {song.title} · {song.bank === "official" ? "Oficial" : "Externas"}
         </p>
+        <Link
+          href={publicSongPath(song.id)}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex text-xs font-medium text-primary hover:underline py-1"
+        >
+          Ver página pública
+        </Link>
       </div>
 
       <section aria-label="Dados da música">

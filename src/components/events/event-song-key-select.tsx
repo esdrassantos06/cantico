@@ -36,9 +36,11 @@ export function EventSongKeySelect({
         value={value}
         disabled={pending}
         onChange={(event) => void handleChange(event.target.value)}
-        className="h-9 appearance-none rounded-lg border border-input bg-background pl-3 pr-8 text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+        className="h-9 appearance-none rounded-lg border border-input bg-background pl-3 pr-8 text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <option value="">Sem tom</option>
+        <option value="" disabled>
+          Tom
+        </option>
         {MUSICAL_KEYS.map((key) => (
           <option key={key} value={key}>
             {key}

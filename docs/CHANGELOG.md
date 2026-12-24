@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.0] - Fase 6: Compartilhamento Público
+
+### Adicionado
+- Tabela `event_share` (migration `0006_magical_james_howlett.sql`) com tokens seguros e revogação imediata.
+- Gestão de link público no detalhe do evento (criar, gerar novo, revogar) apenas para admin e eventos finalizados.
+- Páginas públicas `/partilhar/eventos/[token]` e `/partilhar/musicas/[songId]` somente de leitura e sem dados privados.
+- Libertação de `/partilhar/*` no `proxy`.
+- Tema claro/escuro/automático com `next-themes` (provider no layout e toggle na sidebar/header).
+- Tom obrigatório ao adicionar música ao setlist; bloqueio do botão até selecionar música/versão; desseleção por novo clique; cursor `not-allowed` em controlos desativados.
+
 ## [0.5.0] - Fase 5: PWA e Notificações
 
 ### Adicionado

@@ -377,7 +377,7 @@ export function NotificationsClient({
                   type="button"
                   onClick={() => setStepIndex((current) => Math.max(0, current - 1))}
                   disabled={stepIndex === 0}
-                  className="inline-flex items-center rounded-full bg-secondary px-4 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity disabled:opacity-40"
+                  className="inline-flex items-center rounded-full bg-secondary px-4 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Anterior
                 </button>
@@ -425,7 +425,7 @@ export function NotificationsClient({
             type="button"
             onClick={() => void handleActivate()}
             disabled={busy || !activationAllowed}
-            className="inline-flex items-center gap-2 rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Bell className="size-4" aria-hidden="true" />
             {currentEndpoint
@@ -437,7 +437,7 @@ export function NotificationsClient({
               type="button"
               onClick={() => void handleDeactivateCurrent()}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
             >
               Desativar neste dispositivo
             </button>
@@ -483,7 +483,7 @@ export function NotificationsClient({
                   onClick={() => void handleRemoveSubscription(subscription.id)}
                   disabled={busy}
                   aria-label="Remover inscrição deste dispositivo"
-                  className="inline-flex items-center justify-center size-11 rounded-full text-destructive hover:bg-destructive/10 transition-colors shrink-0 disabled:opacity-40"
+                  className="inline-flex items-center justify-center size-11 rounded-full text-destructive hover:bg-destructive/10 transition-colors shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Trash2 className="size-4" aria-hidden="true" />
                 </button>

@@ -6,7 +6,12 @@
 - **ORM**: Drizzle ORM (`drizzle-orm/node-postgres`)
 - **Migrations**: Versionadas em `drizzle/` via `drizzle-kit`
 
-## Schema Atual (Fases 1 a 5)
+## Schema Atual (Fases 1 a 6)
+
+### `event_share`
+
+Link público de evento: `event_id` (cascade), `token` único, `created_by` (set null), `created_at`, `revoked_at`.
+
 
 ### `push_subscription`, `notification_job`, `notification_log`
 
@@ -71,6 +76,7 @@ Armazena configurações globais desta instalação independente (sem multi-tena
 - `drizzle/0003_quick_maggott.sql`: Torna `song_version.label` e `song_version.performer` opcionais.
 - `drizzle/0004_quiet_gabe_jones.sql`: Cria `event`, `event_minister`, `event_song` e `user_instrument_tag`.
 - `drizzle/0005_perfect_annihilus.sql`: Cria `push_subscription`, `notification_job` e `notification_log`.
+- `drizzle/0006_magical_james_howlett.sql`: Cria `event_share`.
 
 ### Como aplicar
 

@@ -28,6 +28,7 @@
   - Pós Palavra: máximo 1 externa;
   - total máximo: 3 externas por evento.
 - Os limites são validados no servidor dentro de transação com bloqueio do evento e também na política partilhada.
+- O tom é obrigatório ao adicionar uma música ao setlist do evento, tanto em músicas existentes como em novas externas.
 - Não é permitida a mesma música repetida no setlist do evento (por música de origem, URL da versão ou título + artista).
 
 ## Snapshots históricos

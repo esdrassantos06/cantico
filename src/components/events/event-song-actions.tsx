@@ -27,7 +27,7 @@ export function EventSongActions({
       onClick={() => void remove()}
       disabled={pending}
       aria-label="Remover música do setlist"
-      className="inline-flex items-center justify-center size-11 rounded-full text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50"
+      className="inline-flex items-center justify-center size-11 rounded-full text-destructive hover:bg-destructive/10 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Trash2 className="size-4" aria-hidden="true" />
     </button>

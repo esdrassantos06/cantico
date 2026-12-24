@@ -75,7 +75,7 @@ export function UserMenu({ variant }: UserMenuProps) {
         role="menuitem"
         onClick={() => void handleSignOut()}
         disabled={pending}
-        className="w-full flex items-center gap-2.5 rounded-md px-3 text-sm min-h-11 text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50"
+        className="w-full flex items-center gap-2.5 rounded-md px-3 text-sm min-h-11 text-destructive hover:bg-destructive/10 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
       >
         <LogOut className="size-4" aria-hidden="true" />
         {pending ? "A sair..." : "Sair"}
