@@ -36,6 +36,7 @@ import {
   getEventDetail,
   getSongWithVersionForEvent,
 } from "@/lib/events/queries";
+import { syncEventNotifications } from "@/lib/notifications/service";
 
 export type EventFormState = {
   error?: string;
@@ -199,6 +200,7 @@ export async function updateEventAction(
     })
     .where(eq(event.id, parsed.data.id));
 
+  await syncEventNotifications(parsed.data.id);
   revalidatePath("/eventos");
   revalidatePath(`/eventos/${parsed.data.id}`);
   redirect(`/eventos/${parsed.data.id}`);
@@ -218,6 +220,7 @@ export async function setEventStatusAction(input: {
     .update(event)
     .set({ status: parsed.data.status })
     .where(eq(event.id, parsed.data.eventId));
+  await syncEventNotifications(parsed.data.eventId);
   revalidatePath("/eventos");
   revalidatePath(`/eventos/${parsed.data.eventId}`);
   return {
@@ -301,6 +304,7 @@ export async function upsertEventMinisterAction(
       },
     });
 
+  await syncEventNotifications(parsed.data.eventId);
   revalidatePath(`/eventos/${parsed.data.eventId}`);
   return { success: "Equipe atualizada." };
 }
@@ -319,6 +323,7 @@ export async function removeEventMinisterAction(
         eq(eventMinister.userId, userId),
       ),
     );
+  await syncEventNotifications(eventId);
   revalidatePath(`/eventos/${eventId}`);
 }
 

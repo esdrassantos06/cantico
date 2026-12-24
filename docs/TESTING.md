@@ -22,6 +22,8 @@ pnpm test:watch
 - `src/lib/email/brevo.test.ts`: contrato do envio de emails pela API do Brevo.
 - `src/lib/repertoire/policy.test.ts`: bancos de músicas, tons musicais, URLs http(s), criação de música/versão e preferência de tom.
 - `src/lib/events/policy.test.ts`: datas/horas, schema de evento e limites de músicas numeradas, categorias especiais e externas.
+- `src/lib/notifications/policy.test.ts`: fusos horários, horário padrão, lembretes, chaves de idempotência e backoff.
+- `worker/src/notifications.test.ts`: mensagens de publicação/lembrete e revogação de inscrições 404/410.
 
 - `src/lib/env.test.ts`: Validação de variáveis de servidor e públicas, protocolos `postgres://`/`postgresql://`, formato `HH:MM` e fallbacks.
 - `src/lib/cache/tags.test.ts`: Geração determinística de cache tags e lista explícita de domínios não cacheáveis.

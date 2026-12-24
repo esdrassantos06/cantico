@@ -4,10 +4,12 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import { formatEventDate } from "@/lib/events/policy";
 import type { EventDetail } from "@/lib/events/types";
+import { useDebouncedValue } from "@/lib/search/use-debounced-value";
 
 export function HistoryList({ events }: { events: EventDetail[] }) {
   const [query, setQuery] = useState("");
-  const normalizedQuery = query.trim().toLowerCase();
+  const debouncedQuery = useDebouncedValue(query);
+  const normalizedQuery = debouncedQuery.trim().toLowerCase();
 
   const filtered = events.filter((event) => {
     if (!normalizedQuery) return true;

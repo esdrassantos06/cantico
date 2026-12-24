@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronUp, LogOut, Settings, UserCircle2 } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
+import { signOutWithCleanup } from "@/lib/auth/sign-out-client";
 import { cn } from "@/lib/utils";
 
 interface UserMenuProps {
@@ -45,7 +46,7 @@ export function UserMenu({ variant }: UserMenuProps) {
 
   async function handleSignOut() {
     setPending(true);
-    await authClient.signOut();
+    await signOutWithCleanup();
     router.replace("/login");
     router.refresh();
   }

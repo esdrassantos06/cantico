@@ -74,3 +74,5 @@ pnpm dev
 - [Fase 4: Eventos e Setlists](docs/phases/phase-04-events-and-setlists.md)
 - [Autenticação](docs/AUTHENTICATION.md)
 - [Regras de Negócio](docs/BUSINESS-RULES.md)
+- [Notificações](docs/NOTIFICATIONS.md)
+- [Fase 5: PWA e Notificações](docs/phases/phase-05-pwa-and-notifications.md)

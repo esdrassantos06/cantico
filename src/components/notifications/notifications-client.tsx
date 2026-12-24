@@ -1,0 +1,497 @@
+"use client";
+
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import { Bell, Smartphone, Trash2 } from "lucide-react";
+import {
+  removePushSubscriptionAction,
+  removePushSubscriptionByEndpointAction,
+  savePushSubscriptionAction,
+} from "@/app/notificacoes/actions";
+import { cn } from "@/lib/utils";
+
+type Platform = "ios" | "android" | "desktop";
+
+type DetectedDevice = {
+  platform: Platform;
+  platformLabel: string;
+  browser: string;
+  standalone: boolean;
+  supportsPush: boolean;
+  permission: NotificationPermission | "unsupported";
+  iosPushSupported: boolean;
+};
+
+type SubscriptionItem = {
+  id: string;
+  deviceLabel: string | null;
+  userAgent: string | null;
+  createdAt: string;
+  lastUsedAt: string | null;
+};
+
+function urlBase64ToUint8Array(base64String: string): Uint8Array {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding)
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+  const raw = atob(base64);
+  const output = new Uint8Array(raw.length);
+  for (let index = 0; index < raw.length; index += 1) {
+    output[index] = raw.charCodeAt(index);
+  }
+  return output;
+}
+
+function detectDevice(): DetectedDevice {
+  const ua = navigator.userAgent;
+  const uaData = (
+    navigator as Navigator & { userAgentData?: { platform?: string } }
+  ).userAgentData;
+  const platformHint = (uaData?.platform || navigator.platform || "").toLowerCase();
+  const isIPadDesktopMode =
+    (platformHint === "macos" || platformHint === "macintel") &&
+    navigator.maxTouchPoints > 1;
+  const isIOS = /iPad|iPhone|iPod/i.test(ua) || isIPadDesktopMode;
+  const isAndroid = /Android/i.test(ua) || platformHint === "android";
+  const standalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  const supportsPush =
+    "serviceWorker" in navigator &&
+    "PushManager" in window &&
+    "Notification" in window;
+  const browser = /SamsungBrowser/i.test(ua)
+    ? "Samsung Internet"
+    : /CriOS|Chrome/i.test(ua)
+      ? "Chrome"
+      : /Safari/i.test(ua)
+        ? "Safari"
+        : "Navegador";
+  const iosVersionMatch = ua.match(/OS (\d+)[._](\d+)/);
+  const iosVersionOk = iosVersionMatch
+    ? Number(iosVersionMatch[1]) > 16 ||
+      (Number(iosVersionMatch[1]) === 16 && Number(iosVersionMatch[2]) >= 4)
+    : true;
+  const platform: Platform = isIOS
+    ? "ios"
+    : isAndroid
+      ? "android"
+      : "desktop";
+  return {
+    platform,
+    platformLabel:
+      platform === "ios" ? "iPhone/iPad" : platform === "android" ? "Android" : "Computador",
+    browser,
+    standalone,
+    supportsPush,
+    permission: supportsPush ? Notification.permission : "unsupported",
+    iosPushSupported: platform !== "ios" || iosVersionOk,
+  };
+}
+
+function getTutorialSteps(device: DetectedDevice): string[] {
+  if (device.platform === "ios") {
+    if (!device.standalone) {
+      return [
+        "Abrir o endereço da aplicação no Safari. Guardar nos favoritos não ativa Web Push.",
+        "Tocar no botão de partilha.",
+        "Deslizar as opções até encontrar Adicionar ao ecrã principal.",
+        "Selecionar essa opção.",
+        "Ativar Abrir como aplicação web, quando a opção aparecer.",
+        "Tocar em Adicionar.",
+        "Voltar ao ecrã inicial do iPhone e abrir a aplicação pelo novo ícone.",
+        "Entrar na conta.",
+        "Tocar em Ativar notificações e aceitar a autorização do iOS.",
+      ];
+    }
+    return [
+      "A aplicação já está instalada no ecrã inicial.",
+      "Tocar em Ativar notificações neste dispositivo.",
+      "Aceitar a autorização apresentada pelo iOS.",
+    ];
+  }
+  if (device.platform === "android") {
+    if (!device.standalone) {
+      return [
+        `Abrir o site no ${device.browser}.`,
+        "Abrir o menu dos três pontos no canto superior.",
+        "Escolher Instalar aplicação ou Adicionar ao ecrã inicial.",
+        "Confirmar a instalação.",
+        "Abrir a aplicação pelo ícone criado no celular.",
+        "Entrar na conta.",
+        "Tocar em Ativar notificações e permitir a autorização.",
+      ];
+    }
+    return [
+      "A aplicação já está instalada no ecrã inicial.",
+      "Tocar em Ativar notificações neste dispositivo.",
+      "Permitir notificações quando o Android ou o navegador solicitar.",
+    ];
+  }
+  return [
+    "Pode usar a aplicação normalmente no navegador.",
+    "Para receber lembretes em qualquer lugar, recomendamos instalar no celular.",
+    "Se desejar, ative notificações diretamente neste navegador.",
+  ];
+}
+
+
+let cachedDevice: DetectedDevice | null | undefined;
+
+function subscribeDevice(): () => void {
+  return () => undefined;
+}
+
+function getDeviceSnapshot(): DetectedDevice | null {
+  if (typeof window === "undefined") return null;
+  if (cachedDevice === undefined) cachedDevice = detectDevice();
+  return cachedDevice;
+}
+
+function getServerDeviceSnapshot(): DetectedDevice | null {
+  return null;
+}
+
+export function NotificationsClient({
+  initialSubscriptions,
+}: {
+  initialSubscriptions: SubscriptionItem[];
+}) {
+  const router = useRouter();
+  const device = useSyncExternalStore(
+    subscribeDevice,
+    getDeviceSnapshot,
+    getServerDeviceSnapshot,
+  );
+  const [currentEndpoint, setCurrentEndpoint] = useState<string | null>(null);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [tutorialDone, setTutorialDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!getDeviceSnapshot()?.supportsPush) return;
+    let active = true;
+    navigator.serviceWorker
+      .getRegistration()
+      .then((registration) => registration?.pushManager.getSubscription())
+      .then((subscription) => {
+        if (active) setCurrentEndpoint(subscription?.endpoint ?? null);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const steps = useMemo(
+    () => (device ? getTutorialSteps(device) : []),
+    [device],
+  );
+
+  const isIOS = device?.platform === "ios";
+  const activationAllowed =
+    Boolean(device?.supportsPush) &&
+    (!isIOS || Boolean(device?.standalone && device?.iosPushSupported));
+
+  async function handleActivate() {
+    if (!device) return;
+    setError(null);
+    setMessage(null);
+    setBusy(true);
+    try {
+      if (!activationAllowed) {
+        throw new Error(
+          "Neste dispositivo, instale a aplicação e abra pelo ícone antes de ativar.",
+        );
+      }
+      const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+      if (!publicKey) {
+        throw new Error("Chave pública VAPID não configurada.");
+      }
+      let permission = Notification.permission;
+      if (permission === "default") {
+        permission = await Notification.requestPermission();
+      }
+      if (permission !== "granted") {
+        throw new Error(
+          "Permissão de notificações não concedida. Verifique as definições do navegador.",
+        );
+      }
+      const registration = await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(publicKey) as BufferSource,
+        });
+      }
+      const json = subscription.toJSON();
+      const p256dh = json.keys?.p256dh;
+      const auth = json.keys?.auth;
+      if (!p256dh || !auth) {
+        throw new Error("Não foi possível obter as chaves da inscrição.");
+      }
+      const result = await savePushSubscriptionAction({
+        endpoint: subscription.endpoint,
+        keys: { p256dh, auth },
+        deviceLabel: `${device.platformLabel} (${device.browser})`,
+      });
+      if (result?.error) throw new Error(result.error);
+      setCurrentEndpoint(subscription.endpoint);
+      setMessage("Notificações ativadas neste dispositivo.");
+      router.refresh();
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Não foi possível ativar as notificações.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeactivateCurrent() {
+    setError(null);
+    setMessage(null);
+    setBusy(true);
+    try {
+      const registration = await navigator.serviceWorker.getRegistration();
+      const subscription = await registration?.pushManager.getSubscription();
+      if (subscription) {
+        await removePushSubscriptionByEndpointAction(subscription.endpoint);
+        await subscription.unsubscribe();
+      }
+      setCurrentEndpoint(null);
+      setMessage("Notificações desativadas neste dispositivo.");
+      router.refresh();
+    } catch {
+      setError("Não foi possível desativar as notificações.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleRemoveSubscription(id: string) {
+    setError(null);
+    setMessage(null);
+    setBusy(true);
+    try {
+      const result = await removePushSubscriptionAction(id);
+      if (result?.error) throw new Error(result.error);
+      setMessage("Dispositivo removido.");
+      router.refresh();
+    } catch (caught) {
+      setError(
+        caught instanceof Error ? caught.message : "Não foi possível remover.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!device) {
+    return (
+      <div role="status" aria-busy="true" aria-label="A detetar dispositivo" className="space-y-4">
+        <div className="h-7 w-72 rounded-md bg-secondary motion-safe:animate-pulse" />
+        <div className="h-4 w-full max-w-md rounded-md bg-secondary motion-safe:animate-pulse" />
+      </div>
+    );
+  }
+
+  const deviceBlocked =
+    (isIOS && !device.iosPushSupported) ||
+    (isIOS && !device.standalone);
+
+  return (
+    <div className="space-y-8">
+      <div className="pb-4 border-b border-border space-y-1">
+        <h1 className="text-2xl font-semibold tracking-[-0.03em]">
+          Instalar aplicação e ativar notificações
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          {device.platformLabel} · {device.browser} ·{" "}
+          {device.standalone ? "App instalada" : "No navegador"}
+        </p>
+      </div>
+
+      <section aria-label="Estado do dispositivo" className="space-y-2 text-sm">
+        <p>
+          Suporte a notificações push:{" "}
+          <span className="font-medium">
+            {device.supportsPush ? "Sim" : "Não"}
+          </span>
+        </p>
+        <p>
+          Estado da permissão:{" "}
+          <span className="font-medium">
+            {device.permission === "granted"
+              ? "Autorizada"
+              : device.permission === "denied"
+                ? "Negada"
+                : device.permission === "default"
+                  ? "Não solicitada"
+                  : "Indisponível"}
+          </span>
+        </p>
+        {isIOS && !device.iosPushSupported ? (
+          <p role="alert" className="text-xs text-destructive">
+            O Web Push em iPhone requer iOS/iPadOS 16.4 ou posterior. Pode
+            consultar as suas escalas diretamente na aplicação.
+          </p>
+        ) : null}
+      </section>
+
+      <section aria-label="Tutorial passo a passo" className="space-y-4">
+        <h2 className="text-sm font-medium text-muted-foreground">
+          Instalação e ativação
+        </h2>
+        {tutorialDone ? (
+          <div className="space-y-3">
+            <p className="text-sm font-medium text-primary">
+              Instruções concluídas.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setTutorialDone(false);
+                setStepIndex(0);
+              }}
+              className="inline-flex items-center rounded-full bg-secondary px-4 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity"
+            >
+              Rever instruções
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <p className="text-xs text-muted-foreground font-mono tabular-nums">
+              Passo {stepIndex + 1} de {steps.length}
+            </p>
+            <p className="text-sm leading-relaxed">{steps[stepIndex]}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              {steps.length > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setStepIndex((current) => Math.max(0, current - 1))}
+                  disabled={stepIndex === 0}
+                  className="inline-flex items-center rounded-full bg-secondary px-4 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity disabled:opacity-40"
+                >
+                  Anterior
+                </button>
+              ) : null}
+              {stepIndex < steps.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setStepIndex((current) => current + 1)}
+                  className="inline-flex items-center rounded-full bg-foreground text-background px-4 text-xs font-medium min-h-11 hover:opacity-90 transition-opacity"
+                >
+                  Próximo
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setTutorialDone(true)}
+                  className="inline-flex items-center rounded-full bg-foreground text-background px-4 text-xs font-medium min-h-11 hover:opacity-90 transition-opacity"
+                >
+                  Concluir
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section aria-label="Ativar notificações" className="space-y-3 pt-2 border-t border-border">
+        <h2 className="text-sm font-medium text-muted-foreground">
+          Notificações neste dispositivo
+        </h2>
+        {deviceBlocked ? (
+          <p className="text-xs text-muted-foreground">
+            {isIOS && !device.iosPushSupported
+              ? "Este dispositivo não suporta Web Push nesta versão."
+              : "No iPhone, adicione a aplicação ao ecrã inicial e abra-a pelo ícone para ativar notificações."}
+          </p>
+        ) : null}
+        {device.permission === "denied" ? (
+          <p className="text-xs text-destructive">
+            As notificações estão bloqueadas nas definições do navegador.
+          </p>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleActivate()}
+            disabled={busy || !activationAllowed}
+            className="inline-flex items-center gap-2 rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:opacity-40"
+          >
+            <Bell className="size-4" aria-hidden="true" />
+            {currentEndpoint
+              ? "Atualizar inscrição deste dispositivo"
+              : "Ativar notificações neste dispositivo"}
+          </button>
+          {currentEndpoint ? (
+            <button
+              type="button"
+              onClick={() => void handleDeactivateCurrent()}
+              disabled={busy}
+              className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 text-xs font-medium min-h-11 hover:opacity-80 transition-opacity disabled:opacity-40"
+            >
+              Desativar neste dispositivo
+            </button>
+          ) : null}
+        </div>
+        <p role={error ? "alert" : undefined} className={cn("text-sm", error ? "text-destructive" : "text-primary")}>
+          {error ?? message ?? ""}
+        </p>
+      </section>
+
+      <section aria-label="Dispositivos inscritos" className="space-y-2 pt-2 border-t border-border">
+        <h2 className="text-sm font-medium text-muted-foreground">
+          Dispositivos inscritos
+        </h2>
+        {initialSubscriptions.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Nenhum dispositivo inscrito.
+          </p>
+        ) : (
+          <div className="divide-y divide-border">
+            {initialSubscriptions.map((subscription) => (
+              <div
+                key={subscription.id}
+                className="flex items-center justify-between gap-3 py-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Smartphone
+                    className="size-4 text-muted-foreground shrink-0"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium truncate">
+                      {subscription.deviceLabel ?? "Dispositivo"}
+                    </p>
+                    <p className="text-xs text-muted-foreground font-mono tabular-nums mt-0.5">
+                      Desde{" "}
+                      {new Date(subscription.createdAt).toLocaleDateString("pt-BR")}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleRemoveSubscription(subscription.id)}
+                  disabled={busy}
+                  aria-label="Remover inscrição deste dispositivo"
+                  className="inline-flex items-center justify-center size-11 rounded-full text-destructive hover:bg-destructive/10 transition-colors shrink-0 disabled:opacity-40"
+                >
+                  <Trash2 className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

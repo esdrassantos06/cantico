@@ -6,7 +6,14 @@
 - **ORM**: Drizzle ORM (`drizzle-orm/node-postgres`)
 - **Migrations**: Versionadas em `drizzle/` via `drizzle-kit`
 
-## Schema Atual (Fases 1 a 4)
+## Schema Atual (Fases 1 a 5)
+
+### `push_subscription`, `notification_job`, `notification_log`
+
+- `push_subscription`: inscrição por dispositivo (`endpoint` único, `p256dh`, `auth`, `device_label`, `user_agent`, `revoked_at`).
+- `notification_job`: agendamento (`event_id`, `user_id`, `notification_type`, `scheduled_at`, `status`, `idempotency_key` único, `attempts`, `next_attempt_at`, `locked_at`, `sent_at`, `error_message`).
+- `notification_log`: histórico de envio por subscrição (`status`, `sent_at`, `error_message`).
+
 
 ### `event`, `event_minister`, `event_song`
 
@@ -63,6 +70,7 @@ Armazena configurações globais desta instalação independente (sem multi-tena
 - `drizzle/0002_flashy_shocker.sql`: Tabelas de repertório (`song`, `song_version`, `user_song_preference`).
 - `drizzle/0003_quick_maggott.sql`: Torna `song_version.label` e `song_version.performer` opcionais.
 - `drizzle/0004_quiet_gabe_jones.sql`: Cria `event`, `event_minister`, `event_song` e `user_instrument_tag`.
+- `drizzle/0005_perfect_annihilus.sql`: Cria `push_subscription`, `notification_job` e `notification_log`.
 
 ### Como aplicar
 

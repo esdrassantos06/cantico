@@ -13,6 +13,15 @@
 5. **Isolamento de cache**: Dados sensíveis (sessões, permissões, preferências, rascunhos, inscrições push) estão explicitamente proibidos de entrar em cache compartilhado (`NON_CACHEABLE_DOMAINS` em `src/lib/cache/tags.ts`).
 6. **Health check seguro**: `GET /api/health` devolve apenas estado agregado (`ok`/`degraded`/`error`), nunca connection strings ou stack traces.
 
+## Notificações (Fase 5)
+
+1. **Inscrições por utilizador**: operações de inscrição/remoção exigem sessão e verificam o proprietário; endpoints não são expostos publicamente.
+2. **Chaves VAPID**: a chave privada existe apenas no servidor/worker e nunca é enviada ao cliente.
+3. **Autorização antes do envio**: o worker confirma que o evento está finalizado e que o destinatário continua escalado; casos contrários cancelam o job.
+4. **Logs e histórico**: logs do worker redigem segredos; `notification_log` guarda estado e mensagem genérica sem endpoints/chaves.
+5. **Inscrições inválidas**: respostas 404/410 do serviço push revocam automaticamente a inscrição.
+6. **Logout**: a inscrição push do dispositivo atual é revogada antes de terminar sessão.
+
 ## Eventos e Setlist (Fase 4)
 
 1. **Autorização no servidor**: todas as mutações de eventos, equipe e setlist verificam sessão e papel; dados administrativos exigem `requireAdmin`; setlist exige administrador ou `event_minister.is_minister`.

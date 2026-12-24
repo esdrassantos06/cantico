@@ -15,6 +15,6 @@ Todas as variáveis são validadas no servidor via `src/lib/env.ts` com Zod. Con
 | `WORKER_MAX_ATTEMPTS` | Não | `5` | Tentativas máximas por notificação |
 | `WORKER_LOG_LEVEL` | Não | `info` | Nível de log do worker |
 
-Na Fase 2, `BETTER_AUTH_SECRET` (mínimo 32 caracteres) e `BETTER_AUTH_URL` tornam-se necessárias em runtime para autenticação. `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` ativam o login Google quando definidas. `BREVO_API_KEY` e `EMAIL_FROM` são usadas para enviar convites: o plano gratuito do Brevo permite 300 emails/dia e basta verificar um email remetente no painel (sem domínio próprio). As variáveis Web Push permanecem reservadas para a Fase 5.
+Na Fase 2, `BETTER_AUTH_SECRET` (mínimo 32 caracteres) e `BETTER_AUTH_URL` tornam-se necessárias em runtime para autenticação. `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` ativam o login Google quando definidas. `BREVO_API_KEY` e `EMAIL_FROM` são usadas para enviar convites: o plano gratuito do Brevo permite 300 emails/dia e basta verificar um email remetente no painel (sem domínio próprio). Na Fase 5, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` ativam o Web Push (gerar com `npx web-push generate-vapid-keys`); o worker lê-as juntamente com `WORKER_BATCH_SIZE`, `WORKER_MAX_ATTEMPTS` e `WORKER_LOG_LEVEL`.
 
 O script de bootstrap `pnpm auth:create-admin` lê `ADMIN_EMAIL`, `ADMIN_PASSWORD` e `ADMIN_NAME` (opcional).

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.0] - Fase 5: PWA e Notificações
+
+### Adicionado
+- Tabelas `push_subscription`, `notification_job` e `notification_log` (migration `0005_perfect_annihilus.sql`).
+- Service Worker push, tutorial adaptado a Android/iPhone/desktop e gestão de inscrições por dispositivo em `/notificacoes`.
+- Agendamentos persistentes na publicação, 24h antes e no dia do evento, com fuso `APP_TIMEZONE` e `DEFAULT_EVENT_TIME`.
+- Worker independente com `FOR UPDATE SKIP LOCKED`, idempotência, tentativas limitadas, backoff, validação de destinatário e monitorização por logs/consultas.
+- Revogação da inscrição do dispositivo atual no logout.
+
 ## [0.4.0] - Fase 4: Eventos, Setlists e Escalas
 
 ### Adicionado

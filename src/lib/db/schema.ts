@@ -306,6 +306,110 @@ export const eventSong = pgTable(
   ],
 );
 
+export const pushSubscription = pgTable(
+  "push_subscription",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull().unique(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    deviceLabel: text("device_label"),
+    userAgent: text("user_agent"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [index("push_subscription_user_id_idx").on(table.userId)],
+);
+
+export const notificationJob = pgTable(
+  "notification_job",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => event.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    notificationType: text("notification_type", {
+      enum: ["event_published", "reminder_24h", "reminder_day"],
+    }).notNull(),
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
+    status: text("status", {
+      enum: [
+        "pending",
+        "processing",
+        "sent",
+        "failed",
+        "cancelled",
+        "skipped",
+      ],
+    })
+      .default("pending")
+      .notNull(),
+    idempotencyKey: text("idempotency_key").notNull().unique(),
+    attempts: integer("attempts").default(0).notNull(),
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }),
+    lockedAt: timestamp("locked_at", { withTimezone: true }),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    errorMessage: text("error_message"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    index("notification_job_event_id_idx").on(table.eventId),
+    index("notification_job_status_scheduled_idx").on(
+      table.status,
+      table.scheduledAt,
+    ),
+  ],
+);
+
+export const notificationLog = pgTable(
+  "notification_log",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => event.id, { onDelete: "cascade" }),
+    notificationType: text("notification_type", {
+      enum: ["event_published", "reminder_24h", "reminder_day"],
+    }).notNull(),
+    subscriptionId: uuid("subscription_id").references(
+      () => pushSubscription.id,
+      { onDelete: "set null" },
+    ),
+    status: text("status", { enum: ["sent", "failed"] }).notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    errorMessage: text("error_message"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("notification_log_event_id_idx").on(table.eventId),
+    index("notification_log_user_id_idx").on(table.userId),
+  ],
+);
+
 export type InstallationSetting = typeof installationSetting.$inferSelect;
 export type NewInstallationSetting = typeof installationSetting.$inferInsert;
 export type User = typeof user.$inferSelect;
@@ -322,3 +426,6 @@ export type Event = typeof event.$inferSelect;
 export type NewEvent = typeof event.$inferInsert;
 export type EventMinister = typeof eventMinister.$inferSelect;
 export type EventSong = typeof eventSong.$inferSelect;
+export type PushSubscription = typeof pushSubscription.$inferSelect;
+export type NotificationJob = typeof notificationJob.$inferSelect;
+export type NotificationLog = typeof notificationLog.$inferSelect;
