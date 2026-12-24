@@ -34,7 +34,7 @@ export function EventSongKeySelect({
       value={value}
       disabled={pending}
       onChange={(event) => void handleChange(event.target.value)}
-      className="h-11 w-[4.5rem] appearance-none rounded-lg border border-input bg-background pl-2.5 font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+      className="h-11 w-18 appearance-none rounded-lg border border-input bg-background pl-2.5 font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
     >
       <option value="" disabled>
         Tom
