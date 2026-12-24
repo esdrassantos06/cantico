@@ -65,6 +65,7 @@ export default function HistoryPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filtrar histórico por evento ou música..."
             aria-label="Filtrar histórico de eventos"
+            maxLength={160}
             className="w-full h-11 pl-10 pr-4 rounded-full border border-input bg-background text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>

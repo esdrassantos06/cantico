@@ -1,12 +1,14 @@
 import { Suspense } from "react";
+import { AdminInvitesPageSkeleton } from "@/components/ui/skeletons";
 import { desc } from "drizzle-orm";
 import { AppShell } from "@/components/layout/app-shell";
 import { InviteAdminForm } from "@/components/auth/invite-admin-form";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { invitation, user } from "@/lib/db/schema";
+import { Metadata } from "next";
 
-export const metadata = { title: "Convites" };
+export const metadata: Metadata = { title: "Convites" };
 
 async function AdminContent() {
   await requireAdmin();
@@ -111,9 +113,7 @@ export default function AdminInvitesPage() {
   return (
     <AppShell>
       <Suspense
-        fallback={
-          <p className="text-sm text-muted-foreground">Carregando...</p>
-        }
+        fallback={<AdminInvitesPageSkeleton />}
       >
         <AdminContent />
       </Suspense>

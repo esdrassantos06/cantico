@@ -1,6 +1,14 @@
 # Changelog
 
-## [0.2.0] — Fase 2: Autenticação e Permissões
+## [0.3.0] - Fase 3: Repertório Musical
+
+### Adicionado
+- Tabelas `song`, `song_version` e `user_song_preference` (migrations `0002_flashy_shocker.sql` e `0003_quick_maggott.sql`).
+- Repertório Oficial e Externas com busca, versões por link, cache por tags e tom preferido por utilizador. A primeira versão precisa apenas do link; nome da versão e intérprete ficam opcionais para gravações adicionais.
+- Gestão administrativa de músicas e versões em `/repertorio/nova` e `/repertorio/[id]`.
+- Formulários com `react-hook-form`, validação `onTouched`, bordos `user-invalid`, erros em slots fixos e limites de tamanho por campo; skeletons nas páginas dinâmicas.
+
+## [0.2.0] - Fase 2: Autenticação e Permissões
 
 ### Adicionado
 - Better Auth com Drizzle ORM e tabelas `user`, `session`, `account`, `verification` e `invitation` (migration `0001_soft_lifeguard.sql`).
@@ -8,7 +16,7 @@
 - Páginas `/login`, `/convite/[token]` e `/admin/convites`, proteção de rotas em `src/proxy.ts` e DAL em `src/lib/auth/session.ts`.
 - Script `pnpm auth:create-admin` para o primeiro administrador.
 
-## [0.1.0] — Fase 1: Fundação e Infraestrutura
+## [0.1.0] - Fase 1: Fundação e Infraestrutura
 
 ### Adicionado
 - Projeto Next.js 16.5.3 (App Router, TypeScript, Tailwind CSS v4) com shadcn/ui e identidade visual Impeccable (`PRODUCT.md`, `DESIGN.md`, `globals.css`).

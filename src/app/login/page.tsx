@@ -1,6 +1,7 @@
 import { LoginForm } from "@/components/auth/login-form";
+import { Metadata } from "next";
 
-export const metadata = { title: "Entrar" };
+export const metadata: Metadata = { title: "Entrar" };
 
 export default function LoginPage() {
   return (

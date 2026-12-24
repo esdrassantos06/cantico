@@ -3,30 +3,25 @@
 import { randomBytes } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
-import { INVITE_TTL_MS, normalizeEmail } from "@/lib/auth/policy";
+import {
+  createInviteSchema,
+  INVITE_TTL_MS,
+  normalizeEmail,
+  type CreateInviteInput,
+} from "@/lib/auth/policy";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { invitation, user } from "@/lib/db/schema";
 import { sendInviteEmail } from "@/lib/email/brevo";
 import { parsePublicEnv } from "@/lib/env";
 
-const inviteSchema = z.object({
-  email: z.email("Email inválido.").trim(),
-  role: z.enum(["admin", "user"]),
-});
-
-export type InviteActionState = { error?: string; success?: string } | undefined;
+export type InviteActionState = { error?: string; success?: string };
 
 export async function createInvitationAction(
-  _previousState: InviteActionState,
-  formData: FormData,
+  input: CreateInviteInput,
 ): Promise<InviteActionState> {
   const admin = await requireAdmin();
-  const parsed = inviteSchema.safeParse({
-    email: formData.get("email"),
-    role: formData.get("role") ?? "user",
-  });
+  const parsed = createInviteSchema.safeParse(input);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }

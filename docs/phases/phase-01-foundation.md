@@ -1,4 +1,4 @@
-# Fase 1 — Fundação e Infraestrutura
+# Fase 1: Fundação e Infraestrutura
 
 ## 1. Objetivo da Fase
 Estabelecer a base técnica, de segurança, visual, de base de dados, PWA, worker independente, CI e documentação para suportar todas as fases seguintes sem retrabalho.
@@ -52,8 +52,8 @@ Executados com:
 - Uso de `revalidateTag(tag, { expire: 0 })` alinhado ao Next.js 16.5.3 com `cacheComponents: true`.
 
 ## 9. Limitações Conhecidas e Pendências
-- As tabelas de autenticação, repertório, eventos e notificações serão adicionadas nas Fases 2–5.
+- As tabelas de autenticação, repertório, eventos e notificações serão adicionadas nas Fases 2 a 5.
 - O worker atual executa apenas verificação de conectividade (`SELECT 1`), aguardando o schema de `notification_job` na Fase 5.
 
 ## 10. Próxima Fase
-- **Fase 2 — Autenticação e Permissões**: Better Auth, convites via Brevo, login email/senha e Google, papéis `admin`/`user`, sessões 90d/30d e proteção de rotas/ações.
+- **Fase 2 (Autenticação e Permissões)**:  Better Auth, convites via Brevo, login email/senha e Google, papéis `admin`/`user`, sessões 90d/30d e proteção de rotas/ações.

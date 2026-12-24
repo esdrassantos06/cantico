@@ -1,10 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
+import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import {
   acceptInviteAction,
   type AcceptInviteState,
 } from "@/app/convite/[token]/actions";
+import { FormField, FormMessage } from "@/components/ui/form-field";
+import {
+  acceptInviteSchema,
+  type AcceptInviteInput,
+} from "@/lib/auth/policy";
 
 interface InviteAcceptFormProps {
   token: string;
@@ -12,15 +19,30 @@ interface InviteAcceptFormProps {
 }
 
 export function InviteAcceptForm({ token, email }: InviteAcceptFormProps) {
-  const initialState: AcceptInviteState = undefined;
-  const [state, formAction, pending] = useActionState(
-    acceptInviteAction,
-    initialState,
-  );
+  const [result, setResult] = useState<AcceptInviteState | null>(null);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<AcceptInviteInput>({
+    mode: "onTouched",
+    resolver: zodResolver(acceptInviteSchema),
+    defaultValues: { token, name: "", password: "" },
+  });
+
+  async function onSubmit(values: AcceptInviteInput) {
+    setResult(null);
+    const response = await acceptInviteAction(values);
+    if (response?.error) setResult(response);
+  }
 
   return (
-    <form action={formAction} className="space-y-4">
-      <input type="hidden" name="token" value={token} />
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="space-y-4"
+    >
+      <input type="hidden" {...register("token")} />
 
       <div className="space-y-1.5">
         <p className="text-sm font-medium">Email</p>
@@ -29,49 +51,39 @@ export function InviteAcceptForm({ token, email }: InviteAcceptFormProps) {
         </p>
       </div>
 
-      <div className="space-y-1.5">
-        <label htmlFor="name" className="text-sm font-medium">
-          Nome
-        </label>
-        <input
-          id="name"
-          name="name"
-          type="text"
-          autoComplete="name"
-          required
-          minLength={2}
-          className="w-full h-11 rounded-lg border border-input bg-background px-3.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-      </div>
+      <FormField
+        id="name"
+        label="Nome"
+        type="text"
+        autoComplete="name"
+        required
+        minLength={2}
+        maxLength={120}
+        error={errors.name?.message}
+        {...register("name")}
+      />
 
-      <div className="space-y-1.5">
-        <label htmlFor="password" className="text-sm font-medium">
-          Senha
-        </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={8}
-          className="w-full h-11 rounded-lg border border-input bg-background px-3.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-        <p className="text-xs text-muted-foreground">Mínimo de 8 caracteres.</p>
-      </div>
+      <FormField
+        id="password"
+        label="Senha"
+        type="password"
+        autoComplete="new-password"
+        required
+        minLength={8}
+        maxLength={128}
+        hint="Mínimo de 8 caracteres."
+        error={errors.password?.message}
+        {...register("password")}
+      />
 
-      {state?.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {state.error}
-        </p>
-      ) : null}
+      <FormMessage message={result?.error} />
 
       <button
         type="submit"
-        disabled={pending}
+        disabled={isSubmitting}
         className="w-full inline-flex items-center justify-center rounded-full bg-foreground text-background px-5 text-sm font-medium min-h-11 hover:opacity-90 transition-opacity disabled:opacity-50"
       >
-        {pending ? "Criando conta..." : "Aceitar convite"}
+        {isSubmitting ? "Criando conta..." : "Aceitar convite"}
       </button>
     </form>
   );

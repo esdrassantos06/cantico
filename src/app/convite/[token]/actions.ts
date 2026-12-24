@@ -5,32 +5,22 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import {
+  acceptInviteSchema,
+  type AcceptInviteInput,
+  isInviteUsable,
+  normalizeEmail,
+} from "@/lib/auth/policy";
 import { getAuth } from "@/lib/auth/server";
-import { isInviteUsable, normalizeEmail } from "@/lib/auth/policy";
 import { getDb } from "@/lib/db";
 import { account, invitation, user } from "@/lib/db/schema";
 
-const acceptInviteSchema = z.object({
-  token: z.string().min(1),
-  name: z.string().min(2, "Informe seu nome completo."),
-  password: z
-    .string()
-    .min(8, "A senha precisa ter ao menos 8 caracteres.")
-    .max(128),
-});
-
-export type AcceptInviteState = { error?: string } | undefined;
+export type AcceptInviteState = { error?: string };
 
 export async function acceptInviteAction(
-  _previousState: AcceptInviteState,
-  formData: FormData,
+  input: AcceptInviteInput,
 ): Promise<AcceptInviteState> {
-  const parsed = acceptInviteSchema.safeParse({
-    token: formData.get("token"),
-    name: formData.get("name"),
-    password: formData.get("password"),
-  });
+  const parsed = acceptInviteSchema.safeParse(input);
   if (!parsed.success) {
     return {
       error: parsed.error.issues[0]?.message ?? "Dados inválidos.",

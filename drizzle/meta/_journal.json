@@ -15,6 +15,20 @@
       "when": 1798129538150,
       "tag": "0001_soft_lifeguard",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798131481788,
+      "tag": "0002_flashy_shocker",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798132746353,
+      "tag": "0003_quick_maggott",
+      "breakpoints": true
     }
   ]
 }

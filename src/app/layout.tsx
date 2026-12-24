@@ -17,7 +17,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Cântico — Repertório e Escalas",
+    default: "Cântico · Repertório e Escalas",
     template: "%s · Cântico",
   },
   description:

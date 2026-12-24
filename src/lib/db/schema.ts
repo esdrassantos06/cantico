@@ -2,6 +2,7 @@ import {
   boolean,
   index,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
@@ -130,9 +131,77 @@ export const invitation = pgTable(
   (table) => [index("invitation_email_idx").on(table.email)],
 );
 
+export const song = pgTable(
+  "song",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    bank: text("bank", { enum: ["official", "external"] }).notNull(),
+    title: text("title").notNull(),
+    mainArtist: text("main_artist").notNull(),
+    createdBy: text("created_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [index("song_bank_idx").on(table.bank)],
+);
+
+export const songVersion = pgTable(
+  "song_version",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    songId: uuid("song_id")
+      .notNull()
+      .references(() => song.id, { onDelete: "cascade" }),
+    label: text("label"),
+    performer: text("performer"),
+    url: text("url").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [index("song_version_song_id_idx").on(table.songId)],
+);
+
+export const userSongPreference = pgTable(
+  "user_song_preference",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    songId: uuid("song_id")
+      .notNull()
+      .references(() => song.id, { onDelete: "cascade" }),
+    preferredKey: text("preferred_key").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.songId] }),
+    index("user_song_preference_song_id_idx").on(table.songId),
+  ],
+);
+
 export type InstallationSetting = typeof installationSetting.$inferSelect;
 export type NewInstallationSetting = typeof installationSetting.$inferInsert;
 export type User = typeof user.$inferSelect;
 export type NewUser = typeof user.$inferInsert;
 export type Invitation = typeof invitation.$inferSelect;
 export type NewInvitation = typeof invitation.$inferInsert;
+export type Song = typeof song.$inferSelect;
+export type NewSong = typeof song.$inferInsert;
+export type SongVersion = typeof songVersion.$inferSelect;
+export type NewSongVersion = typeof songVersion.$inferInsert;
+export type UserSongPreference = typeof userSongPreference.$inferSelect;

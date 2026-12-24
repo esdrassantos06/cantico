@@ -9,9 +9,9 @@ Todas as variáveis são validadas no servidor via `src/lib/env.ts` com Zod. Con
 | `NEXT_PUBLIC_APP_NAME` | Não | `Cântico` | Nome exibido na aplicação |
 | `APP_TIMEZONE` | Não | `Europe/Lisbon` | Fuso horário da instalação |
 | `DEFAULT_EVENT_TIME` | Não | `10:00` | Horário padrão (`HH:MM`) para eventos sem hora |
-| `DATABASE_URL` | Sim (runtime) | — | Connection string PostgreSQL |
+| `DATABASE_URL` | Sim (runtime) | - | Connection string PostgreSQL |
 | `DATABASE_SSL` | Não | `false` | Ativa SSL estrito (`rejectUnauthorized: true`) |
-| `WORKER_BATCH_SIZE` | Não | `50` | Lote máximo por execução do worker (1–200) |
+| `WORKER_BATCH_SIZE` | Não | `50` | Lote máximo por execução do worker (1 a 200) |
 | `WORKER_MAX_ATTEMPTS` | Não | `5` | Tentativas máximas por notificação |
 | `WORKER_LOG_LEVEL` | Não | `info` | Nível de log do worker |
 

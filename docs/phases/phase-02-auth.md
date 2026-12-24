@@ -1,4 +1,4 @@
-# Fase 2 — Autenticação e Permissões
+# Fase 2: Autenticação e Permissões
 
 ## 1. Objetivo da Fase
 Adicionar autenticação por convite, papéis `admin`/`user`, login com Google, sessões longas e proteção de rotas e ações com Better Auth.
@@ -53,4 +53,4 @@ Executados com:
 - Páginas internas continuam com dados de demonstração até às fases seguintes.
 
 ## 10. Próxima Fase
-- **Fase 3 — Repertório Musical**: músicas oficiais e externas, versões com links, tons preferidos e busca.
+- **Fase 3 (Repertório Musical)**:  músicas oficiais e externas, versões com links, tons preferidos e busca.

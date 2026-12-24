@@ -6,7 +6,13 @@
 - **ORM**: Drizzle ORM (`drizzle-orm/node-postgres`)
 - **Migrations**: Versionadas em `drizzle/` via `drizzle-kit`
 
-## Schema Atual (Fases 1 e 2)
+## Schema Atual (Fases 1 a 3)
+
+### `song`, `song_version`, `user_song_preference`
+
+- `song`: música com `bank` (`official`/`external`), `title`, `main_artist` e `created_by`.
+- `song_version`: versão/gravação ligada a `song` (`url` obrigatório; `label` e `performer` opcionais).
+- `user_song_preference`: tom preferido por utilizador e música (PK composta `user_id` + `song_id`, `preferred_key`).
 
 ### `user`, `session`, `account`, `verification`
 
@@ -44,6 +50,8 @@ Armazena configurações globais desta instalação independente (sem multi-tena
 
 - `drizzle/0000_demonic_baron_strucker.sql`: Criação inicial da tabela `installation_setting`.
 - `drizzle/0001_soft_lifeguard.sql`: Tabelas de autenticação Better Auth e `invitation`.
+- `drizzle/0002_flashy_shocker.sql`: Tabelas de repertório (`song`, `song_version`, `user_song_preference`).
+- `drizzle/0003_quick_maggott.sql`: Torna `song_version.label` e `song_version.performer` opcionais.
 
 ### Como aplicar
 

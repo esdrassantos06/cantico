@@ -1,11 +1,13 @@
 import { Suspense } from "react";
+import { InvitePageSkeleton } from "@/components/ui/skeletons";
 import { eq } from "drizzle-orm";
 import { InviteAcceptForm } from "@/components/auth/invite-accept-form";
 import { isInviteUsable } from "@/lib/auth/policy";
 import { getDb } from "@/lib/db";
 import { invitation } from "@/lib/db/schema";
+import { Metadata } from "next";
 
-export const metadata = { title: "Aceitar convite" };
+export const metadata: Metadata = { title: "Aceitar convite" };
 
 async function InviteContent({
   params,
@@ -58,9 +60,7 @@ export default function InvitePage({
       <div className="flex-1 flex items-center justify-center px-5 py-10">
         <div className="w-full max-w-sm">
           <Suspense
-            fallback={
-              <p className="text-sm text-muted-foreground">Carregando...</p>
-            }
+            fallback={<InvitePageSkeleton />}
           >
             <InviteContent params={params} />
           </Suspense>

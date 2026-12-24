@@ -9,7 +9,7 @@ const SETLIST_ITEMS = [
 
 const SPECIAL_CATEGORIES = [
   { category: "Oferta", title: "Tudo Entregarei", version: "Arranjo Local", key: "D", source: "Oficial" },
-  { category: "Ceia", title: "Nenhuma música", version: "Slot disponível", key: "—", source: "" },
+  { category: "Ceia", title: "Nenhuma música", version: "Slot disponível", key: "-", source: "" },
   { category: "Pós Palavra", title: "Me Atraiu", version: "Gabriela Rocha", key: "C", source: "Externa" },
 ] as const;
 
@@ -28,7 +28,7 @@ export default function EventsPage() {
           <div className="space-y-1">
             <p className="text-xs font-medium text-primary">Publicado</p>
             <h1 className="text-2xl font-semibold tracking-[-0.03em]">
-              Culto de Domingo — Manhã
+              Culto de Domingo · Manhã
             </h1>
             <p className="text-sm text-muted-foreground font-mono tabular-nums">
               28/12/2026 · 10:00 · Resp. Mariana Costa

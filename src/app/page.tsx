@@ -36,7 +36,7 @@ const NEXT_SETLIST = [
 const UPCOMING_EVENTS = [
   {
     id: "ev-2",
-    name: "Culto de Quarta — Oração",
+    name: "Culto de Quarta · Oração",
     date: "27/12",
     time: "20:00",
     role: null,
@@ -62,7 +62,7 @@ export default function HomePage() {
             Escalado · Violão &amp; Ministro
           </p>
           <h1 className="text-2xl md:text-3xl font-semibold tracking-[-0.03em] leading-tight text-balance">
-            Culto de Domingo — Manhã
+            Culto de Domingo · Manhã
           </h1>
           <p className="text-sm text-muted-foreground font-mono tabular-nums">
             Dom, 28 Dez · 10:00 · Resp. Mariana Costa

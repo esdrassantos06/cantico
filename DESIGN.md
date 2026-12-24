@@ -1,8 +1,8 @@
-# DESIGN.md — Minimalismo Editorial (Cântico)
+# DESIGN.md · Minimalismo Editorial (Cântico)
 
 ## Mundo Visual Escolhido
 - **Direção**: `Minimalismo Editorial` (Architectural rehearsal sheets & Swiss modernist typography)
-- **Modo**: `Operate` — leitura rápida em smartphone durante preparação, ensaio e culto.
+- **Modo**: `Operate` (leitura rápida em smartphone durante preparação, ensaio e culto).
 
 ## Paleta
 - **Claro (Alabastro)**:

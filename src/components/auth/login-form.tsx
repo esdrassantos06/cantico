@@ -1,8 +1,12 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
+import { FormField, FormMessage } from "@/components/ui/form-field";
 import { authClient } from "@/lib/auth/client";
+import { loginSchema, type LoginInput } from "@/lib/auth/policy";
 
 function GoogleIcon() {
   return (
@@ -34,21 +38,24 @@ function GoogleIcon() {
 
 export function LoginForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [googlePending, setGooglePending] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginInput>({
+    mode: "onTouched",
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" },
+  });
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    setPending(true);
-
-    const result = await authClient.signIn.email({ email, password });
+  async function onSubmit(values: LoginInput) {
+    setServerError(null);
+    const result = await authClient.signIn.email(values);
 
     if (result.error) {
-      setError(result.error.message ?? "Não foi possível entrar.");
-      setPending(false);
+      setServerError(result.error.message ?? "Não foi possível entrar.");
       return;
     }
 
@@ -57,58 +64,50 @@ export function LoginForm() {
   }
 
   async function handleGoogle() {
-    setError(null);
-    setPending(true);
+    setServerError(null);
+    setGooglePending(true);
     const result = await authClient.signIn.social({
       provider: "google",
       callbackURL: "/",
     });
     if (result.error) {
-      setError(result.error.message ?? "Não foi possível entrar com o Google.");
-      setPending(false);
+      setServerError(result.error.message ?? "Não foi possível entrar com o Google.");
+      setGooglePending(false);
     }
   }
 
+  const pending = isSubmitting || googlePending;
+
   return (
     <div className="space-y-6">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-1.5">
-          <label htmlFor="email" className="text-sm font-medium">
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            className="w-full h-11 rounded-lg border border-input bg-background px-3.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          />
-        </div>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="space-y-4"
+      >
+        <FormField
+          id="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          required
+          maxLength={254}
+          error={errors.email?.message}
+          {...register("email")}
+        />
 
-        <div className="space-y-1.5">
-          <label htmlFor="password" className="text-sm font-medium">
-            Senha
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className="w-full h-11 rounded-lg border border-input bg-background px-3.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          />
-        </div>
+        <FormField
+          id="password"
+          label="Senha"
+          type="password"
+          autoComplete="current-password"
+          required
+          maxLength={128}
+          error={errors.password?.message}
+          {...register("password")}
+        />
 
-        {error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
+        <FormMessage message={serverError ?? undefined} />
 
         <button
           type="submit"
