@@ -1,11 +1,11 @@
 import { Pool, type PoolClient } from "pg";
-import webpush from "web-push";
 import { z } from "zod";
 import {
   createDatabaseSslConfig,
   stripSslModeFromUrl,
 } from "./db-ssl.js";
 import { logWorker } from "./logger.js";
+import { sendNotification, setVapidDetails } from "./push.js";
 import {
   buildNotificationPayload,
   computeBackoffSeconds,
@@ -197,7 +197,7 @@ async function processJob(
 
   for (const subscription of subscriptions.rows) {
     try {
-      await webpush.sendNotification(
+      await sendNotification(
         {
           endpoint: subscription.endpoint,
           keys: { p256dh: subscription.p256dh, auth: subscription.auth },
@@ -287,7 +287,7 @@ async function runWorkerTick(): Promise<void> {
       throw new Error("VAPID_PRIVATE_KEY, VAPID_SUBJECT e chave pública são obrigatórias para enviar notificações");
     }
     if (hasVapid) {
-      webpush.setVapidDetails(
+      setVapidDetails(
         env.VAPID_SUBJECT!,
         env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
         env.VAPID_PRIVATE_KEY!,
