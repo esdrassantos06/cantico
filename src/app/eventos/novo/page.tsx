@@ -1,0 +1,61 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { AppShell } from "@/components/layout/app-shell";
+import { EventForm } from "@/components/events/event-form";
+import { SongFormPageSkeleton } from "@/components/ui/skeletons";
+import { requireAdmin } from "@/lib/auth/session";
+import { getEventDates, getEventDetail, getUsersList } from "@/lib/events/queries";
+
+export const metadata: Metadata = { title: "Novo evento" };
+
+async function NewEventContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ duplicar?: string }>;
+}) {
+  await requireAdmin();
+  const { duplicar } = await searchParams;
+  const [users, dates] = await Promise.all([getUsersList(), getEventDates()]);
+  const source = duplicar ? await getEventDetail(duplicar) : null;
+
+  return (
+    <div className="space-y-6">
+      <div className="pb-4 border-b border-border space-y-1">
+        <h1 className="text-2xl font-semibold tracking-[-0.03em]">
+          {source ? "Duplicar evento" : "Novo evento"}
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          {source
+            ? "Escolha uma nova data. Membros, atribuições e setlist serão copiados."
+            : "Defina os dados administrativos do evento."}
+        </p>
+      </div>
+      <EventForm
+        mode="create"
+        duplicateFromId={source ? source.id : undefined}
+        users={users}
+        existingDates={dates}
+        defaultValues={{
+          name: source?.name ?? "",
+          eventDate: "",
+          startTime: source?.startTime ?? "",
+          responsibleId: source?.responsibleId ?? "",
+        }}
+      />
+    </div>
+  );
+}
+
+export default function NewEventPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ duplicar?: string }>;
+}) {
+  return (
+    <AppShell>
+      <Suspense fallback={<SongFormPageSkeleton />}>
+        <NewEventContent searchParams={searchParams} />
+      </Suspense>
+    </AppShell>
+  );
+}

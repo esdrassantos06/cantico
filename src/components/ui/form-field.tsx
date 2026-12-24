@@ -16,15 +16,16 @@ export function FormMessage({
   message?: string;
   tone?: "error" | "success";
 }) {
+  if (!message) return null;
   return (
     <p
-      role={message ? (tone === "error" ? "alert" : "status") : undefined}
+      role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "min-h-10 text-sm",
-        message && (tone === "error" ? "text-destructive" : "text-primary"),
+        "text-sm",
+        tone === "error" ? "text-destructive" : "text-primary",
       )}
     >
-      {message ?? "\u00a0"}
+      {message}
     </p>
   );
 }
@@ -53,7 +54,7 @@ export function FormField({
       : undefined;
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1.5 relative">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
@@ -68,16 +69,20 @@ export function FormField({
           className,
         )}
       />
-      <p
-        id={describedBy}
-        role={error ? "alert" : undefined}
-        className={cn(
-          "min-h-5 text-xs",
-          error ? "text-destructive" : "text-muted-foreground",
-        )}
-      >
-        {error ?? hint ?? "\u00a0"}
-      </p>
+      {hint ? (
+        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="absolute left-0 top-full z-10 text-xs leading-4 text-destructive"
+        >
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

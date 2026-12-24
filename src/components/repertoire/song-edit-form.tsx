@@ -64,12 +64,11 @@ export function SongEditForm({
           <option value="official">Oficial</option>
           <option value="external">Externas</option>
         </select>
-        <p
-          role={errors.bank ? "alert" : undefined}
-          className="min-h-5 text-xs text-destructive"
-        >
-          {errors.bank?.message ?? "\u00a0"}
+        {errors.bank ? (
+        <p role="alert" className="text-xs text-destructive">
+          {errors.bank?.message}
         </p>
+      ) : null}
       </div>
 
       <FormField

@@ -6,7 +6,17 @@
 - **ORM**: Drizzle ORM (`drizzle-orm/node-postgres`)
 - **Migrations**: Versionadas em `drizzle/` via `drizzle-kit`
 
-## Schema Atual (Fases 1 a 3)
+## Schema Atual (Fases 1 a 4)
+
+### `event`, `event_minister`, `event_song`
+
+- `event`: nome, `event_date` obrigatória, `start_time` opcional, responsável, estado (`draft`/`finalized`) e auditoria.
+- `event_minister`: membro escalado por evento (`assignment`, `is_minister`), único por `(event_id, user_id)`.
+- `event_song`: snapshot imutável do item de setlist (`slot` único por evento, categoria, posição, música/versão de origem opcionais, título, artista, versão, intérprete, URL, tom e banco).
+
+### `user_instrument_tag`
+
+Tags pessoais de instrumentos e habilidades (PK composta `user_id` + `tag`).
 
 ### `song`, `song_version`, `user_song_preference`
 
@@ -52,6 +62,7 @@ Armazena configurações globais desta instalação independente (sem multi-tena
 - `drizzle/0001_soft_lifeguard.sql`: Tabelas de autenticação Better Auth e `invitation`.
 - `drizzle/0002_flashy_shocker.sql`: Tabelas de repertório (`song`, `song_version`, `user_song_preference`).
 - `drizzle/0003_quick_maggott.sql`: Torna `song_version.label` e `song_version.performer` opcionais.
+- `drizzle/0004_quiet_gabe_jones.sql`: Cria `event`, `event_minister`, `event_song` e `user_instrument_tag`.
 
 ### Como aplicar
 

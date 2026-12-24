@@ -16,11 +16,12 @@ Para modo watch durante o desenvolvimento:
 pnpm test:watch
 ```
 
-## Cobertura Atual (Fases 1 a 3)
+## Cobertura Atual (Fases 1 a 4)
 
-- `src/lib/auth/policy.test.ts`: duração de sessão (90d/30d), validade de convites, normalização de email, papéis permitidos e rotas públicas.
+- `src/lib/auth/policy.test.ts`: duração de sessão (90d/30d), validade de convites, normalização de email, papéis permitidos, limites de campos e rotas públicas.
 - `src/lib/email/brevo.test.ts`: contrato do envio de emails pela API do Brevo.
 - `src/lib/repertoire/policy.test.ts`: bancos de músicas, tons musicais, URLs http(s), criação de música/versão e preferência de tom.
+- `src/lib/events/policy.test.ts`: datas/horas, schema de evento e limites de músicas numeradas, categorias especiais e externas.
 
 - `src/lib/env.test.ts`: Validação de variáveis de servidor e públicas, protocolos `postgres://`/`postgresql://`, formato `HH:MM` e fallbacks.
 - `src/lib/cache/tags.test.ts`: Geração determinística de cache tags e lista explícita de domínios não cacheáveis.

@@ -1,0 +1,169 @@
+import { and, asc, eq } from "drizzle-orm";
+import { getDb } from "@/lib/db";
+import {
+  event,
+  eventMinister,
+  eventSong,
+  song,
+  songVersion,
+  user,
+  userInstrumentTag,
+  userSongPreference,
+} from "@/lib/db/schema";
+import type {
+  EventDetail,
+  EventListItem,
+  EventMinisterDto,
+  EventSongDto,
+  UserOption,
+} from "./types";
+
+export async function getEventsList(): Promise<EventListItem[]> {
+  const rows = await getDb()
+    .select({
+      id: event.id,
+      name: event.name,
+      eventDate: event.eventDate,
+      startTime: event.startTime,
+      status: event.status,
+      responsibleId: event.responsibleId,
+      responsibleName: user.name,
+    })
+    .from(event)
+    .leftJoin(user, eq(user.id, event.responsibleId))
+    .orderBy(asc(event.eventDate), asc(event.startTime));
+
+  return rows;
+}
+
+export async function getEventDetail(
+  eventId: string,
+): Promise<EventDetail | null> {
+  const db = getDb();
+  const [found] = await db
+    .select({
+      id: event.id,
+      name: event.name,
+      eventDate: event.eventDate,
+      startTime: event.startTime,
+      status: event.status,
+      responsibleId: event.responsibleId,
+      responsibleName: user.name,
+    })
+    .from(event)
+    .leftJoin(user, eq(user.id, event.responsibleId))
+    .where(eq(event.id, eventId))
+    .limit(1);
+  if (!found) return null;
+
+  const [ministers, songs] = await Promise.all([
+    db
+      .select({
+        id: eventMinister.id,
+        userId: eventMinister.userId,
+        name: user.name,
+        email: user.email,
+        assignment: eventMinister.assignment,
+        isMinister: eventMinister.isMinister,
+      })
+      .from(eventMinister)
+      .innerJoin(user, eq(user.id, eventMinister.userId))
+      .where(eq(eventMinister.eventId, eventId))
+      .orderBy(asc(user.name)),
+    db
+      .select({
+        id: eventSong.id,
+        eventId: eventSong.eventId,
+        slot: eventSong.slot,
+        category: eventSong.category,
+        position: eventSong.position,
+        songId: eventSong.songId,
+        versionId: eventSong.versionId,
+        songBank: eventSong.songBank,
+        title: eventSong.title,
+        mainArtist: eventSong.mainArtist,
+        versionLabel: eventSong.versionLabel,
+        versionPerformer: eventSong.versionPerformer,
+        versionUrl: eventSong.versionUrl,
+        musicalKey: eventSong.musicalKey,
+      })
+      .from(eventSong)
+      .where(eq(eventSong.eventId, eventId)),
+  ]);
+
+  const categoryOrder: Record<string, number> = {
+    numbered: 0,
+    offering: 1,
+    communion: 2,
+    post_word: 3,
+  };
+  songs.sort((left: EventSongDto, right: EventSongDto) => {
+    const categoryDiff =
+      categoryOrder[left.category] - categoryOrder[right.category];
+    if (categoryDiff !== 0) return categoryDiff;
+    return (left.position ?? 0) - (right.position ?? 0);
+  });
+
+  return { ...found, ministers, songs };
+}
+
+export async function getUsersList(): Promise<UserOption[]> {
+  return getDb()
+    .select({ id: user.id, name: user.name, email: user.email })
+    .from(user)
+    .orderBy(asc(user.name));
+}
+
+export async function getEventDates(): Promise<string[]> {
+  const rows = await getDb()
+    .select({ eventDate: event.eventDate })
+    .from(event);
+  return rows.map((row) => row.eventDate);
+}
+
+export async function getUserInstrumentTags(userId: string): Promise<string[]> {
+  const rows = await getDb()
+    .select({ tag: userInstrumentTag.tag })
+    .from(userInstrumentTag)
+    .where(eq(userInstrumentTag.userId, userId));
+  return rows.map((row) => row.tag);
+}
+
+export async function getUserPreferredSongs(userId: string) {
+  return getDb()
+    .select({
+      songId: userSongPreference.songId,
+      preferredKey: userSongPreference.preferredKey,
+      title: song.title,
+      mainArtist: song.mainArtist,
+    })
+    .from(userSongPreference)
+    .innerJoin(song, eq(song.id, userSongPreference.songId))
+    .where(eq(userSongPreference.userId, userId))
+    .orderBy(asc(song.title));
+}
+
+export async function getSongWithVersionForEvent(
+  songId: string,
+  versionId: string,
+) {
+  const [row] = await getDb()
+    .select({
+      songId: song.id,
+      bank: song.bank,
+      title: song.title,
+      mainArtist: song.mainArtist,
+      versionId: songVersion.id,
+      versionLabel: songVersion.label,
+      versionPerformer: songVersion.performer,
+      versionUrl: songVersion.url,
+    })
+    .from(song)
+    .innerJoin(songVersion, eq(songVersion.songId, song.id))
+    .where(and(eq(song.id, songId), eq(songVersion.id, versionId)))
+    .limit(1);
+
+  return row ?? null;
+}
+
+export type EventMinisterRow = EventMinisterDto;

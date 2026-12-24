@@ -146,6 +146,110 @@ export function InvitePageSkeleton() {
   );
 }
 
+export function EventsPageSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Carregando eventos"
+      className="space-y-6"
+    >
+      <div className="flex items-end justify-between gap-3 pb-4 border-b border-border">
+        <div className="space-y-2">
+          <Skeleton className="h-7 w-32" />
+          <Skeleton className="h-4 w-56" />
+        </div>
+        <Skeleton className="h-11 w-32 rounded-full" />
+      </div>
+      <div className="divide-y divide-border">
+        {Array.from({ length: 5 }).map((_, index) => (
+          <ListRowSkeleton key={index} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function EventDetailPageSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Carregando evento"
+      className="space-y-8"
+    >
+      <div className="pb-5 border-b border-border space-y-4">
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-7 w-64" />
+          <Skeleton className="h-4 w-52" />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Skeleton className="h-11 w-28 rounded-full" />
+          <Skeleton className="h-11 w-32 rounded-full" />
+          <Skeleton className="h-11 w-24 rounded-full" />
+        </div>
+      </div>
+      <div className="space-y-3">
+        <Skeleton className="h-4 w-40" />
+        <div className="flex flex-wrap gap-2">
+          <Skeleton className="h-8 w-40 rounded-full" />
+          <Skeleton className="h-8 w-36 rounded-full" />
+        </div>
+      </div>
+      <div className="space-y-3">
+        <Skeleton className="h-4 w-44" />
+        <div className="divide-y divide-border">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <ListRowSkeleton key={index} />
+          ))}
+        </div>
+      </div>
+      <div className="space-y-4">
+        <Skeleton className="h-4 w-32" />
+        <FieldSkeleton />
+        <FieldSkeleton />
+        <Skeleton className="h-11 w-44 rounded-full" />
+      </div>
+    </div>
+  );
+}
+
+export function ProfilePageSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Carregando perfil"
+      className="space-y-8"
+    >
+      <div className="pb-4 border-b border-border space-y-3">
+        <div className="space-y-2">
+          <Skeleton className="h-7 w-44" />
+          <Skeleton className="h-4 w-60" />
+        </div>
+        <div className="flex gap-2">
+          <Skeleton className="h-11 w-24 rounded-full" />
+          <Skeleton className="h-11 w-20 rounded-full" />
+        </div>
+      </div>
+      <div className="space-y-4">
+        <Skeleton className="h-4 w-32" />
+        <FieldSkeleton />
+        <Skeleton className="h-11 w-36 rounded-full" />
+      </div>
+      <div className="space-y-3">
+        <Skeleton className="h-4 w-44" />
+        <div className="flex flex-wrap gap-2">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <Skeleton key={index} className="h-11 w-24 rounded-full" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function AdminInvitesPageSkeleton() {
   return (
     <div

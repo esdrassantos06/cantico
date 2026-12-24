@@ -1,10 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ExternalLink, Pencil, Plus, Search } from "lucide-react";
 import { setPreferredKeyAction } from "@/app/repertorio/actions";
 import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
+import {
+  createSongsSearchIndex,
+  searchSongIds,
+} from "@/lib/search";
+import { useDebouncedValue } from "@/lib/search/use-debounced-value";
 import type { SongWithVersions } from "@/lib/repertoire/types";
 import { cn } from "@/lib/utils";
 
@@ -28,21 +33,13 @@ export function RepertoireClient({
   const [error, setError] = useState<string | null>(null);
 
   const songs = bank === "official" ? officialSongs : externalSongs;
-  const normalizedQuery = query.trim().toLowerCase();
-  const filtered = songs.filter((song) => {
-    if (!normalizedQuery) return true;
-    if (
-      song.title.toLowerCase().includes(normalizedQuery) ||
-      song.mainArtist.toLowerCase().includes(normalizedQuery)
-    ) {
-      return true;
-    }
-    return song.versions.some(
-      (version) =>
-        version.label?.toLowerCase().includes(normalizedQuery) ||
-        version.performer?.toLowerCase().includes(normalizedQuery),
-    );
-  });
+  const debouncedQuery = useDebouncedValue(query);
+  const searchIndex = useMemo(() => createSongsSearchIndex(songs), [songs]);
+  const filtered = useMemo(() => {
+    if (!debouncedQuery.trim()) return songs;
+    const ids = new Set(searchSongIds(searchIndex, debouncedQuery));
+    return songs.filter((song) => ids.has(song.id));
+  }, [songs, searchIndex, debouncedQuery]);
 
   async function handleKeyChange(songId: string, value: string) {
     setError(null);
@@ -144,12 +141,11 @@ export function RepertoireClient({
         </div>
       </div>
 
-      <p
-        role={error ? "alert" : undefined}
-        className="min-h-5 text-sm text-destructive"
-      >
-        {error ?? "\u00a0"}
-      </p>
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
 
       <div className="divide-y divide-border">
         {filtered.length === 0 ? (
@@ -201,14 +197,15 @@ export function RepertoireClient({
                         Nenhuma versão cadastrada.
                       </p>
                     ) : (
-                      song.versions.map((version) => (
+                      song.versions.map((version, versionIndex) => (
                         <div
                           key={version.id}
                           className="flex items-center justify-between gap-3 py-1.5"
                         >
                           <div className="min-w-0">
                             <p className="text-xs font-medium truncate">
-                              {version.label ?? "Versão"}
+                              {version.label ??
+                                (versionIndex === 0 ? "Original" : "Versão")}
                             </p>
                             <p className="text-xs text-muted-foreground truncate">
                               {version.performer ?? song.mainArtist}

@@ -13,6 +13,14 @@
 5. **Isolamento de cache**: Dados sensíveis (sessões, permissões, preferências, rascunhos, inscrições push) estão explicitamente proibidos de entrar em cache compartilhado (`NON_CACHEABLE_DOMAINS` em `src/lib/cache/tags.ts`).
 6. **Health check seguro**: `GET /api/health` devolve apenas estado agregado (`ok`/`degraded`/`error`), nunca connection strings ou stack traces.
 
+## Eventos e Setlist (Fase 4)
+
+1. **Autorização no servidor**: todas as mutações de eventos, equipe e setlist verificam sessão e papel; dados administrativos exigem `requireAdmin`; setlist exige administrador ou `event_minister.is_minister`.
+2. **Integridade concorrente**: alterações do setlist usam transação com bloqueio `FOR UPDATE` do evento e índices únicos por `(event_id, slot)`.
+3. **Snapshots históricos**: `event_song` guarda os dados usados no evento; alterações futuras no repertório não alteram eventos realizados.
+4. **Dados privados**: eventos, escalas, atribuições e preferências não entram em cache partilhado.
+5. **Sem permissão implícita**: tags de instrumentos do perfil nunca concedem permissão de ministro.
+
 ## Autenticação e Permissões (Fase 2)
 
 1. **Sem cadastro público**: `emailAndPassword.disableSignUp = true`; contas só entram por convite válido de administrador.

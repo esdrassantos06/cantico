@@ -57,6 +57,7 @@ export async function createSongAction(
     songId = created.id;
     await tx.insert(songVersion).values({
       songId: created.id,
+      label: "Original",
       url: parsed.data.versionUrl.trim(),
     });
   });
@@ -117,6 +118,20 @@ export async function addVersionAction(
     .where(eq(song.id, parsed.data.songId))
     .limit(1);
   if (!existing) return { error: "Música não encontrada." };
+
+  const [duplicateVersion] = await db
+    .select({ id: songVersion.id })
+    .from(songVersion)
+    .where(
+      and(
+        eq(songVersion.songId, parsed.data.songId),
+        eq(songVersion.url, parsed.data.url.trim()),
+      ),
+    )
+    .limit(1);
+  if (duplicateVersion) {
+    return { error: "Esta versão já está cadastrada para esta música." };
+  }
 
   await db.insert(songVersion).values({
     songId: parsed.data.songId,

@@ -59,3 +59,11 @@ export const createInviteSchema = z.object({
   role: z.enum(["admin", "user"]),
 });
 export type CreateInviteInput = z.infer<typeof createInviteSchema>;
+
+export const updateNameSchema = z.object({
+  name: z
+    .string()
+    .max(120, "Nome muito longo.")
+    .refine((value) => value.trim().length >= 2, "Informe seu nome completo."),
+});
+export type UpdateNameInput = z.infer<typeof updateNameSchema>;

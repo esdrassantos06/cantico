@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.0] - Fase 4: Eventos, Setlists e Escalas
+
+### Adicionado
+- Tabelas `event`, `event_minister`, `event_song` e `user_instrument_tag` (migration `0004_quiet_gabe_jones.sql`).
+- CRUD de eventos, duplicação sem data, estados rascunho/finalizado, equipe e atribuições, permissão contextual de ministro.
+- Setlist numerado e categorias especiais com limites de externas validados no servidor, bloqueio de músicas repetidas, versões específicas, tom por evento e snapshots.
+- Perfil real com edição de nome, tags de instrumentos e tons preferidos; pesquisa MiniSearch com debounce.
+- Página `/historico` com eventos finalizados e snapshots; skeletons nas novas páginas.
+
 ## [0.3.0] - Fase 3: Repertório Musical
 
 ### Adicionado

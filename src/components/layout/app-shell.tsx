@@ -8,9 +8,9 @@ import {
   History,
   ListMusic,
   Music2,
-  UserCircle2,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { UserMenu } from "@/components/layout/user-menu";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -18,7 +18,6 @@ const NAV_ITEMS = [
   { href: "/repertorio", label: "Repertório", icon: Music2 },
   { href: "/eventos", label: "Eventos", icon: ListMusic },
   { href: "/historico", label: "Histórico", icon: History },
-  { href: "/perfil", label: "Perfil", icon: UserCircle2 },
 ] as const;
 
 interface AppShellProps {
@@ -78,6 +77,8 @@ export function AppShell({ children }: AppShellProps) {
             <span>Notificações</span>
           </Link>
         </nav>
+
+        <UserMenu variant="sidebar" />
       </aside>
 
       <div className="flex-1 flex flex-col md:pl-56 pb-20 md:pb-0">
@@ -137,6 +138,7 @@ export function AppShell({ children }: AppShellProps) {
               </Link>
             );
           })}
+          <UserMenu variant="mobile" />
         </div>
       </nav>
     </div>

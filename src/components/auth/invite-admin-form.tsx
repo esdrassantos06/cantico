@@ -72,12 +72,11 @@ export function InviteAdminForm() {
           <option value="user">Membro</option>
           <option value="admin">Administrador</option>
         </select>
-        <p
-          role={errors.role ? "alert" : undefined}
-          className="min-h-5 text-xs text-destructive"
-        >
-          {errors.role?.message ?? "\u00a0"}
+        {errors.role ? (
+        <p role="alert" className="text-xs text-destructive">
+          {errors.role?.message}
         </p>
+      ) : null}
       </div>
 
       <FormMessage

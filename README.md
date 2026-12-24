@@ -59,6 +59,7 @@ pnpm dev
 
 ## Documentação
 
+- [Plano de Desenvolvimento](docs/DEVELOPMENT-PLAN.md)
 - [Arquitetura](docs/ARCHITECTURE.md)
 - [Base de Dados](docs/DATABASE.md)
 - [Variáveis de Ambiente](docs/ENVIRONMENT.md)
@@ -68,5 +69,8 @@ pnpm dev
 - [Testes](docs/TESTING.md)
 - [Estado do Projeto](docs/PROJECT-STATUS.md)
 - [Fase 1: Fundação](docs/phases/phase-01-foundation.md)
-- [Fase 2: Autenticação](docs/phases/phase-02-auth.md)
+- [Fase 2: Autenticação](docs/phases/phase-02-authentication.md)
 - [Fase 3: Repertório](docs/phases/phase-03-repertoire.md)
+- [Fase 4: Eventos e Setlists](docs/phases/phase-04-events-and-setlists.md)
+- [Autenticação](docs/AUTHENTICATION.md)
+- [Regras de Negócio](docs/BUSINESS-RULES.md)

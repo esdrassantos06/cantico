@@ -1,10 +1,13 @@
 import {
   boolean,
+  date,
   index,
+  integer,
   pgTable,
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -194,6 +197,115 @@ export const userSongPreference = pgTable(
   ],
 );
 
+export const userInstrumentTag = pgTable(
+  "user_instrument_tag",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    tag: text("tag").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.tag] })],
+);
+
+export const event = pgTable(
+  "event",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    name: text("name").notNull(),
+    eventDate: date("event_date", { mode: "string" }).notNull(),
+    startTime: text("start_time"),
+    responsibleId: text("responsible_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    status: text("status", { enum: ["draft", "finalized"] })
+      .default("draft")
+      .notNull(),
+    createdBy: text("created_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [index("event_date_idx").on(table.eventDate)],
+);
+
+export const eventMinister = pgTable(
+  "event_minister",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => event.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    assignment: text("assignment").notNull(),
+    isMinister: boolean("is_minister").default(false).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("event_minister_event_user_idx").on(
+      table.eventId,
+      table.userId,
+    ),
+    index("event_minister_user_id_idx").on(table.userId),
+  ],
+);
+
+export const eventSong = pgTable(
+  "event_song",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => event.id, { onDelete: "cascade" }),
+    slot: text("slot").notNull(),
+    category: text("category", {
+      enum: ["numbered", "offering", "communion", "post_word"],
+    }).notNull(),
+    position: integer("position"),
+    songId: uuid("song_id").references(() => song.id, {
+      onDelete: "set null",
+    }),
+    versionId: uuid("version_id").references(() => songVersion.id, {
+      onDelete: "set null",
+    }),
+    songBank: text("song_bank", { enum: ["official", "external"] }).notNull(),
+    title: text("title").notNull(),
+    mainArtist: text("main_artist").notNull(),
+    versionLabel: text("version_label"),
+    versionPerformer: text("version_performer"),
+    versionUrl: text("version_url").notNull(),
+    musicalKey: text("musical_key"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("event_song_event_slot_idx").on(table.eventId, table.slot),
+    index("event_song_event_id_idx").on(table.eventId),
+  ],
+);
+
 export type InstallationSetting = typeof installationSetting.$inferSelect;
 export type NewInstallationSetting = typeof installationSetting.$inferInsert;
 export type User = typeof user.$inferSelect;
@@ -205,3 +317,8 @@ export type NewSong = typeof song.$inferInsert;
 export type SongVersion = typeof songVersion.$inferSelect;
 export type NewSongVersion = typeof songVersion.$inferInsert;
 export type UserSongPreference = typeof userSongPreference.$inferSelect;
+export type UserInstrumentTag = typeof userInstrumentTag.$inferSelect;
+export type Event = typeof event.$inferSelect;
+export type NewEvent = typeof event.$inferInsert;
+export type EventMinister = typeof eventMinister.$inferSelect;
+export type EventSong = typeof eventSong.$inferSelect;

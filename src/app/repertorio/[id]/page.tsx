@@ -49,14 +49,15 @@ async function EditSongContent({
           Versões ({song.versions.length})
         </h2>
         <div className="divide-y divide-border">
-          {song.versions.map((version) => (
+          {song.versions.map((version, versionIndex) => (
             <div
               key={version.id}
               className="flex items-center justify-between gap-3 py-3.5"
             >
               <div className="min-w-0">
                 <p className="text-sm font-medium truncate">
-                  {version.label ?? "Versão"}
+                  {version.label ??
+                    (versionIndex === 0 ? "Original" : "Versão")}
                 </p>
                 <p className="text-xs text-muted-foreground truncate mt-0.5">
                   {version.performer ?? song.mainArtist}
@@ -68,7 +69,7 @@ async function EditSongContent({
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center justify-center size-11 rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
-                  aria-label={`Ouvir ${version.label ?? song.title}`}
+                  aria-label={`Ouvir ${version.label ?? (versionIndex === 0 ? "Original" : "Versão")}`}
                 >
                   <ExternalLink className="size-4" aria-hidden="true" />
                 </a>
@@ -77,7 +78,7 @@ async function EditSongContent({
                   <input type="hidden" name="versionId" value={version.id} />
                   <button
                     type="submit"
-                    aria-label={`Remover versão ${version.label ?? song.title}`}
+                    aria-label={`Remover versão ${version.label ?? (versionIndex === 0 ? "Original" : "Versão")}`}
                     className="inline-flex items-center justify-center size-11 rounded-full text-destructive hover:bg-destructive/10 transition-colors"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
