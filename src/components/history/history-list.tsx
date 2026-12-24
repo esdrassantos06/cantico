@@ -1,0 +1,141 @@
+"use client";
+
+import { useState } from "react";
+import { History, Search } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
+import { formatEventDate } from "@/lib/events/policy";
+import type { EventDetail } from "@/lib/events/types";
+import { useDebouncedValue } from "@/lib/search/use-debounced-value";
+
+export function HistoryList({ events }: { events: EventDetail[] }) {
+  const [query, setQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(query);
+  const normalizedQuery = debouncedQuery.trim().toLowerCase();
+
+  const filtered = events.filter((event) => {
+    if (!normalizedQuery) return true;
+    if (event.name.toLowerCase().includes(normalizedQuery)) return true;
+    return event.songs.some(
+      (item) =>
+        item.title.toLowerCase().includes(normalizedQuery) ||
+        item.mainArtist.toLowerCase().includes(normalizedQuery) ||
+        item.versionLabel?.toLowerCase().includes(normalizedQuery) ||
+        item.versionPerformer?.toLowerCase().includes(normalizedQuery),
+    );
+  });
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Histórico de eventos"
+        description="Eventos finalizados com snapshots preservados do setlist."
+      />
+
+      <div className="relative">
+        <Search
+          className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          maxLength={160}
+          placeholder="Filtrar histórico por evento ou música..."
+          aria-label="Filtrar histórico de eventos"
+          className="h-11 w-full rounded-full border border-input bg-background pr-4 pl-10 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+        />
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          icon={History}
+          title="Nenhum evento encontrado no histórico"
+          description={
+            events.length === 0
+              ? "Os eventos finalizados aparecem aqui como snapshot do setlist."
+              : "Tente outro termo de pesquisa ou limpe o filtro."
+          }
+        />
+      ) : (
+        <div className="space-y-4">
+          {filtered.map((event) => (
+            <article key={event.id} className="surface space-y-4 p-4 sm:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0 space-y-1">
+                  <h2 className="text-base font-semibold tracking-[-0.01em]">
+                    {event.name}
+                  </h2>
+                  <p className="font-mono text-xs text-muted-foreground tabular-nums">
+                    {formatEventDate(event.eventDate)}
+                    {event.startTime ? ` · ${event.startTime}` : ""}
+                    {event.responsibleName
+                      ? ` · Resp. ${event.responsibleName}`
+                      : ""}
+                  </p>
+                </div>
+                <span className="chip shrink-0 font-mono text-[11px]">
+                  Snapshot imutável
+                </span>
+              </div>
+
+              {event.ministers.length > 0 ? (
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {event.ministers
+                    .map(
+                      (minister) => `${minister.name} (${minister.assignment})`,
+                    )
+                    .join(" · ")}
+                </p>
+              ) : null}
+
+              <div className="divide-y divide-border rounded-xl border border-border/80 bg-background/60 px-3 sm:px-4">
+                {event.songs.length === 0 ? (
+                  <p className="py-4 text-xs text-muted-foreground">
+                    Sem músicas no setlist.
+                  </p>
+                ) : (
+                  event.songs.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-3 py-3"
+                    >
+                      <div className="flex min-w-0 items-baseline gap-3">
+                        <span className="w-9 shrink-0 font-mono text-[11px] font-medium text-muted-foreground tabular-nums">
+                          {item.category === "numbered"
+                            ? (item.position ?? "-")
+                            : item.category === "offering"
+                              ? "Of"
+                              : item.category === "communion"
+                                ? "Ceia"
+                                : "Pós"}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium">
+                            {item.title}
+                          </p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {item.mainArtist}
+                            {item.versionLabel ? ` · ${item.versionLabel}` : ""}
+                            {item.versionPerformer
+                              ? ` · ${item.versionPerformer}`
+                              : ""}
+                            {item.songBank === "external" ? " · Externa" : ""}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-accent px-2.5 py-1 font-mono text-xs font-semibold text-accent-foreground tabular-nums">
+                        {item.musicalKey ?? "-"}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

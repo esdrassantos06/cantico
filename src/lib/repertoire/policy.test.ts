@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import {
+  SONG_BANKS,
+  createSongSchema,
+  createVersionSchema,
+  isHttpUrl,
+  isMusicalKey,
+  isSongBank,
+  setPreferenceSchema,
+} from "./policy";
+
+describe("repertoire policy", () => {
+  it("aceita apenas os dois bancos independentes", () => {
+    expect(SONG_BANKS).toEqual(["official", "external"]);
+    expect(isSongBank("official")).toBe(true);
+    expect(isSongBank("external")).toBe(true);
+    expect(isSongBank("other")).toBe(false);
+  });
+
+  it("valida tons musicais incluindo sustenidos e bemóis", () => {
+    expect(isMusicalKey("G")).toBe(true);
+    expect(isMusicalKey("Ab")).toBe(true);
+    expect(isMusicalKey("F#")).toBe(true);
+    expect(isMusicalKey("H")).toBe(false);
+  });
+
+  it("aceita apenas URLs http(s) para versões", () => {
+    expect(isHttpUrl("https://youtube.com/watch?v=1")).toBe(true);
+    expect(isHttpUrl("http://example.com")).toBe(true);
+    expect(isHttpUrl("javascript:alert(1)")).toBe(false);
+    expect(isHttpUrl("not-a-url")).toBe(false);
+  });
+
+  it("valida criação de música com primeira versão só por link", () => {
+    const result = createSongSchema.safeParse({
+      bank: "official",
+      title: "A Casa É Sua",
+      mainArtist: "Casa Worship",
+      originalKey: "G",
+      versionUrl: "https://youtube.com/watch?v=1",
+    });
+    expect(result.success).toBe(true);
+
+    const invalid = createSongSchema.safeParse({
+      bank: "official",
+      title: "",
+      mainArtist: "Casa Worship",
+      originalKey: "G",
+      versionUrl: "ftp://example.com",
+    });
+    expect(invalid.success).toBe(false);
+  });
+
+  it("valida versão adicional e preferência de tom", () => {
+    expect(
+      createVersionSchema.safeParse({
+        songId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        label: "Acústico",
+        performer: "Julliany Souza",
+        url: "https://youtube.com/watch?v=2",
+      }).success,
+    ).toBe(true);
+    expect(
+      createVersionSchema.safeParse({
+        songId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        url: "https://youtube.com/watch?v=3",
+      }).success,
+    ).toBe(true);
+    expect(
+      setPreferenceSchema.safeParse({
+        songId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        key: "Ab",
+      }).success,
+    ).toBe(true);
+    expect(
+      setPreferenceSchema.safeParse({
+        songId: "not-uuid",
+        key: "Ab",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("limita o tamanho dos campos de repertório e URLs", () => {
+    expect(
+      createSongSchema.safeParse({
+        bank: "official",
+        title: "a".repeat(161),
+        mainArtist: "Casa Worship",
+        originalKey: "G",
+        versionUrl: "https://youtube.com/watch?v=1",
+      }).success,
+    ).toBe(false);
+    expect(
+      createVersionSchema.safeParse({
+        songId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        label: "Original",
+        performer: "Casa Worship",
+        url: `https://youtube.com/${"a".repeat(2050)}`,
+      }).success,
+    ).toBe(false);
+  });
+});

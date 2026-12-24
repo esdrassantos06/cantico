@@ -1,0 +1,22 @@
+# Variáveis de Ambiente
+
+Todas as variáveis são validadas no servidor via `src/lib/env.ts` com Zod. Consulte `.env.example` para a lista completa de chaves sem valores reais.
+
+| Variável | Obrigatória | Padrão | Descrição |
+|---|---|---|---|
+| `NODE_ENV` | Não | `development` | Ambiente de execução (`development`, `test`, `production`) |
+| `NEXT_PUBLIC_APP_URL` | Não | `http://localhost:3000` | URL pública da aplicação |
+| `NEXT_PUBLIC_APP_NAME` | Não | `Cântico` | Nome exibido na aplicação |
+| `APP_TIMEZONE` | Não | `Europe/Lisbon` | Fuso horário da instalação |
+| `DEFAULT_EVENT_TIME` | Não | `10:00` | Horário padrão (`HH:MM`) para eventos sem hora |
+| `DATABASE_URL` | Sim (runtime) | - | Connection string PostgreSQL |
+| `DATABASE_SSL` | Não | `false` | Ativa SSL estrito (`rejectUnauthorized: true`) |
+| `WORKER_BATCH_SIZE` | Não | `50` | Lote máximo por execução do worker (1 a 200) |
+| `WORKER_MAX_ATTEMPTS` | Não | `5` | Tentativas máximas por notificação |
+| `WORKER_LOG_LEVEL` | Não | `info` | Nível de log do worker |
+
+Na Fase 2, `BETTER_AUTH_SECRET` (mínimo 32 caracteres) e `BETTER_AUTH_URL` tornam-se necessárias em runtime para autenticação. `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` ativam o login Google quando definidas. `BREVO_API_KEY` e `EMAIL_FROM` são usadas para enviar convites: o plano gratuito do Brevo permite 300 emails/dia e basta verificar um email remetente no painel (sem domínio próprio). Na Fase 5, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` ativam o Web Push (gerar com `npx web-push generate-vapid-keys`); o worker lê-as juntamente com `WORKER_BATCH_SIZE`, `WORKER_MAX_ATTEMPTS` e `WORKER_LOG_LEVEL`.
+
+Na Fase 8, a importação de playlists usa opcionalmente `YOUTUBE_API_KEY` (YouTube Data API v3, playlists públicas/não listadas) e `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` e `SPOTIFY_MARKET` (Web API `/playlists/{id}/items`, playlists públicas). Sem estas chaves, usar o modo manual de colar lista.
+
+O script de bootstrap `pnpm auth:create-admin` lê `ADMIN_EMAIL`, `ADMIN_PASSWORD` e `ADMIN_NAME` (opcional).

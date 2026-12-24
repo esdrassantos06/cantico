@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: cantico-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cantico
+      POSTGRES_PASSWORD: change_me_local_password
+      POSTGRES_DB: cantico_dev
+      TZ: Europe/Lisbon
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - cantico_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cantico -d cantico_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  cantico_pgdata:

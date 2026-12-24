@@ -1,0 +1,67 @@
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { AppShell } from "@/components/layout/app-shell";
+import { EventForm } from "@/components/events/event-form";
+import { PageHeader } from "@/components/ui/page-header";
+import { SongFormPageSkeleton } from "@/components/ui/skeletons";
+import { requireAdmin } from "@/lib/auth/session";
+import {
+  getEventDates,
+  getEventDetail,
+  getUsersList,
+} from "@/lib/events/queries";
+
+export const instant = false;
+
+async function EditEventContent({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  await requireAdmin();
+  const { id } = await params;
+  const [event, users, dates] = await Promise.all([
+    getEventDetail(id),
+    getUsersList(),
+    getEventDates(),
+  ]);
+  if (!event) notFound();
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        back={{ href: `/eventos/${event.id}`, label: event.name }}
+        title="Editar evento"
+        description="Atualize os dados administrativos, horário e responsável."
+      />
+      <div className="surface p-5 sm:p-6">
+        <EventForm
+          mode="edit"
+          eventId={event.id}
+          users={users}
+          existingDates={dates.filter((date) => date !== event.eventDate)}
+          defaultValues={{
+            name: event.name,
+            eventDate: event.eventDate,
+            startTime: event.startTime ?? "",
+            responsibleId: event.responsibleId ?? "",
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+export default function EditEventPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <AppShell>
+      <Suspense fallback={<SongFormPageSkeleton />}>
+        <EditEventContent params={params} />
+      </Suspense>
+    </AppShell>
+  );
+}

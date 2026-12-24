@@ -1,0 +1,39 @@
+import { Suspense } from "react";
+import { RepertoirePageSkeleton } from "@/components/ui/skeletons";
+import { AppShell } from "@/components/layout/app-shell";
+import { RepertoireClient } from "@/components/repertoire/repertoire-client";
+import { requireUser } from "@/lib/auth/session";
+import { getSongsByBank, getUserPreferredKeys } from "@/lib/repertoire/queries";
+import { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Repertório" };
+
+async function RepertoireContent() {
+  const user = await requireUser();
+  const [officialSongs, externalSongs, preferredKeys] = await Promise.all([
+    getSongsByBank("official"),
+    getSongsByBank("external"),
+    getUserPreferredKeys(user.id),
+  ]);
+
+  return (
+    <RepertoireClient
+      officialSongs={officialSongs}
+      externalSongs={externalSongs}
+      preferredKeys={preferredKeys}
+      isAdmin={user.role === "admin"}
+    />
+  );
+}
+
+export default function RepertoirePage() {
+  return (
+    <AppShell>
+      <Suspense
+        fallback={<RepertoirePageSkeleton />}
+      >
+        <RepertoireContent />
+      </Suspense>
+    </AppShell>
+  );
+}

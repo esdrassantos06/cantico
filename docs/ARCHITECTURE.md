@@ -1,0 +1,47 @@
+# Arquitetura
+
+## Visão Geral
+
+A solução separa claramente três componentes:
+
+1. **Aplicação Web (`src/`)**: Next.js App Router (frontend, Server Actions, Route Handlers e lógica de negócio), hospedada na Vercel.
+2. **Base de Dados (`drizzle/`, `src/lib/db/`)**: PostgreSQL gerido pelo Coolify na VPS, sem exposição pública da porta `5432`.
+3. **Worker de Notificações (`worker/`)**: Processo Node.js independente em container separado no Coolify, sem porta pública exposta, acionado periodicamente (a cada minuto) via Cron Job do Coolify.
+
+## Organização de Pastas
+
+```text
+├── .github/workflows/ci.yml   # CI (typecheck, lint, test, build)
+├── drizzle/                   # Migrations SQL versionadas
+├── docs/                      # Documentação técnica e por fase
+├── public/
+│   ├── icons/                 # Ícones PWA (192, 512, apple-touch-icon)
+│   └── sw.js                  # Service Worker base
+├── src/
+│   ├── app/
+│   │   ├── api/health/        # Health check da aplicação e PostgreSQL
+│   │   ├── globals.css        # Tokens Impeccable + Tailwind v4 + shadcn/ui
+│   │   ├── layout.tsx         # Layout raiz, fontes e metadados PWA
+│   │   ├── manifest.ts        # Web App Manifest nativo do Next.js
+│   │   └── page.tsx           # Página inicial (shell Operate)
+│   ├── components/
+│   │   ├── layout/            # AppShell responsivo (bottom nav mobile + rail desktop)
+│   │   ├── pwa/               # Registo seguro do Service Worker
+│   │   └── ui/                # Componentes base shadcn/ui
+│   └── lib/
+│       ├── cache/             # Tags e helpers de invalidação (Next.js 16)
+│       ├── db/                # Conexão Pool + Drizzle ORM + Schema
+│       ├── env.ts             # Validação de variáveis de ambiente com Zod
+│       └── utils.ts           # Utilitários de classe Tailwind
+└── worker/
+    ├── Dockerfile             # Container não-root sem EXPOSE
+    └── src/
+        ├── index.ts           # Entrypoint do tick do worker
+        └── logger.ts          # Logger JSON com redação de segredos
+```
+
+## Estratégia de Cache
+
+O Next.js 16 está configurado com `cacheComponents: true`. As tags em `src/lib/cache/tags.ts` definem os únicos domínios elegíveis para cache compartilhado (listas estáveis do repertório oficial, músicas externas e páginas públicas de músicas), com invalidação imediata via `revalidateTag`.
+
+Sessões, permissões, preferências individuais, eventos em edição, escalas e inscrições push privadas estão explicitamente excluídos de cache compartilhado.

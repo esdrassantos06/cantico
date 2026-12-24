@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# NOTA: O GitHub Actions é usado exclusivamente para CI (testes, lint, typecheck, build).
+# Agendamentos e lembretes de notificações são executados pelo Coolify na VPS.
+
+jobs:
+  quality:
+    name: Typecheck, Lint, Tests & Build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: cantico
+          POSTGRES_PASSWORD: change_me_local_password
+          POSTGRES_DB: cantico_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cantico -d cantico_dev"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://cantico:change_me_local_password@127.0.0.1:5432/cantico_dev
+      DATABASE_SSL: "false"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Secret scan
+        run: pnpm check:secrets
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Migrations
+        run: pnpm db:migrate
+
+      - name: Integration tests
+        run: pnpm test:integration
+
+      - name: Build Next.js
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          NEXT_PUBLIC_APP_NAME: Cântico
+          BETTER_AUTH_SECRET: ci-only-build-secret-not-used-in-production-32chars
+          BETTER_AUTH_URL: http://localhost:3000

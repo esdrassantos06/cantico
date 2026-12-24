@@ -1,0 +1,365 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { ClipboardPaste, ListMusic, Trash2, Upload } from "lucide-react";
+import {
+  importSongsAction,
+  previewPlaylistAction,
+  verifyImportItemsAction,
+  type PreviewImportItem,
+} from "@/app/repertorio/import-actions";
+import { FormMessage, fieldClassName } from "@/components/ui/form-field";
+import { MUSICAL_KEYS, SONG_BANKS } from "@/lib/repertoire/policy";
+import { cn } from "@/lib/utils";
+
+function parseManualLines(text: string) {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 100)
+    .map((line) => {
+      const parts = line.split("|").map((part) => part.trim());
+      return {
+        title: parts[0] ?? "",
+        mainArtist: parts[1] ?? "",
+        versionUrl: parts[2] ?? "",
+        originalKey: parts[3] ?? "",
+        chordsUrl: parts[4] ?? "",
+      };
+    });
+}
+
+export function PlaylistImportClient() {
+  const [mode, setMode] = useState<"playlist" | "manual">("playlist");
+  const [bank, setBank] = useState<"official" | "external">("official");
+  const [url, setUrl] = useState("");
+  const [manualText, setManualText] = useState("");
+  const [items, setItems] = useState<PreviewImportItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function analyzePlaylist() {
+    setError(null);
+    setMessage(null);
+    setLoading(true);
+    try {
+      const result = await previewPlaylistAction({ url });
+      if ("error" in result) {
+        setError(result.error);
+        setItems([]);
+      } else {
+        setItems(result.items);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function verifyManual() {
+    setError(null);
+    setMessage(null);
+    setLoading(true);
+    try {
+      const parsed = parseManualLines(manualText);
+      if (parsed.length === 0) {
+        setError("Cole pelo menos uma linha no formato Título | Artista | URL | Tom.");
+        return;
+      }
+      const result = await verifyImportItemsAction({ items: parsed });
+      if ("error" in result) setError(result.error);
+      else setItems(result.items);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function updateItem(
+    index: number,
+    field: keyof PreviewImportItem,
+    value: string,
+  ) {
+    setItems((current) =>
+      current.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, [field]: value, issues: [] } : item,
+      ),
+    );
+  }
+
+  function removeItem(index: number) {
+    setItems((current) => current.filter((_, itemIndex) => itemIndex !== index));
+  }
+
+  async function handleImport() {
+    setError(null);
+    setMessage(null);
+    setLoading(true);
+    try {
+      const result = await importSongsAction({ bank, items });
+      if ("error" in result) {
+        setError(result.error);
+        if (result.items) setItems(result.items);
+      } else {
+        setMessage(result.success);
+        setItems([]);
+        setManualText("");
+        setUrl("");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const hasIssues = items.some((item) => item.issues.length > 0);
+
+  return (
+    <div className="space-y-6">
+      <div className="surface space-y-5 p-4 sm:p-5">
+        <div className="space-y-1.5 sm:max-w-xs">
+          <label htmlFor="import-bank" className="text-sm font-medium text-foreground">
+            Banco de destino
+          </label>
+          <select
+            id="import-bank"
+            value={bank}
+            onChange={(event) =>
+              setBank(event.target.value as "official" | "external")
+            }
+            className={cn(fieldClassName)}
+          >
+            {SONG_BANKS.map((option) => (
+              <option key={option} value={option}>
+                {option === "official" ? "Oficial" : "Externas"}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Modo de importação"
+          className="grid w-full grid-cols-2 gap-1 rounded-xl bg-secondary p-1 sm:inline-grid sm:w-auto"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "playlist"}
+            onClick={() => setMode("playlist")}
+            className={cn(
+              "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors",
+              mode === "playlist"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <ListMusic className="size-3.5" aria-hidden="true" />
+            Playlist YouTube/Spotify
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "manual"}
+            onClick={() => setMode("manual")}
+            className={cn(
+              "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors",
+              mode === "manual"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <ClipboardPaste className="size-3.5" aria-hidden="true" />
+            Colar lista
+          </button>
+        </div>
+
+        {mode === "playlist" ? (
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <label htmlFor="playlist-url" className="text-sm font-medium text-foreground">
+                Link da playlist
+              </label>
+              <input
+                id="playlist-url"
+                type="url"
+                value={url}
+                onChange={(event) => setUrl(event.target.value)}
+                maxLength={2048}
+                placeholder="https://www.youtube.com/playlist?list=... ou https://open.spotify.com/playlist/..."
+                className={fieldClassName}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => void analyzePlaylist()}
+              disabled={loading || !url.trim()}
+              className="btn btn-primary w-full sm:w-auto"
+            >
+              {loading ? "A analisar..." : "Analisar playlist"}
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <label htmlFor="manual-list" className="text-sm font-medium text-foreground">
+                Linhas: Título | Artista | URL | Tom original | Cifra (opcional)
+              </label>
+              <textarea
+                id="manual-list"
+                value={manualText}
+                onChange={(event) => setManualText(event.target.value)}
+                rows={6}
+                maxLength={20000}
+                placeholder={
+                  "A Casa É Sua | Casa Worship | https://youtu.be/... | G | https://www.cifraclub.com.br/..."
+                }
+                className="w-full rounded-lg border border-input bg-background px-3.5 py-3 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => void verifyManual()}
+              disabled={loading || !manualText.trim()}
+              className="btn btn-primary w-full sm:w-auto"
+            >
+              {loading ? "A validar..." : "Validar lista"}
+            </button>
+          </div>
+        )}
+
+        <FormMessage message={error ?? undefined} />
+        {message ? <FormMessage message={message} tone="success" /> : null}
+      </div>
+
+      {items.length > 0 ? (
+        <section aria-label="Pré-visualização" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <h2 className="section-title">Verificação</h2>
+              <span className="chip font-mono tabular-nums">
+                {items.length}
+              </span>
+            </div>
+            {hasIssues ? (
+              <p className="text-xs font-medium text-destructive">
+                Corrija os itens com problemas.
+              </p>
+            ) : (
+              <p className="chip bg-accent text-accent-foreground">Tudo válido</p>
+            )}
+          </div>
+
+          <div className="space-y-3">
+            {items.map((item, index) => (
+              <div
+                key={index}
+                className="surface space-y-4 p-4 sm:p-5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2">
+                    <span className="inline-flex size-8 items-center justify-center rounded-lg bg-secondary font-mono text-xs font-semibold text-muted-foreground tabular-nums">
+                      {index + 1}
+                    </span>
+                    <span className="text-sm font-medium">
+                      {item.title.trim() || "Sem título"}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => removeItem(index)}
+                    aria-label={`Remover música ${index + 1}`}
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10"
+                  >
+                    <Trash2 className="size-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <input
+                    aria-label="Título"
+                    value={item.title}
+                    onChange={(event) =>
+                      updateItem(index, "title", event.target.value)
+                    }
+                    placeholder="Título"
+                    maxLength={160}
+                    className={cn(fieldClassName, "text-sm")}
+                  />
+                  <input
+                    aria-label="Artista"
+                    value={item.mainArtist}
+                    onChange={(event) =>
+                      updateItem(index, "mainArtist", event.target.value)
+                    }
+                    placeholder="Artista principal"
+                    maxLength={160}
+                    className={cn(fieldClassName, "text-sm")}
+                  />
+                  <input
+                    aria-label="URL da gravação"
+                    value={item.versionUrl}
+                    onChange={(event) =>
+                      updateItem(index, "versionUrl", event.target.value)
+                    }
+                    placeholder="https://..."
+                    maxLength={2048}
+                    className={cn(fieldClassName, "text-sm sm:col-span-2")}
+                  />
+                  <select
+                    aria-label="Tom original"
+                    value={item.originalKey}
+                    onChange={(event) =>
+                      updateItem(index, "originalKey", event.target.value)
+                    }
+                    className={cn(fieldClassName, "text-sm")}
+                  >
+                    <option value="">Tom original</option>
+                    {MUSICAL_KEYS.map((key) => (
+                      <option key={key} value={key}>
+                        {key}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    aria-label="URL da cifra (opcional)"
+                    value={item.chordsUrl}
+                    onChange={(event) =>
+                      updateItem(index, "chordsUrl", event.target.value)
+                    }
+                    placeholder="CifraClub (opcional)"
+                    maxLength={2048}
+                    className={cn(fieldClassName, "text-sm")}
+                  />
+                </div>
+                {item.issues.length > 0 ? (
+                  <ul className="space-y-1 rounded-lg bg-destructive/8 px-3 py-2 text-xs leading-relaxed text-destructive">
+                    {item.issues.map((issue) => (
+                      <li key={issue}>• {issue}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void handleImport()}
+            disabled={loading || hasIssues || items.length === 0}
+            className="btn btn-primary w-full sm:w-auto"
+          >
+            <Upload className="size-4" aria-hidden="true" />
+            {loading ? "A importar..." : `Importar ${items.length} música(s)`}
+          </button>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Depois de importar podes continuar a editar versões em{" "}
+            <Link href="/repertorio" className="font-medium text-primary hover:underline">
+              Repertório
+            </Link>
+            .
+          </p>
+        </section>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,103 @@
+# Base de Dados
+
+## Motor e ORM
+
+- **SGBD**: PostgreSQL 17
+- **ORM**: Drizzle ORM (`drizzle-orm/node-postgres`)
+- **Migrations**: Versionadas em `drizzle/` via `drizzle-kit`
+
+## Schema Atual (Fases 1 a 8)
+
+### `ministry`, `user_ministry`
+
+- `ministry`: ministérios da instalação (`id`, `name` único, `created_at`).
+- `user_ministry`: associação membro/ministério (PK composta, FKs cascade).
+
+### `song` (campos da Fase 8)
+
+- `original_key`: tom original da música.
+- `chords_url`: link de cifra (CifraClub) opcional.
+- `chords_verified`: indica se a cifra foi verificada manualmente.
+
+
+### `event_share`
+
+Link público de evento: `event_id` (cascade), `token` único, `created_by` (set null), `created_at`, `revoked_at`.
+
+
+### `push_subscription`, `notification_job`, `notification_log`
+
+- `push_subscription`: inscrição por dispositivo (`endpoint` único, `p256dh`, `auth`, `device_label`, `user_agent`, `revoked_at`).
+- `notification_job`: agendamento (`event_id`, `user_id`, `notification_type`, `scheduled_at`, `status`, `idempotency_key` único, `attempts`, `next_attempt_at`, `locked_at`, `sent_at`, `error_message`).
+- `notification_log`: histórico de envio por subscrição (`status`, `sent_at`, `error_message`).
+
+
+### `event`, `event_minister`, `event_song`
+
+- `event`: nome, `event_date` obrigatória, `start_time` opcional, responsável, estado (`draft`/`finalized`) e auditoria.
+- `event_minister`: membro escalado por evento (`assignment`, `is_minister`), único por `(event_id, user_id)`.
+- `event_song`: snapshot imutável do item de setlist (`slot` único por evento, categoria, posição, música/versão de origem opcionais, título, artista, versão, intérprete, URL, tom e banco).
+
+### `user_instrument_tag`
+
+Tags pessoais de instrumentos e habilidades (PK composta `user_id` + `tag`).
+
+### `song`, `song_version`, `user_song_preference`
+
+- `song`: música com `bank` (`official`/`external`), `title`, `main_artist` e `created_by`.
+- `song_version`: versão/gravação ligada a `song` (`url` obrigatório; `label` e `performer` opcionais).
+- `user_song_preference`: tom preferido por utilizador e música (PK composta `user_id` + `song_id`, `preferred_key`).
+
+### `user`, `session`, `account`, `verification`
+
+Tabelas do Better Auth. `user` inclui `role` (`admin`/`user`, predefinido `user`) e tem email único.
+
+### `invitation`
+
+Convites de acesso criados por administradores.
+
+| Coluna | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| `id` | `uuid` | PK, `defaultRandom()` | Identificador único |
+| `email` | `text` | `not null` | Email convidado (normalizado) |
+| `role` | `text` | `not null`, `default 'user'` | Papel atribuído no aceite |
+| `token` | `text` | `not null`, `unique` | Token aleatório do link |
+| `invited_by` | `text` | FK `user.id`, `set null` | Administrador que convidou |
+| `expires_at` | `timestamptz` | `not null` | Expiração (7 dias) |
+| `accepted_at` | `timestamptz` | nullable | Momento do aceite |
+| `created_at` | `timestamptz` | `defaultNow()`, `not null` | Criação |
+
+### `installation_setting`
+
+Armazena configurações globais desta instalação independente (sem multi-tenancy).
+
+| Coluna | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| `id` | `uuid` | PK, `defaultRandom()` | Identificador único |
+| `key` | `text` | `not null`, `unique` | Chave da configuração |
+| `value` | `text` | `not null` | Valor serializado |
+| `description` | `text` | nullable | Descrição legível |
+| `created_at` | `timestamptz` | `defaultNow()`, `not null` | Criação |
+| `updated_at` | `timestamptz` | `defaultNow()`, `not null` | Última atualização |
+
+## Migrations
+
+- `drizzle/0000_demonic_baron_strucker.sql`: Criação inicial da tabela `installation_setting`.
+- `drizzle/0001_soft_lifeguard.sql`: Tabelas de autenticação Better Auth e `invitation`.
+- `drizzle/0002_flashy_shocker.sql`: Tabelas de repertório (`song`, `song_version`, `user_song_preference`).
+- `drizzle/0003_quick_maggott.sql`: Torna `song_version.label` e `song_version.performer` opcionais.
+- `drizzle/0004_quiet_gabe_jones.sql`: Cria `event`, `event_minister`, `event_song` e `user_instrument_tag`.
+- `drizzle/0005_perfect_annihilus.sql`: Cria `push_subscription`, `notification_job` e `notification_log`.
+- `drizzle/0006_magical_james_howlett.sql`: Cria `event_share`.
+- `drizzle/0007_wise_runaways.sql`: Campos de tom/cifra em `song` e tabelas `ministry`/`user_ministry`.
+
+### Como aplicar
+
+```bash
+pnpm db:migrate
+```
+
+### Regras de Integridade
+
+- Nenhuma alteração manual em produção sem migration correspondente.
+- Em produção, usar utilizadores PostgreSQL distintos e com privilégios mínimos para a aplicação web e para o worker.

@@ -1,0 +1,35 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { AppShell } from "@/components/layout/app-shell";
+import { NotificationsClient } from "@/components/notifications/notifications-client";
+import { ProfilePageSkeleton } from "@/components/ui/skeletons";
+import { requireUser } from "@/lib/auth/session";
+import { getUserPushSubscriptions } from "@/lib/notifications/queries";
+
+export const metadata: Metadata = { title: "Notificações" };
+
+async function NotificationsContent() {
+  const currentUser = await requireUser();
+  const subscriptions = await getUserPushSubscriptions(currentUser.id);
+  return (
+    <NotificationsClient
+      initialSubscriptions={subscriptions.map((item) => ({
+        id: item.id,
+        deviceLabel: item.deviceLabel,
+        userAgent: item.userAgent,
+        createdAt: item.createdAt.toISOString(),
+        lastUsedAt: item.lastUsedAt ? item.lastUsedAt.toISOString() : null,
+      }))}
+    />
+  );
+}
+
+export default function NotificationsPage() {
+  return (
+    <AppShell>
+      <Suspense fallback={<ProfilePageSkeleton />}>
+        <NotificationsContent />
+      </Suspense>
+    </AppShell>
+  );
+}

@@ -1,12 +1,18 @@
-<!-- BEGIN:nextjs-agent-rules -->
+## Shell e tokens
 
-## This is NOT the Next.js you know
+- Respostas curtas: bullets, sem repetir código ou docs; citar caminhos e linhas.
+- Explorar com `rg` e `sed -n` em intervalos; nunca `cat` de ficheiro grande inteiro.
+- Excluir `node_modules`, `.next`, `graphify-out`, `.git`, `dist` e `coverage` em buscas.
+- Só inspecionar `node_modules` quando a API não puder ser confirmada de outra forma.
+- Agrupar chamadas independentes em paralelo; truncar saídas longas com `tail` ou `head`.
+- Não colar ficheiros, planos ou logs enormes no chat; resumir.
+- Carregar skills, docs e subagentes só quando necessário; evitar extração semântica pesada sem pedido.
+- Usar `graphify query` para perguntas sobre o código e `graphify update` incremental no fim de cada fase.
+- Testar apenas o relevante e mostrar só o resultado final das verificações.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## Graphify
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
+- Depois de concluir cada fase, atualizar o grafo em `graphify-out/` com o fluxo de update incremental.
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 

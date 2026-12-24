@@ -1,0 +1,158 @@
+"use client";
+
+import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import {
+  createSongAction,
+  type SongFormState,
+} from "@/app/repertorio/actions";
+import {
+  FieldLabelRow,
+  FormField,
+  FormMessage,
+  fieldClassName,
+} from "@/components/ui/form-field";
+import {
+  createSongSchema,
+  MUSICAL_KEYS,
+  type CreateSongInput,
+} from "@/lib/repertoire/policy";
+import { cn } from "@/lib/utils";
+
+export function SongCreateForm() {
+  const [result, setResult] = useState<SongFormState | null>(null);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<CreateSongInput>({
+    mode: "onTouched",
+    resolver: zodResolver(createSongSchema),
+    defaultValues: {
+      bank: "official",
+      title: "",
+      mainArtist: "",
+      originalKey: "",
+      chordsUrl: "",
+      versionUrl: "",
+    },
+  });
+
+  async function onSubmit(values: CreateSongInput) {
+    setResult(null);
+    const response = await createSongAction(values);
+    if (response?.error) setResult(response);
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="space-y-5"
+    >
+      <FormField
+        id="title"
+        label="Título"
+        required
+        maxLength={160}
+        placeholder="Nome da música"
+        error={errors.title?.message}
+        {...register("title")}
+      />
+
+      <FormField
+        id="mainArtist"
+        label="Artista principal"
+        required
+        maxLength={160}
+        placeholder="Intérprete ou banda"
+        error={errors.mainArtist?.message}
+        {...register("mainArtist")}
+      />
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <FieldLabelRow
+            id="originalKey"
+            label="Tom original"
+            error={errors.originalKey?.message}
+          />
+          <select
+            id="originalKey"
+            required
+            aria-invalid={errors.originalKey ? true : undefined}
+            aria-describedby={
+              errors.originalKey ? "originalKey-error" : undefined
+            }
+            className={cn(fieldClassName)}
+            {...register("originalKey")}
+          >
+            <option value="">Selecione o tom original</option>
+            {MUSICAL_KEYS.map((key) => (
+              <option key={key} value={key}>
+                {key}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <FieldLabelRow
+            id="bank"
+            label="Banco"
+            error={errors.bank?.message}
+          />
+          <select
+            id="bank"
+            aria-invalid={errors.bank ? true : undefined}
+            className={cn(fieldClassName)}
+            {...register("bank")}
+          >
+            <option value="official">Oficial</option>
+            <option value="external">Externas</option>
+          </select>
+        </div>
+      </div>
+
+      <FormField
+        id="chordsUrl"
+        label="Link da cifra (CifraClub, opcional)"
+        type="url"
+        maxLength={2048}
+        placeholder="https://www.cifraclub.com.br/..."
+        error={errors.chordsUrl?.message}
+        {...register("chordsUrl")}
+      />
+
+      <div className="space-y-4 border-t border-border pt-5">
+        <div className="space-y-1">
+          <p className="section-title">Primeira versão</p>
+          <p className="text-xs text-muted-foreground">
+            Associe uma gravação para o setlist e o modo de palco.
+          </p>
+        </div>
+        <FormField
+          id="versionUrl"
+          label="Link da primeira versão (http ou https)"
+          type="url"
+          required
+          maxLength={2048}
+          placeholder="https://..."
+          error={errors.versionUrl?.message}
+          {...register("versionUrl")}
+        />
+      </div>
+
+      <FormMessage message={result?.error} />
+
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        className="btn btn-primary w-full sm:w-auto"
+      >
+        {isSubmitting ? "Salvando..." : "Salvar música"}
+      </button>
+    </form>
+  );
+}

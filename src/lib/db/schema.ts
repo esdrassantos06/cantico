@@ -1,0 +1,483 @@
+import {
+  boolean,
+  date,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+/**
+ * Configurações globais desta instalação independente (sem multi-tenancy).
+ * Armazena parâmetros operacionais como fuso horário e horário padrão de eventos.
+ */
+export const installationSetting = pgTable("installation_setting", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  key: text("key").notNull().unique(),
+  value: text("value").notNull(),
+  description: text("description"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export const user = pgTable("user", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  emailVerified: boolean("email_verified").default(false).notNull(),
+  image: text("image"),
+  role: text("role", { enum: ["admin", "user"] }).default("user").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull()
+    .$onUpdate(() => new Date()),
+});
+
+export const session = pgTable(
+  "session",
+  {
+    id: text("id").primaryKey(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    token: text("token").notNull().unique(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+  },
+  (table) => [index("session_user_id_idx").on(table.userId)],
+);
+
+export const account = pgTable(
+  "account",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", {
+      withTimezone: true,
+    }),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", {
+      withTimezone: true,
+    }),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [index("account_user_id_idx").on(table.userId)],
+);
+
+export const verification = pgTable(
+  "verification",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [index("verification_identifier_idx").on(table.identifier)],
+);
+
+export const invitation = pgTable(
+  "invitation",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    email: text("email").notNull(),
+    role: text("role", { enum: ["admin", "user"] }).default("user").notNull(),
+    token: text("token").notNull().unique(),
+    invitedBy: text("invited_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("invitation_email_idx").on(table.email)],
+);
+
+export const song = pgTable(
+  "song",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    bank: text("bank", { enum: ["official", "external"] }).notNull(),
+    title: text("title").notNull(),
+    mainArtist: text("main_artist").notNull(),
+    originalKey: text("original_key"),
+    chordsUrl: text("chords_url"),
+    chordsVerified: boolean("chords_verified").default(false).notNull(),
+    createdBy: text("created_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [index("song_bank_idx").on(table.bank)],
+);
+
+export const songVersion = pgTable(
+  "song_version",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    songId: uuid("song_id")
+      .notNull()
+      .references(() => song.id, { onDelete: "cascade" }),
+    label: text("label"),
+    performer: text("performer"),
+    url: text("url").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [index("song_version_song_id_idx").on(table.songId)],
+);
+
+export const userSongPreference = pgTable(
+  "user_song_preference",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    songId: uuid("song_id")
+      .notNull()
+      .references(() => song.id, { onDelete: "cascade" }),
+    preferredKey: text("preferred_key").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.songId] }),
+    index("user_song_preference_song_id_idx").on(table.songId),
+  ],
+);
+
+export const userInstrumentTag = pgTable(
+  "user_instrument_tag",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    tag: text("tag").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.tag] })],
+);
+
+export const event = pgTable(
+  "event",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    name: text("name").notNull(),
+    eventDate: date("event_date", { mode: "string" }).notNull(),
+    startTime: text("start_time"),
+    responsibleId: text("responsible_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    status: text("status", { enum: ["draft", "finalized"] })
+      .default("draft")
+      .notNull(),
+    createdBy: text("created_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [index("event_date_idx").on(table.eventDate)],
+);
+
+export const eventMinister = pgTable(
+  "event_minister",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => event.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    assignment: text("assignment").notNull(),
+    isMinister: boolean("is_minister").default(false).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("event_minister_event_user_idx").on(
+      table.eventId,
+      table.userId,
+    ),
+    index("event_minister_user_id_idx").on(table.userId),
+  ],
+);
+
+export const eventSong = pgTable(
+  "event_song",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => event.id, { onDelete: "cascade" }),
+    slot: text("slot").notNull(),
+    category: text("category", {
+      enum: ["numbered", "offering", "communion", "post_word"],
+    }).notNull(),
+    position: integer("position"),
+    songId: uuid("song_id").references(() => song.id, {
+      onDelete: "set null",
+    }),
+    versionId: uuid("version_id").references(() => songVersion.id, {
+      onDelete: "set null",
+    }),
+    songBank: text("song_bank", { enum: ["official", "external"] }).notNull(),
+    title: text("title").notNull(),
+    mainArtist: text("main_artist").notNull(),
+    versionLabel: text("version_label"),
+    versionPerformer: text("version_performer"),
+    versionUrl: text("version_url").notNull(),
+    musicalKey: text("musical_key"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("event_song_event_slot_idx").on(table.eventId, table.slot),
+    index("event_song_event_id_idx").on(table.eventId),
+  ],
+);
+
+export const ministry = pgTable("ministry", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export const userMinistry = pgTable(
+  "user_ministry",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    ministryId: uuid("ministry_id")
+      .notNull()
+      .references(() => ministry.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.ministryId] }),
+    index("user_ministry_ministry_id_idx").on(table.ministryId),
+  ],
+);
+
+export const eventShare = pgTable(
+  "event_share",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => event.id, { onDelete: "cascade" }),
+    token: text("token").notNull().unique(),
+    createdBy: text("created_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [index("event_share_event_id_idx").on(table.eventId)],
+);
+
+export const pushSubscription = pgTable(
+  "push_subscription",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull().unique(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    deviceLabel: text("device_label"),
+    userAgent: text("user_agent"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [index("push_subscription_user_id_idx").on(table.userId)],
+);
+
+export const notificationJob = pgTable(
+  "notification_job",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => event.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    notificationType: text("notification_type", {
+      enum: ["event_published", "reminder_24h", "reminder_day"],
+    }).notNull(),
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
+    status: text("status", {
+      enum: [
+        "pending",
+        "processing",
+        "sent",
+        "failed",
+        "cancelled",
+        "skipped",
+      ],
+    })
+      .default("pending")
+      .notNull(),
+    idempotencyKey: text("idempotency_key").notNull().unique(),
+    attempts: integer("attempts").default(0).notNull(),
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }),
+    lockedAt: timestamp("locked_at", { withTimezone: true }),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    errorMessage: text("error_message"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    index("notification_job_event_id_idx").on(table.eventId),
+    index("notification_job_status_scheduled_idx").on(
+      table.status,
+      table.scheduledAt,
+    ),
+  ],
+);
+
+export const notificationLog = pgTable(
+  "notification_log",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => event.id, { onDelete: "cascade" }),
+    notificationType: text("notification_type", {
+      enum: ["event_published", "reminder_24h", "reminder_day"],
+    }).notNull(),
+    subscriptionId: uuid("subscription_id").references(
+      () => pushSubscription.id,
+      { onDelete: "set null" },
+    ),
+    status: text("status", { enum: ["sent", "failed"] }).notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    errorMessage: text("error_message"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("notification_log_event_id_idx").on(table.eventId),
+    index("notification_log_user_id_idx").on(table.userId),
+  ],
+);
+
+export type InstallationSetting = typeof installationSetting.$inferSelect;
+export type NewInstallationSetting = typeof installationSetting.$inferInsert;
+export type User = typeof user.$inferSelect;
+export type NewUser = typeof user.$inferInsert;
+export type Invitation = typeof invitation.$inferSelect;
+export type NewInvitation = typeof invitation.$inferInsert;
+export type Song = typeof song.$inferSelect;
+export type NewSong = typeof song.$inferInsert;
+export type SongVersion = typeof songVersion.$inferSelect;
+export type NewSongVersion = typeof songVersion.$inferInsert;
+export type UserSongPreference = typeof userSongPreference.$inferSelect;
+export type UserInstrumentTag = typeof userInstrumentTag.$inferSelect;
+export type Event = typeof event.$inferSelect;
+export type NewEvent = typeof event.$inferInsert;
+export type EventMinister = typeof eventMinister.$inferSelect;
+export type EventSong = typeof eventSong.$inferSelect;
+export type EventShare = typeof eventShare.$inferSelect;
+export type Ministry = typeof ministry.$inferSelect;
+export type UserMinistry = typeof userMinistry.$inferSelect;
+export type PushSubscription = typeof pushSubscription.$inferSelect;
+export type NotificationJob = typeof notificationJob.$inferSelect;
+export type NotificationLog = typeof notificationLog.$inferSelect;

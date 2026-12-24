@@ -1,0 +1,53 @@
+# Testes
+
+## Ferramenta
+
+- **Vitest** (`vitest.config.ts`) para testes unitários e de contrato.
+
+## Como Executar
+
+```bash
+pnpm test
+```
+
+Para modo watch durante o desenvolvimento:
+
+```bash
+pnpm test:watch
+```
+
+## Cobertura Atual (Fases 1 a 4)
+
+- `src/lib/auth/policy.test.ts`: duração de sessão (90d/30d), validade de convites, normalização de email, papéis permitidos, limites de campos e rotas públicas.
+- `src/lib/email/brevo.test.ts`: contrato do envio de emails pela API do Brevo.
+- `src/lib/repertoire/policy.test.ts`: bancos de músicas, tons musicais, URLs http(s), criação de música/versão e preferência de tom.
+- `src/lib/events/policy.test.ts`: datas/horas, schema de evento e limites de músicas numeradas, categorias especiais e externas.
+- `src/lib/notifications/policy.test.ts`: fusos horários, horário padrão, lembretes, chaves de idempotência e backoff.
+- `worker/src/notifications.test.ts`: mensagens de publicação/lembrete e revogação de inscrições 404/410.
+- `src/lib/sharing/policy.test.ts`: tokens aleatórios, visibilidade de eventos finalizados e rotas públicas.
+- `src/lib/security/secret-scan.test.ts`: deteção de segredos reais e tolerância a placeholders.
+- `src/lib/repertoire/import.test.ts`: parsing de URLs de playlist e análise de duplicados/problemas.
+- Verificação de segredos em ficheiros versionados: `pnpm check:secrets`.
+
+- `src/lib/env.test.ts`: Validação de variáveis de servidor e públicas, protocolos `postgres://`/`postgresql://`, formato `HH:MM` e fallbacks.
+- `src/lib/cache/tags.test.ts`: Geração determinística de cache tags e lista explícita de domínios não cacheáveis.
+- `src/app/manifest.test.ts`: Validação do Web App Manifest (`standalone`, `start_url`, `scope`, ícones).
+- `worker/src/logger.test.ts`: Redação de chaves sensíveis nos logs estruturados do worker.
+
+## Testes de Integração (PostgreSQL)
+
+Requer PostgreSQL local (`docker compose up -d` e `pnpm db:migrate`):
+
+```bash
+pnpm test:integration
+```
+
+Cobre sincronização/idempotência/reagendamento de jobs de notificação, revogação imediata de links públicos e preservação de snapshots do setlist. No CI é usado um serviço PostgreSQL 17 com migrations antes dos testes.
+
+## Verificações Adicionais (CI)
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm build
+```

@@ -1,0 +1,310 @@
+import { Pool, type PoolClient } from "pg";
+import webpush from "web-push";
+import { z } from "zod";
+import { logWorker } from "./logger.js";
+import {
+  buildNotificationPayload,
+  computeBackoffSeconds,
+  isSubscriptionGone,
+  type WorkerNotificationType,
+} from "./notifications.js";
+
+const workerEnvSchema = z.object({
+  DATABASE_URL: z
+    .url()
+    .refine(
+      (url) => url.startsWith("postgres://") || url.startsWith("postgresql://"),
+    ),
+  DATABASE_SSL: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  APP_TIMEZONE: z.string().min(1).default("Europe/Lisbon"),
+  WORKER_BATCH_SIZE: z.coerce.number().int().min(1).max(200).default(50),
+  WORKER_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(20).default(5),
+  WORKER_LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().optional(),
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().optional(),
+});
+
+type JobRow = {
+  id: string;
+  event_id: string;
+  user_id: string;
+  notification_type: WorkerNotificationType;
+  attempts: number;
+};
+
+type EventRow = {
+  status: string;
+  name: string;
+  event_date: string;
+  minister_id: string | null;
+};
+
+type SubscriptionRow = {
+  id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+};
+
+async function claimJobs(
+  pool: Pool,
+  batchSize: number,
+): Promise<JobRow[]> {
+  const client: PoolClient = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const selected = await client.query<{ id: string }>(
+      `SELECT id
+       FROM notification_job
+       WHERE status = 'pending'
+         AND scheduled_at <= now()
+         AND (next_attempt_at IS NULL OR next_attempt_at <= now())
+       ORDER BY scheduled_at ASC
+       LIMIT $1
+       FOR UPDATE SKIP LOCKED`,
+      [batchSize],
+    );
+    const ids = selected.rows.map((row) => row.id);
+    if (ids.length === 0) {
+      await client.query("COMMIT");
+      return [];
+    }
+    const updated = await client.query<JobRow>(
+      `UPDATE notification_job
+       SET status = 'processing', locked_at = now(), updated_at = now()
+       WHERE id = ANY($1::uuid[])
+       RETURNING id, event_id, user_id, notification_type, attempts`,
+      [ids],
+    );
+    await client.query("COMMIT");
+    return updated.rows;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+async function completeJob(
+  pool: Pool,
+  job: JobRow,
+  status: "sent" | "skipped" | "cancelled",
+  errorMessage?: string,
+): Promise<void> {
+  await pool.query(
+    `UPDATE notification_job
+     SET status = $2,
+         attempts = attempts + 1,
+         locked_at = NULL,
+         next_attempt_at = NULL,
+         sent_at = CASE WHEN $2 = 'sent' THEN now() ELSE sent_at END,
+         error_message = $3,
+         updated_at = now()
+     WHERE id = $1`,
+    [job.id, status, errorMessage ?? null],
+  );
+}
+
+async function retryOrFailJob(
+  pool: Pool,
+  job: JobRow,
+  maxAttempts: number,
+  errorMessage: string,
+): Promise<"pending" | "failed"> {
+  const attempts = job.attempts + 1;
+  const exhausted = attempts >= maxAttempts;
+  const status = exhausted ? "failed" : "pending";
+  await pool.query(
+    `UPDATE notification_job
+     SET status = $2,
+         attempts = $3,
+         locked_at = NULL,
+         next_attempt_at = CASE WHEN $2 = 'pending' THEN now() + make_interval(secs => $4) ELSE NULL END,
+         error_message = $5,
+         updated_at = now()
+     WHERE id = $1`,
+    [
+      job.id,
+      status,
+      attempts,
+      computeBackoffSeconds(job.attempts),
+      errorMessage,
+    ],
+  );
+  return status;
+}
+
+async function processJob(
+  pool: Pool,
+  job: JobRow,
+  maxAttempts: number,
+): Promise<string> {
+  const detail = await pool.query<EventRow>(
+    `SELECT e.status,
+            e.name,
+            to_char(e.event_date, 'YYYY-MM-DD') AS event_date,
+            em.id AS minister_id
+     FROM event e
+     LEFT JOIN event_minister em
+       ON em.event_id = e.id AND em.user_id = $2
+     WHERE e.id = $1`,
+    [job.event_id, job.user_id],
+  );
+  const event = detail.rows[0];
+  if (!event || event.status !== "finalized" || !event.minister_id) {
+    await completeJob(
+      pool,
+      job,
+      "cancelled",
+      "Destinatário não autorizado ou evento não finalizado",
+    );
+    return "cancelled";
+  }
+
+  const subscriptions = await pool.query<SubscriptionRow>(
+    `SELECT id, endpoint, p256dh, auth
+     FROM push_subscription
+     WHERE user_id = $1 AND revoked_at IS NULL`,
+    [job.user_id],
+  );
+  if (subscriptions.rows.length === 0) {
+    await completeJob(pool, job, "skipped");
+    return "skipped";
+  }
+
+  const payload = buildNotificationPayload(job.notification_type, {
+    id: job.event_id,
+    name: event.name,
+    eventDate: event.event_date,
+  });
+  let sentCount = 0;
+  let failedCount = 0;
+  let lastError = "";
+
+  for (const subscription of subscriptions.rows) {
+    try {
+      await webpush.sendNotification(
+        {
+          endpoint: subscription.endpoint,
+          keys: { p256dh: subscription.p256dh, auth: subscription.auth },
+        },
+        JSON.stringify(payload),
+        { TTL: 3600 },
+      );
+      sentCount += 1;
+      await pool.query(
+        "UPDATE push_subscription SET last_used_at = now(), updated_at = now() WHERE id = $1",
+        [subscription.id],
+      );
+      await pool.query(
+        `INSERT INTO notification_log
+         (user_id, event_id, notification_type, subscription_id, status, sent_at)
+         VALUES ($1, $2, $3, $4, 'sent', now())`,
+        [job.user_id, job.event_id, job.notification_type, subscription.id],
+      );
+    } catch (caught) {
+      failedCount += 1;
+      const statusCode =
+        typeof caught === "object" &&
+        caught !== null &&
+        "statusCode" in caught
+          ? Number((caught as { statusCode?: unknown }).statusCode)
+          : undefined;
+      lastError = `Push delivery failed (status ${statusCode ?? "unknown"})`;
+      if (isSubscriptionGone(statusCode)) {
+        await pool.query(
+          "UPDATE push_subscription SET revoked_at = now(), updated_at = now() WHERE id = $1",
+          [subscription.id],
+        );
+      }
+      await pool.query(
+        `INSERT INTO notification_log
+         (user_id, event_id, notification_type, subscription_id, status, error_message)
+         VALUES ($1, $2, $3, $4, 'failed', $5)`,
+        [
+          job.user_id,
+          job.event_id,
+          job.notification_type,
+          subscription.id,
+          lastError,
+        ],
+      );
+    }
+  }
+
+  if (sentCount > 0 || failedCount === 0) {
+    await completeJob(pool, job, "sent");
+    return "sent";
+  }
+  const status = await retryOrFailJob(pool, job, maxAttempts, lastError);
+  return status;
+}
+
+async function runWorkerTick(): Promise<void> {
+  const env = workerEnvSchema.parse(process.env);
+  const pool = new Pool({
+    connectionString: env.DATABASE_URL,
+    ssl: env.DATABASE_SSL ? { rejectUnauthorized: true } : false,
+    max: 3,
+    connectionTimeoutMillis: 5_000,
+  });
+
+  try {
+    await pool.query(
+      `UPDATE notification_job
+       SET status = 'pending', locked_at = NULL, updated_at = now()
+       WHERE status = 'processing'
+         AND locked_at < now() - interval '10 minutes'`,
+    );
+
+    const pendingBefore = await pool.query<{ count: number }>(
+      "SELECT count(*)::int AS count FROM notification_job WHERE status = 'pending'",
+    );
+    const hasVapid = Boolean(
+      env.VAPID_PRIVATE_KEY &&
+        env.VAPID_SUBJECT &&
+        env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
+    );
+    if (pendingBefore.rows[0]?.count > 0 && !hasVapid) {
+      throw new Error("VAPID_PRIVATE_KEY, VAPID_SUBJECT e chave pública são obrigatórias para enviar notificações");
+    }
+    if (hasVapid) {
+      webpush.setVapidDetails(
+        env.VAPID_SUBJECT!,
+        env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
+        env.VAPID_PRIVATE_KEY!,
+      );
+    }
+
+    const jobs = await claimJobs(pool, env.WORKER_BATCH_SIZE);
+    const counts = { sent: 0, skipped: 0, cancelled: 0, pending: 0, failed: 0 };
+    for (const job of jobs) {
+      const outcome = await processJob(pool, job, env.WORKER_MAX_ATTEMPTS);
+      if (outcome in counts) {
+        counts[outcome as keyof typeof counts] += 1;
+      }
+    }
+    const pendingAfter = await pool.query<{ count: number }>(
+      "SELECT count(*)::int AS count FROM notification_job WHERE status = 'pending'",
+    );
+    logWorker("info", "Worker tick concluded", {
+      timezone: env.APP_TIMEZONE,
+      processed: jobs.length,
+      ...counts,
+      pendingRemaining: pendingAfter.rows[0]?.count ?? 0,
+    });
+  } finally {
+    await pool.end();
+  }
+}
+
+runWorkerTick().catch((err: unknown) => {
+  const message = err instanceof Error ? err.message : "Unknown worker error";
+  logWorker("error", "Worker tick failed", { error: message });
+  process.exitCode = 1;
+});

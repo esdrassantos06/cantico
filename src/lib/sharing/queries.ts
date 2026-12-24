@@ -1,0 +1,177 @@
+import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { getDb } from "@/lib/db";
+import {
+  event,
+  eventMinister,
+  eventShare,
+  eventSong,
+  song,
+  songVersion,
+  user,
+} from "@/lib/db/schema";
+import { canViewPublicEvent, isShareTokenFormat } from "./policy";
+
+export type PublicEventMinister = {
+  name: string;
+  assignment: string;
+  isMinister: boolean;
+};
+
+export type PublicEventSong = {
+  id: string;
+  slot: string;
+  category: "numbered" | "offering" | "communion" | "post_word";
+  position: number | null;
+  title: string;
+  mainArtist: string;
+  versionLabel: string | null;
+  versionPerformer: string | null;
+  versionUrl: string;
+  musicalKey: string | null;
+};
+
+export type PublicEvent = {
+  name: string;
+  eventDate: string;
+  startTime: string | null;
+  responsibleName: string | null;
+  ministers: PublicEventMinister[];
+  songs: PublicEventSong[];
+};
+
+export type PublicSong = {
+  id: string;
+  title: string;
+  mainArtist: string;
+  bank: "official" | "external";
+  originalKey: string | null;
+  chordsUrl: string | null;
+  chordsVerified: boolean;
+  versions: {
+    id: string;
+    label: string | null;
+    performer: string | null;
+    url: string;
+  }[];
+};
+
+export async function getActiveEventShare(eventId: string) {
+  const [share] = await getDb()
+    .select({
+      id: eventShare.id,
+      token: eventShare.token,
+      createdAt: eventShare.createdAt,
+    })
+    .from(eventShare)
+    .where(
+      and(eq(eventShare.eventId, eventId), isNull(eventShare.revokedAt)),
+    )
+    .orderBy(desc(eventShare.createdAt))
+    .limit(1);
+  return share ?? null;
+}
+
+export async function getPublicEventByToken(
+  token: string,
+): Promise<PublicEvent | null> {
+  if (!isShareTokenFormat(token)) return null;
+  const db = getDb();
+  const [row] = await db
+    .select({
+      eventId: event.id,
+      name: event.name,
+      eventDate: event.eventDate,
+      startTime: event.startTime,
+      status: event.status,
+      revokedAt: eventShare.revokedAt,
+      responsibleName: user.name,
+    })
+    .from(eventShare)
+    .innerJoin(event, eq(event.id, eventShare.eventId))
+    .leftJoin(user, eq(user.id, event.responsibleId))
+    .where(eq(eventShare.token, token))
+    .limit(1);
+  if (!row || !canViewPublicEvent(row.status, row.revokedAt)) return null;
+
+  const [ministers, songs] = await Promise.all([
+    db
+      .select({
+        name: user.name,
+        assignment: eventMinister.assignment,
+        isMinister: eventMinister.isMinister,
+      })
+      .from(eventMinister)
+      .innerJoin(user, eq(user.id, eventMinister.userId))
+      .where(eq(eventMinister.eventId, row.eventId))
+      .orderBy(asc(user.name)),
+    db
+      .select({
+        id: eventSong.id,
+        slot: eventSong.slot,
+        category: eventSong.category,
+        position: eventSong.position,
+        title: eventSong.title,
+        mainArtist: eventSong.mainArtist,
+        versionLabel: eventSong.versionLabel,
+        versionPerformer: eventSong.versionPerformer,
+        versionUrl: eventSong.versionUrl,
+        musicalKey: eventSong.musicalKey,
+      })
+      .from(eventSong)
+      .where(eq(eventSong.eventId, row.eventId)),
+  ]);
+
+  const order: Record<string, number> = {
+    numbered: 0,
+    offering: 1,
+    communion: 2,
+    post_word: 3,
+  };
+  songs.sort((left, right) => {
+    const categoryDiff = order[left.category] - order[right.category];
+    if (categoryDiff !== 0) return categoryDiff;
+    return (left.position ?? 0) - (right.position ?? 0);
+  });
+
+  return {
+    name: row.name,
+    eventDate: row.eventDate,
+    startTime: row.startTime,
+    responsibleName: row.responsibleName,
+    ministers,
+    songs,
+  };
+}
+
+export async function getPublicSongById(
+  songId: string,
+): Promise<PublicSong | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(songId)) return null;
+  const db = getDb();
+  const [found] = await db
+    .select({
+      id: song.id,
+      title: song.title,
+      mainArtist: song.mainArtist,
+      bank: song.bank,
+      originalKey: song.originalKey,
+      chordsUrl: song.chordsUrl,
+      chordsVerified: song.chordsVerified,
+    })
+    .from(song)
+    .where(eq(song.id, songId))
+    .limit(1);
+  if (!found) return null;
+
+  const versions = await db
+    .select({
+      id: songVersion.id,
+      label: songVersion.label,
+      performer: songVersion.performer,
+      url: songVersion.url,
+    })
+    .from(songVersion)
+    .where(eq(songVersion.songId, songId))
+    .orderBy(asc(songVersion.createdAt));
+  return { ...found, versions };
+}

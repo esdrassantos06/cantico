@@ -1,0 +1,36 @@
+# Autenticação e Permissões
+
+## Motor
+- Better Auth com adaptador Drizzle/PostgreSQL (`src/lib/auth/server.ts`).
+- Cliente em `src/lib/auth/client.ts`.
+
+## Login
+- Email e senha: `disableSignUp = true`; só entram contas criadas por convite ou bootstrap.
+- Google OAuth: opcional, ativo quando `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` existem.
+- Criar primeiro administrador: `ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm auth:create-admin`.
+
+## Sessões
+- `expiresIn`: 90 dias.
+- `updateAge`: 30 dias.
+- Cookie httpOnly gerido pelo Better Auth com plugin `nextCookies`.
+
+## Convites
+- Criados por administradores em `/admin/convites`.
+- Token aleatório de 32 bytes, expiração de 7 dias e uso único.
+- Envio por email via Brevo (API gratuita; verificar remetente em Senders).
+- Aceite em `/convite/[token]` cria utilizador e conta de credencial na mesma transação.
+
+## Papéis e permissões
+- Papéis globais: `admin` e `user`.
+- `user.role` é campo adicional do Better Auth, não editável pelo cliente.
+- `requireUser` e `requireAdmin` em `src/lib/auth/session.ts`.
+- Permissão contextual de ministro: `event_minister.is_minister = true` para um evento específico (`src/lib/events/access.ts`).
+- Tags de instrumentos não concedem permissões.
+
+## Proteção de rotas e ações
+- `src/proxy.ts` faz verificação otimista do cookie de sessão e redireciona para `/login`.
+- Todas as Server Actions revalidam sessão e papel no servidor.
+- Operações administrativas exigem `requireAdmin`; edição de setlist exige administrador ou ministro autorizado no evento.
+
+## Variáveis de ambiente
+- `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BREVO_API_KEY`, `EMAIL_FROM`.
