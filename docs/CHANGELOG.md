@@ -1,0 +1,14 @@
+# Changelog
+
+## [0.1.0] — Fase 1: Fundação e Infraestrutura
+
+### Adicionado
+- Projeto Next.js 16.5.3 (App Router, TypeScript, Tailwind CSS v4) com shadcn/ui e identidade visual Impeccable (`PRODUCT.md`, `DESIGN.md`, `globals.css`).
+- Shell mobile-first em modo `Operate` (`AppShell` com navegação inferior móvel e barra lateral em desktop).
+- Validação de ambiente com Zod (`src/lib/env.ts`) e `.env.example`.
+- Configuração do Drizzle ORM com PostgreSQL (`src/lib/db/`) e migration inicial `drizzle/0000_demonic_baron_strucker.sql` (`installation_setting`).
+- Estratégia de cache com tags centralizadas (`src/lib/cache/`).
+- Fundação PWA: `src/app/manifest.ts`, `public/sw.js`, `SwRegister` e ícones PNG (`192x192`, `512x512`, `180x180`).
+- Endpoint de saúde `GET /api/health`.
+- Worker independente em `worker/` com logger seguro e `worker/Dockerfile` não-root.
+- Pipeline de CI no GitHub Actions (`.github/workflows/ci.yml`) e suíte Vitest.
