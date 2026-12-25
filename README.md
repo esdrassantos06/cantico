@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-primary-dark.svg">
+    <img src="public/brand/logo-primary-light.svg" alt="Cântico" width="244" height="64">
+  </picture>
+</p>
+
 # Cântico · Repertório, Eventos, Escalas e Notificações
 
 Aplicação web progressiva (PWA), mobile-first, para gestão de repertório musical, versões de músicas, eventos, setlists e escalas de ministros de louvor de uma igreja.
