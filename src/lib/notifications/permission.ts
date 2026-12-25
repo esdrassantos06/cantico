@@ -21,3 +21,9 @@ export function getNotificationPermissionMeta(
   }
   return { label: "Indisponível", tone: "neutral" };
 }
+
+export function shouldResetPushSubscription(
+  permission: NotificationPermissionState,
+): boolean {
+  return permission !== "granted";
+}
