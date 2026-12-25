@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getNotificationPermissionMeta,
+  shouldHideReminderBanner,
   shouldResetPushSubscription,
 } from "./permission";
 
@@ -37,5 +38,18 @@ describe("shouldResetPushSubscription", () => {
 
   it("mantém a inscrição quando a permissão está concedida", () => {
     expect(shouldResetPushSubscription("granted")).toBe(false);
+  });
+});
+
+describe("shouldHideReminderBanner", () => {
+  it("esconde o lembrete quando a permissão está concedida e há inscrição", () => {
+    expect(shouldHideReminderBanner("granted", true)).toBe(true);
+  });
+
+  it("mostra o lembrete quando não há permissão ou inscrição", () => {
+    expect(shouldHideReminderBanner("granted", false)).toBe(false);
+    expect(shouldHideReminderBanner("default", true)).toBe(false);
+    expect(shouldHideReminderBanner("denied", true)).toBe(false);
+    expect(shouldHideReminderBanner("unsupported", false)).toBe(false);
   });
 });

@@ -27,3 +27,10 @@ export function shouldResetPushSubscription(
 ): boolean {
   return permission !== "granted";
 }
+
+export function shouldHideReminderBanner(
+  permission: NotificationPermissionState,
+  hasSubscription: boolean,
+): boolean {
+  return permission === "granted" && hasSubscription;
+}
