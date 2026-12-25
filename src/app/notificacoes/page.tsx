@@ -1,13 +1,17 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 import { AppShell } from "@/components/layout/app-shell";
 import { NotificationsClient } from "@/components/notifications/notifications-client";
 import { ProfilePageSkeleton } from "@/components/ui/skeletons";
 import { requireUser } from "@/lib/auth/session";
 import { getUserPushSubscriptions } from "@/lib/notifications/queries";
 
-export const metadata: Metadata = { title: "Notificações" };
+export const metadata: Metadata = buildPageMetadata(
+  "Notificações",
+  "Gerencie notificações push de publicação de escalas e lembretes.",
+);
 
 async function NotificationsContent() {
   "use cache: private";

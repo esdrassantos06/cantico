@@ -6,8 +6,29 @@ import { PageHeader } from "@/components/ui/page-header";
 import { PublicPageSkeleton } from "@/components/ui/skeletons";
 import { PublicShell } from "@/components/sharing/public-shell";
 import { getPublicSongById } from "@/lib/sharing/queries";
+import { buildPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "Música" };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ songId: string }>;
+}): Promise<Metadata> {
+  const { songId } = await params;
+  const song = await getPublicSongById(songId);
+  if (!song) {
+    return buildPageMetadata(
+      "Música",
+      "Consulte a música, versões disponíveis e link para a cifra.",
+    );
+  }
+
+  const bank = song.bank === "official" ? "Repertório Oficial" : "Músicas Externas";
+  const key = song.originalKey ? ` · Tom original ${song.originalKey}` : "";
+  return buildPageMetadata(
+    song.title,
+    `${song.mainArtist} · ${bank}${key}. Versões disponíveis e link para a cifra.`,
+  );
+}
 
 async function PublicSongContent({
   params,

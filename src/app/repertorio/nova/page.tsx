@@ -1,13 +1,17 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 import { AppShell } from "@/components/layout/app-shell";
 import { SongCreateForm } from "@/components/repertoire/song-create-form";
 import { PageHeader } from "@/components/ui/page-header";
 import { SongFormPageSkeleton } from "@/components/ui/skeletons";
 import { requireAdmin } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Nova música" };
+export const metadata: Metadata = buildPageMetadata(
+  "Nova música",
+  "Cadastre uma nova música no Repertório Oficial ou nas Músicas Externas.",
+);
 
 async function NewSongContent() {
   "use cache: private";

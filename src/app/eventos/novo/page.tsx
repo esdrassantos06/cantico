@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 import { AppShell } from "@/components/layout/app-shell";
 import { EventForm } from "@/components/events/event-form";
 import { PageHeader } from "@/components/ui/page-header";
@@ -8,7 +9,10 @@ import { SongFormPageSkeleton } from "@/components/ui/skeletons";
 import { requireAdmin } from "@/lib/auth/session";
 import { getEventDates, getEventDetail, getUsersList } from "@/lib/events/queries";
 
-export const metadata: Metadata = { title: "Novo evento" };
+export const metadata: Metadata = buildPageMetadata(
+  "Novo evento",
+  "Crie um novo evento com data, horário, responsável e equipe.",
+);
 
 async function NewEventContent({
   searchParams,

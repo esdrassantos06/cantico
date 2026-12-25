@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/lib/metadata";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Cântico · Repertório e Escalas",
-    short_name: "Cântico",
-    description:
-      "Gestão de repertório musical, versões, eventos, setlists e escalas de ministros de louvor.",
+    name: SITE_TITLE,
+    short_name: SITE_NAME,
+    description: SITE_DESCRIPTION,
     start_url: "/",
     scope: "/",
     display: "standalone",

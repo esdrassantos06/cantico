@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,6 +20,12 @@ import { deleteSongAction } from "@/app/repertorio/actions";
 import { requireAdmin } from "@/lib/auth/session";
 import { getSongById } from "@/lib/repertoire/queries";
 import { publicSongPath } from "@/lib/sharing/policy";
+import { buildPageMetadata } from "@/lib/metadata";
+
+export const metadata: Metadata = buildPageMetadata(
+  "Editar música",
+  "Gerencie dados, versões, tons e cifra da música.",
+);
 
 export const instant = false;
 

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 import { Mail, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { InviteAdminForm } from "@/components/auth/invite-admin-form";
@@ -14,7 +15,10 @@ import { invitation, user } from "@/lib/db/schema";
 import { buildPaginationHref, paginate, parsePageParam } from "@/lib/pagination";
 import { desc } from "drizzle-orm";
 
-export const metadata: Metadata = { title: "Convites" };
+export const metadata: Metadata = buildPageMetadata(
+  "Convites",
+  "Gere, acompanhe e revogue convites de acesso ao Cântico.",
+);
 
 function getInitials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);

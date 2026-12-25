@@ -1,13 +1,17 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 import { AppShell } from "@/components/layout/app-shell";
 import { PlaylistImportClient } from "@/components/repertoire/playlist-import-client";
 import { PageHeader } from "@/components/ui/page-header";
 import { SongFormPageSkeleton } from "@/components/ui/skeletons";
 import { requireAdmin } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Importar músicas" };
+export const metadata: Metadata = buildPageMetadata(
+  "Importar músicas",
+  "Importe músicas por playlist do YouTube, Spotify ou lista manual.",
+);
 
 async function ImportContent() {
   "use cache: private";

@@ -11,8 +11,27 @@ import {
   SPECIAL_CATEGORIES,
 } from "@/lib/events/policy";
 import { getPublicEventByToken } from "@/lib/sharing/queries";
+import { buildPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "Escala partilhada" };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+}): Promise<Metadata> {
+  const { token } = await params;
+  const event = await getPublicEventByToken(token);
+  if (!event) {
+    return buildPageMetadata(
+      "Escala partilhada",
+      "Escala partilhada com equipe, atribuições e setlist.",
+    );
+  }
+
+  return buildPageMetadata(
+    event.name,
+    `Escala de ${formatEventDate(event.eventDate)} com equipe, atribuições e setlist.`,
+  );
+}
 
 async function PublicEventContent({
   params,

@@ -7,8 +7,12 @@ import { isInviteUsable } from "@/lib/auth/policy";
 import { getDb } from "@/lib/db";
 import { invitation } from "@/lib/db/schema";
 import { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "Aceitar convite" };
+export const metadata: Metadata = buildPageMetadata(
+  "Aceitar convite",
+  "Aceite o convite e crie sua conta para acessar o ministério de louvor.",
+);
 
 async function InviteContent({
   params,
