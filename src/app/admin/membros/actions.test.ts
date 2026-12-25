@@ -4,13 +4,17 @@ const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
   getDb: vi.fn(),
   revalidatePath: vi.fn(),
+  revalidateEventViews: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("@/lib/auth/session", () => ({ requireAdmin: mocks.requireAdmin }));
 vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
+vi.mock("@/lib/cache", () => ({
+  revalidateEventViews: mocks.revalidateEventViews,
+}));
 
-import { setUserRoleAction } from "./actions";
+import { deleteMemberAction, setUserRoleAction } from "./actions";
 
 function formData(userId: string, role: string): FormData {
   const data = new FormData();
@@ -36,6 +40,55 @@ function mockDb({
   mocks.getDb.mockReturnValue({ select, update });
   return { update, set, updateWhere, returning, select, selectWhere };
 }
+
+function mockDeleteDb(deleted: { id: string }[]) {
+  const returning = vi.fn().mockResolvedValue(deleted);
+  const where = vi.fn().mockReturnValue({ returning });
+  const del = vi.fn().mockReturnValue({ where });
+  mocks.getDb.mockReturnValue({ delete: del });
+  return { delete: del, where, returning };
+}
+
+describe("deleteMemberAction", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+  });
+
+  it("impede apagar a própria conta", async () => {
+    const db = mockDeleteDb([{ id: "admin-1" }]);
+
+    const result = await deleteMemberAction(formData("admin-1", ""));
+
+    expect(result).toEqual({
+      error: "Não é possível apagar a sua própria conta.",
+    });
+    expect(db.delete).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("mostra erro quando o membro não existe", async () => {
+    const db = mockDeleteDb([]);
+
+    const result = await deleteMemberAction(formData("missing-user", ""));
+
+    expect(result).toEqual({ error: "Membro não encontrado." });
+    expect(db.delete).toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("apaga outro membro e limpa a cache das telas afetadas", async () => {
+    const db = mockDeleteDb([{ id: "user-1" }]);
+
+    const result = await deleteMemberAction(formData("user-1", ""));
+
+    expect(result).toEqual({ ok: true });
+    expect(db.delete).toHaveBeenCalled();
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/membros");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/convites");
+    expect(mocks.revalidateEventViews).toHaveBeenCalled();
+  });
+});
 
 describe("setUserRoleAction", () => {
   beforeEach(() => {

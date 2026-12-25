@@ -3,6 +3,7 @@ import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
 import { Plus, Trash2, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { MemberDeleteForm } from "@/components/admin/member-delete-form";
 import { MemberRoleForm } from "@/components/admin/member-role-form";
 import { PageHeader } from "@/components/ui/page-header";
 import { fieldClassName } from "@/components/ui/form-field";
@@ -23,7 +24,7 @@ async function MembersContent() {
   "use cache: private";
   cacheLife("minutes");
 
-  await requireAdmin();
+  const admin = await requireAdmin();
   const { members, allMinistries } = await getAdminMembersData();
 
   return (
@@ -110,11 +111,19 @@ async function MembersContent() {
                       </p>
                     ) : null}
                   </div>
-                  <MemberRoleForm
-                    userId={member.id}
-                    memberName={member.name}
-                    role={member.role}
-                  />
+                  <div className="flex flex-wrap items-start gap-2 sm:flex-col sm:items-end">
+                    <MemberRoleForm
+                      userId={member.id}
+                      memberName={member.name}
+                      role={member.role}
+                    />
+                    {member.id !== admin.id ? (
+                      <MemberDeleteForm
+                        userId={member.id}
+                        memberName={member.name}
+                      />
+                    ) : null}
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">

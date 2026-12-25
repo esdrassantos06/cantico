@@ -4,6 +4,7 @@ import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/session";
+import { revalidateEventViews } from "@/lib/cache";
 import { getDb } from "@/lib/db";
 import { ministry, user, userMinistry } from "@/lib/db/schema";
 
@@ -85,6 +86,39 @@ export async function setUserRoleAction(
     ok: true,
     role: updated.role === "admin" ? "admin" : "user",
   };
+}
+
+export type DeleteMemberResult = {
+  ok?: true;
+  error?: string;
+};
+
+export async function deleteMemberAction(
+  formData: FormData,
+): Promise<DeleteMemberResult> {
+  const admin = await requireAdmin();
+  const parsed = z
+    .object({ userId: z.string().min(1) })
+    .safeParse({ userId: field(formData, "userId") });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+  }
+  if (parsed.data.userId === admin.id) {
+    return { error: "Não é possível apagar a sua própria conta." };
+  }
+
+  const [deleted] = await getDb()
+    .delete(user)
+    .where(eq(user.id, parsed.data.userId))
+    .returning({ id: user.id });
+  if (!deleted) {
+    return { error: "Membro não encontrado." };
+  }
+
+  revalidatePath("/admin/membros");
+  revalidatePath("/admin/convites");
+  revalidateEventViews();
+  return { ok: true };
 }
 
 export async function assignMinistryAction(formData: FormData): Promise<void> {
