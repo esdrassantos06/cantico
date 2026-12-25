@@ -4,6 +4,7 @@ import {
   extractYouTubeArtistMap,
   fetchPlaylistTracks,
   parsePlaylistUrl,
+  pickYouTubeMusicSearchArtist,
 } from "./import";
 
 describe("playlist import", () => {
@@ -138,6 +139,112 @@ describe("playlist import", () => {
 
     expect(result.tracks).toHaveLength(200);
     expect(itemCalls).toBe(2);
+  });
+
+  it("escolhe o artista do catálogo com melhor correspondência para vídeos UGC", () => {
+    const searchPayload = {
+      contents: {
+        sectionListRenderer: {
+          contents: [
+            {
+              musicShelfRenderer: {
+                contents: [
+                  {
+                    musicResponsiveListItemRenderer: {
+                      flexColumns: [
+                        {
+                          musicResponsiveListItemFlexColumnRenderer: {
+                            text: { runs: [{ text: "Te Agradeço" }] },
+                          },
+                        },
+                        {
+                          musicResponsiveListItemFlexColumnRenderer: {
+                            text: {
+                              runs: [{ text: "Música • Ministério Jovem" }],
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                  {
+                    musicResponsiveListItemRenderer: {
+                      flexColumns: [
+                        {
+                          musicResponsiveListItemFlexColumnRenderer: {
+                            text: { runs: [{ text: "Te Agradeço (Ao Vivo)" }] },
+                          },
+                        },
+                        {
+                          musicResponsiveListItemFlexColumnRenderer: {
+                            text: {
+                              runs: [{ text: "Música • Diante do Trono" }],
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    };
+
+    expect(
+      pickYouTubeMusicSearchArtist(
+        searchPayload,
+        "Te Agradeço Diante do Trono (Legendado)",
+      ),
+    ).toBe("Diante do Trono");
+    expect(
+      pickYouTubeMusicSearchArtist(
+        searchPayload,
+        "SANTO... (JULIANO SON) LIVRES PARA ADORAR",
+      ),
+    ).toBeNull();
+  });
+
+  it("usa o artista presente no título quando o catálogo só tem músicas desse artista", () => {
+    const searchPayload = {
+      contents: {
+        sectionListRenderer: {
+          contents: [
+            {
+              musicShelfRenderer: {
+                contents: [
+                  {
+                    musicResponsiveListItemRenderer: {
+                      flexColumns: [
+                        {
+                          musicResponsiveListItemFlexColumnRenderer: {
+                            text: { runs: [{ text: "Santificado" }] },
+                          },
+                        },
+                        {
+                          musicResponsiveListItemFlexColumnRenderer: {
+                            text: { runs: [{ text: "Música • Juliano Son" }] },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    };
+
+    expect(
+      pickYouTubeMusicSearchArtist(
+        searchPayload,
+        "SANTO... EU NÃO CONHEÇO OUTRA CANÇÃO (JULIANO SON) LIVRES PARA ADORAR",
+      ),
+    ).toBe("Juliano Son");
   });
 
   it("extrai artistas do metadata do YouTube Music por vídeo", () => {

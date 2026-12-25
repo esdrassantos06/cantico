@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -15,6 +15,7 @@ import {
   createVersionSchema,
   setPreferenceSchema,
   songDetailsSchema,
+  updateVersionSchema,
   type SongBank,
 } from "@/lib/repertoire/policy";
 
@@ -150,6 +151,71 @@ export async function addVersionAction(
   revalidatePath("/repertorio");
   revalidatePath(`/repertorio/${parsed.data.songId}`);
   return { success: "Versão adicionada." };
+}
+
+export async function updateVersionAction(
+  input: unknown,
+): Promise<SongFormState> {
+  await requireAdmin();
+  const parsed = updateVersionSchema.safeParse(input);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+  }
+
+  const db = getDb();
+  const [existingSong] = await db
+    .select({ id: song.id, bank: song.bank })
+    .from(song)
+    .where(eq(song.id, parsed.data.songId))
+    .limit(1);
+  if (!existingSong) return { error: "Música não encontrada." };
+
+  const [existingVersion] = await db
+    .select({ id: songVersion.id })
+    .from(songVersion)
+    .where(
+      and(
+        eq(songVersion.id, parsed.data.versionId),
+        eq(songVersion.songId, parsed.data.songId),
+      ),
+    )
+    .limit(1);
+  if (!existingVersion) return { error: "Versão não encontrada." };
+
+  const url = parsed.data.url.trim();
+  const [duplicateVersion] = await db
+    .select({ id: songVersion.id })
+    .from(songVersion)
+    .where(
+      and(
+        eq(songVersion.songId, parsed.data.songId),
+        eq(songVersion.url, url),
+        ne(songVersion.id, parsed.data.versionId),
+      ),
+    )
+    .limit(1);
+  if (duplicateVersion) {
+    return { error: "Esta versão já está cadastrada para esta música." };
+  }
+
+  await db
+    .update(songVersion)
+    .set({
+      label: parsed.data.label?.trim() || null,
+      performer: parsed.data.performer?.trim() || null,
+      url,
+    })
+    .where(
+      and(
+        eq(songVersion.id, parsed.data.versionId),
+        eq(songVersion.songId, parsed.data.songId),
+      ),
+    );
+
+  invalidateBankCache(existingSong.bank, parsed.data.songId);
+  revalidatePath("/repertorio");
+  revalidatePath(`/repertorio/${parsed.data.songId}`);
+  return { success: "Versão atualizada." };
 }
 
 export async function deleteVersionAction(formData: FormData): Promise<void> {

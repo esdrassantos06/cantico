@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addEventSongSchema,
   createEventSchema,
+  formatSetlistVersionOption,
   instrumentTagsSchema,
   reorderEventSongsSchema,
   isDuplicateSetlistSong,
@@ -93,6 +94,42 @@ describe("events policy", () => {
     expect(instrumentTagsSchema.safeParse(["Violão", "Vocal"]).success).toBe(true);
     expect(instrumentTagsSchema.safeParse(["Violão", "Violão"]).success).toBe(false);
     expect(instrumentTagsSchema.safeParse(["Piano"]).success).toBe(false);
+  });
+
+  it("descreve versões no setlist com artista de fallback e plataforma", () => {
+    expect(
+      formatSetlistVersionOption(
+        {
+          label: null,
+          performer: null,
+          url: "https://www.youtube.com/watch?v=1",
+        },
+        "FHOP Music e Emi Sousa",
+        0,
+      ),
+    ).toBe("Original · FHOP Music e Emi Sousa · YouTube");
+    expect(
+      formatSetlistVersionOption(
+        {
+          label: "Fernanda Ferro // DVD Céu Na Terra",
+          performer: "Fernanda Ferro",
+          url: "https://youtu.be/2",
+        },
+        "FHOP Music e Emi Sousa",
+        1,
+      ),
+    ).toBe("Fernanda Ferro // DVD Céu Na Terra · YouTube");
+    expect(
+      formatSetlistVersionOption(
+        {
+          label: null,
+          performer: "Coro",
+          url: "https://open.spotify.com/track/3",
+        },
+        "Artista",
+        1,
+      ),
+    ).toBe("Versão · Coro · Spotify");
   });
 
   it("deteta músicas repetidas no setlist", () => {
