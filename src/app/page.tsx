@@ -80,7 +80,7 @@ async function HomeContent() {
       }) ?? [];
 
   return (
-    <div className="space-y-8">
+    <div className="stagger-enter space-y-8">
       {nextEvent ? (
         <section aria-label="Próxima escala" className="surface p-5 sm:p-6">
           <div className="space-y-3.5">

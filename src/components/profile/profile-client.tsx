@@ -105,7 +105,7 @@ export function ProfileClient({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="stagger-enter space-y-8">
       <PageHeader
         title={displayName}
         description={`${user.email} · ${user.role === "admin" ? "Administrador" : "Membro"}`}

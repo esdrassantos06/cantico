@@ -87,7 +87,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
   }).format(firstDay);
 
   return (
-    <div className="space-y-6">
+    <div className="stagger-enter space-y-6">
       <PageHeader
         title="Agenda"
         description={
@@ -193,7 +193,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
             }
           />
         ) : (
-          <div className="surface divide-y divide-border overflow-hidden">
+          <div className="stagger-enter surface divide-y divide-border overflow-hidden">
             {events.map((item) => (
               <Link
                 key={item.id}

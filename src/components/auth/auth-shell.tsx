@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Logo, LogoMark } from "@/components/brand/logo";
+import { PageTransition } from "@/components/motion/page-transition";
 
 interface AuthShellProps {
   children: ReactNode;
@@ -8,7 +9,7 @@ interface AuthShellProps {
 export function AuthShell({ children }: AuthShellProps) {
   return (
     <main className="min-h-dvh bg-background text-foreground lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <section className="relative hidden overflow-hidden border-r border-border bg-sidebar p-10 lg:flex lg:flex-col lg:justify-between xl:p-14">
+      <section className="page-enter relative hidden overflow-hidden border-r border-border bg-sidebar p-10 lg:flex lg:flex-col lg:justify-between xl:p-14">
         <Logo size={34} wordmarkClassName="text-xl" />
         <div className="relative z-10 max-w-md space-y-4">
           <h2 className="text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-balance xl:text-4xl">
@@ -36,7 +37,9 @@ export function AuthShell({ children }: AuthShellProps) {
           <Logo size={30} />
         </div>
         <div className="flex flex-1 items-center justify-center">
-          <div className="page-enter w-full max-w-sm space-y-7">{children}</div>
+          <div className="w-full max-w-sm space-y-7">
+            <PageTransition>{children}</PageTransition>
+          </div>
         </div>
       </section>
     </main>

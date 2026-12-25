@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ChevronUp,
   LogOut,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 import { signOutWithCleanup } from "@/lib/auth/sign-out-client";
+import { TRANSITION_BASE, TRANSITION_FAST } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface UserMenuProps {
@@ -69,31 +71,51 @@ export function UserMenu({ variant }: UserMenuProps) {
     router.refresh();
   }
 
-  const menu = open ? (
-    <div
-      id={menuId}
-      role="menu"
-      aria-label="Menu da conta"
-      className={cn(
-        "menu-enter absolute z-50 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg",
-        variant === "sidebar"
-          ? "left-3 right-3 bottom-full mb-2"
-          : "bottom-full right-0 mb-2 w-56",
-      )}
-    >
+  const menu = (
+    <AnimatePresence>
+      {open ? (
+        <motion.div
+          key="account-menu"
+          id={menuId}
+          role="menu"
+          aria-label="Menu da conta"
+          initial={{ opacity: 0, y: 8, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{
+            opacity: 0,
+            y: 6,
+            scale: 0.97,
+            transition: TRANSITION_FAST,
+          }}
+          transition={TRANSITION_BASE}
+          className={cn(
+            "absolute z-50 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg",
+            variant === "sidebar"
+              ? "left-3 right-3 bottom-full mb-2 origin-bottom"
+              : "bottom-full right-0 mb-2 w-64 max-w-[calc(100vw-1rem)] origin-bottom-right",
+          )}
+        >
       {variant === "mobile" ? (
-        <div className="border-b border-border px-3 pt-1.5 pb-2">
-          <p className="truncate text-sm font-medium">{displayName}</p>
-          {email ? (
-            <p className="truncate text-xs text-muted-foreground">{email}</p>
-          ) : null}
+        <div className="mb-1 flex items-center gap-3 border-b border-border px-2.5 pt-1.5 pb-2.5">
+          <span
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary"
+            aria-hidden="true"
+          >
+            {initials}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{displayName}</p>
+            {email ? (
+              <p className="truncate text-xs text-muted-foreground">{email}</p>
+            ) : null}
+          </div>
         </div>
       ) : null}
       <Link
         href="/perfil"
         role="menuitem"
         onClick={() => setOpen(false)}
-        className="flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm transition-colors hover:bg-secondary"
+        className="menu-item flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm transition-colors hover:bg-secondary"
       >
         <Settings className="size-4 text-muted-foreground" aria-hidden="true" />
         Configurações
@@ -107,7 +129,7 @@ export function UserMenu({ variant }: UserMenuProps) {
             href="/admin/membros"
             role="menuitem"
             onClick={() => setOpen(false)}
-            className="flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm transition-colors hover:bg-secondary"
+            className="menu-item flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm transition-colors hover:bg-secondary"
           >
             <Users className="size-4 text-muted-foreground" aria-hidden="true" />
             Membros
@@ -116,7 +138,7 @@ export function UserMenu({ variant }: UserMenuProps) {
             href="/admin/convites"
             role="menuitem"
             onClick={() => setOpen(false)}
-            className="flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm transition-colors hover:bg-secondary"
+            className="menu-item flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm transition-colors hover:bg-secondary"
           >
             <Mail className="size-4 text-muted-foreground" aria-hidden="true" />
             Convites
@@ -124,18 +146,20 @@ export function UserMenu({ variant }: UserMenuProps) {
         </>
       ) : null}
       <div className="my-1 border-t border-border" />
-      <button
-        type="button"
-        role="menuitem"
-        onClick={() => void handleSignOut()}
-        disabled={pending}
-        className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-sm text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        <LogOut className="size-4" aria-hidden="true" />
-        {pending ? "A sair..." : "Sair"}
-      </button>
-    </div>
-  ) : null;
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => void handleSignOut()}
+            disabled={pending}
+            className="menu-item flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-sm text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <LogOut className="size-4" aria-hidden="true" />
+            {pending ? "A sair..." : "Sair"}
+          </button>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
 
   if (variant === "sidebar") {
     return (
@@ -194,7 +218,7 @@ export function UserMenu({ variant }: UserMenuProps) {
         aria-controls={open ? menuId : undefined}
         aria-label={`Conta de ${displayName}`}
         className={cn(
-          "flex h-full w-full flex-col items-center justify-center gap-1 text-[10px] transition-colors",
+          "flex h-full w-full flex-col items-center justify-center gap-1 text-[10px] transition-colors active:scale-95",
           open
             ? "font-semibold text-foreground"
             : "text-muted-foreground hover:text-foreground",
@@ -202,8 +226,10 @@ export function UserMenu({ variant }: UserMenuProps) {
       >
         <span
           className={cn(
-            "inline-flex size-6 items-center justify-center rounded-full text-[9px] font-semibold transition-colors",
-            open ? "bg-accent text-accent-foreground" : "bg-secondary",
+            "inline-flex size-6 items-center justify-center rounded-full text-[9px] font-semibold transition-[background-color,color,transform,box-shadow] duration-200",
+            open
+              ? "bg-accent text-accent-foreground shadow-sm ring-2 ring-primary/25"
+              : "bg-secondary",
           )}
           aria-hidden="true"
         >
