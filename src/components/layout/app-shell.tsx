@@ -159,7 +159,7 @@ export function AppShell({ children }: AppShellProps) {
               >
                 <span
                   className={cn(
-                    "inline-flex items-center justify-center rounded-full px-3 py-1 transition-[background-color,color,transform,box-shadow] duration-200 group-active:scale-95",
+                    "flex h-12 w-[calc(100%-0.5rem)] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-[background-color,color,transform,box-shadow] duration-200 group-active:scale-95",
                     isActive
                       ? "bg-accent text-accent-foreground shadow-sm"
                       : "bg-transparent group-hover:bg-secondary/70",
@@ -172,8 +172,10 @@ export function AppShell({ children }: AppShellProps) {
                     )}
                     aria-hidden="true"
                   />
+                  <span className="whitespace-nowrap leading-none">
+                    {item.label}
+                  </span>
                 </span>
-                <span className="leading-none">{item.label}</span>
               </Link>
             );
           })}

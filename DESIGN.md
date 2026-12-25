@@ -39,6 +39,9 @@
 - **Botões (`.btn`)**: pill com `min-h-11`; variantes `btn-primary` (tinta), `btn-brand` (teal), `btn-secondary`, `btn-outline`, `btn-danger`, `btn-sm` e `btn-icon` (`size-11`).
 - **Formulários**: `fieldClassName` global (`h-11`, `user-invalid:` e `aria-invalid:`); `FormField`/`FieldLabelRow` colocam o erro inline à direita do label (`role="alert"`), sem espaço reservado nem deslocamento; `FormMessage` é caixa tingida de erro ou sucesso. Selects recebem seta e padding via CSS global.
 - **Tabs**: controlos segmentados em `rounded-xl bg-secondary p-1`, botões com `min-h-11` e item ativo `bg-background shadow-sm`.
+- **Navegação móvel**: itens da barra inferior e botão de conta com fundo ativo único `bg-accent` em `h-12 w-[calc(100%-0.5rem)] rounded-xl px-1 py-1.5`, ícone e label agrupados; label do utilizador com `truncate`.
+- **Menu de conta móvel**: bottom sheet via portal com backdrop, `rounded-2xl`, respeita `safe-area-inset-bottom`, bloqueia scroll do body, foco inicial no primeiro item, setas/Home/End e `Escape` devolve foco ao botão.
+- **Calendário da Agenda**: grelha sem caixas por dia, cabeçalho com divisor `1px`, dia atual com círculo `bg-primary` e `aria-current="date"`, dias com eventos em `bg-accent` com até 3 pontos teal e `+N`; nomes dos eventos no `title`.
 - **Skeletons**: `skeleton-shimmer` com `aria-label` em português ("Carregando ...") e `aria-busy="true"`, mantendo a geometria final.
 - **Movimento**: animações sutis (`page-enter`, shimmer) desativadas ou reduzidas em `prefers-reduced-motion`; `scroll-smooth` desligado nesse modo.
 

@@ -20,7 +20,10 @@
 - Identidade visual: logo SVG (`Logo`/`LogoMark` e variantes em `public/brand/`), favicon, ícones PWA (normal, maskable, apple-touch e badge) e selo de marca nas páginas de autenticação e públicas.
 - Emails transacionais customizados (convite e redefinição de senha) com layout de marca, tema claro/escuro, CTA, fallback textual e escape de HTML.
 - Cache privado por sessão nas telas internas (`use cache: private`) com prefetch das rotas dinâmicas, navegação sem skeleton repetido e invalidação alargada após mutações.
-- Estado de permissão de notificações reativo em `/notificacoes`, atualizado após autorização e por eventos do navegador (Permissions API, foco e visibilidade).
+- Estado de permissão de notificações reativo em `/notificacoes`, atualizado após autorização e por eventos do navegador (Permissions API, foco e visibilidade). Quando a permissão é revogada no dispositivo, a inscrição push é removida do navegador e revogada no servidor.
+- Metadados Next.js consistentes em todas as páginas (título, descrição, Open Graph e Twitter), com `generateMetadata` nas páginas públicas dinâmicas.
+- Polimento mobile: campos com fonte mínima de `16px` para evitar zoom no iOS, navegação inferior com um único fundo ativo por item e menu de conta em bottom sheet acessível.
+- Calendário da Agenda sem caixas por dia, com destaque do dia atual, pontos de eventos e `+N` para dias com mais de três eventos.
 
 ## Funcionalidades em Desenvolvimento
 - Fase 7 concluída em código/automação; faltam verificações manuais em dispositivos reais, deploy, backups automáticos e alertas operacionais.

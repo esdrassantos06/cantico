@@ -5,11 +5,13 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
 import { CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { requireUser } from "@/lib/auth/session";
 import { parseServerEnv } from "@/lib/env";
+import { getMonthGrid, isValidMonth, shiftMonth } from "@/lib/events/calendar";
 import { formatEventDate } from "@/lib/events/policy";
 import {
   getAgendaEventsForRange,
@@ -32,16 +34,6 @@ function getCurrentMonth(): string {
   return `${values.year}-${values.month}`;
 }
 
-function isValidMonth(value: string): boolean {
-  return /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
-}
-
-function shiftMonth(month: string, delta: number): string {
-  const [year, monthNumber] = month.split("-").map(Number);
-  const date = new Date(Date.UTC(year, monthNumber - 1 + delta, 1));
-  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
-}
-
 async function AgendaContent({
   searchParams,
 }: {
@@ -56,7 +48,14 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
   cacheLife("minutes");
 
   const user = await requireUser();
+  const { APP_TIMEZONE } = parseServerEnv();
   const currentMonth = getCurrentMonth();
+  const todayKey = new Intl.DateTimeFormat("en-CA", {
+    timeZone: APP_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
   const month =
     monthParam && isValidMonth(monthParam) ? monthParam : currentMonth;
   const [year, monthNumber] = month.split("-").map(Number);
@@ -79,11 +78,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
   }
 
   const firstDay = new Date(Date.UTC(year, monthNumber - 1, 1));
-  const startOffset = (firstDay.getUTCDay() + 6) % 7;
-  const cells: (number | null)[] = [
-    ...Array.from({ length: startOffset }, () => null),
-    ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
-  ];
+  const cells = getMonthGrid(month);
   const monthLabel = new Intl.DateTimeFormat("pt-BR", {
     month: "long",
     year: "numeric",
@@ -131,44 +126,65 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
         }
       />
 
-      <section aria-label="Calendário mensal" className="surface space-y-2 p-3 sm:p-4">
-        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+      <section aria-label="Calendário mensal" className="surface space-y-1 p-3 sm:p-4">
+        <div className="grid grid-cols-7 gap-1 border-b border-border pb-2 text-center text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
           {["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((day) => (
             <span key={day} className="py-1">
               {day}
             </span>
           ))}
         </div>
-        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+        <div className="grid grid-cols-7 gap-1 pt-1 sm:gap-1.5">
           {cells.map((day, index) => {
             if (day === null) {
               return <div key={`empty-${index}`} className="h-14 sm:h-16" />;
             }
             const dateKey = `${month}-${String(day).padStart(2, "0")}`;
             const dayEvents = eventsByDate.get(dateKey) ?? [];
+            const isToday = dateKey === todayKey;
+            const hasEvents = dayEvents.length > 0;
             return (
               <div
                 key={dateKey}
-                className={
-                  dayEvents.length > 0
-                    ? "flex h-14 flex-col justify-between rounded-xl border border-primary/30 bg-accent p-1.5 sm:h-16 sm:p-2"
-                    : "flex h-14 flex-col justify-between rounded-xl border border-border/80 bg-background p-1.5 sm:h-16 sm:p-2"
+                aria-current={isToday ? "date" : undefined}
+                title={
+                  hasEvents
+                    ? dayEvents.map((item) => item.name).join("\n")
+                    : undefined
                 }
+                className={cn(
+                  "flex h-14 flex-col items-center justify-between rounded-xl p-1.5 transition-colors sm:h-16 sm:p-2",
+                  hasEvents ? "bg-accent" : "bg-transparent",
+                  isToday && "ring-1 ring-primary/60 ring-inset",
+                )}
               >
                 <span
-                  className={
-                    dayEvents.length > 0
-                      ? "font-mono text-xs font-semibold text-accent-foreground tabular-nums"
-                      : "font-mono text-xs text-muted-foreground tabular-nums"
-                  }
+                  className={cn(
+                    "inline-flex size-6 items-center justify-center rounded-full font-mono text-xs tabular-nums",
+                    isToday && "bg-primary font-semibold text-primary-foreground",
+                    !isToday && hasEvents && "font-semibold text-accent-foreground",
+                    !isToday && !hasEvents && "text-muted-foreground",
+                  )}
                 >
                   {day}
                 </span>
-                {dayEvents.length > 0 ? (
+                {hasEvents ? (
                   <span
-                    className="self-center size-2 rounded-full bg-primary"
+                    className="flex items-center gap-0.5"
                     aria-label={`${dayEvents.length} evento(s)`}
-                  />
+                  >
+                    {dayEvents.slice(0, 3).map((item, dotIndex) => (
+                      <span
+                        key={`${item.id}-${dotIndex}`}
+                        className="size-1.5 rounded-full bg-primary"
+                      />
+                    ))}
+                    {dayEvents.length > 3 ? (
+                      <span className="font-mono text-[9px] font-semibold text-primary tabular-nums">
+                        +{dayEvents.length - 3}
+                      </span>
+                    ) : null}
+                  </span>
                 ) : null}
               </div>
             );
@@ -203,7 +219,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
                 key={item.id}
                 href={`/eventos/${item.id}`}
                 prefetch
-                className="flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50 sm:px-5"
+                className="flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50 active:bg-secondary/70 sm:px-5"
               >
                 <div className="min-w-0 space-y-1">
                   <p className="truncate text-sm font-medium">{item.name}</p>

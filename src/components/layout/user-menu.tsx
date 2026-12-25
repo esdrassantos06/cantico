@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -34,6 +35,8 @@ export function UserMenu({ variant }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const displayName = data?.user?.name ?? "Conta";
   const email = data?.user?.email;
@@ -44,15 +47,19 @@ export function UserMenu({ variant }: UserMenuProps) {
   useEffect(() => {
     if (!open) return;
     function handlePointer(event: MouseEvent | TouchEvent) {
+      const target = event.target as Node;
       if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
+        !containerRef.current?.contains(target) &&
+        !menuRef.current?.contains(target)
       ) {
         setOpen(false);
       }
     }
     function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     }
     document.addEventListener("mousedown", handlePointer);
     document.addEventListener("touchstart", handlePointer);
@@ -64,6 +71,47 @@ export function UserMenu({ variant }: UserMenuProps) {
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const firstItem = menuRef.current?.querySelector<HTMLElement>(
+      '[role="menuitem"]:not(:disabled)',
+    );
+    firstItem?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || variant !== "mobile") return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open, variant]);
+
+  function handleMenuKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    const items = Array.from(
+      menuRef.current?.querySelectorAll<HTMLElement>(
+        '[role="menuitem"]:not(:disabled)',
+      ) ?? [],
+    );
+    if (items.length === 0) return;
+    event.preventDefault();
+    const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+    let nextIndex = 0;
+    if (event.key === "ArrowDown") {
+      nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % items.length;
+    } else if (event.key === "ArrowUp") {
+      nextIndex =
+        currentIndex < 0
+          ? items.length - 1
+          : (currentIndex - 1 + items.length) % items.length;
+    } else if (event.key === "End") {
+      nextIndex = items.length - 1;
+    }
+    items[nextIndex]?.focus();
+  }
+
   async function handleSignOut() {
     setPending(true);
     await signOutWithCleanup();
@@ -71,14 +119,35 @@ export function UserMenu({ variant }: UserMenuProps) {
     router.refresh();
   }
 
-  const menu = (
+  const itemClassName = cn(
+    "menu-item flex items-center px-3 text-sm transition-colors",
+    variant === "mobile"
+      ? "min-h-12 gap-3 rounded-xl active:bg-secondary hover:bg-secondary"
+      : "min-h-11 gap-2.5 rounded-lg hover:bg-secondary",
+  );
+
+  const menuContent = (
     <AnimatePresence>
+      {open && variant === "mobile" ? (
+        <motion.div
+          key="account-backdrop"
+          aria-hidden="true"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: TRANSITION_FAST }}
+          transition={TRANSITION_BASE}
+          className="fixed inset-0 z-40 bg-foreground/20 backdrop-blur-[2px]"
+          onClick={() => setOpen(false)}
+        />
+      ) : null}
       {open ? (
         <motion.div
           key="account-menu"
+          ref={menuRef}
           id={menuId}
           role="menu"
           aria-label="Menu da conta"
+          onKeyDown={handleMenuKeyDown}
           initial={{ opacity: 0, y: 8, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{
@@ -89,69 +158,85 @@ export function UserMenu({ variant }: UserMenuProps) {
           }}
           transition={TRANSITION_BASE}
           className={cn(
-            "absolute z-50 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg",
+            "z-50 border border-border bg-popover text-popover-foreground shadow-lg",
             variant === "sidebar"
-              ? "left-3 right-3 bottom-full mb-2 origin-bottom"
-              : "bottom-full right-0 mb-2 w-64 max-w-[calc(100vw-1rem)] origin-bottom-right",
+              ? "absolute left-3 right-3 bottom-full mb-2 origin-bottom rounded-xl p-1.5"
+              : "fixed inset-x-3 bottom-[calc(4rem_+_env(safe-area-inset-bottom)_+_0.5rem)] origin-bottom rounded-2xl p-2 shadow-xl",
           )}
         >
-      {variant === "mobile" ? (
-        <div className="mb-1 flex items-center gap-3 border-b border-border px-2.5 pt-1.5 pb-2.5">
-          <span
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary"
-            aria-hidden="true"
-          >
-            {initials}
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{displayName}</p>
-            {email ? (
-              <p className="truncate text-xs text-muted-foreground">{email}</p>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
-      <Link
-        href="/perfil"
-        role="menuitem"
-        onClick={() => setOpen(false)}
-        className="menu-item flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm transition-colors hover:bg-secondary"
-      >
-        <Settings className="size-4 text-muted-foreground" aria-hidden="true" />
-        Configurações
-      </Link>
-      {isAdmin ? (
-        <>
-          <p className="px-3 pt-2 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-            Administração
-          </p>
+          {variant === "mobile" ? (
+            <div className="mb-1.5 flex items-center gap-3 border-b border-border px-3 pt-2 pb-3">
+              <span
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary"
+                aria-hidden="true"
+              >
+                {initials}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">{displayName}</p>
+                {email ? (
+                  <p className="truncate text-xs text-muted-foreground">
+                    {email}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
           <Link
-            href="/admin/membros"
+            href="/perfil"
             role="menuitem"
             onClick={() => setOpen(false)}
-            className="menu-item flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm transition-colors hover:bg-secondary"
+            className={itemClassName}
           >
-            <Users className="size-4 text-muted-foreground" aria-hidden="true" />
-            Membros
+            <Settings
+              className="size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            Configurações
           </Link>
-          <Link
-            href="/admin/convites"
-            role="menuitem"
-            onClick={() => setOpen(false)}
-            className="menu-item flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm transition-colors hover:bg-secondary"
-          >
-            <Mail className="size-4 text-muted-foreground" aria-hidden="true" />
-            Convites
-          </Link>
-        </>
-      ) : null}
-      <div className="my-1 border-t border-border" />
+          {isAdmin ? (
+            <>
+              <p className="px-3 pt-2.5 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+                Administração
+              </p>
+              <Link
+                href="/admin/membros"
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <Users
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Membros
+              </Link>
+              <Link
+                href="/admin/convites"
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <Mail
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Convites
+              </Link>
+            </>
+          ) : null}
+          <div className="my-1 border-t border-border" />
           <button
             type="button"
             role="menuitem"
             onClick={() => void handleSignOut()}
             disabled={pending}
-            className="menu-item flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-sm text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50"
+            className={cn(
+              "menu-item flex w-full items-center px-3 text-sm text-destructive transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+              variant === "mobile"
+                ? "min-h-12 gap-3 rounded-xl active:bg-destructive/15 hover:bg-destructive/10"
+                : "min-h-11 gap-2.5 rounded-lg hover:bg-destructive/10",
+            )}
           >
             <LogOut className="size-4" aria-hidden="true" />
             {pending ? "A sair..." : "Sair"}
@@ -161,6 +246,11 @@ export function UserMenu({ variant }: UserMenuProps) {
     </AnimatePresence>
   );
 
+  const menu =
+    variant === "mobile" && typeof document !== "undefined"
+      ? createPortal(menuContent, document.body)
+      : menuContent;
+
   if (variant === "sidebar") {
     return (
       <div
@@ -169,6 +259,7 @@ export function UserMenu({ variant }: UserMenuProps) {
       >
         {menu}
         <button
+          ref={triggerRef}
           type="button"
           onClick={() => setOpen((current) => !current)}
           aria-haspopup="menu"
@@ -211,6 +302,7 @@ export function UserMenu({ variant }: UserMenuProps) {
     >
       {menu}
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((current) => !current)}
         aria-haspopup="menu"
@@ -218,7 +310,7 @@ export function UserMenu({ variant }: UserMenuProps) {
         aria-controls={open ? menuId : undefined}
         aria-label={`Conta de ${displayName}`}
         className={cn(
-          "flex h-full w-full flex-col items-center justify-center gap-1 text-[10px] transition-colors active:scale-95",
+          "flex h-full w-full items-center justify-center text-[10px] transition-colors active:scale-95",
           open
             ? "font-semibold text-foreground"
             : "text-muted-foreground hover:text-foreground",
@@ -226,17 +318,24 @@ export function UserMenu({ variant }: UserMenuProps) {
       >
         <span
           className={cn(
-            "inline-flex size-6 items-center justify-center rounded-full text-[9px] font-semibold transition-[background-color,color,transform,box-shadow] duration-200",
+            "flex h-12 w-[calc(100%-0.5rem)] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-[background-color,color,box-shadow] duration-200",
             open
-              ? "bg-accent text-accent-foreground shadow-sm ring-2 ring-primary/25"
-              : "bg-secondary",
+              ? "bg-accent text-accent-foreground shadow-sm"
+              : "bg-transparent",
           )}
-          aria-hidden="true"
         >
-          {initials}
-        </span>
-        <span className="max-w-full truncate px-0.5 leading-none">
-          {displayName}
+          <span
+            className={cn(
+              "inline-flex size-6 items-center justify-center rounded-full text-[9px] font-semibold transition-colors duration-200",
+              open ? "bg-primary/15 text-primary" : "bg-secondary",
+            )}
+            aria-hidden="true"
+          >
+            {initials}
+          </span>
+          <span className="max-w-full truncate leading-none">
+            {displayName}
+          </span>
         </span>
       </button>
     </div>

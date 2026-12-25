@@ -1,5 +1,21 @@
 # Changelog
 
+## [Não lançado]
+
+### Adicionado
+- Metadados Next.js por página (`buildPageMetadata`), Open Graph/Twitter, `metadataBase` e `generateMetadata` nas páginas públicas de evento e música.
+- Testes do calendário da Agenda (`src/lib/events/calendar.test.ts`) e dos metadados (`src/lib/metadata.test.ts`).
+
+### Alterado
+- Navegação inferior mobile com um único fundo ativo por item, dimensões iguais em todos os itens e nome do utilizador truncado.
+- Menu de conta mobile em bottom sheet via portal, com backdrop, bloqueio de scroll, `safe-area`, foco inicial e navegação por teclado.
+- Calendário da Agenda em grelha editorial sem caixas por dia, com destaque do dia atual, `aria-current="date"`, pontos de eventos e `+N`.
+- Documentação de design, estado do projeto e changelog atualizada.
+
+### Corrigido
+- Zoom automático no iOS ao focar campos com fonte inferior a `16px`.
+- Inscrição push do navegador e do servidor removida quando a permissão de notificações é revogada no dispositivo.
+
 ## [0.9.0] - Navegação com Cache Privado e Permissões Reativas
 
 ### Adicionado
