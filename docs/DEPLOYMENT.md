@@ -4,12 +4,12 @@
 
 1. Importar o repositório no painel da Vercel.
 2. Definir as variáveis de ambiente de produção conforme `.env.example` (incluindo `DATABASE_URL` com SSL, `DATABASE_SSL=true` e, se a BD usar CA privada do Coolify, `DATABASE_SSL_CA` com o certificado CA em base64; em alternativa temporária com CA privada, `DATABASE_SSL_REJECT_UNAUTHORIZED=false`).
-3. Confirmar `Build Command: pnpm build` e `Install Command: pnpm install`.
+3. Confirmar `Build Command: pnpm build` e `Install Command: pnpm install`. O script `build` aplica as migrations pendentes com `drizzle-kit migrate` antes de executar `next build`; na Vercel só corre em produção porque o `ignoreCommand` em `vercel.json` ignora os restantes ambientes. A `DATABASE_URL` de produção (com `DATABASE_SSL` e, se aplicável, `DATABASE_SSL_CA`) tem de estar disponível no ambiente de build da Vercel.
 
 ## PostgreSQL e Worker (Coolify na VPS)
 
 1. Provisionar serviço PostgreSQL no Coolify sem expor a porta publicamente.
-2. Aplicar migrations antes de subir a versão correspondente da aplicação:
+2. Em produção, as migrations são aplicadas automaticamente pelo build da Vercel. Para aplicar manualmente (por exemplo, antes de subir o worker ou em recuperação):
    ```bash
    DATABASE_URL="..." pnpm db:migrate
    ```
@@ -24,7 +24,7 @@
 ## Checklist de Produção (Fase 7)
 
 1. Configurar todas as variáveis de `.env.example` na Vercel e no Coolify, incluindo VAPID (worker) e Brevo.
-2. Aplicar migrations antes de publicar app/worker: `DATABASE_URL=... pnpm db:migrate`.
+2. Confirmar que o build de produção da Vercel aplicou as migrations (ou aplicar manualmente com `DATABASE_URL=... pnpm db:migrate`) antes de publicar o worker.
 3. Confirmar HTTPS e cabeçalhos de segurança ativos.
 4. Executar `pnpm check:secrets`, `pnpm audit --audit-level high`, `pnpm typecheck`, `pnpm lint`, `pnpm test` e `pnpm build` no CI.
 5. Publicar app na Vercel e worker/PostgreSQL no Coolify com Cron `* * * * *`.

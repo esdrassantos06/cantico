@@ -29,6 +29,7 @@
 - Pesquisa de músicas do evento assinala com badge as músicas que têm mais de uma versão.
 - Escalas publicadas visíveis para todos os utilizadores (Agenda, Home e Eventos) com destaque da atribuição pessoal; rascunhos restritos a administradores.
 - Estados de erro de rota, erro global e 404 com identidade visual consistente, recuperação e referência de erro.
+- `pnpm build` aplica as migrations Drizzle antes do `next build`, incluindo o deploy de produção na Vercel, com a configuração SSL da aplicação.
 - Histórico de eventos separado por mês com cabeçalhos mensais e contagem de eventos.
 
 ## Funcionalidades em Desenvolvimento

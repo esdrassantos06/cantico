@@ -11,6 +11,7 @@
 - Testes do calendário e agrupamento mensal (`src/lib/events/calendar.test.ts`), da visibilidade de eventos (`src/lib/events/access.test.ts`), do histórico (`src/components/history/history-list.test.tsx`), dos estados de erro e 404 (`src/components/system/status-screen.test.tsx`), dos metadados (`src/lib/metadata.test.ts`) e do `ThemeToggle` (`src/components/layout/theme-toggle.test.tsx`).
 
 ### Alterado
+- O script `build` passa a aplicar as migrations pendentes (`drizzle-kit migrate && next build`), incluindo o deploy de produção na Vercel; `drizzle.config.ts` usa as mesmas definições de SSL da aplicação.
 - Todos os utilizadores consultam as escalas publicadas na Agenda, na Home e em Eventos, mesmo sem estarem escalados; a atribuição pessoal continua em destaque e os rascunhos ficam restritos a administradores.
 - Navegação inferior mobile com um único fundo ativo por item, dimensões iguais em todos os itens e nome do utilizador truncado.
 - Menu de conta mobile em bottom sheet via portal, com backdrop, bloqueio de scroll, `safe-area`, foco inicial e navegação por teclado.
