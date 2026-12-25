@@ -84,11 +84,11 @@ export function RepertoireClient({
         actions={
           isAdmin ? (
             <>
-              <Link href="/repertorio/importar" className="btn btn-secondary btn-sm">
+              <Link href="/repertorio/importar" prefetch className="btn btn-secondary btn-sm">
                 <Upload className="size-3.5" aria-hidden="true" />
                 Importar
               </Link>
-              <Link href="/repertorio/nova" className="btn btn-primary btn-sm">
+              <Link href="/repertorio/nova" prefetch className="btn btn-primary btn-sm">
                 <Plus className="size-4" aria-hidden="true" />
                 Adicionar
               </Link>
@@ -288,6 +288,7 @@ export function RepertoireClient({
                       {isAdmin ? (
                         <Link
                           href={`/repertorio/${song.id}`}
+                          prefetch
                           className="btn btn-secondary btn-sm"
                         >
                           <Pencil className="size-3.5" aria-hidden="true" />

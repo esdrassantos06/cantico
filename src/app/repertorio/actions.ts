@@ -234,5 +234,7 @@ export async function setPreferredKeyAction(input: {
       });
   }
 
+  revalidatePath("/repertorio");
+  revalidatePath("/perfil");
   return { ok: true };
 }

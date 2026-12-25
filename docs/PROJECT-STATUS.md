@@ -1,6 +1,7 @@
 # Estado do Projeto
 
-- **Fase atual**: Fase 8 concluída; revisão visual Impeccable, marca SVG e emails custom aplicados
+- **Versão atual**: 0.9.0
+- **Fase atual**: Fase 8 concluída; revisão visual, marca SVG, emails custom, cache privado de navegação e permissões reativas aplicados
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
@@ -18,6 +19,8 @@
 - Revisão visual Impeccable em todas as páginas (mobile-first e desktop): PageHeader, superfícies, tabs >=44px, erros inline junto ao label sem layout shift, skeletons com shimmer, foco visível e `prefers-reduced-motion`.
 - Identidade visual: logo SVG (`Logo`/`LogoMark` e variantes em `public/brand/`), favicon, ícones PWA (normal, maskable, apple-touch e badge) e selo de marca nas páginas de autenticação e públicas.
 - Emails transacionais customizados (convite e redefinição de senha) com layout de marca, tema claro/escuro, CTA, fallback textual e escape de HTML.
+- Cache privado por sessão nas telas internas (`use cache: private`) com prefetch das rotas dinâmicas, navegação sem skeleton repetido e invalidação alargada após mutações.
+- Estado de permissão de notificações reativo em `/notificacoes`, atualizado após autorização e por eventos do navegador (Permissions API, foco e visibilidade).
 
 ## Funcionalidades em Desenvolvimento
 - Fase 7 concluída em código/automação; faltam verificações manuais em dispositivos reais, deploy, backups automáticos e alertas operacionais.
@@ -41,10 +44,12 @@
 - Links públicos usam token aleatório com revogação imediata e verificação por pedido sem cache partilhado.
 - Apenas eventos finalizados são acessíveis publicamente.
 - Páginas públicas usam DTOs sanitizados sem emails nem dados privados.
+- Telas autenticadas usam cache privado no navegador (`use cache: private` com `cacheLife("minutes")`), nunca cache partilhado no servidor; mutações limpam a cache de cliente com `revalidatePath`/`revalidateEventViews` e dados de outras sessões refrescam na navegação após a janela de stale.
 
 ## Instruções para Retomar o Desenvolvimento
 1. Entrar em `/Volumes/Z Code/programming/louvor-app`.
 2. Confirmar que `pnpm typecheck && pnpm lint && pnpm test && pnpm build` passam.
-3. Aplicar migrations com `pnpm db:migrate`.
-4. Executar o checklist de produção em `docs/DEPLOYMENT.md`.
-5. Executar a revisão visual Impeccable em sessão própria.
+3. Com PostgreSQL local ativo, executar `pnpm test:integration`.
+4. Aplicar migrations com `pnpm db:migrate`.
+5. Executar o checklist de produção em `docs/DEPLOYMENT.md`.
+6. Executar a revisão visual Impeccable em sessão própria.

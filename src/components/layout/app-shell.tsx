@@ -75,6 +75,7 @@ export function AppShell({ children }: AppShellProps) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch={item.href === "/agenda" ? true : undefined}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
                     "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
@@ -85,7 +86,7 @@ export function AppShell({ children }: AppShellProps) {
                 >
                   <Icon
                     className={cn(
-                      "size-[18px] shrink-0",
+                      "size-4.5 shrink-0",
                       isActive && "text-primary",
                     )}
                     aria-hidden="true"
@@ -146,6 +147,7 @@ export function AppShell({ children }: AppShellProps) {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={item.href === "/agenda" ? true : undefined}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "flex flex-col items-center justify-center gap-1 text-[10px] transition-colors",

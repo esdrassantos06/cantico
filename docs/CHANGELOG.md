@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.0] - Navegação com Cache Privado e Permissões Reativas
+
+### Adicionado
+- Cache privado por sessão (`use cache: private` com `cacheLife("minutes")`) nas telas internas, incluindo utilizador atual, para a navegação reaproveitar o conteúdo sem mostrar skeleton em cada troca de página.
+- Prefetch de rotas dependentes de URL (`/agenda`, `/eventos/[id]`, `/repertorio/[id]`, edição de evento e música) para resolver os dados antes do clique.
+- Testes unitários da apresentação do estado de permissão de notificações (`src/lib/notifications/permission.test.ts`).
+
+### Alterado
+- Invalidação de cache de cliente alargada a início, eventos, agenda e histórico nas mutações de eventos (`revalidateEventViews`), e a perfil, repertório e membros nas mutações correspondentes.
+- Documentação de arquitetura, estado do projeto, testes e notificações atualizada para o modelo de cache privado e permissões reativas.
+- Versões de `package.json` e `worker/package.json` atualizadas para 0.9.0.
+
+### Corrigido
+- Estado "Permissão" em `/notificacoes` atualiza imediatamente para "Autorizada" após autorização e acompanha alterações feitas nas definições do navegador.
+
 ## [0.8.1] - Revisão Visual, Marca e Emails Customizados
 
 ### Adicionado

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
@@ -42,11 +43,18 @@ async function AgendaContent({
 }: {
   searchParams: Promise<{ mes?: string }>;
 }) {
-  const user = await requireUser();
   const params = await searchParams;
+  return <AgendaView monthParam={params.mes} />;
+}
+
+async function AgendaView({ monthParam }: { monthParam?: string }) {
+  "use cache: private";
+  cacheLife("minutes");
+
+  const user = await requireUser();
   const currentMonth = getCurrentMonth();
   const month =
-    params.mes && isValidMonth(params.mes) ? params.mes : currentMonth;
+    monthParam && isValidMonth(monthParam) ? monthParam : currentMonth;
   const [year, monthNumber] = month.split("-").map(Number);
   const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
   const startDate = `${month}-01`;
@@ -95,12 +103,13 @@ async function AgendaContent({
         actions={
           <div className="flex items-center gap-1.5">
             {month !== currentMonth ? (
-              <Link href="/agenda" className="btn btn-outline btn-sm">
+              <Link href="/agenda" prefetch className="btn btn-outline btn-sm">
                 Hoje
               </Link>
             ) : null}
             <Link
               href={`/agenda?mes=${shiftMonth(month, -1)}`}
+              prefetch
               aria-label="Mês anterior"
               className="btn btn-secondary btn-icon"
             >
@@ -108,6 +117,7 @@ async function AgendaContent({
             </Link>
             <Link
               href={`/agenda?mes=${shiftMonth(month, 1)}`}
+              prefetch
               aria-label="Próximo mês"
               className="btn btn-secondary btn-icon"
             >
@@ -188,6 +198,7 @@ async function AgendaContent({
               <Link
                 key={item.id}
                 href={`/eventos/${item.id}`}
+                prefetch
                 className="flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50 sm:px-5"
               >
                 <div className="min-w-0 space-y-1">

@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin, requireUser } from "@/lib/auth/session";
-import { invalidateExternalSongsCache } from "@/lib/cache";
+import { invalidateExternalSongsCache, revalidateEventViews } from "@/lib/cache";
 import { getDb } from "@/lib/db";
 import {
   event,
@@ -170,7 +170,7 @@ export async function createEventAction(
     }
   });
 
-  revalidatePath("/eventos");
+  revalidateEventViews(newEventId);
   redirect(`/eventos/${newEventId}`);
 }
 
@@ -202,8 +202,7 @@ export async function updateEventAction(
     .where(eq(event.id, parsed.data.id));
 
   await syncEventNotifications(parsed.data.id);
-  revalidatePath("/eventos");
-  revalidatePath(`/eventos/${parsed.data.id}`);
+  revalidateEventViews(parsed.data.id);
   redirect(`/eventos/${parsed.data.id}`);
 }
 
@@ -222,8 +221,7 @@ export async function setEventStatusAction(input: {
     .set({ status: parsed.data.status })
     .where(eq(event.id, parsed.data.eventId));
   await syncEventNotifications(parsed.data.eventId);
-  revalidatePath("/eventos");
-  revalidatePath(`/eventos/${parsed.data.eventId}`);
+  revalidateEventViews(parsed.data.eventId);
   return {
     success:
       parsed.data.status === "finalized"
@@ -247,7 +245,7 @@ export async function deleteEventAction(formData: FormData): Promise<void> {
   await requireAdmin();
   const eventId = textField(formData, "eventId");
   await getDb().delete(event).where(eq(event.id, eventId));
-  revalidatePath("/eventos");
+  revalidateEventViews(eventId);
   redirect("/eventos");
 }
 
@@ -306,7 +304,7 @@ export async function upsertEventMinisterAction(
     });
 
   await syncEventNotifications(parsed.data.eventId);
-  revalidatePath(`/eventos/${parsed.data.eventId}`);
+  revalidateEventViews(parsed.data.eventId);
   return { success: "Equipe atualizada." };
 }
 
@@ -359,7 +357,7 @@ export async function substituteEventMinisterAction(
     .returning({ id: eventMinister.id });
   if (updated.length === 0) return;
   await syncEventNotifications(parsed.data.eventId);
-  revalidatePath(`/eventos/${parsed.data.eventId}`);
+  revalidateEventViews(parsed.data.eventId);
 }
 
 export async function removeEventMinisterAction(
@@ -377,7 +375,7 @@ export async function removeEventMinisterAction(
       ),
     );
   await syncEventNotifications(eventId);
-  revalidatePath(`/eventos/${eventId}`);
+  revalidateEventViews(eventId);
 }
 
 export async function addEventSongAction(
@@ -478,7 +476,7 @@ export async function addEventSongAction(
   });
 
   if ("error" in outcome) return { error: outcome.error };
-  revalidatePath(`/eventos/${parsed.data.eventId}`);
+  revalidateEventViews(parsed.data.eventId);
   return { success: "Música adicionada ao setlist." };
 }
 
@@ -590,7 +588,7 @@ export async function addNewExternalEventSongAction(
   if ("error" in outcome) return { error: outcome.error };
   invalidateExternalSongsCache(createdSongId);
   revalidatePath("/repertorio");
-  revalidatePath(`/eventos/${parsed.data.eventId}`);
+  revalidateEventViews(parsed.data.eventId);
   return { success: "Música externa criada e adicionada ao setlist." };
 }
 
@@ -642,7 +640,7 @@ export async function deleteEventSongAction(input: {
   });
 
   if ("error" in outcome) return { error: outcome.error };
-  revalidatePath(`/eventos/${parsed.data.eventId}`);
+  revalidateEventViews(parsed.data.eventId);
   return { success: "Música removida do setlist." };
 }
 
@@ -693,7 +691,7 @@ export async function moveEventSongAction(input: {
   });
 
   if ("error" in outcome) return { error: outcome.error };
-  revalidatePath(`/eventos/${parsed.data.eventId}`);
+  revalidateEventViews(parsed.data.eventId);
   return { success: "Ordem atualizada." };
 }
 
@@ -741,7 +739,7 @@ export async function reorderEventSongsAction(input: {
   });
 
   if ("error" in outcome) return { error: outcome.error };
-  revalidatePath(`/eventos/${parsed.data.eventId}`);
+  revalidateEventViews(parsed.data.eventId);
   return { success: "Ordem atualizada." };
 }
 
@@ -769,7 +767,7 @@ export async function updateEventSongKeyAction(
     .update(eventSong)
     .set({ musicalKey: parsed.data.musicalKey || null })
     .where(eq(eventSong.id, parsed.data.eventSongId));
-  revalidatePath(`/eventos/${item.eventId}`);
+  revalidateEventViews(item.eventId);
   return { success: "Tom atualizado." };
 }
 

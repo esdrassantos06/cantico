@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
 import { AppShell } from "@/components/layout/app-shell";
 import { NotificationsClient } from "@/components/notifications/notifications-client";
@@ -9,6 +10,9 @@ import { getUserPushSubscriptions } from "@/lib/notifications/queries";
 export const metadata: Metadata = { title: "Notificações" };
 
 async function NotificationsContent() {
+  "use cache: private";
+  cacheLife("minutes");
+
   const currentUser = await requireUser();
   const subscriptions = await getUserPushSubscriptions(currentUser.id);
   return (

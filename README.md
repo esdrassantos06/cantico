@@ -53,6 +53,7 @@ pnpm dev
 - `pnpm typecheck`: Verifica tipos TypeScript (`tsc --noEmit`)
 - `pnpm lint`: Executa o ESLint
 - `pnpm test`: Executa os testes automatizados com Vitest
+- `pnpm test:integration`: Executa os testes de integração contra PostgreSQL
 - `pnpm check:secrets`: Verifica segredos em ficheiros versionados
 - `pnpm auth:create-admin`: Cria o primeiro administrador a partir de `ADMIN_EMAIL`/`ADMIN_PASSWORD`
 - `pnpm db:generate`: Gera migrations a partir do schema Drizzle

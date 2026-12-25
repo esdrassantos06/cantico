@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
 import { AppShell } from "@/components/layout/app-shell";
 import { PlaylistImportClient } from "@/components/repertoire/playlist-import-client";
@@ -9,6 +10,9 @@ import { requireAdmin } from "@/lib/auth/session";
 export const metadata: Metadata = { title: "Importar músicas" };
 
 async function ImportContent() {
+  "use cache: private";
+  cacheLife("minutes");
+
   await requireAdmin();
   return (
     <div className="space-y-6">

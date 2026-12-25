@@ -1,5 +1,19 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { CACHE_TAGS } from "./tags";
+
+/**
+ * Limpa a cache de cliente das telas que mostram eventos e escalas.
+ */
+export function revalidateEventViews(eventId?: string): void {
+  revalidatePath("/");
+  revalidatePath("/eventos");
+  revalidatePath("/agenda");
+  revalidatePath("/historico");
+  if (eventId) {
+    revalidatePath(`/eventos/${eventId}`);
+    revalidatePath(`/eventos/${eventId}/editar`);
+  }
+}
 
 /**
  * Invalida o cache de músicas do repertório oficial após criação, edição ou remoção.

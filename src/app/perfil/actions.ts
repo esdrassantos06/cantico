@@ -22,6 +22,10 @@ export async function updateProfileNameAction(
     .set({ name: parsed.data.name.trim() })
     .where(eq(user.id, currentUser.id));
   revalidatePath("/perfil");
+  revalidatePath("/");
+  revalidatePath("/eventos");
+  revalidatePath("/agenda");
+  revalidatePath("/historico");
   return { ok: true, success: "Nome atualizado." };
 }
 
@@ -50,5 +54,6 @@ export async function updateInstrumentTagsAction(
   });
 
   revalidatePath("/perfil");
+  revalidatePath("/admin/membros");
   return { ok: true };
 }

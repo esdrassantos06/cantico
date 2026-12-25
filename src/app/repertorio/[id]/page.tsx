@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -28,8 +29,15 @@ async function EditSongContent({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireAdmin();
   const { id } = await params;
+  return <EditSongView id={id} />;
+}
+
+async function EditSongView({ id }: { id: string }) {
+  "use cache: private";
+  cacheLife("minutes");
+
+  await requireAdmin();
   const song = await getSongById(id);
   if (!song) notFound();
 
@@ -140,7 +148,7 @@ async function EditSongContent({
 
       <section
         aria-label="Zona de risco"
-        className="space-y-3 rounded-2xl border border-destructive/20 bg-destructive/[0.04] p-5"
+        className="space-y-3 rounded-2xl border border-destructive/20 bg-destructive/4 p-5"
       >
         <h2 className="flex items-center gap-2 text-sm font-semibold text-destructive">
           <AlertTriangle className="size-4" aria-hidden="true" />

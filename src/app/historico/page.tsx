@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
 import { AppShell } from "@/components/layout/app-shell";
 import { HistoryList } from "@/components/history/history-list";
@@ -10,6 +11,9 @@ import type { EventDetail } from "@/lib/events/types";
 export const metadata: Metadata = { title: "Histórico" };
 
 async function HistoryContent() {
+  "use cache: private";
+  cacheLife("minutes");
+
   await requireUser();
   const eventsList = await getEventsList();
   const finalized = eventsList

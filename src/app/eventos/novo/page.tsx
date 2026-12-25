@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
 import { AppShell } from "@/components/layout/app-shell";
 import { EventForm } from "@/components/events/event-form";
@@ -14,10 +15,17 @@ async function NewEventContent({
 }: {
   searchParams: Promise<{ duplicar?: string }>;
 }) {
-  await requireAdmin();
   const { duplicar } = await searchParams;
+  return <NewEventView duplicateFromId={duplicar} />;
+}
+
+async function NewEventView({ duplicateFromId }: { duplicateFromId?: string }) {
+  "use cache: private";
+  cacheLife("minutes");
+
+  await requireAdmin();
   const [users, dates] = await Promise.all([getUsersList(), getEventDates()]);
-  const source = duplicar ? await getEventDetail(duplicar) : null;
+  const source = duplicateFromId ? await getEventDetail(duplicateFromId) : null;
 
   return (
     <div className="space-y-6">

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarDays, ChevronRight, Plus } from "lucide-react";
@@ -13,6 +14,9 @@ import { getEventsList } from "@/lib/events/queries";
 export const metadata: Metadata = { title: "Eventos" };
 
 async function EventsContent() {
+  "use cache: private";
+  cacheLife("minutes");
+
   const user = await requireUser();
   const events = await getEventsList();
 
@@ -23,7 +27,7 @@ async function EventsContent() {
         description="Cultos, ensaios e escalas da igreja."
         actions={
           user.role === "admin" ? (
-            <Link href="/eventos/novo" className="btn btn-primary btn-sm">
+            <Link href="/eventos/novo" prefetch className="btn btn-primary btn-sm">
               <Plus className="size-4" aria-hidden="true" />
               Novo evento
             </Link>
@@ -42,7 +46,7 @@ async function EventsContent() {
           }
           action={
             user.role === "admin" ? (
-              <Link href="/eventos/novo" className="btn btn-brand btn-sm">
+              <Link href="/eventos/novo" prefetch className="btn btn-brand btn-sm">
                 <Plus className="size-4" aria-hidden="true" />
                 Criar evento
               </Link>
@@ -55,6 +59,7 @@ async function EventsContent() {
             <Link
               key={item.id}
               href={`/eventos/${item.id}`}
+              prefetch
               className="flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50 sm:px-5"
             >
               <div className="min-w-0 space-y-1">

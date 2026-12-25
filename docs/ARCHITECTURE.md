@@ -45,3 +45,5 @@ A solução separa claramente três componentes:
 O Next.js 16 está configurado com `cacheComponents: true`. As tags em `src/lib/cache/tags.ts` definem os únicos domínios elegíveis para cache compartilhado (listas estáveis do repertório oficial, músicas externas e páginas públicas de músicas), com invalidação imediata via `revalidateTag`.
 
 Sessões, permissões, preferências individuais, eventos em edição, escalas e inscrições push privadas estão explicitamente excluídos de cache compartilhado.
+
+As telas autenticadas usam `"use cache: private"` com `cacheLife("minutes")`, incluindo `getCurrentUser` em `src/lib/auth/session.ts`. Esta cache vive apenas na memória do cliente por sessão, não é persistida no servidor entre pedidos e permite que o App Shell prefetched apresente o conteúdo na navegação sem repetir skeletons. Rotas dependentes de URL usam `prefetch` nos links. As mutações limpam a cache de cliente das telas afetadas via `revalidatePath` e helpers como `revalidateEventViews` em `src/lib/cache/index.ts`; alterações externas refrescam na navegação após a janela de stale.

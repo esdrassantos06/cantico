@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
 import { AppShell } from "@/components/layout/app-shell";
 import { SongCreateForm } from "@/components/repertoire/song-create-form";
@@ -9,6 +10,9 @@ import { requireAdmin } from "@/lib/auth/session";
 export const metadata: Metadata = { title: "Nova música" };
 
 async function NewSongContent() {
+  "use cache: private";
+  cacheLife("minutes");
+
   await requireAdmin();
 
   return (
