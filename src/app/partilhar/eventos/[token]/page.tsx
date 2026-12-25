@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ExternalLink, Music2, Users } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
 import { PublicPageSkeleton } from "@/components/ui/skeletons";
 import { PublicShell } from "@/components/sharing/public-shell";
 import {
@@ -149,7 +150,6 @@ async function PublicEventContent({
                             {item.versionPerformer
                               ? ` · ${item.versionPerformer}`
                               : ""}
-                            {item.bpm ? ` · ${item.bpm} BPM` : ""}
                           </p>
                         </div>
                       </div>
@@ -157,6 +157,7 @@ async function PublicEventContent({
                         <span className="inline-flex items-center justify-center rounded-full bg-accent px-2.5 py-1 font-mono text-xs font-semibold text-accent-foreground tabular-nums">
                           {item.musicalKey ?? "-"}
                         </span>
+                        <SongBpmBadge bpm={item.bpm} />
                         <a
                           href={item.versionUrl}
                           target="_blank"
@@ -196,7 +197,6 @@ async function PublicEventContent({
                               {item.versionPerformer
                                 ? ` · ${item.versionPerformer}`
                                 : ""}
-                              {item.bpm ? ` · ${item.bpm} BPM` : ""}
                             </p>
                           </div>
                         </div>
@@ -204,6 +204,7 @@ async function PublicEventContent({
                           <span className="inline-flex items-center justify-center rounded-full bg-accent px-2.5 py-1 font-mono text-xs font-semibold text-accent-foreground tabular-nums">
                             {item.musicalKey ?? "-"}
                           </span>
+                          <SongBpmBadge bpm={item.bpm} />
                           <a
                             href={item.versionUrl}
                             target="_blank"

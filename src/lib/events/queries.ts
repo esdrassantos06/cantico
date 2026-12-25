@@ -225,6 +225,7 @@ export async function getUserPreferredSongs(userId: string) {
       preferredKey: userSongPreference.preferredKey,
       title: song.title,
       mainArtist: song.mainArtist,
+      bpm: song.bpm,
     })
     .from(userSongPreference)
     .innerJoin(song, eq(song.id, userSongPreference.songId))

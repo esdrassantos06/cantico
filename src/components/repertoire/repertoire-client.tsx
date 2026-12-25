@@ -26,6 +26,7 @@ import {
 import { useDebouncedValue } from "@/lib/search/use-debounced-value";
 import type { SongWithVersions } from "@/lib/repertoire/types";
 import { cn } from "@/lib/utils";
+import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
 
 interface RepertoireClientProps {
   officialSongs: SongWithVersions[];
@@ -229,7 +230,6 @@ export function RepertoireClient({
                       <p className="mt-0.5 truncate text-xs text-muted-foreground">
                         {song.mainArtist} · {song.versions.length}{" "}
                         {song.versions.length === 1 ? "versão" : "versões"}
-                        {song.bpm ? ` · ${song.bpm} BPM` : ""}
                       </p>
                     </div>
                   </div>
@@ -237,6 +237,7 @@ export function RepertoireClient({
                     <span className="inline-flex items-center justify-center rounded-full bg-accent px-2.5 py-1 font-mono text-xs font-semibold text-accent-foreground tabular-nums">
                       {preferredKey ?? song.originalKey ?? "-"}
                     </span>
+                    <SongBpmBadge bpm={song.bpm} />
                     <ChevronDown
                       className={cn(
                         "size-4 text-muted-foreground transition-transform",

@@ -33,6 +33,7 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
     handleSubmit,
     control,
     setValue,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<EventMinisterInput>({
     mode: "onTouched",
@@ -109,11 +110,12 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
                   key={userOption.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() =>
-                    setValue("userId", userOption.id, {
+                  onClick={() => {
+                    setValue("userId", active ? "" : userOption.id, {
                       shouldValidate: true,
-                    })
-                  }
+                    });
+                    if (active) clearErrors("userId");
+                  }}
                   className={cn(
                     "flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors",
                     active ? "bg-accent" : "hover:bg-secondary/60",

@@ -290,6 +290,13 @@ export function AddExistingSongForm({
               ))}
             </select>
           </div>
+
+          <div className="space-y-1.5">
+            <span className="text-sm font-medium text-foreground">BPM</span>
+            <p className="flex h-11 items-center font-mono text-sm text-foreground tabular-nums">
+              {selectedSong.bpm ? `${selectedSong.bpm} BPM` : "-"}
+            </p>
+          </div>
         </div>
       ) : null}
 

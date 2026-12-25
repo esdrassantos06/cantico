@@ -16,6 +16,7 @@ import {
 import { AppShell } from "@/components/layout/app-shell";
 import { AddSongPanel } from "@/components/events/add-song-panel";
 import { EventMinisterForm } from "@/components/events/event-minister-form";
+import { EventMinisterRow } from "@/components/events/event-minister-row";
 import { EventSongRow } from "@/components/events/event-song-row";
 import { SortableSetlist } from "@/components/events/sortable-setlist";
 import { PageHeader } from "@/components/ui/page-header";
@@ -23,7 +24,6 @@ import { EventDetailPageSkeleton } from "@/components/ui/skeletons";
 import {
   deleteEventAction,
   duplicateEventAction,
-  removeEventMinisterAction,
   setEventStatusFormAction,
   substituteEventMinisterAction,
 } from "@/app/eventos/actions";
@@ -227,37 +227,12 @@ async function EventDetailView({ id }: { id: string }) {
           ) : (
             <div className="divide-y divide-border">
               {event.ministers.map((minister) => (
-                <div
+                <EventMinisterRow
                   key={minister.id}
-                  className="flex min-h-14 items-center justify-between gap-3 py-3 first:pt-0"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {minister.name}
-                    </p>
-                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                      {minister.assignment}
-                      {minister.isMinister ? " · Ministro" : ""}
-                    </p>
-                  </div>
-                  {isAdmin ? (
-                    <form action={removeEventMinisterAction}>
-                      <input type="hidden" name="eventId" value={event.id} />
-                      <input
-                        type="hidden"
-                        name="userId"
-                        value={minister.userId}
-                      />
-                      <button
-                        type="submit"
-                        aria-label={`Remover ${minister.name} da equipe`}
-                        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10"
-                      >
-                        <Trash2 className="size-4" aria-hidden="true" />
-                      </button>
-                    </form>
-                  ) : null}
-                </div>
+                  eventId={event.id}
+                  minister={minister}
+                  canEdit={isAdmin}
+                />
               ))}
             </div>
           )}
