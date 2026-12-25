@@ -13,8 +13,8 @@
    ```bash
    DATABASE_URL="..." pnpm db:migrate
    ```
-3. Criar serviço para `worker/Dockerfile` no Coolify com `DATABASE_URL`, `DATABASE_SSL`, `DATABASE_SSL_CA` (quando aplicável), `APP_TIMEZONE`, `WORKER_BATCH_SIZE`, `WORKER_MAX_ATTEMPTS`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT`.
-4. Configurar o Scheduled Task (Cron) no Coolify com frequência `* * * * *` apontando para o comando `npx tsx src/index.ts` do container do worker.
+3. Criar serviço para `worker/Dockerfile` no Coolify com `DATABASE_URL`, `DATABASE_SSL`, `DATABASE_SSL_CA` (quando aplicável), `APP_TIMEZONE`, `WORKER_BATCH_SIZE`, `WORKER_MAX_ATTEMPTS`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT`. O contentor fica ativo à espera de execuções agendadas.
+4. Configurar o Scheduled Task (Cron) no Coolify com frequência `* * * * *` apontando para o comando `npx tsx src/index.ts` do container do worker. Cada execução faz um tick e termina.
 
 ## Verificação Pós-Deploy
 

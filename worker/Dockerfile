@@ -14,4 +14,5 @@ COPY src ./src
 USER worker
 
 # Sem EXPOSE: o worker não disponibiliza porta pública.
-CMD ["npx", "tsx", "src/index.ts"]
+# O contentor fica ativo; o tick é disparado pelo Scheduled Task do Coolify.
+CMD ["tail", "-f", "/dev/null"]
