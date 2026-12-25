@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import {
-  Bell,
   CalendarDays,
   ChevronRight,
   ExternalLink,
@@ -11,6 +10,7 @@ import {
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
 import { AppShell } from "@/components/layout/app-shell";
+import { RemindersBanner } from "@/components/home/reminders-banner";
 import { EmptyState } from "@/components/ui/empty-state";
 import { HomePageSkeleton } from "@/components/ui/skeletons";
 import { requireUser } from "@/lib/auth/session";
@@ -296,25 +296,7 @@ async function HomeContent() {
         </section>
       ) : null}
 
-      <section
-        aria-label="Lembretes no celular"
-        className="flex items-center justify-between gap-4 rounded-xl border border-primary/15 bg-accent/70 p-4"
-      >
-        <div className="flex min-w-0 items-start gap-3">
-          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-background text-primary">
-            <Bell className="size-4" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-sm font-medium">Lembretes no celular</p>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              Instale o app e ative avisos 24h antes da escala.
-            </p>
-          </div>
-        </div>
-        <Link href="/notificacoes" className="btn btn-secondary btn-sm shrink-0">
-          Ativar
-        </Link>
-      </section>
+      <RemindersBanner />
     </div>
   );
 }
