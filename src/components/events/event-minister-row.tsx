@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
+import { MinisterBadge } from "@/components/events/assignment-badges";
 import {
   removeEventMinisterAction,
   upsertEventMinisterAction,
@@ -55,10 +56,12 @@ export function EventMinisterRow({
       <div className="flex min-h-8 items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">{minister.name}</p>
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">
-            {minister.assignment}
-            {minister.isMinister ? " · Ministro" : ""}
-          </p>
+          <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
+            <p className="truncate text-xs text-muted-foreground">
+              {minister.assignment}
+            </p>
+            {minister.isMinister ? <MinisterBadge /> : null}
+          </div>
         </div>
         {canEdit && !editing ? (
           <div className="flex shrink-0 items-center gap-0.5">

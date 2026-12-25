@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ExternalLink, Music2, Users } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
+import { MinisterBadge } from "@/components/events/assignment-badges";
 import { PageHeader } from "@/components/ui/page-header";
 import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
 import { PublicPageSkeleton } from "@/components/ui/skeletons";
@@ -98,10 +99,12 @@ async function PublicEventContent({
                   className="flex min-h-14 items-center justify-between gap-3 py-3.5"
                 >
                   <p className="truncate text-sm font-medium">{minister.name}</p>
-                  <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground">
-                    {minister.assignment}
-                    {minister.isMinister ? " · Ministro" : ""}
-                  </span>
+                  <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                    <span className="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground">
+                      {minister.assignment}
+                    </span>
+                    {minister.isMinister ? <MinisterBadge /> : null}
+                  </div>
                 </div>
               ))}
             </div>

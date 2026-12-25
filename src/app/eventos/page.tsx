@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { CalendarDays, ChevronRight, Plus } from "lucide-react";
+import { EscaladoBadge, MinisterBadge } from "@/components/events/assignment-badges";
 import { AppShell } from "@/components/layout/app-shell";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -37,6 +38,7 @@ async function EventsView({ page }: { page: number }) {
   const user = await requireUser();
   const events = await getEventsList({
     publishedOnly: user.role !== "admin",
+    userId: user.id,
   });
   const result = paginate(events, page, PAGE_SIZE);
 
@@ -92,15 +94,27 @@ async function EventsView({ page }: { page: number }) {
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <span
-                    className={
-                      item.status === "finalized"
-                        ? "chip bg-accent text-accent-foreground"
-                        : "chip"
-                    }
-                  >
-                    {item.status === "finalized" ? "Publicado" : "Rascunho"}
-                  </span>
+                  <div className="flex flex-wrap items-center justify-end gap-1.5">
+                    {item.assignment ? (
+                      <EscaladoBadge assignment={item.assignment} />
+                    ) : null}
+                    {item.assignment && item.isMinister ? (
+                      <MinisterBadge />
+                    ) : null}
+                    {!item.assignment || user.role === "admin" ? (
+                      <span
+                        className={
+                          item.status === "finalized"
+                            ? "chip bg-accent text-accent-foreground"
+                            : "chip"
+                        }
+                      >
+                        {item.status === "finalized"
+                          ? "Publicado"
+                          : "Rascunho"}
+                      </span>
+                    ) : null}
+                  </div>
                   <ChevronRight
                     className="size-4 text-muted-foreground"
                     aria-hidden="true"

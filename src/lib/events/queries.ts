@@ -105,7 +105,8 @@ export async function getUpcomingAgendaEvents(
 
 export async function getEventsList(options?: {
   publishedOnly?: boolean;
-}): Promise<EventListItem[]> {
+  userId?: string;
+}): Promise<AgendaItem[]> {
   const rows = await getDb()
     .select({
       id: event.id,
@@ -115,9 +116,18 @@ export async function getEventsList(options?: {
       status: event.status,
       responsibleId: event.responsibleId,
       responsibleName: user.name,
+      assignment: eventMinister.assignment,
+      isMinister: eventMinister.isMinister,
     })
     .from(event)
     .leftJoin(user, eq(user.id, event.responsibleId))
+    .leftJoin(
+      eventMinister,
+      and(
+        eq(eventMinister.eventId, event.id),
+        eq(eventMinister.userId, options?.userId ?? ""),
+      ),
+    )
     .where(options?.publishedOnly ? eq(event.status, "finalized") : undefined)
     .orderBy(asc(event.eventDate), asc(event.startTime));
 
