@@ -99,6 +99,11 @@ export const createVersionSchema = z.object({
 });
 export type CreateVersionInput = z.infer<typeof createVersionSchema>;
 
+export const updateVersionSchema = createVersionSchema.extend({
+  versionId: z.uuid("Versão inválida."),
+});
+export type UpdateVersionInput = z.infer<typeof updateVersionSchema>;
+
 export const setPreferenceSchema = z.object({
   songId: z.uuid(),
   key: z

@@ -12,12 +12,10 @@ import {
 import { AppShell } from "@/components/layout/app-shell";
 import { SongEditForm } from "@/components/repertoire/song-edit-form";
 import { VersionAddForm } from "@/components/repertoire/version-add-form";
+import { VersionEditRow } from "@/components/repertoire/version-edit-row";
 import { PageHeader } from "@/components/ui/page-header";
 import { EditSongPageSkeleton } from "@/components/ui/skeletons";
-import {
-  deleteSongAction,
-  deleteVersionAction,
-} from "@/app/repertorio/actions";
+import { deleteSongAction } from "@/app/repertorio/actions";
 import { requireAdmin } from "@/lib/auth/session";
 import { getSongById } from "@/lib/repertoire/queries";
 import { publicSongPath } from "@/lib/sharing/policy";
@@ -99,42 +97,13 @@ async function EditSongView({ id }: { id: string }) {
           ) : (
             <div className="divide-y divide-border">
               {song.versions.map((version, versionIndex) => (
-                <div
+                <VersionEditRow
                   key={version.id}
-                  className="flex min-h-16 items-center justify-between gap-3 py-3.5"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {version.label ??
-                        (versionIndex === 0 ? "Original" : "Versão")}
-                    </p>
-                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                      {version.performer ?? song.mainArtist}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    <a
-                      href={version.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                      aria-label={`Ouvir ${version.label ?? (versionIndex === 0 ? "Original" : "Versão")}`}
-                    >
-                      <ExternalLink className="size-4" aria-hidden="true" />
-                    </a>
-                    <form action={deleteVersionAction}>
-                      <input type="hidden" name="songId" value={song.id} />
-                      <input type="hidden" name="versionId" value={version.id} />
-                      <button
-                        type="submit"
-                        aria-label={`Remover versão ${version.label ?? (versionIndex === 0 ? "Original" : "Versão")}`}
-                        className="inline-flex size-11 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10"
-                      >
-                        <Trash2 className="size-4" aria-hidden="true" />
-                      </button>
-                    </form>
-                  </div>
-                </div>
+                  songId={song.id}
+                  mainArtist={song.mainArtist}
+                  version={version}
+                  versionIndex={versionIndex}
+                />
               ))}
             </div>
           )}

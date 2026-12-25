@@ -9,6 +9,7 @@ import {
   isSongBank,
   setPreferenceSchema,
   songDetailsSchema,
+  updateVersionSchema,
 } from "./policy";
 
 describe("repertoire policy", () => {
@@ -115,6 +116,25 @@ describe("repertoire policy", () => {
       setPreferenceSchema.safeParse({
         songId: "not-uuid",
         key: "Ab",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("valida edição de versão", () => {
+    expect(
+      updateVersionSchema.safeParse({
+        songId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        versionId: "1b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        label: "Acústico",
+        performer: "Banda",
+        url: "https://youtube.com/watch?v=2",
+      }).success,
+    ).toBe(true);
+    expect(
+      updateVersionSchema.safeParse({
+        songId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        versionId: "1b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        url: "ftp://youtube.com",
       }).success,
     ).toBe(false);
   });
