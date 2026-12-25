@@ -9,6 +9,7 @@ import {
   removePushSubscriptionByEndpointAction,
   savePushSubscriptionAction,
 } from "@/app/notificacoes/actions";
+import { getNotificationPermissionMeta } from "@/lib/notifications/permission";
 import { cn } from "@/lib/utils";
 
 type Platform = "ios" | "android" | "desktop";
@@ -166,11 +167,43 @@ export function NotificationsClient({
     getServerDeviceSnapshot,
   );
   const [currentEndpoint, setCurrentEndpoint] = useState<string | null>(null);
+  const [permissionOverride, setPermissionOverride] = useState<
+    NotificationPermission | null
+  >(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [tutorialDone, setTutorialDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!device?.supportsPush || typeof Notification === "undefined") return;
+    let active = true;
+    let status: PermissionStatus | null = null;
+    function syncPermission() {
+      if (active) setPermissionOverride(Notification.permission);
+    }
+    syncPermission();
+    if (typeof navigator.permissions?.query === "function") {
+      navigator.permissions
+        .query({ name: "notifications" as PermissionName })
+        .then((result) => {
+          if (!active) return;
+          status = result;
+          status.addEventListener("change", syncPermission);
+          syncPermission();
+        })
+        .catch(() => undefined);
+    }
+    window.addEventListener("focus", syncPermission);
+    document.addEventListener("visibilitychange", syncPermission);
+    return () => {
+      active = false;
+      status?.removeEventListener("change", syncPermission);
+      window.removeEventListener("focus", syncPermission);
+      document.removeEventListener("visibilitychange", syncPermission);
+    };
+  }, [device?.supportsPush]);
 
   useEffect(() => {
     if (!getDeviceSnapshot()?.supportsPush) return;
@@ -212,11 +245,12 @@ export function NotificationsClient({
       if (!publicKey) {
         throw new Error("Chave pública VAPID não configurada.");
       }
-      let permission = Notification.permission;
-      if (permission === "default") {
-        permission = await Notification.requestPermission();
+      let nextPermission = Notification.permission;
+      if (nextPermission === "default") {
+        nextPermission = await Notification.requestPermission();
       }
-      if (permission !== "granted") {
+      setPermissionOverride(nextPermission);
+      if (nextPermission !== "granted") {
         throw new Error(
           "Permissão de notificações não concedida. Verifique as definições do navegador.",
         );
@@ -316,18 +350,12 @@ export function NotificationsClient({
   const deviceBlocked =
     (isIOS && !device.iosPushSupported) ||
     (isIOS && !device.standalone);
-  const permissionLabel =
-    device.permission === "granted"
-      ? "Autorizada"
-      : device.permission === "denied"
-        ? "Negada"
-        : device.permission === "default"
-          ? "Não solicitada"
-          : "Indisponível";
+  const permission = permissionOverride ?? device.permission;
+  const permissionMeta = getNotificationPermissionMeta(permission);
   const permissionTone =
-    device.permission === "granted"
+    permissionMeta.tone === "success"
       ? "text-success"
-      : device.permission === "denied"
+      : permissionMeta.tone === "destructive"
         ? "text-destructive"
         : "text-foreground";
 
@@ -367,15 +395,15 @@ export function NotificationsClient({
           <p className={`mt-1 flex items-center gap-2 text-sm font-medium ${permissionTone}`}>
             <span
               className={
-                device.permission === "granted"
+                permissionMeta.tone === "success"
                   ? "size-2 rounded-full bg-success"
-                  : device.permission === "denied"
+                  : permissionMeta.tone === "destructive"
                     ? "size-2 rounded-full bg-destructive"
                     : "size-2 rounded-full bg-muted-foreground"
               }
               aria-hidden="true"
             />
-            {permissionLabel}
+            {permissionMeta.label}
           </p>
         </div>
         {isIOS && !device.iosPushSupported ? (
@@ -476,7 +504,7 @@ export function NotificationsClient({
               : "No iPhone, adicione a aplicação ao ecrã inicial e abra-a pelo ícone para ativar notificações."}
           </p>
         ) : null}
-        {device.permission === "denied" ? (
+        {permission === "denied" ? (
           <p className="rounded-xl bg-destructive/10 px-4 py-3 text-xs leading-relaxed text-destructive">
             As notificações estão bloqueadas nas definições do navegador.
           </p>

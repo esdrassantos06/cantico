@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { cacheLife } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuth } from "./server";
@@ -11,7 +11,10 @@ export type CurrentUser = {
   role: UserRole;
 };
 
-export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+export async function getCurrentUser(): Promise<CurrentUser | null> {
+  "use cache: private";
+  cacheLife("minutes");
+
   const session = await getAuth().api.getSession({
     headers: await headers(),
   });
@@ -23,7 +26,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     email: session.user.email,
     role: isUserRole(session.user.role) ? session.user.role : "user",
   };
-});
+}
 
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();

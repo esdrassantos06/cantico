@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
 import { Mail, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
@@ -21,6 +22,9 @@ function getInitials(name: string) {
 }
 
 async function AdminContent() {
+  "use cache: private";
+  cacheLife("minutes");
+
   await requireAdmin();
   const db = getDb();
   const [users, invites] = await Promise.all([

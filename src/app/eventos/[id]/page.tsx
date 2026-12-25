@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -52,8 +53,15 @@ async function EventDetailContent({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const currentUser = await requireUser();
   const { id } = await params;
+  return <EventDetailView id={id} />;
+}
+
+async function EventDetailView({ id }: { id: string }) {
+  "use cache: private";
+  cacheLife("minutes");
+
+  const currentUser = await requireUser();
   const event = await getEventDetail(id);
   if (!event) notFound();
 
@@ -101,6 +109,7 @@ async function EventDetailContent({
             <>
               <Link
                 href={`/eventos/${event.id}/editar`}
+                prefetch
                 className="btn btn-outline btn-sm"
               >
                 <Pencil className="size-3.5" aria-hidden="true" />
@@ -393,7 +402,7 @@ async function EventDetailContent({
       {isAdmin ? (
         <section
           aria-label="Zona de risco"
-          className="rounded-2xl border border-destructive/20 bg-destructive/[0.04] p-5 space-y-3"
+          className="rounded-2xl border border-destructive/20 bg-destructive/4 p-5 space-y-3"
         >
           <h2 className="flex items-center gap-2 text-sm font-semibold text-destructive">
             <AlertTriangle className="size-4" aria-hidden="true" />

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import { RepertoirePageSkeleton } from "@/components/ui/skeletons";
 import { AppShell } from "@/components/layout/app-shell";
 import { RepertoireClient } from "@/components/repertoire/repertoire-client";
@@ -9,6 +10,9 @@ import { Metadata } from "next";
 export const metadata: Metadata = { title: "Repertório" };
 
 async function RepertoireContent() {
+  "use cache: private";
+  cacheLife("minutes");
+
   const user = await requireUser();
   const [officialSongs, externalSongs, preferredKeys] = await Promise.all([
     getSongsByBank("official"),

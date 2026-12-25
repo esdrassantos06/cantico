@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
 import { Plus, ShieldCheck, Trash2, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
@@ -19,6 +20,9 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Membros" };
 
 async function MembersContent() {
+  "use cache: private";
+  cacheLife("minutes");
+
   await requireAdmin();
   const { members, allMinistries } = await getAdminMembersData();
 

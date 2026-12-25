@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import {
   Bell,
@@ -48,6 +49,9 @@ function formatWeekdayDate(eventDate: string): string {
 }
 
 async function HomeContent() {
+  "use cache: private";
+  cacheLife("minutes");
+
   const user = await requireUser();
   const events = await getUpcomingAgendaEvents(
     user.id,
@@ -97,6 +101,7 @@ async function HomeContent() {
             <h1 className="text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-balance sm:text-4xl">
               <Link
                 href={`/eventos/${nextEvent.id}`}
+                prefetch
                 className="rounded-md transition-opacity hover:opacity-80"
               >
                 {nextEvent.name}
@@ -117,6 +122,7 @@ async function HomeContent() {
             <div className="pt-1">
               <Link
                 href={`/eventos/${nextEvent.id}`}
+                prefetch
                 className="btn btn-primary btn-sm"
               >
                 Ver escala
@@ -156,6 +162,7 @@ async function HomeContent() {
             </h2>
             <Link
               href={`/eventos/${nextEvent.id}`}
+              prefetch
               className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-xs font-medium text-primary transition-colors hover:text-primary/80"
             >
               Abrir evento
@@ -215,7 +222,7 @@ async function HomeContent() {
                   className="flex min-h-14 items-center justify-between gap-3 px-4 py-3"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="w-[68px] shrink-0 text-[11px] font-semibold tracking-wide text-primary uppercase">
+                    <span className="w-17 shrink-0 text-[11px] font-semibold tracking-wide text-primary uppercase">
                       {SETLIST_CATEGORY_LABELS[song.category]}
                     </span>
                     <div className="min-w-0">
@@ -248,6 +255,7 @@ async function HomeContent() {
             </h2>
             <Link
               href="/agenda"
+              prefetch
               className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-xs font-medium text-primary transition-colors hover:text-primary/80"
             >
               Ver agenda
@@ -259,6 +267,7 @@ async function HomeContent() {
               <Link
                 key={item.id}
                 href={`/eventos/${item.id}`}
+                prefetch
                 className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-secondary/50"
               >
                 <div className="min-w-0">

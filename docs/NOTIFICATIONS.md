@@ -50,6 +50,7 @@ Gerar chaves com `npx web-push generate-vapid-keys`. Nunca expor a chave privada
 
 ## Cliente
 - `/notificacoes` deteta plataforma, navegador, modo standalone, suporte push e permissão. Usa `navigator.userAgentData.platform` quando disponível (Chrome/Chromium), com fallback para `navigator.platform` em Safari/Firefox.
+- O estado de permissão é reativo: atualiza logo após `Notification.requestPermission()` e acompanha alterações externas via Permissions API, foco da janela e visibilidade da página.
 - No iPhone, a ativação só é permitida em modo standalone (app adicionada ao ecrã inicial) e iOS/iPadOS 16.4+.
 - A permissão só é pedida após clique explícito em "Ativar notificações neste dispositivo".
 - Logout tenta revogar a inscrição push do dispositivo atual antes de terminar sessão.

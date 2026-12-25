@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { EventForm } from "@/components/events/event-form";
@@ -18,8 +19,15 @@ async function EditEventContent({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireAdmin();
   const { id } = await params;
+  return <EditEventView id={id} />;
+}
+
+async function EditEventView({ id }: { id: string }) {
+  "use cache: private";
+  cacheLife("minutes");
+
+  await requireAdmin();
   const [event, users, dates] = await Promise.all([
     getEventDetail(id),
     getUsersList(),
