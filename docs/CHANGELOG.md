@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Corrigido
+- Logout passa a fazer navegação completa para `/login` em vez de navegação de cliente, evitando que a tela autenticada em cache continue visível no mobile até carregar em Sair outra vez.
+
 ### Alterado
 - Título de Ministro com a cor de destaque da app (`MinisterBadge`) na home, agenda, eventos, equipa do evento e link público.
 - Eventos em que o utilizador está escalado mostram o badge `Escalado · <atribuição>` com borda grossa na cor da app na próxima escala, próximos eventos, Agenda e Eventos.
