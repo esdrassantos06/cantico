@@ -3,6 +3,10 @@
 ## [Não lançado]
 
 ### Alterado
+- Título de Ministro com a cor de destaque da app (`MinisterBadge`) na home, agenda, eventos, equipa do evento e link público.
+- Eventos em que o utilizador está escalado mostram o badge `Escalado · <atribuição>` com borda grossa na cor da app na próxima escala, próximos eventos, Agenda e Eventos.
+
+### Alterado
 - BPM apresentado em badge em todas as vistas onde o tom aparece (setlist numerado e categorias especiais, home, histórico, repertório, perfil e páginas públicas), deixando de ficar escondido no fim da linha de metadados truncada.
 - Equipe do evento editável linha a linha para administradores: alterar a função, alternar o estado de ministro e guardar sem sair da página.
 - Na pesquisa de membros da equipe, clicar novamente no membro selecionado desmarca a seleção.

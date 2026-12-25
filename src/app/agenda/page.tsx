@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
 import { CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
+import { EscaladoBadge, MinisterBadge } from "@/components/events/assignment-badges";
 import { AppShell } from "@/components/layout/app-shell";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -231,19 +232,16 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
                       : ""}
                   </p>
                 </div>
-                <span
-                  className={
-                    item.assignment
-                      ? "chip shrink-0 bg-accent text-accent-foreground"
-                      : "chip shrink-0"
-                  }
-                >
-                  {item.assignment
-                    ? `${item.assignment}${item.isMinister ? " · Ministro" : ""}`
-                    : item.status === "finalized"
-                      ? "Publicado"
-                      : "Rascunho"}
-                </span>
+                {item.assignment ? (
+                  <div className="flex max-w-[60%] shrink-0 flex-wrap items-center justify-end gap-1.5">
+                    <EscaladoBadge assignment={item.assignment} />
+                    {item.isMinister ? <MinisterBadge /> : null}
+                  </div>
+                ) : (
+                  <span className="chip shrink-0">
+                    {item.status === "finalized" ? "Publicado" : "Rascunho"}
+                  </span>
+                )}
               </Link>
             ))}
           </div>

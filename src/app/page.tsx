@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
+import { EscaladoBadge, MinisterBadge } from "@/components/events/assignment-badges";
 import { AppShell } from "@/components/layout/app-shell";
 import { RemindersBanner } from "@/components/home/reminders-banner";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -90,17 +91,20 @@ async function HomeContent() {
         <section aria-label="Próxima escala" className="surface p-5 sm:p-6">
           <div className="space-y-3.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground">
-                <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
-                {nextEvent.assignment
-                  ? nextEvent.assignment
-                  : nextEvent.status === "finalized"
+              {nextEvent.assignment ? (
+                <EscaladoBadge assignment={nextEvent.assignment} />
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground">
+                  <span
+                    className="size-1.5 rounded-full bg-primary"
+                    aria-hidden="true"
+                  />
+                  {nextEvent.status === "finalized"
                     ? "Publicado"
                     : "Rascunho"}
-              </span>
-              {nextEvent.isMinister ? (
-                <span className="chip">Ministro</span>
-              ) : null}
+                </span>
+              )}
+              {nextEvent.isMinister ? <MinisterBadge /> : null}
             </div>
 
             <h1 className="text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-balance sm:text-4xl">
@@ -287,9 +291,10 @@ async function HomeContent() {
                   </p>
                 </div>
                 {item.assignment ? (
-                  <span className="shrink-0 text-xs font-medium text-primary">
-                    {item.assignment}
-                  </span>
+                  <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center">
+                    <EscaladoBadge assignment={item.assignment} />
+                    {item.isMinister ? <MinisterBadge /> : null}
+                  </div>
                 ) : (
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {item.status === "finalized" ? "Publicado" : "Rascunho"}
