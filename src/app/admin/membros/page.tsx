@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 import { Plus, Trash2, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { MemberDeleteForm } from "@/components/admin/member-delete-form";
@@ -20,7 +21,10 @@ import { getAdminMembersData } from "@/lib/admin/members";
 import { buildPaginationHref, paginate, parsePageParam } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Membros" };
+export const metadata: Metadata = buildPageMetadata(
+  "Membros",
+  "Gerencie papéis, membros e ministérios da igreja.",
+);
 
 const PAGE_SIZE = 10;
 

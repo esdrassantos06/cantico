@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Smartphone, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
@@ -9,7 +16,10 @@ import {
   removePushSubscriptionByEndpointAction,
   savePushSubscriptionAction,
 } from "@/app/notificacoes/actions";
-import { getNotificationPermissionMeta } from "@/lib/notifications/permission";
+import {
+  getNotificationPermissionMeta,
+  shouldResetPushSubscription,
+} from "@/lib/notifications/permission";
 import { cn } from "@/lib/utils";
 
 type Platform = "ios" | "android" | "desktop";
@@ -175,13 +185,45 @@ export function NotificationsClient({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const cleanupInFlight = useRef(false);
+
+  const resetStaleSubscription = useCallback(async () => {
+    if (cleanupInFlight.current) return;
+    cleanupInFlight.current = true;
+    try {
+      const registration = await navigator.serviceWorker.getRegistration();
+      const subscription = await registration?.pushManager.getSubscription();
+      if (!subscription) {
+        setCurrentEndpoint(null);
+        return;
+      }
+      await removePushSubscriptionByEndpointAction(subscription.endpoint).catch(
+        () => undefined,
+      );
+      await subscription.unsubscribe();
+      setCurrentEndpoint(null);
+      setMessage(
+        "Notificações desativadas porque a permissão foi revogada no dispositivo.",
+      );
+      router.refresh();
+    } catch {
+      setError("Não foi possível limpar a inscrição deste dispositivo.");
+    } finally {
+      cleanupInFlight.current = false;
+    }
+  }, [router]);
 
   useEffect(() => {
     if (!device?.supportsPush || typeof Notification === "undefined") return;
     let active = true;
     let status: PermissionStatus | null = null;
     function syncPermission() {
-      if (active) setPermissionOverride(Notification.permission);
+      if (!active) return;
+      const permission = Notification.permission;
+      setPermissionOverride(permission);
+      if (shouldResetPushSubscription(permission)) {
+        void resetStaleSubscription();
+      }
     }
     syncPermission();
     if (typeof navigator.permissions?.query === "function") {
@@ -203,7 +245,7 @@ export function NotificationsClient({
       window.removeEventListener("focus", syncPermission);
       document.removeEventListener("visibilitychange", syncPermission);
     };
-  }, [device?.supportsPush]);
+  }, [device?.supportsPush, resetStaleSubscription]);
 
   useEffect(() => {
     if (!getDeviceSnapshot()?.supportsPush) return;
@@ -212,13 +254,21 @@ export function NotificationsClient({
       .getRegistration()
       .then((registration) => registration?.pushManager.getSubscription())
       .then((subscription) => {
-        if (active) setCurrentEndpoint(subscription?.endpoint ?? null);
+        if (!active) return;
+        setCurrentEndpoint(subscription?.endpoint ?? null);
+        if (
+          subscription &&
+          typeof Notification !== "undefined" &&
+          shouldResetPushSubscription(Notification.permission)
+        ) {
+          void resetStaleSubscription();
+        }
       })
       .catch(() => undefined);
     return () => {
       active = false;
     };
-  }, []);
+  }, [resetStaleSubscription]);
 
   const steps = useMemo(
     () => (device ? getTutorialSteps(device) : []),

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { CalendarDays, ChevronRight, Plus } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
@@ -13,7 +14,10 @@ import { formatEventDate } from "@/lib/events/policy";
 import { getEventsList } from "@/lib/events/queries";
 import { buildPaginationHref, paginate, parsePageParam } from "@/lib/pagination";
 
-export const metadata: Metadata = { title: "Eventos" };
+export const metadata: Metadata = buildPageMetadata(
+  "Eventos",
+  "Organize cultos e eventos com setlists, escalas e equipes de ministros.",
+);
 
 const PAGE_SIZE = 20;
 

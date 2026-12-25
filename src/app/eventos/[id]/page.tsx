@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -45,6 +46,12 @@ import {
 } from "@/lib/repertoire/queries";
 import { getActiveEventShare } from "@/lib/sharing/queries";
 import { publicEventPath } from "@/lib/sharing/policy";
+import { buildPageMetadata } from "@/lib/metadata";
+
+export const metadata: Metadata = buildPageMetadata(
+  "Evento",
+  "Detalhes do evento, setlist, equipe e escala de ministros.",
+);
 
 export const instant = false;
 

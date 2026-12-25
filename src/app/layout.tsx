@@ -3,6 +3,12 @@ import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { SwRegister } from "@/components/pwa/sw-register";
 import { ThemeProvider } from "@/components/theme-provider";
+import { parsePublicEnv } from "@/lib/env";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+} from "@/lib/metadata";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -18,13 +24,25 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(parsePublicEnv().NEXT_PUBLIC_APP_URL),
   title: {
-    default: "Cântico · Repertório e Escalas",
-    template: "%s · Cântico",
+    default: SITE_TITLE,
+    template: `%s · ${SITE_NAME}`,
   },
-  description:
-    "Gestão de repertório musical, versões, eventos, setlists e escalas de ministros de louvor.",
-  applicationName: "Cântico",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    siteName: SITE_NAME,
+    locale: "pt_BR",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

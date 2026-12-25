@@ -211,6 +211,14 @@
   }
 }
 
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 .skeleton-shimmer {
   background-image: linear-gradient(
     90deg,

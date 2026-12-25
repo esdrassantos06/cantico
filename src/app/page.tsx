@@ -9,6 +9,7 @@ import {
   Music2,
 } from "lucide-react";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 import { AppShell } from "@/components/layout/app-shell";
 import { EmptyState } from "@/components/ui/empty-state";
 import { HomePageSkeleton } from "@/components/ui/skeletons";
@@ -24,7 +25,10 @@ import {
   getUpcomingAgendaEvents,
 } from "@/lib/events/queries";
 
-export const metadata: Metadata = { title: "Início" };
+export const metadata: Metadata = buildPageMetadata(
+  "Início",
+  "Acesse sua próxima escala, eventos da igreja e atalhos do ministério de louvor.",
+);
 
 function getTodayInAppTimezone(): string {
   const timeZone = parseServerEnv().APP_TIMEZONE;

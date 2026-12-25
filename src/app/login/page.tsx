@@ -1,8 +1,12 @@
 import { LoginForm } from "@/components/auth/login-form";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "Entrar" };
+export const metadata: Metadata = buildPageMetadata(
+  "Entrar",
+  "Entre na sua conta do Cântico com email e senha ou Google.",
+);
 
 export default function LoginPage() {
   return (

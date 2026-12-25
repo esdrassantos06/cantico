@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 import { CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -15,7 +16,10 @@ import {
   type AgendaItem,
 } from "@/lib/events/queries";
 
-export const metadata: Metadata = { title: "Agenda" };
+export const metadata: Metadata = buildPageMetadata(
+  "Agenda",
+  "Acompanhe eventos e escalas do mês do ministério de louvor.",
+);
 
 function getCurrentMonth(): string {
   const timeZone = parseServerEnv().APP_TIMEZONE;

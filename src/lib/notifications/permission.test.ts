@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { getNotificationPermissionMeta } from "./permission";
+import {
+  getNotificationPermissionMeta,
+  shouldResetPushSubscription,
+} from "./permission";
 
 describe("getNotificationPermissionMeta", () => {
   it("mostra Autorizada quando a permissão foi concedida", () => {
@@ -22,5 +25,17 @@ describe("getNotificationPermissionMeta", () => {
       label: "Indisponível",
       tone: "neutral",
     });
+  });
+});
+
+describe("shouldResetPushSubscription", () => {
+  it("repõe a inscrição quando a permissão deixa de estar concedida", () => {
+    expect(shouldResetPushSubscription("denied")).toBe(true);
+    expect(shouldResetPushSubscription("default")).toBe(true);
+    expect(shouldResetPushSubscription("unsupported")).toBe(true);
+  });
+
+  it("mantém a inscrição quando a permissão está concedida", () => {
+    expect(shouldResetPushSubscription("granted")).toBe(false);
   });
 });

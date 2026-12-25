@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 import { AppShell } from "@/components/layout/app-shell";
 import { ProfileClient } from "@/components/profile/profile-client";
 import { ProfilePageSkeleton } from "@/components/ui/skeletons";
@@ -11,7 +12,10 @@ import {
 } from "@/lib/events/queries";
 import { getUserMinistries } from "@/lib/admin/members";
 
-export const metadata: Metadata = { title: "Perfil" };
+export const metadata: Metadata = buildPageMetadata(
+  "Perfil",
+  "Configure seus instrumentos, ministérios e tons preferidos.",
+);
 
 async function ProfileContent() {
   "use cache: private";

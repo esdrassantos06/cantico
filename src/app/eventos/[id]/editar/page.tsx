@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
@@ -11,6 +12,12 @@ import {
   getEventDetail,
   getUsersList,
 } from "@/lib/events/queries";
+import { buildPageMetadata } from "@/lib/metadata";
+
+export const metadata: Metadata = buildPageMetadata(
+  "Editar evento",
+  "Atualize data, horário, responsável e dados administrativos do evento.",
+);
 
 export const instant = false;
 

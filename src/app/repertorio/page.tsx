@@ -6,8 +6,12 @@ import { RepertoireClient } from "@/components/repertoire/repertoire-client";
 import { requireUser } from "@/lib/auth/session";
 import { getSongsByBank, getUserPreferredKeys } from "@/lib/repertoire/queries";
 import { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "Repertório" };
+export const metadata: Metadata = buildPageMetadata(
+  "Repertório",
+  "Consulte o Repertório Oficial e as Músicas Externas com versões, tons e cifras.",
+);
 
 async function RepertoireContent() {
   "use cache: private";
