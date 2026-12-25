@@ -35,7 +35,15 @@ export async function deleteMinistryAction(formData: FormData): Promise<void> {
   revalidatePath("/admin/membros");
 }
 
-export async function setUserRoleAction(formData: FormData): Promise<void> {
+export type SetUserRoleResult = {
+  ok?: true;
+  role?: "admin" | "user";
+  error?: string;
+};
+
+export async function setUserRoleAction(
+  formData: FormData,
+): Promise<SetUserRoleResult> {
   const admin = await requireAdmin();
   const parsed = z
     .object({ userId: z.string().min(1), role: z.enum(["admin", "user"]) })
@@ -43,22 +51,40 @@ export async function setUserRoleAction(formData: FormData): Promise<void> {
       userId: field(formData, "userId"),
       role: field(formData, "role"),
     });
-  if (!parsed.success) return;
-  if (parsed.data.userId === admin.id && parsed.data.role !== "admin") return;
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+  }
+  if (parsed.data.userId === admin.id && parsed.data.role !== "admin") {
+    return {
+      error:
+        "Não é possível remover o seu próprio acesso de administrador.",
+    };
+  }
 
+  const db = getDb();
   if (parsed.data.role !== "admin") {
-    const otherAdmins = await getDb()
+    const otherAdmins = await db
       .select({ id: user.id })
       .from(user)
       .where(and(eq(user.role, "admin"), ne(user.id, parsed.data.userId)));
-    if (otherAdmins.length === 0) return;
+    if (otherAdmins.length === 0) {
+      return { error: "É necessário manter pelo menos um administrador." };
+    }
   }
 
-  await getDb()
+  const [updated] = await db
     .update(user)
     .set({ role: parsed.data.role })
-    .where(eq(user.id, parsed.data.userId));
+    .where(eq(user.id, parsed.data.userId))
+    .returning({ role: user.role });
+  if (!updated) {
+    return { error: "Membro não encontrado." };
+  }
   revalidatePath("/admin/membros");
+  return {
+    ok: true,
+    role: updated.role === "admin" ? "admin" : "user",
+  };
 }
 
 export async function assignMinistryAction(formData: FormData): Promise<void> {

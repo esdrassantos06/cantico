@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
-import { Plus, ShieldCheck, Trash2, Users } from "lucide-react";
+import { Plus, Trash2, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { MemberRoleForm } from "@/components/admin/member-role-form";
 import { PageHeader } from "@/components/ui/page-header";
 import { fieldClassName } from "@/components/ui/form-field";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
@@ -11,7 +12,6 @@ import {
   createMinistryAction,
   deleteMinistryAction,
   removeMinistryAssignmentAction,
-  setUserRoleAction,
 } from "@/app/admin/membros/actions";
 import { requireAdmin } from "@/lib/auth/session";
 import { getAdminMembersData } from "@/lib/admin/members";
@@ -110,25 +110,11 @@ async function MembersContent() {
                       </p>
                     ) : null}
                   </div>
-                  <form
-                    action={setUserRoleAction}
-                    className="flex w-full items-center gap-2 sm:w-auto"
-                  >
-                    <input type="hidden" name="userId" value={member.id} />
-                    <select
-                      name="role"
-                      defaultValue={member.role}
-                      aria-label={`Papel de ${member.name}`}
-                      className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background pl-3 text-xs sm:flex-none"
-                    >
-                      <option value="user">Membro</option>
-                      <option value="admin">Administrador</option>
-                    </select>
-                    <button type="submit" className="btn btn-secondary btn-sm">
-                      <ShieldCheck className="size-3.5" aria-hidden="true" />
-                      Guardar
-                    </button>
-                  </form>
+                  <MemberRoleForm
+                    userId={member.id}
+                    memberName={member.name}
+                    role={member.role}
+                  />
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
