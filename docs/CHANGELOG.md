@@ -3,11 +3,12 @@
 ## [Não lançado]
 
 ### Adicionado
+- Estados de erro e 404 (`src/app/not-found.tsx`, `src/app/error.tsx`, `src/app/global-error.tsx`) com `StatusScreen` compartilhado, recuperação por `reset` e referência de erro em monoespaçado.
 - Campo BPM opcional nas músicas do repertório (`song.bpm`) e snapshot no setlist (`event_song.bpm`, migration `0008_round_sinister_six.sql`), visível no repertório, na setlist do evento, nas páginas públicas, no histórico e na home.
 - Indicador de múltiplas versões na pesquisa de músicas do evento (badge com a contagem quando a música tem mais de uma versão).
 - Metadados Next.js por página (`buildPageMetadata`), Open Graph/Twitter, `metadataBase` e `generateMetadata` nas páginas públicas de evento e música.
 - Histórico de eventos agrupado por mês, com cabeçalho por mês e contagem de eventos.
-- Testes do calendário e agrupamento mensal (`src/lib/events/calendar.test.ts`), da visibilidade de eventos (`src/lib/events/access.test.ts`), do histórico (`src/components/history/history-list.test.tsx`), dos metadados (`src/lib/metadata.test.ts`) e do `ThemeToggle` (`src/components/layout/theme-toggle.test.tsx`).
+- Testes do calendário e agrupamento mensal (`src/lib/events/calendar.test.ts`), da visibilidade de eventos (`src/lib/events/access.test.ts`), do histórico (`src/components/history/history-list.test.tsx`), dos estados de erro e 404 (`src/components/system/status-screen.test.tsx`), dos metadados (`src/lib/metadata.test.ts`) e do `ThemeToggle` (`src/components/layout/theme-toggle.test.tsx`).
 
 ### Alterado
 - Todos os utilizadores consultam as escalas publicadas na Agenda, na Home e em Eventos, mesmo sem estarem escalados; a atribuição pessoal continua em destaque e os rascunhos ficam restritos a administradores.

@@ -45,6 +45,7 @@
 - **Repertório e setlist**: BPM apresentado em monoespaçado na linha de metadados da música; pesquisa de músicas do evento usa badge `N versões` apenas quando há mais de uma versão.
 - **Histórico por mês**: secções com título do mês em `capitalize`, contagem monoespaçada à direita e cartões de evento com `space-y-4` entre si, mantendo os divisores `1px` e o ritmo editorial.
 - **Calendário da Agenda**: grelha sem caixas por dia, cabeçalho com divisor `1px`, dia atual com círculo `bg-primary` e `aria-current="date"`, dias com eventos em `bg-accent` com até 3 pontos teal e `+N`; nomes dos eventos no `title`.
+- **Estados de erro e 404**: `StatusScreen` compartilhado com cabeçalho de marca e `ThemeToggle`; 404 usa código `404` grande em monoespaçado teal, erros usam ícone `TriangleAlert` em círculo `bg-destructive/10`, título `tracking-[-0.03em]`, descrição com recuperação e ações em `.btn`; referência técnica do erro em monoespaçado quando existe.
 - **Skeletons**: `skeleton-shimmer` com `aria-label` em português ("Carregando ...") e `aria-busy="true"`, mantendo a geometria final.
 - **Movimento**: animações sutis (`page-enter`, shimmer) desativadas ou reduzidas em `prefers-reduced-motion`; `scroll-smooth` desligado nesse modo.
 
