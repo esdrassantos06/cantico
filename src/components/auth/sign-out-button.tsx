@@ -1,26 +1,30 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import {LogOut} from "lucide-react";
-import { signOutWithCleanup } from "@/lib/auth/sign-out-client";
+import { LogOut } from "lucide-react";
+import { useState } from "react";
+import { signOutAndRedirect } from "@/lib/auth/sign-out-client";
 
 export function SignOutButton() {
-  const router = useRouter();
+  const [pending, setPending] = useState(false);
 
   async function handleSignOut() {
-    await signOutWithCleanup();
-    router.replace("/login");
-    router.refresh();
+    setPending(true);
+    try {
+      await signOutAndRedirect();
+    } catch {
+      setPending(false);
+    }
   }
 
   return (
     <button
       type="button"
-      onClick={handleSignOut}
+      onClick={() => void handleSignOut()}
+      disabled={pending}
       className="btn btn-secondary btn-sm"
     >
       <LogOut className="size-3.5" aria-hidden="true" />
-      Sair
+      {pending ? "A sair..." : "Sair"}
     </button>
   );
 }

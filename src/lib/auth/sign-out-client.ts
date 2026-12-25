@@ -5,7 +5,7 @@ import { authClient } from "@/lib/auth/client";
 
 export async function signOutWithCleanup(): Promise<void> {
   try {
-    if ("serviceWorker" in navigator) {
+    if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
       const registration = await navigator.serviceWorker.getRegistration();
       const subscription = await registration?.pushManager.getSubscription();
       if (subscription?.endpoint) {
@@ -16,4 +16,9 @@ export async function signOutWithCleanup(): Promise<void> {
     // A limpeza da inscrição push é best-effort; o logout não deve falhar por causa disso.
   }
   await authClient.signOut();
+}
+
+export async function signOutAndRedirect(): Promise<void> {
+  await signOutWithCleanup();
+  window.location.replace("/login");
 }

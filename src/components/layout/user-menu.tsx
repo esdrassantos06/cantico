@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ChevronUp,
@@ -13,7 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
-import { signOutWithCleanup } from "@/lib/auth/sign-out-client";
+import { signOutAndRedirect } from "@/lib/auth/sign-out-client";
 import { TRANSITION_BASE, TRANSITION_FAST } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +29,6 @@ function getInitials(name: string) {
 }
 
 export function UserMenu({ variant }: UserMenuProps) {
-  const router = useRouter();
   const { data } = authClient.useSession();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -114,9 +112,11 @@ export function UserMenu({ variant }: UserMenuProps) {
 
   async function handleSignOut() {
     setPending(true);
-    await signOutWithCleanup();
-    router.replace("/login");
-    router.refresh();
+    try {
+      await signOutAndRedirect();
+    } catch {
+      setPending(false);
+    }
   }
 
   const itemClassName = cn(
