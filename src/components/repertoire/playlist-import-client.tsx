@@ -13,12 +13,13 @@ import { FormMessage, fieldClassName } from "@/components/ui/form-field";
 import { MUSICAL_KEYS, SONG_BANKS } from "@/lib/repertoire/policy";
 import { cn } from "@/lib/utils";
 
+const IMPORT_BATCH_SIZE = 50;
+
 function parseManualLines(text: string) {
   return text
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean)
-    .slice(0, 100)
     .map((line) => {
       const parts = line.split("|").map((part) => part.trim());
       return {
@@ -37,6 +38,7 @@ export function PlaylistImportClient() {
   const [url, setUrl] = useState("");
   const [manualText, setManualText] = useState("");
   const [items, setItems] = useState<PreviewImportItem[]>([]);
+  const [visibleCount, setVisibleCount] = useState(20);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -52,6 +54,7 @@ export function PlaylistImportClient() {
         setItems([]);
       } else {
         setItems(result.items);
+        setVisibleCount(20);
       }
     } finally {
       setLoading(false);
@@ -70,7 +73,10 @@ export function PlaylistImportClient() {
       }
       const result = await verifyImportItemsAction({ items: parsed });
       if ("error" in result) setError(result.error);
-      else setItems(result.items);
+      else {
+        setItems(result.items);
+        setVisibleCount(20);
+      }
     } finally {
       setLoading(false);
     }
@@ -97,22 +103,41 @@ export function PlaylistImportClient() {
     setMessage(null);
     setLoading(true);
     try {
-      const result = await importSongsAction({ bank, items });
-      if ("error" in result) {
-        setError(result.error);
-        if (result.items) setItems(result.items);
-      } else {
-        setMessage(result.success);
-        setItems([]);
-        setManualText("");
-        setUrl("");
+      let imported = 0;
+      for (let start = 0; start < items.length; start += IMPORT_BATCH_SIZE) {
+        const batch = items.slice(start, start + IMPORT_BATCH_SIZE);
+        const result = await importSongsAction({ bank, items: batch });
+        if ("error" in result) {
+          setError(
+            imported > 0
+              ? `${result.error} (${imported} música(s) já importadas.)`
+              : result.error,
+          );
+          const failedItems = result.items;
+          if (failedItems) {
+            setItems((current) => [
+              ...current.slice(0, start),
+              ...failedItems,
+              ...current.slice(start + batch.length),
+            ]);
+            setVisibleCount(Math.max(20, start + failedItems.length));
+          }
+          return;
+        }
+        imported += batch.length;
       }
+      setMessage(`${imported} música(s) importada(s).`);
+      setItems([]);
+      setManualText("");
+      setUrl("");
+      setVisibleCount(20);
     } finally {
       setLoading(false);
     }
   }
 
   const hasIssues = items.some((item) => item.issues.length > 0);
+  const visibleItems = items.slice(0, visibleCount);
 
   return (
     <div className="space-y-6">
@@ -251,7 +276,7 @@ export function PlaylistImportClient() {
           </div>
 
           <div className="space-y-3">
-            {items.map((item, index) => (
+            {visibleItems.map((item, index) => (
               <div
                 key={index}
                 className="surface space-y-4 p-4 sm:p-5"
@@ -341,6 +366,20 @@ export function PlaylistImportClient() {
               </div>
             ))}
           </div>
+
+          {items.length > visibleCount ? (
+            <button
+              type="button"
+              onClick={() =>
+                setVisibleCount((current) =>
+                  Math.min(items.length, current + 20),
+                )
+              }
+              className="btn btn-secondary w-full sm:w-auto"
+            >
+              Mostrar mais ({items.length - visibleCount} restantes)
+            </button>
+          ) : null}
 
           <button
             type="button"
