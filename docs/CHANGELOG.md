@@ -4,7 +4,7 @@
 
 ### Adicionado
 - Metadados Next.js por página (`buildPageMetadata`), Open Graph/Twitter, `metadataBase` e `generateMetadata` nas páginas públicas de evento e música.
-- Testes do calendário da Agenda (`src/lib/events/calendar.test.ts`) e dos metadados (`src/lib/metadata.test.ts`).
+- Testes do calendário da Agenda (`src/lib/events/calendar.test.ts`), dos metadados (`src/lib/metadata.test.ts`) e do `ThemeToggle` (`src/components/layout/theme-toggle.test.tsx`).
 
 ### Alterado
 - Navegação inferior mobile com um único fundo ativo por item, dimensões iguais em todos os itens e nome do utilizador truncado.
@@ -15,6 +15,8 @@
 ### Corrigido
 - Zoom automático no iOS ao focar campos com fonte inferior a `16px`.
 - Inscrição push do navegador e do servidor removida quando a permissão de notificações é revogada no dispositivo.
+- Erro de hidratação do `ThemeToggle` (React #418) eliminado com alternância de ícones apenas por CSS e label estável.
+- Campo "Nome do ministério" recuperou a altura `h-11` no mobile ao aplicar `flex-1` só a partir de `sm`.
 
 ## [0.9.0] - Navegação com Cache Privado e Permissões Reativas
 
