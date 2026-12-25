@@ -65,7 +65,7 @@ async function MembersView({ page }: { page: number }) {
               maxLength={80}
               placeholder="Nome do ministério"
               aria-label="Nome do novo ministério"
-              className={cn(fieldClassName, "flex-1")}
+              className={cn(fieldClassName, "sm:flex-1")}
             />
             <button type="submit" className="btn btn-primary shrink-0">
               <Plus className="size-4" aria-hidden="true" />
