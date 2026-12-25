@@ -72,7 +72,10 @@ export function analyzeImportItems(
     if (!title) issues.push("Título em falta.");
     if (!artist) issues.push("Artista em falta.");
     if (!url || !isHttpUrl(url)) issues.push("URL inválida.");
-    if (!isMusicalKey(item.originalKey)) issues.push("Tom original inválido.");
+    const originalKey = item.originalKey.trim();
+    if (originalKey && !isMusicalKey(originalKey)) {
+      issues.push("Tom original inválido.");
+    }
     if (item.chordsUrl?.trim() && !isHttpUrl(item.chordsUrl.trim())) {
       issues.push("URL da cifra inválida.");
     }
@@ -94,10 +97,108 @@ export function analyzeImportItems(
   });
 }
 
+export function extractYouTubeArtistMap(payload: unknown): Record<string, string> {
+  const artists: Record<string, string> = {};
+  function visit(node: unknown) {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      for (const item of node) visit(item);
+      return;
+    }
+    const record = node as Record<string, unknown>;
+    const renderer = record.musicResponsiveListItemRenderer;
+    if (renderer && typeof renderer === "object") {
+      const item = renderer as Record<string, unknown>;
+      const itemData = item.playlistItemData as Record<string, unknown> | undefined;
+      const videoId = typeof itemData?.videoId === "string" ? itemData.videoId : "";
+      const columns = Array.isArray(item.flexColumns) ? item.flexColumns : [];
+      const artistColumn = columns[1] as Record<string, unknown> | undefined;
+      const rendererColumn = artistColumn?.musicResponsiveListItemFlexColumnRenderer as
+        | Record<string, unknown>
+        | undefined;
+      const text = rendererColumn?.text as Record<string, unknown> | undefined;
+      const runs = Array.isArray(text?.runs) ? text.runs : [];
+      const artist = runs
+        .map((run) =>
+          run && typeof run === "object" && typeof (run as Record<string, unknown>).text === "string"
+            ? ((run as Record<string, unknown>).text as string)
+            : "",
+        )
+        .join("")
+        .trim()
+        .split(" • ")[0]
+        .trim();
+      if (videoId && artist) artists[videoId] = artist;
+    }
+    for (const value of Object.values(record)) visit(value);
+  }
+  visit(payload);
+  return artists;
+}
+
+function extractYouTubeContinuationToken(payload: unknown): string | null {
+  let token: string | null = null;
+  function visit(node: unknown) {
+    if (token || !node || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      for (const item of node) visit(item);
+      return;
+    }
+    const record = node as Record<string, unknown>;
+    const command = record.continuationCommand as Record<string, unknown> | undefined;
+    if (typeof command?.token === "string") {
+      token = command.token;
+      return;
+    }
+    for (const value of Object.values(record)) visit(value);
+  }
+  visit(payload);
+  return token;
+}
+
+/**
+ * A Data API do YouTube só devolve o canal; o YouTube Music expõe o artista
+ * nos itens da playlist. Qualquer falha aqui deixa o fallback para o canal.
+ */
+async function fetchYouTubeMusicArtistMap(
+  playlistId: string,
+): Promise<Record<string, string>> {
+  const context = {
+    client: {
+      clientName: "WEB_REMIX",
+      clientVersion: "1.20250101.00.00",
+      hl: "pt",
+      gl: "BR",
+    },
+  };
+  const artists: Record<string, string> = {};
+  let continuation: string | null = null;
+  for (let page = 0; page < 4; page += 1) {
+    const response = await fetch("https://music.youtube.com/youtubei/v1/browse", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(
+        continuation
+          ? { context, continuation }
+          : { context, browseId: `VL${playlistId}` },
+      ),
+    });
+    if (!response.ok) break;
+    const data: unknown = await response.json();
+    Object.assign(artists, extractYouTubeArtistMap(data));
+    continuation = extractYouTubeContinuationToken(data);
+    if (!continuation) break;
+  }
+  return artists;
+}
+
 async function fetchYouTubePlaylist(
   playlistId: string,
   apiKey: string,
 ): Promise<ImportedTrack[]> {
+  const musicArtists: Record<string, string> = await fetchYouTubeMusicArtistMap(
+    playlistId,
+  ).catch(() => ({}));
   const tracks: ImportedTrack[] = [];
   let nextPageToken = "";
   for (let page = 0; page < 4; page += 1) {
@@ -129,6 +230,7 @@ async function fetchYouTubePlaylist(
       tracks.push({
         title: snippet.title?.trim() || "Sem título",
         mainArtist:
+          musicArtists[videoId] ||
           snippet.videoOwnerChannelTitle?.trim() ||
           snippet.channelTitle?.trim() ||
           "",

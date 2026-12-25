@@ -10,13 +10,13 @@ Adicionar gestão avançada de membros e ministérios, agenda mensal, substitui�
 - Perfil mostra ministérios atribuídos.
 - Página `/agenda` com calendário mensal, navegação entre meses, lista de eventos/escalas do utilizador (ou todos para admin) e atribuição do membro; item Agenda no AppShell.
 - Substituição de membro num evento (admin) preservando atribuição/permissão contextual, com ressincronização de notificações.
-- Tom original obrigatório ao criar/editar música; usado como fallback ao adicionar ao setlist quando não há preferência pessoal.
+- Tom original opcional ao criar/editar/importar música; usado como fallback ao adicionar ao setlist quando não há preferência pessoal e o tom está definido.
 - Cifra do CifraClub opcional com estado `chordsVerified`, visível no repertório e na página pública da música.
 - Importação em lote em `/repertorio/importar`:
-  - Playlist YouTube (Data API v3, `playlistItems.list`, `part=snippet`, paginação até 4 páginas, playlists públicas/não listadas com `YOUTUBE_API_KEY`).
-  - Playlist Spotify (Web API `GET /v1/playlists/{id}/items`, `item` com fallback `track`, `market`, limite 100, paginação até 200 faixas, `GET/POST` token client_credentials; playlists públicas; editoriais dão 404 e privadas 403 com mensagens claras).
-  - Modo manual `Título | Artista | URL | Tom | Cifra` quando não há chaves API.
-  - Pré-visualização editável com verificação: campos obrigatórios, URL http(s), tom válido, cifra válida, duplicados na lista e duplicados já existentes no repertório (por URL ou título+artista).
+  - Playlist YouTube (Data API v3, `playlistItems.list`, `part=snippet`, paginação até 4 páginas, playlists públicas/não listadas com `YOUTUBE_API_KEY`); o artista é enriquecido pelo metadata do YouTube Music (o canal fica como fallback se indisponível).
+  - Playlist Spotify (Web API `GET /v1/playlists/{id}/items`, `item` com fallback `track`, `market`, limite 100, paginação até 200 faixas, `GET/POST` token client_credentials; artistas vêm de `track.artists`; playlists públicas; editoriais dão 404 e privadas 403 com mensagens claras).
+  - Modo manual `Título | Artista | URL | Tom (opcional) | Cifra (opcional)` quando não há chaves API.
+  - Pré-visualização editável com verificação: campos obrigatórios, URL http(s), tom válido quando preenchido, cifra válida, duplicados na lista e duplicados já existentes no repertório (por URL ou título+artista).
   - Escolha do banco destino (Oficial ou Externas) para todas as músicas importadas; importação transacional cria música + versão `Original`.
 - Documentação dos endpoints e limitações em `docs/ENVIRONMENT.md` e neste relatório.
 - Homepage com próxima escala/evento real, setlist real e próximos eventos do utilizador.
@@ -49,7 +49,7 @@ Adicionar gestão avançada de membros e ministérios, agenda mensal, substitui�
 - Migration `drizzle/0007_wise_runaways.sql`: aditiva; aplicada localmente. Em produção aplicar com `pnpm db:migrate`.
 
 ## 7. Regras de Negócio
-- Tom original obrigatório na criação/edição de música e na importação em lote.
+- Tom original opcional na criação/edição de música e na importação em lote.
 - Selecção de música em evento usa preferência pessoal; na falta usa o tom original da música.
 - Importação rejeita itens com problemas ou duplicados; escolhe-se Oficial ou Externas para o lote.
 - Repetição no setlist bloqueada (música, URL ou título+artista), mantendo regras da Fase 4.

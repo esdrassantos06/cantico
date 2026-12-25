@@ -50,6 +50,15 @@ const httpUrlSchema = z
   .max(2048, "URL muito longa.")
   .refine(isHttpUrl, "Informe uma URL http(s) válida");
 
+const optionalOriginalKeySchema = z
+  .string()
+  .refine(
+    (value) =>
+      value === "" || (MUSICAL_KEYS as readonly string[]).includes(value),
+    "Tom inválido.",
+  )
+  .optional();
+
 const optionalChordsUrlSchema = z
   .union([
     z.literal(""),
@@ -66,12 +75,7 @@ export const songDetailsSchema = z.object({
   bank: z.enum(SONG_BANKS),
   title: z.string().min(1, "Informe o título.").max(160),
   mainArtist: z.string().min(1, "Informe o artista principal.").max(160),
-  originalKey: z
-    .string()
-    .refine(
-      (value) => (MUSICAL_KEYS as readonly string[]).includes(value),
-      "Informe o tom original.",
-    ),
+  originalKey: optionalOriginalKeySchema,
   chordsUrl: optionalChordsUrlSchema,
   chordsVerified: z.boolean().optional(),
 });
@@ -81,12 +85,7 @@ export const createSongSchema = z.object({
   bank: z.enum(SONG_BANKS),
   title: z.string().min(1, "Informe o título.").max(160),
   mainArtist: z.string().min(1, "Informe o artista principal.").max(160),
-  originalKey: z
-    .string()
-    .refine(
-      (value) => (MUSICAL_KEYS as readonly string[]).includes(value),
-      "Informe o tom original.",
-    ),
+  originalKey: optionalOriginalKeySchema,
   chordsUrl: optionalChordsUrlSchema,
   versionUrl: httpUrlSchema,
 });
@@ -108,18 +107,11 @@ export const setPreferenceSchema = z.object({
     .nullable(),
 });
 
-const requiredOriginalKeySchema = z
-  .string()
-  .refine(
-    (value) => (MUSICAL_KEYS as readonly string[]).includes(value),
-    "Informe o tom original.",
-  );
-
 export const bulkImportItemSchema = z.object({
   title: z.string().min(1, "Informe o título.").max(160),
   mainArtist: z.string().min(1, "Informe o artista principal.").max(160),
   versionUrl: httpUrlSchema,
-  originalKey: requiredOriginalKeySchema,
+  originalKey: optionalOriginalKeySchema,
   chordsUrl: optionalChordsUrlSchema,
 });
 export type BulkImportItemInput = z.infer<typeof bulkImportItemSchema>;

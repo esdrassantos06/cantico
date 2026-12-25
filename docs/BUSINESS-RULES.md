@@ -6,7 +6,7 @@
 - A primeira versão é criada apenas com o link e recebe o nome predefinido `Original`.
 - O mesmo link não pode repetir-se na mesma música.
 - Cada utilizador escolhe o seu tom preferido por música; a preferência é individual e privada.
-- Tom original é obrigatório ao criar/editar/importar músicas; na falta de preferência pessoal, é usado ao adicionar ao setlist.
+- Tom original é opcional ao criar/editar/importar músicas; na falta de preferência pessoal, é usado ao adicionar ao setlist quando definido.
 - Cifra do CifraClub é opcional e pode ser marcada como verificada manualmente.
 - Tons aceites: `C`, `C#`, `Db`, `D`, `Eb`, `E`, `F`, `F#`, `Gb`, `G`, `Ab`, `A`, `Bb`, `B`.
 

@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   SONG_BANKS,
+  bulkImportSchema,
   createSongSchema,
   createVersionSchema,
   isHttpUrl,
   isMusicalKey,
   isSongBank,
   setPreferenceSchema,
+  songDetailsSchema,
 } from "./policy";
 
 describe("repertoire policy", () => {
@@ -49,6 +51,31 @@ describe("repertoire policy", () => {
       versionUrl: "ftp://example.com",
     });
     expect(invalid.success).toBe(false);
+  });
+
+  it("aceita tom original opcional mas rejeita tom inválido", () => {
+    const baseSong = {
+      bank: "official",
+      title: "A Casa É Sua",
+      mainArtist: "Casa Worship",
+      versionUrl: "https://youtube.com/watch?v=1",
+    };
+    expect(createSongSchema.safeParse({ ...baseSong, originalKey: "" }).success).toBe(true);
+    expect(createSongSchema.safeParse(baseSong).success).toBe(true);
+    expect(createSongSchema.safeParse({ ...baseSong, originalKey: "H" }).success).toBe(false);
+    expect(
+      songDetailsSchema.safeParse({
+        id: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        ...baseSong,
+        originalKey: "",
+      }).success,
+    ).toBe(true);
+    expect(
+      bulkImportSchema.safeParse({
+        bank: "official",
+        items: [{ ...baseSong, chordsUrl: "" }],
+      }).success,
+    ).toBe(true);
   });
 
   it("valida versão adicional e preferência de tom", () => {

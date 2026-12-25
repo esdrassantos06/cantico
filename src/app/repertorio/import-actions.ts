@@ -93,7 +93,7 @@ export async function verifyImportItemsAction(input: {
     title: item.title,
     mainArtist: item.mainArtist,
     versionUrl: item.versionUrl,
-    originalKey: item.originalKey,
+    originalKey: item.originalKey ?? "",
     chordsUrl: item.chordsUrl ?? "",
   }));
   return { items: await verifyItems(items) };
@@ -112,7 +112,7 @@ export async function importSongsAction(input: {
       title: item.title.trim(),
       mainArtist: item.mainArtist.trim(),
       versionUrl: item.versionUrl.trim(),
-      originalKey: item.originalKey,
+      originalKey: item.originalKey || undefined,
       chordsUrl: item.chordsUrl?.trim() || undefined,
     })),
   });
@@ -122,7 +122,7 @@ export async function importSongsAction(input: {
         title: item.title,
         mainArtist: item.mainArtist,
         versionUrl: item.versionUrl,
-        originalKey: item.originalKey,
+        originalKey: item.originalKey ?? "",
         chordsUrl: item.chordsUrl ?? "",
       })),
     );
@@ -135,7 +135,7 @@ export async function importSongsAction(input: {
     title: item.title,
     mainArtist: item.mainArtist,
     versionUrl: item.versionUrl,
-    originalKey: item.originalKey,
+    originalKey: item.originalKey ?? "",
     chordsUrl: item.chordsUrl ?? "",
   })));
   if (checkedItems.some((item) => item.issues.length > 0)) {
@@ -155,7 +155,7 @@ export async function importSongsAction(input: {
           bank: parsed.data.bank,
           title: item.title.trim(),
           mainArtist: item.mainArtist.trim(),
-          originalKey: item.originalKey,
+          originalKey: item.originalKey || null,
           chordsUrl: item.chordsUrl?.trim() || null,
           chordsVerified: false,
           createdBy: admin.id,

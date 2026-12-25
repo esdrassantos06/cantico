@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { analyzeImportItems, parsePlaylistUrl } from "./import";
+import {
+  analyzeImportItems,
+  extractYouTubeArtistMap,
+  parsePlaylistUrl,
+} from "./import";
 
 describe("playlist import", () => {
   it("identifica URLs de playlist YouTube e Spotify", () => {
@@ -32,7 +36,7 @@ describe("playlist import", () => {
         title: "Nova Música",
         mainArtist: "Artista",
         versionUrl: "https://youtube.com/watch?v=2",
-        originalKey: "G",
+        originalKey: "",
         chordsUrl: "",
       },
       {
@@ -54,5 +58,70 @@ describe("playlist import", () => {
     expect(result[0].issues).toEqual([]);
     expect(result[1].issues.length).toBeGreaterThanOrEqual(2);
     expect(result[2].issues.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("extrai artistas do metadata do YouTube Music por vídeo", () => {
+    const payload = {
+      contents: {
+        twoColumnBrowseResultsRenderer: {
+          secondaryContents: {
+            sectionListRenderer: {
+              contents: [
+                {
+                  musicPlaylistShelfRenderer: {
+                    contents: [
+                      {
+                        musicResponsiveListItemRenderer: {
+                          playlistItemData: { videoId: "abc123" },
+                          flexColumns: [
+                            {
+                              musicResponsiveListItemFlexColumnRenderer: {
+                                text: { runs: [{ text: "BELLAKEO" }] },
+                              },
+                            },
+                            {
+                              musicResponsiveListItemFlexColumnRenderer: {
+                                text: {
+                                  runs: [
+                                    { text: "Peso Pluma" },
+                                    { text: " e " },
+                                    { text: "Anitta" },
+                                  ],
+                                },
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        musicResponsiveListItemRenderer: {
+                          playlistItemData: { videoId: "def456" },
+                          flexColumns: [
+                            {
+                              musicResponsiveListItemFlexColumnRenderer: {
+                                text: { runs: [{ text: "FN8" }] },
+                              },
+                            },
+                            {
+                              musicResponsiveListItemFlexColumnRenderer: {
+                                text: { runs: [{ text: "Arcangel" }] },
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        },
+      },
+    };
+    expect(extractYouTubeArtistMap(payload)).toEqual({
+      abc123: "Peso Pluma e Anitta",
+      def456: "Arcangel",
+    });
   });
 });
