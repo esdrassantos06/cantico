@@ -24,6 +24,7 @@
 - Metadados Next.js consistentes em todas as páginas (título, descrição, Open Graph e Twitter), com `generateMetadata` nas páginas públicas dinâmicas.
 - Polimento mobile: campos com fonte mínima de `16px` para evitar zoom no iOS, navegação inferior com um único fundo ativo por item e menu de conta em bottom sheet acessível.
 - Calendário da Agenda sem caixas por dia, com destaque do dia atual, pontos de eventos e `+N` para dias com mais de três eventos.
+- `ThemeToggle` sem divergência de hidratação: ícones alternados apenas por CSS e label estável; campo de novo ministério mantém `h-11` no mobile com `sm:flex-1`.
 
 ## Funcionalidades em Desenvolvimento
 - Fase 7 concluída em código/automação; faltam verificações manuais em dispositivos reais, deploy, backups automáticos e alertas operacionais.
