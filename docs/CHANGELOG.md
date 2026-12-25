@@ -1,6 +1,6 @@
 # Changelog
 
-## [Não lançado]
+## [1.0.0] - BPM, Escalas Publicadas, Histórico Mensal e Estados de Erro
 
 ### Adicionado
 - Estados de erro e 404 (`src/app/not-found.tsx`, `src/app/error.tsx`, `src/app/global-error.tsx`) com `StatusScreen` compartilhado, recuperação por `reset` e referência de erro em monoespaçado.
@@ -11,11 +11,13 @@
 - Testes do calendário e agrupamento mensal (`src/lib/events/calendar.test.ts`), da visibilidade de eventos (`src/lib/events/access.test.ts`), do histórico (`src/components/history/history-list.test.tsx`), dos estados de erro e 404 (`src/components/system/status-screen.test.tsx`), dos metadados (`src/lib/metadata.test.ts`) e do `ThemeToggle` (`src/components/layout/theme-toggle.test.tsx`).
 
 ### Alterado
+- O script `build` passa a aplicar as migrations pendentes (`drizzle-kit migrate && next build`), incluindo o deploy de produção na Vercel; `drizzle.config.ts` usa as mesmas definições de SSL da aplicação.
 - Todos os utilizadores consultam as escalas publicadas na Agenda, na Home e em Eventos, mesmo sem estarem escalados; a atribuição pessoal continua em destaque e os rascunhos ficam restritos a administradores.
 - Navegação inferior mobile com um único fundo ativo por item, dimensões iguais em todos os itens e nome do utilizador truncado.
 - Menu de conta mobile em bottom sheet via portal, com backdrop, bloqueio de scroll, `safe-area`, foco inicial e navegação por teclado.
 - Calendário da Agenda em grelha editorial sem caixas por dia, com destaque do dia atual, `aria-current="date"`, pontos de eventos e `+N`.
-- Documentação de design, estado do projeto e changelog atualizada.
+- Documentação de design, arquitetura, base de dados, regras de negócio, testes, deploy, estado do projeto e changelog atualizada.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.0.0.
 
 ### Corrigido
 - Zoom automático no iOS ao focar campos com fonte inferior a `16px`.

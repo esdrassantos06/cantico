@@ -1,7 +1,7 @@
 # Estado do Projeto
 
-- **Versão atual**: 0.9.0
-- **Fase atual**: Fase 8 concluída; revisão visual, marca SVG, emails custom, cache privado de navegação e permissões reativas aplicados
+- **Versão atual**: 1.0.0
+- **Fase atual**: Fase 8 concluída; BPM, indicador de versões, escalas publicadas, histórico mensal, estados de erro/404, build com migrations e revisão visual aplicados
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
@@ -29,6 +29,7 @@
 - Pesquisa de músicas do evento assinala com badge as músicas que têm mais de uma versão.
 - Escalas publicadas visíveis para todos os utilizadores (Agenda, Home e Eventos) com destaque da atribuição pessoal; rascunhos restritos a administradores.
 - Estados de erro de rota, erro global e 404 com identidade visual consistente, recuperação e referência de erro.
+- `pnpm build` aplica as migrations Drizzle antes do `next build`, incluindo o deploy de produção na Vercel, com a configuração SSL da aplicação.
 - Histórico de eventos separado por mês com cabeçalhos mensais e contagem de eventos.
 
 ## Funcionalidades em Desenvolvimento
@@ -60,6 +61,6 @@
 1. Entrar em `/Volumes/Z Code/programming/louvor-app`.
 2. Confirmar que `pnpm typecheck && pnpm lint && pnpm test && pnpm build` passam.
 3. Com PostgreSQL local ativo, executar `pnpm test:integration`.
-4. Aplicar migrations com `pnpm db:migrate`.
+4. Confirmar que as migrations estão aplicadas (`pnpm build` já as aplica no deploy; localmente `pnpm db:migrate`).
 5. Executar o checklist de produção em `docs/DEPLOYMENT.md`.
 6. Executar a revisão visual Impeccable em sessão própria.

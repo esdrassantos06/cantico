@@ -2,7 +2,7 @@
 
 ## Separação de Serviços
 
-- **Vercel**: Hospeda a aplicação web Next.js. Não executa timers em memória nem tarefas críticas em background.
+- **Vercel**: Hospeda a aplicação web Next.js. O build de produção corre `pnpm build`, que aplica migrations pendentes (`drizzle-kit migrate`) antes do `next build`. Não executa timers em memória nem tarefas críticas em background.
 - **VPS com Coolify**:
   - **PostgreSQL**: Container dedicado, porta `5432` fechada para a internet pública; acesso restrito via rede interna/túnel seguro ou IP autorizado com SSL.
   - **Worker de Notificações (`worker/`)**: Container separado construído a partir de `worker/Dockerfile`, sem `EXPOSE`, executado como utilizador não-root `worker`.

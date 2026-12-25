@@ -13,11 +13,12 @@
 - `ministry`: ministérios da instalação (`id`, `name` único, `created_at`).
 - `user_ministry`: associação membro/ministério (PK composta, FKs cascade).
 
-### `song` (campos da Fase 8)
+### `song` (campos da Fase 8 e BPM)
 
 - `original_key`: tom original da música.
 - `chords_url`: link de cifra (CifraClub) opcional.
 - `chords_verified`: indica se a cifra foi verificada manualmente.
+- `bpm`: andamento opcional em batidas por minuto (inteiro entre 20 e 400).
 
 
 ### `event_share`
@@ -36,7 +37,7 @@ Link público de evento: `event_id` (cascade), `token` único, `created_by` (set
 
 - `event`: nome, `event_date` obrigatória, `start_time` opcional, responsável, estado (`draft`/`finalized`) e auditoria.
 - `event_minister`: membro escalado por evento (`assignment`, `is_minister`), único por `(event_id, user_id)`.
-- `event_song`: snapshot imutável do item de setlist (`slot` único por evento, categoria, posição, música/versão de origem opcionais, título, artista, versão, intérprete, URL, tom e banco).
+- `event_song`: snapshot imutável do item de setlist (`slot` único por evento, categoria, posição, música/versão de origem opcionais, título, artista, versão, intérprete, URL, tom, BPM e banco).
 
 ### `user_instrument_tag`
 
@@ -90,6 +91,7 @@ Armazena configurações globais desta instalação independente (sem multi-tena
 - `drizzle/0005_perfect_annihilus.sql`: Cria `push_subscription`, `notification_job` e `notification_log`.
 - `drizzle/0006_magical_james_howlett.sql`: Cria `event_share`.
 - `drizzle/0007_wise_runaways.sql`: Campos de tom/cifra em `song` e tabelas `ministry`/`user_ministry`.
+- `drizzle/0008_round_sinister_six.sql`: Adiciona `song.bpm` e `event_song.bpm` (ambas nullable).
 
 ### Como aplicar
 
