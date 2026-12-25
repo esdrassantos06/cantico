@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import { EventSongActions } from "@/components/events/event-song-actions";
 import { EventSongKeySelect } from "@/components/events/event-song-key-select";
+import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
 import type { EventSongDto } from "@/lib/events/types";
 import { cn } from "@/lib/utils";
 
@@ -38,13 +39,15 @@ export function EventSongRow({
         </span>
         <div className="min-w-0">
           <p className="truncate text-[15px] font-medium">{item.title}</p>
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">
-            {item.mainArtist}
-            {item.versionLabel ? ` · ${item.versionLabel}` : ""}
-            {item.versionPerformer ? ` · ${item.versionPerformer}` : ""}
-            {item.bpm ? ` · ${item.bpm} BPM` : ""}
-            {item.songBank === "external" ? " · Externa" : ""}
-          </p>
+          <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
+            {canEdit ? <SongBpmBadge bpm={item.bpm} /> : null}
+            <p className="truncate text-xs text-muted-foreground">
+              {item.mainArtist}
+              {item.versionLabel ? ` · ${item.versionLabel}` : ""}
+              {item.versionPerformer ? ` · ${item.versionPerformer}` : ""}
+              {item.songBank === "external" ? " · Externa" : ""}
+            </p>
+          </div>
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-0.5">
@@ -66,9 +69,12 @@ export function EventSongRow({
             <EventSongActions eventId={eventId} eventSongId={item.id} />
           </>
         ) : (
-          <span className="inline-flex items-center justify-center rounded-full bg-accent px-2.5 py-1 font-mono text-xs font-semibold text-accent-foreground tabular-nums">
-            {item.musicalKey ?? "-"}
-          </span>
+          <>
+            <span className="inline-flex items-center justify-center rounded-full bg-accent px-2.5 py-1 font-mono text-xs font-semibold text-accent-foreground tabular-nums">
+              {item.musicalKey ?? "-"}
+            </span>
+            <SongBpmBadge bpm={item.bpm} />
+          </>
         )}
       </div>
     </div>

@@ -1,5 +1,10 @@
 # Changelog
 
+## [Não lançado]
+
+### Alterado
+- BPM apresentado em badge em todas as vistas onde o tom aparece (setlist numerado e categorias especiais, home, histórico, repertório, perfil e páginas públicas), deixando de ficar escondido no fim da linha de metadados truncada.
+
 ## [1.0.0] - BPM, Escalas Publicadas, Histórico Mensal e Estados de Erro
 
 ### Adicionado

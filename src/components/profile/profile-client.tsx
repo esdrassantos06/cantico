@@ -28,6 +28,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { updateNameSchema, type UpdateNameInput } from "@/lib/auth/policy";
 import { INSTRUMENT_TAGS } from "@/lib/events/policy";
 import { cn } from "@/lib/utils";
+import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
 
 const TAG_ICONS: Record<string, typeof Drum> = {
   Bateria: Drum,
@@ -51,6 +52,7 @@ interface ProfileClientProps {
     preferredKey: string;
     title: string;
     mainArtist: string;
+    bpm: number | null;
   }[];
   ministries: string[];
 }
@@ -263,9 +265,12 @@ export function ProfileClient({
                     {item.mainArtist}
                   </p>
                 </div>
-                <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-accent px-3 py-1 font-mono text-xs font-semibold text-accent-foreground tabular-nums">
-                  {item.preferredKey}
-                </span>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <span className="inline-flex items-center justify-center rounded-full bg-accent px-3 py-1 font-mono text-xs font-semibold text-accent-foreground tabular-nums">
+                    {item.preferredKey}
+                  </span>
+                  <SongBpmBadge bpm={item.bpm} />
+                </div>
               </div>
             ))}
           </div>

@@ -1,0 +1,65 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { EventSongRow } from "./event-song-row";
+import type { EventSongDto } from "@/lib/events/types";
+
+const item: EventSongDto = {
+  id: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+  eventId: "7b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+  slot: "numbered-1",
+  category: "numbered",
+  position: 1,
+  songId: "6b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+  versionId: "5b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+  songBank: "official",
+  title: "Música de teste",
+  mainArtist: "Artista",
+  versionLabel: "Original",
+  versionPerformer: "Artista",
+  versionUrl: "https://example.com/video",
+  musicalKey: "G",
+  bpm: 120,
+};
+
+describe("EventSongRow", () => {
+  it("mostra tom e BPM em setlist editável", () => {
+    const html = renderToStaticMarkup(
+      <EventSongRow
+        eventId={item.eventId}
+        item={item}
+        label="1"
+        canEdit
+      />,
+    );
+
+    expect(html).toContain("Tom da música neste evento");
+    expect(html).toContain('data-song-bpm="120"');
+  });
+
+  it("mostra tom e BPM em setlist só de leitura", () => {
+    const html = renderToStaticMarkup(
+      <EventSongRow
+        eventId={item.eventId}
+        item={item}
+        label="1"
+        canEdit={false}
+      />,
+    );
+
+    expect(html).toContain("G");
+    expect(html).toContain('data-song-bpm="120"');
+  });
+
+  it("mostra travessão quando a música não tem BPM", () => {
+    const html = renderToStaticMarkup(
+      <EventSongRow
+        eventId={item.eventId}
+        item={{ ...item, bpm: null }}
+        label="1"
+        canEdit={false}
+      />,
+    );
+
+    expect(html).toContain('data-song-bpm="none"');
+  });
+});
