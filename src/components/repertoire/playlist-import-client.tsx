@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ClipboardPaste, ListMusic, Trash2, Upload } from "lucide-react";
+import { ClipboardPaste, ListMusic, LoaderCircle, Trash2, Upload } from "lucide-react";
 import {
   importSongsAction,
   previewPlaylistAction,
@@ -14,6 +14,14 @@ import { MUSICAL_KEYS, SONG_BANKS } from "@/lib/repertoire/policy";
 import { cn } from "@/lib/utils";
 
 const IMPORT_BATCH_SIZE = 50;
+
+function formatSongCount(count: number) {
+  return count === 1 ? "1 música" : `${count} músicas`;
+}
+
+function formatImportedCount(count: number) {
+  return count === 1 ? "1 música importada" : `${count} músicas importadas`;
+}
 
 function parseManualLines(text: string) {
   return text
@@ -39,14 +47,21 @@ export function PlaylistImportClient() {
   const [manualText, setManualText] = useState("");
   const [items, setItems] = useState<PreviewImportItem[]>([]);
   const [visibleCount, setVisibleCount] = useState(20);
-  const [loading, setLoading] = useState(false);
+  const [action, setAction] = useState<
+    "analyzing" | "verifying" | "importing" | null
+  >(null);
+  const [importProgress, setImportProgress] = useState<{
+    imported: number;
+    total: number;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const loading = action !== null;
 
   async function analyzePlaylist() {
     setError(null);
     setMessage(null);
-    setLoading(true);
+    setAction("analyzing");
     try {
       const result = await previewPlaylistAction({ url });
       if ("error" in result) {
@@ -57,18 +72,20 @@ export function PlaylistImportClient() {
         setVisibleCount(20);
       }
     } finally {
-      setLoading(false);
+      setAction(null);
     }
   }
 
   async function verifyManual() {
     setError(null);
     setMessage(null);
-    setLoading(true);
+    setAction("verifying");
     try {
       const parsed = parseManualLines(manualText);
       if (parsed.length === 0) {
-        setError("Cole pelo menos uma linha no formato Título | Artista | URL | Tom.");
+        setError(
+          "Cole pelo menos uma linha no formato Título | Artista | URL | Tom (opcional) | Cifra (opcional).",
+        );
         return;
       }
       const result = await verifyImportItemsAction({ items: parsed });
@@ -78,7 +95,7 @@ export function PlaylistImportClient() {
         setVisibleCount(20);
       }
     } finally {
-      setLoading(false);
+      setAction(null);
     }
   }
 
@@ -87,6 +104,7 @@ export function PlaylistImportClient() {
     field: keyof PreviewImportItem,
     value: string,
   ) {
+    if (loading) return;
     setItems((current) =>
       current.map((item, itemIndex) =>
         itemIndex === index ? { ...item, [field]: value, issues: [] } : item,
@@ -95,22 +113,26 @@ export function PlaylistImportClient() {
   }
 
   function removeItem(index: number) {
+    if (loading) return;
     setItems((current) => current.filter((_, itemIndex) => itemIndex !== index));
   }
 
   async function handleImport() {
+    if (loading || items.length === 0) return;
+    const total = items.length;
     setError(null);
     setMessage(null);
-    setLoading(true);
+    setAction("importing");
+    setImportProgress({ imported: 0, total });
     try {
       let imported = 0;
-      for (let start = 0; start < items.length; start += IMPORT_BATCH_SIZE) {
+      for (let start = 0; start < total; start += IMPORT_BATCH_SIZE) {
         const batch = items.slice(start, start + IMPORT_BATCH_SIZE);
         const result = await importSongsAction({ bank, items: batch });
         if ("error" in result) {
           setError(
             imported > 0
-              ? `${result.error} (${imported} música(s) já importadas.)`
+              ? `${result.error} (${formatImportedCount(imported)}.)`
               : result.error,
           );
           const failedItems = result.items;
@@ -125,14 +147,16 @@ export function PlaylistImportClient() {
           return;
         }
         imported += batch.length;
+        setImportProgress({ imported, total });
       }
-      setMessage(`${imported} música(s) importada(s).`);
+      setMessage(`Importação concluída: ${formatImportedCount(imported)}.`);
       setItems([]);
       setManualText("");
       setUrl("");
       setVisibleCount(20);
     } finally {
-      setLoading(false);
+      setAction(null);
+      setImportProgress(null);
     }
   }
 
@@ -152,6 +176,7 @@ export function PlaylistImportClient() {
             onChange={(event) =>
               setBank(event.target.value as "official" | "external")
             }
+            disabled={loading}
             className={cn(fieldClassName)}
           >
             {SONG_BANKS.map((option) => (
@@ -171,6 +196,7 @@ export function PlaylistImportClient() {
             type="button"
             role="tab"
             aria-selected={mode === "playlist"}
+            disabled={loading}
             onClick={() => setMode("playlist")}
             className={cn(
               "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors",
@@ -186,6 +212,7 @@ export function PlaylistImportClient() {
             type="button"
             role="tab"
             aria-selected={mode === "manual"}
+            disabled={loading}
             onClick={() => setMode("manual")}
             className={cn(
               "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors",
@@ -210,6 +237,7 @@ export function PlaylistImportClient() {
                 type="url"
                 value={url}
                 onChange={(event) => setUrl(event.target.value)}
+                disabled={loading}
                 maxLength={2048}
                 placeholder="https://www.youtube.com/playlist?list=... ou https://open.spotify.com/playlist/..."
                 className={fieldClassName}
@@ -221,7 +249,17 @@ export function PlaylistImportClient() {
               disabled={loading || !url.trim()}
               className="btn btn-primary w-full sm:w-auto"
             >
-              {loading ? "A analisar..." : "Analisar playlist"}
+              {action === "analyzing" ? (
+                <>
+                  <LoaderCircle
+                    className="size-4 animate-spin motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
+                  A ler playlist...
+                </>
+              ) : (
+                "Analisar playlist"
+              )}
             </button>
           </div>
         ) : (
@@ -234,6 +272,7 @@ export function PlaylistImportClient() {
                 id="manual-list"
                 value={manualText}
                 onChange={(event) => setManualText(event.target.value)}
+                disabled={loading}
                 rows={6}
                 maxLength={20000}
                 placeholder={
@@ -248,7 +287,17 @@ export function PlaylistImportClient() {
               disabled={loading || !manualText.trim()}
               className="btn btn-primary w-full sm:w-auto"
             >
-              {loading ? "A validar..." : "Validar lista"}
+              {action === "verifying" ? (
+                <>
+                  <LoaderCircle
+                    className="size-4 animate-spin motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
+                  A validar lista...
+                </>
+              ) : (
+                "Validar lista"
+              )}
             </button>
           </div>
         )}
@@ -261,7 +310,7 @@ export function PlaylistImportClient() {
         <section aria-label="Pré-visualização" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <h2 className="section-title">Verificação</h2>
+              <h2 className="section-title">Pré-visualização</h2>
               <span className="chip font-mono tabular-nums">
                 {items.length}
               </span>
@@ -293,6 +342,7 @@ export function PlaylistImportClient() {
                   <button
                     type="button"
                     onClick={() => removeItem(index)}
+                    disabled={loading}
                     aria-label={`Remover música ${index + 1}`}
                     className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10"
                   >
@@ -306,6 +356,7 @@ export function PlaylistImportClient() {
                     onChange={(event) =>
                       updateItem(index, "title", event.target.value)
                     }
+                    disabled={loading}
                     placeholder="Título"
                     maxLength={160}
                     className={cn(fieldClassName, "text-sm")}
@@ -316,6 +367,7 @@ export function PlaylistImportClient() {
                     onChange={(event) =>
                       updateItem(index, "mainArtist", event.target.value)
                     }
+                    disabled={loading}
                     placeholder="Artista principal"
                     maxLength={160}
                     className={cn(fieldClassName, "text-sm")}
@@ -326,6 +378,7 @@ export function PlaylistImportClient() {
                     onChange={(event) =>
                       updateItem(index, "versionUrl", event.target.value)
                     }
+                    disabled={loading}
                     placeholder="https://..."
                     maxLength={2048}
                     className={cn(fieldClassName, "text-sm sm:col-span-2")}
@@ -336,6 +389,7 @@ export function PlaylistImportClient() {
                     onChange={(event) =>
                       updateItem(index, "originalKey", event.target.value)
                     }
+                    disabled={loading}
                     className={cn(fieldClassName, "text-sm")}
                   >
                     <option value="">Tom original (opcional)</option>
@@ -351,6 +405,7 @@ export function PlaylistImportClient() {
                     onChange={(event) =>
                       updateItem(index, "chordsUrl", event.target.value)
                     }
+                    disabled={loading}
                     placeholder="CifraClub (opcional)"
                     maxLength={2048}
                     className={cn(fieldClassName, "text-sm")}
@@ -370,6 +425,7 @@ export function PlaylistImportClient() {
           {items.length > visibleCount ? (
             <button
               type="button"
+              disabled={loading}
               onClick={() =>
                 setVisibleCount((current) =>
                   Math.min(items.length, current + 20),
@@ -377,19 +433,62 @@ export function PlaylistImportClient() {
               }
               className="btn btn-secondary w-full sm:w-auto"
             >
-              Mostrar mais ({items.length - visibleCount} restantes)
+              Mostrar mais ({items.length - visibleCount}{" "}
+              {items.length - visibleCount === 1 ? "restante" : "restantes"})
             </button>
           ) : null}
 
-          <button
-            type="button"
-            onClick={() => void handleImport()}
-            disabled={loading || hasIssues || items.length === 0}
-            className="btn btn-primary w-full sm:w-auto"
-          >
-            <Upload className="size-4" aria-hidden="true" />
-            {loading ? "A importar..." : `Importar ${items.length} música(s)`}
-          </button>
+          {action === "importing" && importProgress ? (
+            <div
+              role="status"
+              aria-live="polite"
+              aria-busy="true"
+              className="surface space-y-3 p-4 sm:p-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="flex items-center gap-2 text-sm font-medium">
+                  <LoaderCircle
+                    className="size-4 animate-spin text-primary motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
+                  A importar músicas
+                </p>
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                  {importProgress.imported} / {importProgress.total}
+                </span>
+              </div>
+              <div
+                role="progressbar"
+                aria-label="Progresso da importação"
+                aria-valuemin={0}
+                aria-valuemax={importProgress.total}
+                aria-valuenow={importProgress.imported}
+                aria-valuetext={`${formatImportedCount(importProgress.imported)} de ${formatSongCount(importProgress.total)}`}
+                className="h-1.5 overflow-hidden rounded-full bg-secondary"
+              >
+                <div
+                  className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none"
+                  style={{
+                    width: `${(importProgress.imported / importProgress.total) * 100}%`,
+                  }}
+                />
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Mantém esta página aberta. Se fechares agora, as músicas já
+                importadas ficam guardadas.
+              </p>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void handleImport()}
+              disabled={loading || hasIssues || items.length === 0}
+              className="btn btn-primary w-full sm:w-auto"
+            >
+              <Upload className="size-4" aria-hidden="true" />
+              Importar {formatSongCount(items.length)}
+            </button>
+          )}
           <p className="text-xs leading-relaxed text-muted-foreground">
             Depois de importar podes continuar a editar versões em{" "}
             <Link href="/repertorio" className="font-medium text-primary hover:underline">

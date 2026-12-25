@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/form-field";
 import {
   addEventSongSchema,
+  formatSetlistVersionOption,
   SETLIST_CATEGORIES,
   SETLIST_CATEGORY_LABELS,
   type AddEventSongInput,
@@ -221,9 +222,11 @@ export function AddExistingSongForm({
               ) : null}
               {selectedSong.versions.map((version, versionIndex) => (
                 <option key={version.id} value={version.id}>
-                  {version.label ??
-                    (versionIndex === 0 ? "Original" : "Versão")}
-                  {version.performer ? ` · ${version.performer}` : ""}
+                  {formatSetlistVersionOption(
+                    version,
+                    selectedSong.mainArtist,
+                    versionIndex,
+                  )}
                 </option>
               ))}
             </select>

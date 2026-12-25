@@ -88,6 +88,35 @@ export type SetlistSongIdentity = {
   versionUrl: string;
 };
 
+export function formatSetlistVersionOption(
+  version: {
+    label?: string | null;
+    performer?: string | null;
+    url: string;
+  },
+  mainArtist: string,
+  versionIndex: number,
+): string {
+  const label =
+    version.label?.trim() || (versionIndex === 0 ? "Original" : "Versão");
+  const performer = version.performer?.trim() || mainArtist.trim();
+  const labelKey = label.toLowerCase();
+  const showPerformer =
+    Boolean(performer) && !labelKey.includes(performer.toLowerCase());
+  let source = "";
+  try {
+    const host = new URL(version.url).hostname.replace(/^www\./, "");
+    if (host === "youtu.be" || host.endsWith("youtube.com")) source = "YouTube";
+    else if (host.endsWith("spotify.com")) source = "Spotify";
+    else source = host;
+  } catch {
+    source = "";
+  }
+  return [label, showPerformer ? performer : "", source]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 export function isDuplicateSetlistSong(
   existing: readonly SetlistSongIdentity[],
   candidate: SetlistSongIdentity,
