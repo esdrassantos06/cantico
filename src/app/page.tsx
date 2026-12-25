@@ -143,7 +143,7 @@ async function HomeContent() {
             description={
               user.role === "admin"
                 ? "Crie um evento para começar a montar a próxima escala."
-                : "Quando fores escalado num evento publicado, aparece aqui."
+                : "Os eventos publicados aparecem aqui assim que forem criados."
             }
             action={
               <Link

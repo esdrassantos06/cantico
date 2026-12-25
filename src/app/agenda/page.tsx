@@ -92,7 +92,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
         description={
           user.role === "admin"
             ? "Calendário de eventos e escalas da igreja."
-            : "As tuas escalas e eventos publicados no mês."
+            : "Escalas publicadas no mês, com a tua atribuição em destaque."
         }
         meta={
           <p className="text-sm font-medium text-primary capitalize">
@@ -198,7 +198,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
             <CalendarRange className="size-4 text-primary" aria-hidden="true" />
             {user.role === "admin"
               ? "Todos os eventos do mês"
-              : "As minhas escalas no mês"}
+              : "Escalas publicadas no mês"}
           </h2>
           <span className="chip font-mono tabular-nums">{events.length}</span>
         </div>
@@ -209,7 +209,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
             description={
               user.role === "admin"
                 ? "Escolha outro mês ou crie um novo evento."
-                : "Quando fores escalado num evento publicado, aparece aqui."
+                : "Escolha outro mês para consultar as escalas publicadas."
             }
           />
         ) : (

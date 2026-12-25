@@ -19,10 +19,10 @@ async function HistoryContent() {
   cacheLife("minutes");
 
   await requireUser();
-  const eventsList = await getEventsList();
-  const finalized = eventsList
-    .filter((item) => item.status === "finalized")
-    .sort((left, right) => right.eventDate.localeCompare(left.eventDate));
+  const eventsList = await getEventsList({ publishedOnly: true });
+  const finalized = eventsList.sort((left, right) =>
+    right.eventDate.localeCompare(left.eventDate),
+  );
   const details = await Promise.all(
     finalized.map((item) => getEventDetail(item.id)),
   );

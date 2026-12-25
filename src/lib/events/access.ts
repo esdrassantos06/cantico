@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { eventMinister } from "@/lib/db/schema";
 import type { CurrentUser } from "@/lib/auth/session";
+import type { EventStatus } from "./policy";
 
 export async function isEventMinister(
   eventId: string,
@@ -27,4 +28,11 @@ export async function canManageEventSetlist(
 ): Promise<boolean> {
   if (user.role === "admin") return true;
   return isEventMinister(eventId, user.id);
+}
+
+export function canViewEventStatus(
+  status: EventStatus,
+  role: CurrentUser["role"],
+): boolean {
+  return role === "admin" || status === "finalized";
 }

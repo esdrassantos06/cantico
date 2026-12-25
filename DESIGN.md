@@ -43,6 +43,7 @@
 - **Navegação móvel**: itens da barra inferior e botão de conta com fundo ativo único `bg-accent` em `h-12 w-[calc(100%-0.5rem)] rounded-xl px-1 py-1.5`, ícone e label agrupados; label do utilizador com `truncate`.
 - **Menu de conta móvel**: bottom sheet via portal com backdrop, `rounded-2xl`, respeita `safe-area-inset-bottom`, bloqueia scroll do body, foco inicial no primeiro item, setas/Home/End e `Escape` devolve foco ao botão.
 - **Repertório e setlist**: BPM apresentado em monoespaçado na linha de metadados da música; pesquisa de músicas do evento usa badge `N versões` apenas quando há mais de uma versão.
+- **Histórico por mês**: secções com título do mês em `capitalize`, contagem monoespaçada à direita e cartões de evento com `space-y-4` entre si, mantendo os divisores `1px` e o ritmo editorial.
 - **Calendário da Agenda**: grelha sem caixas por dia, cabeçalho com divisor `1px`, dia atual com círculo `bg-primary` e `aria-current="date"`, dias com eventos em `bg-accent` com até 3 pontos teal e `+N`; nomes dos eventos no `title`.
 - **Skeletons**: `skeleton-shimmer` com `aria-label` em português ("Carregando ...") e `aria-busy="true"`, mantendo a geometria final.
 - **Movimento**: animações sutis (`page-enter`, shimmer) desativadas ou reduzidas em `prefers-reduced-motion`; `scroll-smooth` desligado nesse modo.
