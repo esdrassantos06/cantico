@@ -172,24 +172,38 @@ export function AddExistingSongForm({
                       {item.mainArtist}
                     </span>
                   </span>
-                  <span
-                    className={cn(
-                      "flex shrink-0 items-center gap-1 text-[11px] font-medium",
-                      active
-                        ? "text-accent-foreground"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    {active ? (
-                      <>
-                        <Check className="size-3.5" aria-hidden="true" />
-                        Selecionada
-                      </>
-                    ) : item.bank === "official" ? (
-                      "Oficial"
-                    ) : (
-                      "Externa"
-                    )}
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    {item.versions.length > 1 ? (
+                      <span
+                        className={cn(
+                          "rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap",
+                          active
+                            ? "bg-background/70 text-accent-foreground"
+                            : "bg-secondary text-foreground",
+                        )}
+                      >
+                        {item.versions.length} versões
+                      </span>
+                    ) : null}
+                    <span
+                      className={cn(
+                        "flex items-center gap-1 text-[11px] font-medium",
+                        active
+                          ? "text-accent-foreground"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      {active ? (
+                        <>
+                          <Check className="size-3.5" aria-hidden="true" />
+                          Selecionada
+                        </>
+                      ) : item.bank === "official" ? (
+                        "Oficial"
+                      ) : (
+                        "Externa"
+                      )}
+                    </span>
                   </span>
                 </button>
               );

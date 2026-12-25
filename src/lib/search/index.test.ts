@@ -9,6 +9,7 @@ function song(id: string, title: string, mainArtist: string): SongWithVersions {
     title,
     mainArtist,
     originalKey: null,
+    bpm: null,
     chordsUrl: null,
     chordsVerified: false,
     versions: [],

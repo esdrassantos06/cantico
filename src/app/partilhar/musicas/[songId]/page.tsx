@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { PublicPageSkeleton } from "@/components/ui/skeletons";
 import { PublicShell } from "@/components/sharing/public-shell";
+import { formatBpm } from "@/lib/repertoire/policy";
 import { getPublicSongById } from "@/lib/sharing/queries";
 import { buildPageMetadata } from "@/lib/metadata";
 
@@ -24,9 +25,10 @@ export async function generateMetadata({
 
   const bank = song.bank === "official" ? "Repertório Oficial" : "Músicas Externas";
   const key = song.originalKey ? ` · Tom original ${song.originalKey}` : "";
+  const bpm = formatBpm(song.bpm);
   return buildPageMetadata(
     song.title,
-    `${song.mainArtist} · ${bank}${key}. Versões disponíveis e link para a cifra.`,
+    `${song.mainArtist} · ${bank}${key}${bpm ? ` · ${bpm}` : ""}. Versões disponíveis e link para a cifra.`,
   );
 }
 
@@ -64,6 +66,7 @@ async function PublicSongContent({
             <p className="text-sm text-muted-foreground">
               {song.mainArtist}
               {song.originalKey ? ` · Tom original ${song.originalKey}` : ""}
+              {song.bpm ? ` · ${song.bpm} BPM` : ""}
             </p>
           }
           actions={

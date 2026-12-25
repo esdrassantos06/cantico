@@ -46,6 +46,7 @@ export function AddNewExternalSongForm({
       versionUrl: "",
       category: "numbered",
       musicalKey: "",
+      bpm: "",
     },
   });
 
@@ -63,6 +64,7 @@ export function AddNewExternalSongForm({
         versionUrl: "",
         category: "numbered",
         musicalKey: "",
+        bpm: "",
       });
     }
   }
@@ -110,7 +112,7 @@ export function AddNewExternalSongForm({
         {...register("versionUrl")}
       />
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <div className="space-y-1.5">
           <FieldLabelRow
             id="external-category"
@@ -154,6 +156,16 @@ export function AddNewExternalSongForm({
             ))}
           </select>
         </div>
+        <FormField
+          id="external-bpm"
+          label="BPM (opcional)"
+          inputMode="numeric"
+          maxLength={3}
+          placeholder="Ex.: 120"
+          suppressInvalid={justAdded}
+          error={errors.bpm?.message}
+          {...register("bpm")}
+        />
       </div>
 
       <FormMessage

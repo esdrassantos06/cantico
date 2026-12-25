@@ -18,7 +18,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SPRING_SNAPPY, TRANSITION_BASE } from "@/lib/motion";
 import { paginate } from "@/lib/pagination";
-import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
+import { formatBpm, MUSICAL_KEYS } from "@/lib/repertoire/policy";
 import {
   createSongsSearchIndex,
   searchSongIds,
@@ -229,6 +229,7 @@ export function RepertoireClient({
                       <p className="mt-0.5 truncate text-xs text-muted-foreground">
                         {song.mainArtist} · {song.versions.length}{" "}
                         {song.versions.length === 1 ? "versão" : "versões"}
+                        {song.bpm ? ` · ${song.bpm} BPM` : ""}
                       </p>
                     </div>
                   </div>
@@ -299,6 +300,12 @@ export function RepertoireClient({
                         Tom original:{" "}
                         <span className="font-mono font-medium text-foreground">
                           {song.originalKey ?? "-"}
+                        </span>
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        BPM:{" "}
+                        <span className="font-mono font-medium text-foreground">
+                          {formatBpm(song.bpm) ?? "-"}
                         </span>
                       </span>
                       {song.chordsUrl ? (

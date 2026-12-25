@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addEventSongSchema,
+  addNewExternalEventSongSchema,
   createEventSchema,
   formatSetlistVersionOption,
   instrumentTagsSchema,
@@ -76,6 +77,27 @@ describe("events policy", () => {
         musicalKey: "G",
       }).success,
     ).toBe(true);
+  });
+
+  it("aceita BPM opcional ao criar música externa no evento", () => {
+    const base = {
+      eventId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+      title: "Música Externa",
+      mainArtist: "Artista",
+      versionUrl: "https://youtube.com/watch?v=1",
+      category: "numbered",
+      musicalKey: "G",
+    };
+    expect(addNewExternalEventSongSchema.safeParse(base).success).toBe(true);
+    expect(
+      addNewExternalEventSongSchema.safeParse({ ...base, bpm: "" }).success,
+    ).toBe(true);
+    expect(
+      addNewExternalEventSongSchema.safeParse({ ...base, bpm: "140" }).success,
+    ).toBe(true);
+    expect(
+      addNewExternalEventSongSchema.safeParse({ ...base, bpm: "0" }).success,
+    ).toBe(false);
   });
 
   it("valida reordenação e tags de instrumentos", () => {

@@ -42,6 +42,7 @@ export function EventSongRow({
             {item.mainArtist}
             {item.versionLabel ? ` · ${item.versionLabel}` : ""}
             {item.versionPerformer ? ` · ${item.versionPerformer}` : ""}
+            {item.bpm ? ` · ${item.bpm} BPM` : ""}
             {item.songBank === "external" ? " · Externa" : ""}
           </p>
         </div>

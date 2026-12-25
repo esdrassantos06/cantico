@@ -23,6 +23,7 @@ export async function getSongsByBank(
       title: song.title,
       mainArtist: song.mainArtist,
       originalKey: song.originalKey,
+      bpm: song.bpm,
       chordsUrl: song.chordsUrl,
       chordsVerified: song.chordsVerified,
       versionId: songVersion.id,
@@ -45,6 +46,7 @@ export async function getSongsByBank(
         title: row.title,
         mainArtist: row.mainArtist,
         originalKey: row.originalKey,
+        bpm: row.bpm,
         chordsUrl: row.chordsUrl,
         chordsVerified: row.chordsVerified,
         versions: [],
@@ -89,6 +91,7 @@ export async function getSongById(songId: string) {
       title: song.title,
       mainArtist: song.mainArtist,
       originalKey: song.originalKey,
+      bpm: song.bpm,
       chordsUrl: song.chordsUrl,
       chordsVerified: song.chordsVerified,
     })

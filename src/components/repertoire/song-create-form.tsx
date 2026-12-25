@@ -34,6 +34,7 @@ export function SongCreateForm() {
       title: "",
       mainArtist: "",
       originalKey: "",
+      bpm: "",
       chordsUrl: "",
       versionUrl: "",
     },
@@ -71,7 +72,7 @@ export function SongCreateForm() {
         {...register("mainArtist")}
       />
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <div className="space-y-1.5">
           <FieldLabelRow
             id="originalKey"
@@ -95,6 +96,16 @@ export function SongCreateForm() {
             ))}
           </select>
         </div>
+
+        <FormField
+          id="bpm"
+          label="BPM (opcional)"
+          inputMode="numeric"
+          maxLength={3}
+          placeholder="Ex.: 120"
+          error={errors.bpm?.message}
+          {...register("bpm")}
+        />
 
         <div className="space-y-1.5">
           <FieldLabelRow

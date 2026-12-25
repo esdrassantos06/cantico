@@ -13,6 +13,7 @@ import { song, songVersion, userSongPreference } from "@/lib/db/schema";
 import {
   createSongSchema,
   createVersionSchema,
+  parseBpm,
   setPreferenceSchema,
   songDetailsSchema,
   updateVersionSchema,
@@ -53,6 +54,7 @@ export async function createSongAction(
         title: parsed.data.title.trim(),
         mainArtist: parsed.data.mainArtist.trim(),
         originalKey: parsed.data.originalKey || null,
+        bpm: parseBpm(parsed.data.bpm),
         chordsUrl: parsed.data.chordsUrl?.trim() || null,
         chordsVerified: false,
         createdBy: admin.id,
@@ -95,6 +97,7 @@ export async function updateSongAction(
       title: parsed.data.title.trim(),
       mainArtist: parsed.data.mainArtist.trim(),
       originalKey: parsed.data.originalKey || null,
+      bpm: parseBpm(parsed.data.bpm),
       chordsUrl: parsed.data.chordsUrl?.trim() || null,
       chordsVerified: parsed.data.chordsVerified ?? false,
     })
