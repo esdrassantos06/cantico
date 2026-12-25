@@ -28,6 +28,7 @@ export type PublicEventSong = {
   versionPerformer: string | null;
   versionUrl: string;
   musicalKey: string | null;
+  bpm: number | null;
 };
 
 export type PublicEvent = {
@@ -45,6 +46,7 @@ export type PublicSong = {
   mainArtist: string;
   bank: "official" | "external";
   originalKey: string | null;
+  bpm: number | null;
   chordsUrl: string | null;
   chordsVerified: boolean;
   versions: {
@@ -116,6 +118,7 @@ export async function getPublicEventByToken(
         versionPerformer: eventSong.versionPerformer,
         versionUrl: eventSong.versionUrl,
         musicalKey: eventSong.musicalKey,
+        bpm: eventSong.bpm,
       })
       .from(eventSong)
       .where(eq(eventSong.eventId, row.eventId)),
@@ -155,6 +158,7 @@ export async function getPublicSongById(
       mainArtist: song.mainArtist,
       bank: song.bank,
       originalKey: song.originalKey,
+      bpm: song.bpm,
       chordsUrl: song.chordsUrl,
       chordsVerified: song.chordsVerified,
     })

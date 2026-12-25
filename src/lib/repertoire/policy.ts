@@ -35,6 +35,28 @@ export function isMusicalKey(value: unknown): value is MusicalKey {
   );
 }
 
+export const BPM_MIN = 20;
+export const BPM_MAX = 400;
+
+export function isValidBpm(value: string): boolean {
+  if (value === "") return true;
+  if (!/^\d+$/.test(value)) return false;
+  const bpm = Number(value);
+  return bpm >= BPM_MIN && bpm <= BPM_MAX;
+}
+
+export function parseBpm(value: string | null | undefined): number | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed || !/^\d+$/.test(trimmed)) return null;
+  const bpm = Number(trimmed);
+  return bpm >= BPM_MIN && bpm <= BPM_MAX ? bpm : null;
+}
+
+export function formatBpm(bpm: number | null | undefined): string | null {
+  return typeof bpm === "number" ? `${bpm} BPM` : null;
+}
+
 export function isHttpUrl(value: string): boolean {
   try {
     const url = new URL(value);
@@ -59,6 +81,15 @@ const optionalOriginalKeySchema = z
   )
   .optional();
 
+export const optionalBpmInputSchema = z
+  .string()
+  .trim()
+  .refine(
+    isValidBpm,
+    `BPM deve ser um número inteiro entre ${BPM_MIN} e ${BPM_MAX}.`,
+  )
+  .optional();
+
 const optionalChordsUrlSchema = z
   .union([
     z.literal(""),
@@ -76,6 +107,7 @@ export const songDetailsSchema = z.object({
   title: z.string().min(1, "Informe o título.").max(160),
   mainArtist: z.string().min(1, "Informe o artista principal.").max(160),
   originalKey: optionalOriginalKeySchema,
+  bpm: optionalBpmInputSchema,
   chordsUrl: optionalChordsUrlSchema,
   chordsVerified: z.boolean().optional(),
 });
@@ -86,6 +118,7 @@ export const createSongSchema = z.object({
   title: z.string().min(1, "Informe o título.").max(160),
   mainArtist: z.string().min(1, "Informe o artista principal.").max(160),
   originalKey: optionalOriginalKeySchema,
+  bpm: optionalBpmInputSchema,
   chordsUrl: optionalChordsUrlSchema,
   versionUrl: httpUrlSchema,
 });

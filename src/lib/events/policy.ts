@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
+import { MUSICAL_KEYS, optionalBpmInputSchema } from "@/lib/repertoire/policy";
 
 export const MAX_NUMBERED_SONGS = 10;
 export const MAX_EXTERNAL_SONGS = 3;
@@ -280,6 +280,7 @@ export const addNewExternalEventSongSchema = z.object({
     ),
   category: z.enum(SETLIST_CATEGORIES),
   musicalKey: musicalKeyInputSchema,
+  bpm: optionalBpmInputSchema,
 });
 export type AddNewExternalEventSongInput = z.infer<
   typeof addNewExternalEventSongSchema

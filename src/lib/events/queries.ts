@@ -172,6 +172,7 @@ export async function getEventDetail(
         versionPerformer: eventSong.versionPerformer,
         versionUrl: eventSong.versionUrl,
         musicalKey: eventSong.musicalKey,
+        bpm: eventSong.bpm,
       })
       .from(eventSong)
       .where(eq(eventSong.eventId, eventId)),
@@ -243,6 +244,7 @@ export async function getSongWithVersionForEvent(
       versionLabel: songVersion.label,
       versionPerformer: songVersion.performer,
       versionUrl: songVersion.url,
+      bpm: song.bpm,
     })
     .from(song)
     .innerJoin(songVersion, eq(songVersion.songId, song.id))

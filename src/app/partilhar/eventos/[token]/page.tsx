@@ -149,6 +149,7 @@ async function PublicEventContent({
                             {item.versionPerformer
                               ? ` · ${item.versionPerformer}`
                               : ""}
+                            {item.bpm ? ` · ${item.bpm} BPM` : ""}
                           </p>
                         </div>
                       </div>
@@ -195,6 +196,7 @@ async function PublicEventContent({
                               {item.versionPerformer
                                 ? ` · ${item.versionPerformer}`
                                 : ""}
+                              {item.bpm ? ` · ${item.bpm} BPM` : ""}
                             </p>
                           </div>
                         </div>

@@ -142,6 +142,7 @@ export const song = pgTable(
     title: text("title").notNull(),
     mainArtist: text("main_artist").notNull(),
     originalKey: text("original_key"),
+    bpm: integer("bpm"),
     chordsUrl: text("chords_url"),
     chordsVerified: boolean("chords_verified").default(false).notNull(),
     createdBy: text("created_by").references(() => user.id, {
@@ -295,6 +296,7 @@ export const eventSong = pgTable(
     versionPerformer: text("version_performer"),
     versionUrl: text("version_url").notNull(),
     musicalKey: text("musical_key"),
+    bpm: integer("bpm"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),

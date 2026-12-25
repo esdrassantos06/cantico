@@ -34,6 +34,7 @@ export type EventSongDto = {
   versionPerformer: string | null;
   versionUrl: string;
   musicalKey: string | null;
+  bpm: number | null;
 };
 
 export type EventDetail = EventListItem & {

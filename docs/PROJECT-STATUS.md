@@ -25,6 +25,8 @@
 - Polimento mobile: campos com fonte mínima de `16px` para evitar zoom no iOS, navegação inferior com um único fundo ativo por item e menu de conta em bottom sheet acessível.
 - Calendário da Agenda sem caixas por dia, com destaque do dia atual, pontos de eventos e `+N` para dias com mais de três eventos.
 - `ThemeToggle` sem divergência de hidratação: ícones alternados apenas por CSS e label estável; campo de novo ministério mantém `h-11` no mobile com `sm:flex-1`.
+- BPM opcional nas músicas do repertório, capturado como snapshot no setlist e apresentado no repertório, evento, histórico, home e páginas públicas.
+- Pesquisa de músicas do evento assinala com badge as músicas que têm mais de uma versão.
 
 ## Funcionalidades em Desenvolvimento
 - Fase 7 concluída em código/automação; faltam verificações manuais em dispositivos reais, deploy, backups automáticos e alertas operacionais.
@@ -43,6 +45,7 @@
 - `drizzle/0005_perfect_annihilus.sql` (`push_subscription`, `notification_job`, `notification_log`)
 - `drizzle/0006_magical_james_howlett.sql` (`event_share`)
 - `drizzle/0007_wise_runaways.sql` (`song.original_key`, `song.chords_url`, `song.chords_verified`, `ministry`, `user_ministry`)
+- `drizzle/0008_round_sinister_six.sql` (`song.bpm`, `event_song.bpm`)
 
 ## Últimas Decisões Arquiteturais
 - Links públicos usam token aleatório com revogação imediata e verificação por pedido sem cache partilhado.

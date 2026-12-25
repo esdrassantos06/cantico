@@ -4,8 +4,11 @@ import {
   bulkImportSchema,
   createSongSchema,
   createVersionSchema,
+  formatBpm,
   isHttpUrl,
   isMusicalKey,
+  isValidBpm,
+  parseBpm,
   isSongBank,
   setPreferenceSchema,
   songDetailsSchema,
@@ -77,6 +80,34 @@ describe("repertoire policy", () => {
         items: [{ ...baseSong, chordsUrl: "" }],
       }).success,
     ).toBe(true);
+  });
+
+  it("valida BPM opcional como inteiro entre 20 e 400", () => {
+    const baseSong = {
+      bank: "official",
+      title: "A Casa É Sua",
+      mainArtist: "Casa Worship",
+      versionUrl: "https://youtube.com/watch?v=1",
+    };
+    expect(createSongSchema.safeParse({ ...baseSong, bpm: "" }).success).toBe(true);
+    expect(createSongSchema.safeParse({ ...baseSong, bpm: "120" }).success).toBe(true);
+    expect(createSongSchema.safeParse({ ...baseSong, bpm: "60.5" }).success).toBe(false);
+    expect(createSongSchema.safeParse({ ...baseSong, bpm: "19" }).success).toBe(false);
+    expect(createSongSchema.safeParse({ ...baseSong, bpm: "401" }).success).toBe(false);
+    expect(createSongSchema.safeParse({ ...baseSong, bpm: "acelerado" }).success).toBe(false);
+    expect(
+      songDetailsSchema.safeParse({
+        id: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+        ...baseSong,
+        bpm: "72",
+      }).success,
+    ).toBe(true);
+    expect(isValidBpm("")).toBe(true);
+    expect(parseBpm("120")).toBe(120);
+    expect(parseBpm("")).toBeNull();
+    expect(parseBpm("19")).toBeNull();
+    expect(formatBpm(120)).toBe("120 BPM");
+    expect(formatBpm(null)).toBeNull();
   });
 
   it("não limita o total de músicas na importação em lote", () => {

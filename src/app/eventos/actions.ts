@@ -38,6 +38,7 @@ import {
   getSongWithVersionForEvent,
 } from "@/lib/events/queries";
 import { syncEventNotifications } from "@/lib/notifications/service";
+import { parseBpm } from "@/lib/repertoire/policy";
 
 export type EventFormState = {
   error?: string;
@@ -164,6 +165,7 @@ export async function createEventAction(
             versionPerformer: item.versionPerformer,
             versionUrl: item.versionUrl,
             musicalKey: item.musicalKey,
+            bpm: item.bpm,
           })),
         );
       }
@@ -442,6 +444,7 @@ export async function addEventSongAction(
         versionPerformer: chosen.versionPerformer,
         versionUrl: chosen.versionUrl,
         musicalKey: parsed.data.musicalKey || null,
+        bpm: chosen.bpm,
       });
       const numbered = await tx
         .select({ id: eventSong.id })
@@ -469,6 +472,7 @@ export async function addEventSongAction(
         versionPerformer: chosen.versionPerformer,
         versionUrl: chosen.versionUrl,
         musicalKey: parsed.data.musicalKey || null,
+        bpm: chosen.bpm,
       });
     }
 
@@ -493,6 +497,7 @@ export async function addNewExternalEventSongAction(
   }
 
   const db = getDb();
+  const externalBpm = parseBpm(parsed.data.bpm);
   let createdSongId = "";
   const outcome = await db.transaction(async (tx) => {
     if (!(await lockEvent(tx, parsed.data.eventId))) {
@@ -523,6 +528,7 @@ export async function addNewExternalEventSongAction(
         title: parsed.data.title.trim(),
         mainArtist: parsed.data.mainArtist.trim(),
         originalKey: parsed.data.musicalKey,
+        bpm: externalBpm,
         createdBy: currentUser.id,
       })
       .returning({ id: song.id });
@@ -552,6 +558,7 @@ export async function addNewExternalEventSongAction(
         versionPerformer: null,
         versionUrl: parsed.data.versionUrl.trim(),
         musicalKey: parsed.data.musicalKey || null,
+        bpm: externalBpm,
       });
       const numbered = await tx
         .select({ id: eventSong.id })
@@ -579,6 +586,7 @@ export async function addNewExternalEventSongAction(
         versionPerformer: null,
         versionUrl: parsed.data.versionUrl.trim(),
         musicalKey: parsed.data.musicalKey || null,
+        bpm: externalBpm,
       });
     }
 

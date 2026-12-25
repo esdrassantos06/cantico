@@ -13,6 +13,7 @@ export type SongWithVersions = {
   title: string;
   mainArtist: string;
   originalKey: string | null;
+  bpm: number | null;
   chordsUrl: string | null;
   chordsVerified: boolean;
   versions: SongVersionDto[];

@@ -200,6 +200,7 @@ async function HomeContent() {
                         {song.versionPerformer
                           ? ` · ${song.versionPerformer}`
                           : ""}
+                        {song.bpm ? ` · ${song.bpm} BPM` : ""}
                         {song.songBank === "external" ? " · Externa" : ""}
                       </p>
                     </div>

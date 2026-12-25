@@ -26,6 +26,7 @@ interface SongEditFormProps {
   title: string;
   mainArtist: string;
   originalKey: string | null;
+  bpm: number | null;
   chordsUrl: string | null;
   chordsVerified: boolean;
 }
@@ -36,6 +37,7 @@ export function SongEditForm({
   title,
   mainArtist,
   originalKey,
+  bpm,
   chordsUrl,
   chordsVerified,
 }: SongEditFormProps) {
@@ -53,6 +55,7 @@ export function SongEditForm({
       title,
       mainArtist,
       originalKey: originalKey ?? "",
+      bpm: bpm !== null ? String(bpm) : "",
       chordsUrl: chordsUrl ?? "",
       chordsVerified,
     },
@@ -90,7 +93,7 @@ export function SongEditForm({
         {...register("mainArtist")}
       />
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <div className="space-y-1.5">
           <FieldLabelRow
             id="originalKey"
@@ -114,6 +117,16 @@ export function SongEditForm({
             ))}
           </select>
         </div>
+
+        <FormField
+          id="bpm"
+          label="BPM (opcional)"
+          inputMode="numeric"
+          maxLength={3}
+          placeholder="Ex.: 120"
+          error={errors.bpm?.message}
+          {...register("bpm")}
+        />
 
         <div className="space-y-1.5">
           <FieldLabelRow

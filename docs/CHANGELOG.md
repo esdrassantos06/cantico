@@ -3,6 +3,8 @@
 ## [Não lançado]
 
 ### Adicionado
+- Campo BPM opcional nas músicas do repertório (`song.bpm`) e snapshot no setlist (`event_song.bpm`, migration `0008_round_sinister_six.sql`), visível no repertório, na setlist do evento, nas páginas públicas, no histórico e na home.
+- Indicador de múltiplas versões na pesquisa de músicas do evento (badge com a contagem quando a música tem mais de uma versão).
 - Metadados Next.js por página (`buildPageMetadata`), Open Graph/Twitter, `metadataBase` e `generateMetadata` nas páginas públicas de evento e música.
 - Testes do calendário da Agenda (`src/lib/events/calendar.test.ts`), dos metadados (`src/lib/metadata.test.ts`) e do `ThemeToggle` (`src/components/layout/theme-toggle.test.tsx`).
 

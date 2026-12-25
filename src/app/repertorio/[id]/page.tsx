@@ -81,6 +81,7 @@ async function EditSongView({ id }: { id: string }) {
           title={song.title}
           mainArtist={song.mainArtist}
           originalKey={song.originalKey}
+          bpm={song.bpm}
           chordsUrl={song.chordsUrl}
           chordsVerified={song.chordsVerified}
         />
