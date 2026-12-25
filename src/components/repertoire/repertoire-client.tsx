@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "motion/react";
 import {
   ChevronDown,
   ExternalLink,
@@ -14,6 +15,9 @@ import {
 import { setPreferredKeyAction } from "@/app/repertorio/actions";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { Pagination } from "@/components/ui/pagination";
+import { SPRING_SNAPPY, TRANSITION_BASE } from "@/lib/motion";
+import { paginate } from "@/lib/pagination";
 import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
 import {
   createSongsSearchIndex,
@@ -38,9 +42,11 @@ export function RepertoireClient({
 }: RepertoireClientProps) {
   const [bank, setBank] = useState<"official" | "external">("official");
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [preferredKeys, setPreferredKeys] = useState(initialPreferredKeys);
   const [error, setError] = useState<string | null>(null);
+  const prefersReduced = useReducedMotion();
 
   const songs = bank === "official" ? officialSongs : externalSongs;
   const debouncedQuery = useDebouncedValue(query);
@@ -50,6 +56,7 @@ export function RepertoireClient({
     const ids = new Set(searchSongIds(searchIndex, debouncedQuery));
     return songs.filter((song) => ids.has(song.id));
   }, [songs, searchIndex, debouncedQuery]);
+  const result = paginate(filtered, page, 20);
 
   async function handleKeyChange(songId: string, value: string) {
     setError(null);
@@ -106,7 +113,11 @@ export function RepertoireClient({
           <input
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(1);
+              setExpandedId(null);
+            }}
             placeholder="Buscar título, artista ou intérprete..."
             aria-label="Buscar músicas"
             maxLength={160}
@@ -123,29 +134,51 @@ export function RepertoireClient({
             type="button"
             role="tab"
             aria-selected={bank === "official"}
-            onClick={() => setBank("official")}
+            onClick={() => {
+              setBank("official");
+              setPage(1);
+              setExpandedId(null);
+            }}
             className={cn(
-              "min-h-11 rounded-lg px-4 text-xs font-medium transition-colors",
+              "relative isolate min-h-11 rounded-lg px-4 text-xs font-medium transition-colors",
               bank === "official"
-                ? "bg-background text-foreground shadow-sm"
+                ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            Oficial
+            {bank === "official" ? (
+              <motion.span
+                layoutId="repertoire-bank-pill"
+                className="absolute inset-0 -z-10 rounded-lg bg-background shadow-sm"
+                transition={SPRING_SNAPPY}
+              />
+            ) : null}
+            <span className="relative z-10">Oficial</span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={bank === "external"}
-            onClick={() => setBank("external")}
+            onClick={() => {
+              setBank("external");
+              setPage(1);
+              setExpandedId(null);
+            }}
             className={cn(
-              "min-h-11 rounded-lg px-4 text-xs font-medium transition-colors",
+              "relative isolate min-h-11 rounded-lg px-4 text-xs font-medium transition-colors",
               bank === "external"
-                ? "bg-background text-foreground shadow-sm"
+                ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            Externas
+            {bank === "external" ? (
+              <motion.span
+                layoutId="repertoire-bank-pill"
+                className="absolute inset-0 -z-10 rounded-lg bg-background shadow-sm"
+                transition={SPRING_SNAPPY}
+              />
+            ) : null}
+            <span className="relative z-10">Externas</span>
           </button>
         </div>
       </div>
@@ -163,8 +196,15 @@ export function RepertoireClient({
           description="Tente outro termo ou alterne entre Oficial e Externas."
         />
       ) : (
-        <div className="surface divide-y divide-border overflow-hidden">
-          {filtered.map((song) => {
+        <div className="space-y-4">
+          <motion.div
+            key={`${bank}-${debouncedQuery}-${result.page}`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={TRANSITION_BASE}
+            className="surface divide-y divide-border overflow-hidden"
+          >
+            {result.items.map((song) => {
             const isExpanded = expandedId === song.id;
             const preferredKey = preferredKeys[song.id];
             return (
@@ -207,7 +247,19 @@ export function RepertoireClient({
                 </button>
 
                 {isExpanded ? (
-                  <div className="space-y-3 pb-4">
+                  <motion.div
+                    initial={
+                      prefersReduced ? { opacity: 0 } : { height: 0, opacity: 0 }
+                    }
+                    animate={
+                      prefersReduced
+                        ? { opacity: 1 }
+                        : { height: "auto", opacity: 1 }
+                    }
+                    transition={TRANSITION_BASE}
+                    className="overflow-hidden"
+                  >
+                    <div className="space-y-3 pb-4">
                     <div className="space-y-1 rounded-xl border border-border bg-secondary/40 p-2">
                       {song.versions.length === 0 ? (
                         <p className="px-2 py-2 text-xs text-muted-foreground">
@@ -296,11 +348,27 @@ export function RepertoireClient({
                         </Link>
                       ) : null}
                     </div>
-                  </div>
+                    </div>
+                  </motion.div>
                 ) : null}
               </div>
             );
           })}
+          </motion.div>
+          <Pagination
+            page={result.page}
+            totalPages={result.totalPages}
+            totalItems={result.totalItems}
+            itemLabel="músicas"
+            onPrevious={() => {
+              setPage(result.page - 1);
+              setExpandedId(null);
+            }}
+            onNext={() => {
+              setPage(result.page + 1);
+              setExpandedId(null);
+            }}
+          />
         </div>
       )}
     </div>

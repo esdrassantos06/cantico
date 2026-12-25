@@ -4,11 +4,14 @@ import type { Metadata } from "next";
 import { Mail, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { InviteAdminForm } from "@/components/auth/invite-admin-form";
+import { InviteRevokeForm } from "@/components/auth/invite-revoke-form";
 import { PageHeader } from "@/components/ui/page-header";
+import { Pagination } from "@/components/ui/pagination";
 import { AdminInvitesPageSkeleton } from "@/components/ui/skeletons";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { invitation, user } from "@/lib/db/schema";
+import { buildPaginationHref, paginate, parsePageParam } from "@/lib/pagination";
 import { desc } from "drizzle-orm";
 
 export const metadata: Metadata = { title: "Convites" };
@@ -21,7 +24,27 @@ function getInitials(name: string) {
   return `${first}${last}`.toUpperCase();
 }
 
-async function AdminContent() {
+async function AdminContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; invitesPage?: string }>;
+}) {
+  const { page, invitesPage } = await searchParams;
+  return (
+    <AdminView
+      page={parsePageParam(page)}
+      invitesPage={parsePageParam(invitesPage)}
+    />
+  );
+}
+
+async function AdminView({
+  page,
+  invitesPage,
+}: {
+  page: number;
+  invitesPage: number;
+}) {
   "use cache: private";
   cacheLife("minutes");
 
@@ -48,9 +71,13 @@ async function AdminContent() {
         createdAt: invitation.createdAt,
       })
       .from(invitation)
-      .orderBy(desc(invitation.createdAt))
-      .limit(50),
+      .orderBy(desc(invitation.createdAt)),
   ]);
+  const invitesResult = paginate(invites, invitesPage, 10);
+  const usersResult = paginate(users, page, 20);
+  const membersParam = usersResult.page > 1 ? String(usersResult.page) : undefined;
+  const invitesParam =
+    invitesResult.page > 1 ? String(invitesResult.page) : undefined;
 
   return (
     <div className="space-y-8">
@@ -81,30 +108,56 @@ async function AdminContent() {
             </p>
           </div>
         ) : (
-          <div className="surface divide-y divide-border overflow-hidden">
-            {invites.map((invite) => (
-              <div
-                key={invite.id}
-                className="flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 sm:px-5"
-              >
-                <div className="min-w-0 space-y-1">
-                  <p className="truncate text-sm font-medium">{invite.email}</p>
-                  <p className="truncate font-mono text-xs text-muted-foreground">
-                    {invite.role === "admin" ? "Administrador" : "Membro"}
-                  </p>
-                </div>
-                <span
-                  className={
-                    invite.acceptedAt
-                      ? "chip shrink-0 bg-accent text-accent-foreground"
-                      : "chip shrink-0"
-                  }
+          <>
+            <div className="stagger-enter surface divide-y divide-border overflow-hidden">
+              {invitesResult.items.map((invite) => (
+                <div
+                  key={invite.id}
+                  className="flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 sm:px-5"
                 >
-                  {invite.acceptedAt ? "Aceito" : "Pendente"}
-                </span>
-              </div>
-            ))}
-          </div>
+                  <div className="min-w-0 space-y-1">
+                    <p className="truncate text-sm font-medium">{invite.email}</p>
+                    <p className="truncate font-mono text-xs text-muted-foreground">
+                      {invite.role === "admin" ? "Administrador" : "Membro"}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span
+                      className={
+                        invite.acceptedAt
+                          ? "chip shrink-0 bg-accent text-accent-foreground"
+                          : "chip shrink-0"
+                      }
+                    >
+                      {invite.acceptedAt ? "Aceito" : "Pendente"}
+                    </span>
+                    {!invite.acceptedAt ? (
+                      <InviteRevokeForm
+                        invitationId={invite.id}
+                        email={invite.email}
+                      />
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <Pagination
+              page={invitesResult.page}
+              totalPages={invitesResult.totalPages}
+              totalItems={invitesResult.totalItems}
+              itemLabel="convites"
+              previousHref={buildPaginationHref(
+                "/admin/convites",
+                invitesResult.page - 1,
+                { param: "invitesPage", params: { page: membersParam } },
+              )}
+              nextHref={buildPaginationHref(
+                "/admin/convites",
+                invitesResult.page + 1,
+                { param: "invitesPage", params: { page: membersParam } },
+              )}
+            />
+          </>
         )}
       </section>
 
@@ -116,8 +169,8 @@ async function AdminContent() {
           </h2>
           <span className="chip font-mono tabular-nums">{users.length}</span>
         </div>
-        <div className="surface divide-y divide-border overflow-hidden">
-          {users.map((member) => (
+        <div className="stagger-enter surface divide-y divide-border overflow-hidden">
+          {usersResult.items.map((member) => (
             <div
               key={member.id}
               className="flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 sm:px-5"
@@ -148,16 +201,36 @@ async function AdminContent() {
             </div>
           ))}
         </div>
+        <Pagination
+          page={usersResult.page}
+          totalPages={usersResult.totalPages}
+          totalItems={usersResult.totalItems}
+          itemLabel="membros"
+          previousHref={buildPaginationHref(
+            "/admin/convites",
+            usersResult.page - 1,
+            { params: { invitesPage: invitesParam } },
+          )}
+          nextHref={buildPaginationHref(
+            "/admin/convites",
+            usersResult.page + 1,
+            { params: { invitesPage: invitesParam } },
+          )}
+        />
       </section>
     </div>
   );
 }
 
-export default function AdminInvitesPage() {
+export default function AdminInvitesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; invitesPage?: string }>;
+}) {
   return (
     <AppShell>
       <Suspense fallback={<AdminInvitesPageSkeleton />}>
-        <AdminContent />
+        <AdminContent searchParams={searchParams} />
       </Suspense>
     </AppShell>
   );
