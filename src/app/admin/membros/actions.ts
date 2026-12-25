@@ -30,7 +30,7 @@ export async function createMinistryAction(formData: FormData): Promise<void> {
 
 export async function deleteMinistryAction(formData: FormData): Promise<void> {
   await requireAdmin();
-  const parsed = z.string().uuid().safeParse(field(formData, "ministryId"));
+  const parsed = z.uuid().safeParse(field(formData, "ministryId"));
   if (!parsed.success) return;
   await getDb().delete(ministry).where(eq(ministry.id, parsed.data));
   revalidatePath("/admin/membros");
@@ -124,7 +124,7 @@ export async function deleteMemberAction(
 export async function assignMinistryAction(formData: FormData): Promise<void> {
   await requireAdmin();
   const parsed = z
-    .object({ userId: z.string().min(1), ministryId: z.string().uuid() })
+    .object({ userId: z.string().min(1), ministryId: z.uuid() })
     .safeParse({
       userId: field(formData, "userId"),
       ministryId: field(formData, "ministryId"),
@@ -142,7 +142,7 @@ export async function removeMinistryAssignmentAction(
 ): Promise<void> {
   await requireAdmin();
   const parsed = z
-    .object({ userId: z.string().min(1), ministryId: z.string().uuid() })
+    .object({ userId: z.string().min(1), ministryId: z.uuid() })
     .safeParse({
       userId: field(formData, "userId"),
       ministryId: field(formData, "ministryId"),

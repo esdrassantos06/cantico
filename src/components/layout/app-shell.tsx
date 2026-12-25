@@ -11,6 +11,7 @@ import {
   Music2,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { PageTransition } from "@/components/motion/page-transition";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
 import { cn } from "@/lib/utils";
@@ -115,7 +116,7 @@ export function AppShell({ children }: AppShellProps) {
               aria-label="Notificações e instalação do aplicativo"
               aria-current={pathname === "/notificacoes" ? "page" : undefined}
               className={cn(
-                "inline-flex size-11 items-center justify-center rounded-full transition-colors",
+                "inline-flex size-11 items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 active:scale-95",
                 pathname === "/notificacoes"
                   ? "bg-accent text-accent-foreground"
                   : "text-muted-foreground hover:bg-secondary hover:text-foreground",
@@ -129,9 +130,9 @@ export function AppShell({ children }: AppShellProps) {
 
         <main
           id="conteudo"
-          className="page-enter mx-auto w-full max-w-3xl flex-1 px-5 py-5 pb-8 md:px-10 md:py-10"
+          className="mx-auto w-full max-w-3xl flex-1 px-5 py-5 pb-8 md:px-10 md:py-10"
         >
-          {children}
+          <PageTransition transitionKey={pathname}>{children}</PageTransition>
         </main>
       </div>
 
@@ -150,7 +151,7 @@ export function AppShell({ children }: AppShellProps) {
                 prefetch={item.href === "/agenda" ? true : undefined}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1 text-[10px] transition-colors",
+                  "group flex flex-col items-center justify-center gap-1 text-[10px] transition-colors",
                   isActive
                     ? "font-semibold text-foreground"
                     : "text-muted-foreground hover:text-foreground",
@@ -158,11 +159,19 @@ export function AppShell({ children }: AppShellProps) {
               >
                 <span
                   className={cn(
-                    "inline-flex items-center justify-center rounded-full px-3 py-1 transition-colors",
-                    isActive ? "bg-accent text-accent-foreground" : "bg-transparent",
+                    "inline-flex items-center justify-center rounded-full px-3 py-1 transition-[background-color,color,transform,box-shadow] duration-200 group-active:scale-95",
+                    isActive
+                      ? "bg-accent text-accent-foreground shadow-sm"
+                      : "bg-transparent group-hover:bg-secondary/70",
                   )}
                 >
-                  <Icon className="size-5" aria-hidden="true" />
+                  <Icon
+                    className={cn(
+                      "size-5 transition-transform duration-200 group-hover:scale-105",
+                      isActive && "scale-105",
+                    )}
+                    aria-hidden="true"
+                  />
                 </span>
                 <span className="leading-none">{item.label}</span>
               </Link>

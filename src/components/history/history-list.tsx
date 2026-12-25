@@ -1,15 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "motion/react";
 import { History, Search } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { Pagination } from "@/components/ui/pagination";
 import { formatEventDate } from "@/lib/events/policy";
 import type { EventDetail } from "@/lib/events/types";
+import { TRANSITION_BASE } from "@/lib/motion";
+import { paginate } from "@/lib/pagination";
 import { useDebouncedValue } from "@/lib/search/use-debounced-value";
+
+const PAGE_SIZE = 10;
 
 export function HistoryList({ events }: { events: EventDetail[] }) {
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
   const debouncedQuery = useDebouncedValue(query);
   const normalizedQuery = debouncedQuery.trim().toLowerCase();
 
@@ -24,6 +31,7 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
         item.versionPerformer?.toLowerCase().includes(normalizedQuery),
     );
   });
+  const result = paginate(filtered, page, PAGE_SIZE);
 
   return (
     <div className="space-y-6">
@@ -40,7 +48,10 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
         <input
           type="search"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setPage(1);
+          }}
           maxLength={160}
           placeholder="Filtrar histórico por evento ou música..."
           aria-label="Filtrar histórico de eventos"
@@ -59,8 +70,14 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
           }
         />
       ) : (
-        <div className="space-y-4">
-          {filtered.map((event) => (
+        <motion.div
+          key={`${normalizedQuery}-${result.page}`}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={TRANSITION_BASE}
+          className="space-y-4"
+        >
+          {result.items.map((event) => (
             <article key={event.id} className="surface space-y-4 p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0 space-y-1">
@@ -134,7 +151,15 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
               </div>
             </article>
           ))}
-        </div>
+          <Pagination
+            page={result.page}
+            totalPages={result.totalPages}
+            totalItems={result.totalItems}
+            itemLabel="eventos"
+            onPrevious={() => setPage(result.page - 1)}
+            onNext={() => setPage(result.page + 1)}
+          />
+        </motion.div>
       )}
     </div>
   );

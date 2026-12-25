@@ -21,7 +21,7 @@ export function FormMessage({
     <p
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-1.5 rounded-lg px-3 py-2 text-sm leading-relaxed",
+        "motion-fade flex items-start gap-1.5 rounded-lg px-3 py-2 text-sm leading-relaxed",
         tone === "error"
           ? "bg-destructive/8 text-destructive"
           : "bg-success/10 text-success",
@@ -50,7 +50,7 @@ export function FieldLabelRow({
         <p
           id={`${id}-error`}
           role="alert"
-          className="text-right text-[11px] leading-4 font-medium text-destructive"
+          className="motion-fade text-right text-[11px] leading-4 font-medium text-destructive"
         >
           {error}
         </p>

@@ -6,6 +6,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { MemberDeleteForm } from "@/components/admin/member-delete-form";
 import { MemberRoleForm } from "@/components/admin/member-role-form";
 import { PageHeader } from "@/components/ui/page-header";
+import { Pagination } from "@/components/ui/pagination";
 import { fieldClassName } from "@/components/ui/form-field";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import {
@@ -16,16 +17,29 @@ import {
 } from "@/app/admin/membros/actions";
 import { requireAdmin } from "@/lib/auth/session";
 import { getAdminMembersData } from "@/lib/admin/members";
+import { buildPaginationHref, paginate, parsePageParam } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Membros" };
 
-async function MembersContent() {
+const PAGE_SIZE = 10;
+
+async function MembersContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const { page } = await searchParams;
+  return <MembersView page={parsePageParam(page)} />;
+}
+
+async function MembersView({ page }: { page: number }) {
   "use cache: private";
   cacheLife("minutes");
 
   const admin = await requireAdmin();
   const { members, allMinistries } = await getAdminMembersData();
+  const result = paginate(members, page, PAGE_SIZE);
 
   return (
     <div className="space-y-8">
@@ -86,8 +100,8 @@ async function MembersContent() {
           </h2>
           <span className="chip font-mono tabular-nums">{members.length}</span>
         </div>
-        <div className="space-y-3">
-          {members.map((member) => {
+        <div className="stagger-enter space-y-3">
+          {result.items.map((member) => {
             const availableMinistries = allMinistries.filter(
               (item) =>
                 !member.ministries.some((assigned) => assigned.id === item.id),
@@ -176,16 +190,28 @@ async function MembersContent() {
             );
           })}
         </div>
+        <Pagination
+          page={result.page}
+          totalPages={result.totalPages}
+          totalItems={result.totalItems}
+          itemLabel="membros"
+          previousHref={buildPaginationHref("/admin/membros", result.page - 1)}
+          nextHref={buildPaginationHref("/admin/membros", result.page + 1)}
+        />
       </section>
     </div>
   );
 }
 
-export default function AdminMembersPage() {
+export default function AdminMembersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
   return (
     <AppShell>
       <Suspense fallback={<EventsPageSkeleton />}>
-        <MembersContent />
+        <MembersContent searchParams={searchParams} />
       </Suspense>
     </AppShell>
   );

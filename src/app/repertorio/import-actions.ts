@@ -64,7 +64,7 @@ export async function previewPlaylistAction(input: {
 > {
   await requireAdmin();
   const parsed = z
-    .object({ url: z.string().url().max(2048) })
+    .object({ url: z.url().max(2048) })
     .safeParse(input);
   if (!parsed.success) return { error: "Informe uma URL de playlist válida." };
   try {

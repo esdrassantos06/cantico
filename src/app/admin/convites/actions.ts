@@ -3,6 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import {
   createInviteSchema,
   INVITE_TTL_MS,
@@ -83,4 +84,28 @@ export async function createInvitationAction(
 
   revalidatePath("/admin/convites");
   return { success: `Convite enviado para ${email}.` };
+}
+
+export async function revokeInvitationAction(
+  formData: FormData,
+): Promise<{ ok?: true; error?: string }> {
+  await requireAdmin();
+  const id = formData.get("invitationId");
+  const parsed = z.uuid().safeParse(
+    typeof id === "string" ? id.trim() : "",
+  );
+  if (!parsed.success) return { error: "Convite inválido." };
+
+  const [deleted] = await getDb()
+    .delete(invitation)
+    .where(
+      and(eq(invitation.id, parsed.data), isNull(invitation.acceptedAt)),
+    )
+    .returning({ id: invitation.id });
+  if (!deleted) {
+    return { error: "Convite não encontrado ou já aceito." };
+  }
+
+  revalidatePath("/admin/convites");
+  return { ok: true };
 }

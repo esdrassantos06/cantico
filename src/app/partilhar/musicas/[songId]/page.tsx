@@ -31,7 +31,7 @@ async function PublicSongContent({
 
   return (
     <PublicShell>
-      <div className="space-y-8">
+      <div className="stagger-enter space-y-8">
         <PageHeader
           badge={
             <span className="chip bg-accent text-accent-foreground">

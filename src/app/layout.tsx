@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { MotionProvider } from "@/components/motion/motion-provider";
 import { SwRegister } from "@/components/pwa/sw-register";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
@@ -74,8 +75,10 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <SwRegister />
-          {children}
+          <MotionProvider>
+            <SwRegister />
+            {children}
+          </MotionProvider>
         </ThemeProvider>
       </body>
     </html>

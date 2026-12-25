@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { PageTransition } from "@/components/motion/page-transition";
 
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
@@ -24,8 +25,8 @@ export function PublicShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="page-enter mx-auto w-full max-w-3xl flex-1 px-5 py-7 sm:px-8 sm:py-10">
-        {children}
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-7 sm:px-8 sm:py-10">
+        <PageTransition>{children}</PageTransition>
       </main>
 
       <footer className="mx-auto w-full max-w-3xl px-5 pb-10 sm:px-8">

@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "motion/react";
 import { AddExistingSongForm } from "@/components/events/add-existing-song-form";
 import { AddNewExternalSongForm } from "@/components/events/add-new-external-song-form";
+import { SPRING_SNAPPY } from "@/lib/motion";
 import type { SongWithVersions } from "@/lib/repertoire/types";
 import { cn } from "@/lib/utils";
 
@@ -32,13 +34,20 @@ export function AddSongPanel({
           aria-selected={mode === "existing"}
           onClick={() => setMode("existing")}
           className={cn(
-            "min-h-11 rounded-lg px-4 text-xs font-medium transition-colors",
+            "relative isolate min-h-11 rounded-lg px-4 text-xs font-medium transition-colors",
             mode === "existing"
-              ? "bg-background text-foreground shadow-sm"
+              ? "text-foreground"
               : "text-muted-foreground hover:text-foreground",
           )}
         >
-          Do repertório
+          {mode === "existing" ? (
+            <motion.span
+              layoutId="add-song-mode-pill"
+              className="absolute inset-0 -z-10 rounded-lg bg-background shadow-sm"
+              transition={SPRING_SNAPPY}
+            />
+          ) : null}
+          <span className="relative z-10">Do repertório</span>
         </button>
         <button
           type="button"
@@ -46,25 +55,34 @@ export function AddSongPanel({
           aria-selected={mode === "new"}
           onClick={() => setMode("new")}
           className={cn(
-            "min-h-11 rounded-lg px-4 text-xs font-medium transition-colors",
+            "relative isolate min-h-11 rounded-lg px-4 text-xs font-medium transition-colors",
             mode === "new"
-              ? "bg-background text-foreground shadow-sm"
+              ? "text-foreground"
               : "text-muted-foreground hover:text-foreground",
           )}
         >
-          Nova música externa
+          {mode === "new" ? (
+            <motion.span
+              layoutId="add-song-mode-pill"
+              className="absolute inset-0 -z-10 rounded-lg bg-background shadow-sm"
+              transition={SPRING_SNAPPY}
+            />
+          ) : null}
+          <span className="relative z-10">Nova música externa</span>
         </button>
       </div>
 
-      {mode === "existing" ? (
-        <AddExistingSongForm
-          eventId={eventId}
-          songs={songs}
-          preferredKeys={preferredKeys}
-        />
-      ) : (
-        <AddNewExternalSongForm eventId={eventId} />
-      )}
+      <div key={mode} className="tab-panel-enter">
+        {mode === "existing" ? (
+          <AddExistingSongForm
+            eventId={eventId}
+            songs={songs}
+            preferredKeys={preferredKeys}
+          />
+        ) : (
+          <AddNewExternalSongForm eventId={eventId} />
+        )}
+      </div>
     </div>
   );
 }

@@ -19,6 +19,7 @@
 - Token aleatório de 32 bytes, expiração de 7 dias e uso único.
 - Envio por email via Brevo (API gratuita; verificar remetente em Senders).
 - Aceite em `/convite/[token]` cria utilizador e conta de credencial na mesma transação.
+- Convites pendentes podem ser revogados pelo administrador em `/admin/convites`; o link deixa de funcionar imediatamente.
 
 ## Papéis e permissões
 - Papéis globais: `admin` e `user`.

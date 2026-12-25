@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { ClipboardPaste, ListMusic, LoaderCircle, Trash2, Upload } from "lucide-react";
 import {
   importSongsAction,
@@ -10,6 +11,7 @@ import {
   type PreviewImportItem,
 } from "@/app/repertorio/import-actions";
 import { FormMessage, fieldClassName } from "@/components/ui/form-field";
+import { SPRING_SNAPPY, TRANSITION_BASE } from "@/lib/motion";
 import { MUSICAL_KEYS, SONG_BANKS } from "@/lib/repertoire/policy";
 import { cn } from "@/lib/utils";
 
@@ -199,14 +201,21 @@ export function PlaylistImportClient() {
             disabled={loading}
             onClick={() => setMode("playlist")}
             className={cn(
-              "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors",
+              "relative isolate inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors",
               mode === "playlist"
-                ? "bg-background text-foreground shadow-sm"
+                ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <ListMusic className="size-3.5" aria-hidden="true" />
-            Playlist YouTube/Spotify
+            {mode === "playlist" ? (
+              <motion.span
+                layoutId="import-mode-pill"
+                className="absolute inset-0 -z-10 rounded-lg bg-background shadow-sm"
+                transition={SPRING_SNAPPY}
+              />
+            ) : null}
+            <ListMusic className="relative z-10 size-3.5" aria-hidden="true" />
+            <span className="relative z-10">Playlist YouTube/Spotify</span>
           </button>
           <button
             type="button"
@@ -215,19 +224,26 @@ export function PlaylistImportClient() {
             disabled={loading}
             onClick={() => setMode("manual")}
             className={cn(
-              "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors",
+              "relative isolate inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors",
               mode === "manual"
-                ? "bg-background text-foreground shadow-sm"
+                ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <ClipboardPaste className="size-3.5" aria-hidden="true" />
-            Colar lista
+            {mode === "manual" ? (
+              <motion.span
+                layoutId="import-mode-pill"
+                className="absolute inset-0 -z-10 rounded-lg bg-background shadow-sm"
+                transition={SPRING_SNAPPY}
+              />
+            ) : null}
+            <ClipboardPaste className="relative z-10 size-3.5" aria-hidden="true" />
+            <span className="relative z-10">Colar lista</span>
           </button>
         </div>
 
         {mode === "playlist" ? (
-          <div className="space-y-3">
+          <div key="playlist" className="tab-panel-enter space-y-3">
             <div className="space-y-1.5">
               <label htmlFor="playlist-url" className="text-sm font-medium text-foreground">
                 Link da playlist
@@ -263,7 +279,7 @@ export function PlaylistImportClient() {
             </button>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div key="manual" className="tab-panel-enter space-y-3">
             <div className="space-y-1.5">
               <label htmlFor="manual-list" className="text-sm font-medium text-foreground">
                 Linhas: Título | Artista | URL | Tom original (opcional) | Cifra (opcional)
@@ -466,11 +482,13 @@ export function PlaylistImportClient() {
                 aria-valuetext={`${formatImportedCount(importProgress.imported)} de ${formatSongCount(importProgress.total)}`}
                 className="h-1.5 overflow-hidden rounded-full bg-secondary"
               >
-                <div
-                  className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none"
-                  style={{
+                <motion.div
+                  className="h-full rounded-full bg-primary"
+                  animate={{
                     width: `${(importProgress.imported / importProgress.total) * 100}%`,
                   }}
+                  initial={false}
+                  transition={TRANSITION_BASE}
                 />
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">

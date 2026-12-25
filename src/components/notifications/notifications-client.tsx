@@ -360,7 +360,7 @@ export function NotificationsClient({
         : "text-foreground";
 
   return (
-    <div className="space-y-8">
+    <div className="stagger-enter space-y-8">
       <PageHeader
         title="Instalar aplicação e ativar notificações"
         description={`${device.platformLabel} · ${device.browser} · ${
@@ -555,7 +555,7 @@ export function NotificationsClient({
             Nenhum dispositivo inscrito.
           </p>
         ) : (
-          <div className="divide-y divide-border">
+          <div className="stagger-enter divide-y divide-border">
             {initialSubscriptions.map((subscription) => (
               <div
                 key={subscription.id}
