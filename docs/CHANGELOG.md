@@ -1,6 +1,6 @@
 # Changelog
 
-## [Não lançado]
+## [1.0.0] - BPM, Escalas Publicadas, Histórico Mensal e Estados de Erro
 
 ### Adicionado
 - Estados de erro e 404 (`src/app/not-found.tsx`, `src/app/error.tsx`, `src/app/global-error.tsx`) com `StatusScreen` compartilhado, recuperação por `reset` e referência de erro em monoespaçado.
@@ -16,7 +16,8 @@
 - Navegação inferior mobile com um único fundo ativo por item, dimensões iguais em todos os itens e nome do utilizador truncado.
 - Menu de conta mobile em bottom sheet via portal, com backdrop, bloqueio de scroll, `safe-area`, foco inicial e navegação por teclado.
 - Calendário da Agenda em grelha editorial sem caixas por dia, com destaque do dia atual, `aria-current="date"`, pontos de eventos e `+N`.
-- Documentação de design, estado do projeto e changelog atualizada.
+- Documentação de design, arquitetura, base de dados, regras de negócio, testes, deploy, estado do projeto e changelog atualizada.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.0.0.
 
 ### Corrigido
 - Zoom automático no iOS ao focar campos com fonte inferior a `16px`.

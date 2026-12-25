@@ -8,6 +8,7 @@
 - Cada utilizador escolhe o seu tom preferido por música; a preferência é individual e privada.
 - Tom original é opcional ao criar/editar/importar músicas; na falta de preferência pessoal, é usado ao adicionar ao setlist quando definido.
 - Cifra do CifraClub é opcional e pode ser marcada como verificada manualmente.
+- BPM (batidas por minuto) é opcional, inteiro entre 20 e 400; é guardado na música e copiado como snapshot para o setlist. Músicas externas criadas diretamente no evento também aceitam BPM opcional.
 - Tons aceites: `C`, `C#`, `Db`, `D`, `Eb`, `E`, `F`, `F#`, `Gb`, `G`, `Ab`, `A`, `Bb`, `B`.
 
 ## Eventos
@@ -17,6 +18,7 @@
 
 ## Escalas e permissões contextuais
 - O administrador escala membros e define a atribuição real de cada um no evento.
+- Escalas publicadas (`finalized`) são visíveis para todos os utilizadores autenticados na Agenda, Home, Eventos e detalhe do evento, mesmo sem estarem escalados; a atribuição pessoal fica em destaque. Rascunhos (`draft`) ficam restritos a administradores.
 - `isMinister` é uma permissão contextual por evento, não um papel global.
 - Administradores e ministros autorizados podem adicionar/remover músicas, escolher tons e reordenar o setlist desse evento.
 - Tags pessoais de instrumentos do perfil não concedem permissão nem definem a escala.
@@ -36,4 +38,5 @@
 ## Snapshots históricos
 - Cada item do setlist guarda snapshot de título, artista principal, nome e intérprete da versão, link, tom, banco de origem, posição e categoria.
 - Alterações ou exclusões futuras no repertório não alteram eventos já realizados.
-- `/historico` mostra eventos finalizados com os snapshots.
+- O setlist guarda também o BPM no snapshot, visível no repertório, no evento, no histórico, na home e nas páginas públicas.
+- `/historico` mostra eventos finalizados com os snapshots, agrupados por mês e com contagem de eventos por grupo.

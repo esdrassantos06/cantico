@@ -20,8 +20,14 @@ pnpm test:watch
 
 - `src/lib/auth/policy.test.ts`: duração de sessão (90d/30d), validade de convites, normalização de email, papéis permitidos, limites de campos e rotas públicas.
 - `src/lib/email/brevo.test.ts`: contrato do envio de emails pela API do Brevo.
-- `src/lib/repertoire/policy.test.ts`: bancos de músicas, tons musicais, URLs http(s), criação de música/versão e preferência de tom.
-- `src/lib/events/policy.test.ts`: datas/horas, schema de evento e limites de músicas numeradas, categorias especiais e externas.
+- `src/lib/repertoire/policy.test.ts`: bancos de músicas, tons musicais, BPM (validação, parsing e formatação), URLs http(s), criação de música/versão e preferência de tom.
+- `src/lib/events/policy.test.ts`: datas/horas, schema de evento, BPM em música externa e limites de músicas numeradas, categorias especiais e externas.
+- `src/lib/events/calendar.test.ts`: validação de meses, navegação, grelha mensal e agrupamento/formatação de eventos por mês.
+- `src/lib/events/access.test.ts`: visibilidade de eventos publicados e rascunhos por papel.
+- `src/components/history/history-list.test.tsx`: separação do histórico em secções por mês.
+- `src/components/system/status-screen.test.tsx`: estados 404 e erro de rota, ações de recuperação e referência de erro.
+- `src/components/layout/theme-toggle.test.tsx`: label estável e ícones do alternador de tema.
+- `src/lib/metadata.test.ts`: metadados de página e Open Graph/Twitter.
 - `src/lib/notifications/policy.test.ts`: fusos horários, horário padrão, lembretes, chaves de idempotência e backoff.
 - `src/lib/notifications/permission.test.ts`: rótulos e tons do estado de permissão de notificações (autorizada, negada, não solicitada, indisponível).
 - `worker/src/notifications.test.ts`: mensagens de publicação/lembrete e revogação de inscrições 404/410.
@@ -52,3 +58,5 @@ pnpm typecheck
 pnpm lint
 pnpm build
 ```
+
+`pnpm build` aplica primeiro as migrations pendentes (`drizzle-kit migrate`) e só depois gera o build de produção. No CI, a etapa de migrations já corre antes dos testes de integração, pelo que a repetição no build é idempotente.

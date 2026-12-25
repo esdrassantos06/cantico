@@ -23,10 +23,14 @@ A solução separa claramente três componentes:
 │   │   ├── globals.css        # Tokens Impeccable + Tailwind v4 + shadcn/ui
 │   │   ├── layout.tsx         # Layout raiz, fontes e metadados PWA
 │   │   ├── manifest.ts        # Web App Manifest nativo do Next.js
+│   │   ├── error.tsx          # Error boundary de rotas com tentativa novamente
+│   │   ├── global-error.tsx   # Error boundary global com html/body próprios
+│   │   ├── not-found.tsx      # Página 404
 │   │   └── page.tsx           # Página inicial (shell Operate)
 │   ├── components/
 │   │   ├── layout/            # AppShell responsivo (bottom nav mobile + rail desktop)
 │   │   ├── pwa/               # Registo seguro do Service Worker
+│   │   ├── system/            # StatusScreen partilhado para 404 e erros
 │   │   └── ui/                # Componentes base shadcn/ui
 │   └── lib/
 │       ├── cache/             # Tags e helpers de invalidação (Next.js 16)
@@ -47,3 +51,11 @@ O Next.js 16 está configurado com `cacheComponents: true`. As tags em `src/lib/
 Sessões, permissões, preferências individuais, eventos em edição, escalas e inscrições push privadas estão explicitamente excluídos de cache compartilhado.
 
 As telas autenticadas usam `"use cache: private"` com `cacheLife("minutes")`, incluindo `getCurrentUser` em `src/lib/auth/session.ts`. Esta cache vive apenas na memória do cliente por sessão, não é persistida no servidor entre pedidos e permite que o App Shell prefetched apresente o conteúdo na navegação sem repetir skeletons. Rotas dependentes de URL usam `prefetch` nos links. As mutações limpam a cache de cliente das telas afetadas via `revalidatePath` e helpers como `revalidateEventViews` em `src/lib/cache/index.ts`; alterações externas refrescam na navegação após a janela de stale.
+
+## Estados de Erro e 404
+
+`src/app/error.tsx`, `src/app/global-error.tsx` e `src/app/not-found.tsx` usam o componente partilhado `StatusScreen` (`src/components/system/status-screen.tsx`) com a marca, `ThemeToggle`, recuperação e ações consistentes. O erro de rota expõe `reset` e a referência `error.digest` quando existe; o erro global renderiza `html`/`body` próprios, carrega as fontes e o `ThemeProvider`, e usa navegação completa para o início.
+
+## Build e Migrations
+
+O script `build` executa `drizzle-kit migrate && next build`. Em produção na Vercel, o `ignoreCommand` de `vercel.json` só permite o build de produção, aplicando migrations pendentes antes de publicar a aplicação. `drizzle.config.ts` reutiliza a configuração SSL de `src/lib/db/ssl.ts` (`DATABASE_SSL`, `DATABASE_SSL_CA`, `DATABASE_SSL_REJECT_UNAUTHORIZED`).

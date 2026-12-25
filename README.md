@@ -55,7 +55,7 @@ pnpm dev
 ## Scripts Disponíveis
 
 - `pnpm dev`: Inicia a aplicação em desenvolvimento
-- `pnpm build`: Gera o build de produção
+- `pnpm build`: Aplica migrations pendentes e gera o build de produção
 - `pnpm start`: Inicia o servidor de produção
 - `pnpm typecheck`: Verifica tipos TypeScript (`tsc --noEmit`)
 - `pnpm lint`: Executa o ESLint
