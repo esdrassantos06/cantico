@@ -172,8 +172,9 @@ async function fetchYouTubeMusicArtistMap(
     },
   };
   const artists: Record<string, string> = {};
+  const seenTokens = new Set<string>();
   let continuation: string | null = null;
-  for (let page = 0; page < 4; page += 1) {
+  while (true) {
     const response = await fetch("https://music.youtube.com/youtubei/v1/browse", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -186,8 +187,10 @@ async function fetchYouTubeMusicArtistMap(
     if (!response.ok) break;
     const data: unknown = await response.json();
     Object.assign(artists, extractYouTubeArtistMap(data));
-    continuation = extractYouTubeContinuationToken(data);
-    if (!continuation) break;
+    const next = extractYouTubeContinuationToken(data);
+    if (!next || seenTokens.has(next)) break;
+    seenTokens.add(next);
+    continuation = next;
   }
   return artists;
 }
@@ -200,8 +203,9 @@ async function fetchYouTubePlaylist(
     playlistId,
   ).catch(() => ({}));
   const tracks: ImportedTrack[] = [];
+  const seenPageTokens = new Set<string>();
   let nextPageToken = "";
-  for (let page = 0; page < 4; page += 1) {
+  while (true) {
     const url = new URL("https://www.googleapis.com/youtube/v3/playlistItems");
     url.searchParams.set("part", "snippet");
     url.searchParams.set("maxResults", "50");
@@ -239,7 +243,8 @@ async function fetchYouTubePlaylist(
         chordsUrl: "",
       });
     }
-    if (!data.nextPageToken) break;
+    if (!data.nextPageToken || seenPageTokens.has(data.nextPageToken)) break;
+    seenPageTokens.add(data.nextPageToken);
     nextPageToken = data.nextPageToken;
   }
   return tracks;
@@ -266,7 +271,7 @@ async function fetchSpotifyPlaylist(
   if (!tokenData.access_token) throw new Error("Token Spotify ausente.");
 
   const tracks: ImportedTrack[] = [];
-  for (let offset = 0; offset < 200; offset += 100) {
+  for (let offset = 0; ; offset += 100) {
     const url = new URL(
       `https://api.spotify.com/v1/playlists/${playlistId}/items`,
     );

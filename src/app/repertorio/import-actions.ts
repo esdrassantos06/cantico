@@ -57,7 +57,10 @@ export async function previewPlaylistAction(input: {
   url: string;
 }): Promise<
   | { error: string }
-  | { provider: "youtube" | "spotify"; items: PreviewImportItem[] }
+  | {
+      provider: "youtube" | "spotify";
+      items: PreviewImportItem[];
+    }
 > {
   await requireAdmin();
   const parsed = z
@@ -86,7 +89,7 @@ export async function verifyImportItemsAction(input: {
 }): Promise<{ error: string } | { items: PreviewImportItem[] }> {
   await requireAdmin();
   const parsed = z
-    .object({ items: z.array(importDraftItemSchema).max(100) })
+    .object({ items: z.array(importDraftItemSchema) })
     .safeParse(input);
   if (!parsed.success) return { error: "Lista inválida." };
   const items = parsed.data.items.map((item) => ({

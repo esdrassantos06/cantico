@@ -1,11 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   analyzeImportItems,
   extractYouTubeArtistMap,
+  fetchPlaylistTracks,
   parsePlaylistUrl,
 } from "./import";
 
 describe("playlist import", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   it("identifica URLs de playlist YouTube e Spotify", () => {
     expect(
       parsePlaylistUrl(
@@ -58,6 +62,82 @@ describe("playlist import", () => {
     expect(result[0].issues).toEqual([]);
     expect(result[1].issues.length).toBeGreaterThanOrEqual(2);
     expect(result[2].issues.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("carrega todas as faixas de playlists grandes do YouTube", async () => {
+    let pageCalls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: unknown) => {
+        const url = String(input);
+        if (url.startsWith("https://music.youtube.com/")) {
+          return new Response(JSON.stringify({}), { status: 200 });
+        }
+        pageCalls += 1;
+        const items = Array.from({ length: 50 }, (_, index) => ({
+          snippet: {
+            title: `Música ${pageCalls}-${index}`,
+            videoOwnerChannelTitle: "Canal",
+            resourceId: { videoId: `v-${pageCalls}-${index}` },
+          },
+        }));
+        return new Response(
+          JSON.stringify({
+            items,
+            nextPageToken: pageCalls < 3 ? `next-${pageCalls}` : undefined,
+          }),
+          { status: 200 },
+        );
+      }),
+    );
+
+    const result = await fetchPlaylistTracks(
+      "https://www.youtube.com/playlist?list=PL123",
+      { YOUTUBE_API_KEY: "key" },
+    );
+
+    expect(result.tracks).toHaveLength(150);
+    expect(pageCalls).toBe(3);
+  });
+
+  it("carrega todas as faixas de playlists grandes do Spotify", async () => {
+    let itemCalls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: unknown) => {
+        const url = String(input);
+        if (url.includes("accounts.spotify.com")) {
+          return new Response(JSON.stringify({ access_token: "token" }), {
+            status: 200,
+          });
+        }
+        itemCalls += 1;
+        const items = Array.from({ length: 100 }, (_, index) => ({
+          item: {
+            name: `Track ${itemCalls}-${index}`,
+            artists: [{ name: "Artista" }],
+            external_urls: {
+              spotify: `https://open.spotify.com/track/${itemCalls}-${index}`,
+            },
+          },
+        }));
+        return new Response(
+          JSON.stringify({
+            items,
+            next: itemCalls < 2 ? "next-page" : undefined,
+          }),
+          { status: 200 },
+        );
+      }),
+    );
+
+    const result = await fetchPlaylistTracks(
+      "https://open.spotify.com/playlist/abc",
+      { SPOTIFY_CLIENT_ID: "id", SPOTIFY_CLIENT_SECRET: "secret" },
+    );
+
+    expect(result.tracks).toHaveLength(200);
+    expect(itemCalls).toBe(2);
   });
 
   it("extrai artistas do metadata do YouTube Music por vídeo", () => {

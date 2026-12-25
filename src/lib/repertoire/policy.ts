@@ -118,7 +118,9 @@ export type BulkImportItemInput = z.infer<typeof bulkImportItemSchema>;
 
 export const bulkImportSchema = z.object({
   bank: z.enum(SONG_BANKS),
-  items: z.array(bulkImportItemSchema).min(1, "Adicione pelo menos uma música.").max(100),
+  items: z
+    .array(bulkImportItemSchema)
+    .min(1, "Adicione pelo menos uma música."),
 });
 export type BulkImportInput = z.infer<typeof bulkImportSchema>;
 

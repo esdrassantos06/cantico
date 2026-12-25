@@ -78,6 +78,18 @@ describe("repertoire policy", () => {
     ).toBe(true);
   });
 
+  it("não limita o total de músicas na importação em lote", () => {
+    const items = Array.from({ length: 150 }, (_, index) => ({
+      bank: "official",
+      title: `Música ${index}`,
+      mainArtist: "Artista",
+      versionUrl: `https://youtube.com/watch?v=${index}`,
+    }));
+    expect(bulkImportSchema.safeParse({ bank: "official", items }).success).toBe(
+      true,
+    );
+  });
+
   it("valida versão adicional e preferência de tom", () => {
     expect(
       createVersionSchema.safeParse({

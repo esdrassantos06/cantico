@@ -13,8 +13,9 @@ Adicionar gestão avançada de membros e ministérios, agenda mensal, substitui�
 - Tom original opcional ao criar/editar/importar música; usado como fallback ao adicionar ao setlist quando não há preferência pessoal e o tom está definido.
 - Cifra do CifraClub opcional com estado `chordsVerified`, visível no repertório e na página pública da música.
 - Importação em lote em `/repertorio/importar`:
-  - Playlist YouTube (Data API v3, `playlistItems.list`, `part=snippet`, paginação até 4 páginas, playlists públicas/não listadas com `YOUTUBE_API_KEY`); o artista é enriquecido pelo metadata do YouTube Music (o canal fica como fallback se indisponível).
-  - Playlist Spotify (Web API `GET /v1/playlists/{id}/items`, `item` com fallback `track`, `market`, limite 100, paginação até 200 faixas, `GET/POST` token client_credentials; artistas vêm de `track.artists`; playlists públicas; editoriais dão 404 e privadas 403 com mensagens claras).
+  - Playlist YouTube (Data API v3, `playlistItems.list`, `part=snippet`, playlists públicas/não listadas com `YOUTUBE_API_KEY`); o artista é enriquecido pelo metadata do YouTube Music (o canal fica como fallback se indisponível).
+  - Playlist Spotify (Web API `GET /v1/playlists/{id}/items`, `item` com fallback `track`, `market`, `GET/POST` token client_credentials; artistas vêm de `track.artists`; playlists públicas; editoriais dão 404 e privadas 403 com mensagens claras).
+  - Playlists grandes são carregadas por inteiro e a lista aparece em blocos de 20 com "Mostrar mais"; a importação é enviada ao servidor em lotes de 50.
   - Modo manual `Título | Artista | URL | Tom (opcional) | Cifra (opcional)` quando não há chaves API.
   - Pré-visualização editável com verificação: campos obrigatórios, URL http(s), tom válido quando preenchido, cifra válida, duplicados na lista e duplicados já existentes no repertório (por URL ou título+artista).
   - Escolha do banco destino (Oficial ou Externas) para todas as músicas importadas; importação transacional cria música + versão `Original`.
