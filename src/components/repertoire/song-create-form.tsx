@@ -75,12 +75,11 @@ export function SongCreateForm() {
         <div className="space-y-1.5">
           <FieldLabelRow
             id="originalKey"
-            label="Tom original"
+            label="Tom original (opcional)"
             error={errors.originalKey?.message}
           />
           <select
             id="originalKey"
-            required
             aria-invalid={errors.originalKey ? true : undefined}
             aria-describedby={
               errors.originalKey ? "originalKey-error" : undefined
@@ -88,7 +87,7 @@ export function SongCreateForm() {
             className={cn(fieldClassName)}
             {...register("originalKey")}
           >
-            <option value="">Selecione o tom original</option>
+            <option value="">Sem tom definido</option>
             {MUSICAL_KEYS.map((key) => (
               <option key={key} value={key}>
                 {key}

@@ -203,7 +203,7 @@ export function PlaylistImportClient() {
           <div className="space-y-3">
             <div className="space-y-1.5">
               <label htmlFor="manual-list" className="text-sm font-medium text-foreground">
-                Linhas: Título | Artista | URL | Tom original | Cifra (opcional)
+                Linhas: Título | Artista | URL | Tom original (opcional) | Cifra (opcional)
               </label>
               <textarea
                 id="manual-list"
@@ -212,7 +212,7 @@ export function PlaylistImportClient() {
                 rows={6}
                 maxLength={20000}
                 placeholder={
-                  "A Casa É Sua | Casa Worship | https://youtu.be/... | G | https://www.cifraclub.com.br/..."
+                  "A Casa É Sua | Casa Worship | https://youtu.be/... | G (opcional) | https://www.cifraclub.com.br/..."
                 }
                 className="w-full rounded-lg border border-input bg-background px-3.5 py-3 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
               />
@@ -313,7 +313,7 @@ export function PlaylistImportClient() {
                     }
                     className={cn(fieldClassName, "text-sm")}
                   >
-                    <option value="">Tom original</option>
+                    <option value="">Tom original (opcional)</option>
                     {MUSICAL_KEYS.map((key) => (
                       <option key={key} value={key}>
                         {key}
