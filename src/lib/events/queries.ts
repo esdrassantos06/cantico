@@ -56,7 +56,7 @@ export async function getAgendaEventsForRange(
         : and(
             gte(event.eventDate, startDate),
             lte(event.eventDate, endDate),
-            eq(eventMinister.userId, userId),
+            eq(event.status, "finalized"),
           ),
     )
     .orderBy(asc(event.eventDate), asc(event.startTime));
@@ -96,7 +96,6 @@ export async function getUpcomingAgendaEvents(
         : and(
             gte(event.eventDate, fromDate),
             eq(event.status, "finalized"),
-            eq(eventMinister.userId, userId),
           ),
     )
     .orderBy(asc(event.eventDate), asc(event.startTime))
@@ -104,7 +103,9 @@ export async function getUpcomingAgendaEvents(
   return rows;
 }
 
-export async function getEventsList(): Promise<EventListItem[]> {
+export async function getEventsList(options?: {
+  publishedOnly?: boolean;
+}): Promise<EventListItem[]> {
   const rows = await getDb()
     .select({
       id: event.id,
@@ -117,6 +118,7 @@ export async function getEventsList(): Promise<EventListItem[]> {
     })
     .from(event)
     .leftJoin(user, eq(user.id, event.responsibleId))
+    .where(options?.publishedOnly ? eq(event.status, "finalized") : undefined)
     .orderBy(asc(event.eventDate), asc(event.startTime));
 
   return rows;

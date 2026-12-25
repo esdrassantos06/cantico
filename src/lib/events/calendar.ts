@@ -18,3 +18,29 @@ export function getMonthGrid(month: string): (number | null)[] {
     ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
   ];
 }
+
+export function formatMonthLabel(month: string): string {
+  const [year, monthNumber] = month.split("-").map(Number);
+  return new Intl.DateTimeFormat("pt-BR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, monthNumber - 1, 1)));
+}
+
+export function groupEventsByMonth<T extends { eventDate: string }>(
+  events: readonly T[],
+): { month: string; label: string; events: T[] }[] {
+  const groups = new Map<string, T[]>();
+  for (const event of events) {
+    const month = event.eventDate.slice(0, 7);
+    const current = groups.get(month);
+    if (current) current.push(event);
+    else groups.set(month, [event]);
+  }
+  return Array.from(groups.entries()).map(([month, items]) => ({
+    month,
+    label: formatMonthLabel(month),
+    events: items,
+  }));
+}

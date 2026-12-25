@@ -33,7 +33,10 @@ import {
 } from "@/app/eventos/share-actions";
 import { requireUser } from "@/lib/auth/session";
 import { parsePublicEnv } from "@/lib/env";
-import { canManageEventSetlist } from "@/lib/events/access";
+import {
+  canManageEventSetlist,
+  canViewEventStatus,
+} from "@/lib/events/access";
 import {
   formatEventDate,
   SETLIST_CATEGORY_LABELS,
@@ -70,7 +73,7 @@ async function EventDetailView({ id }: { id: string }) {
 
   const currentUser = await requireUser();
   const event = await getEventDetail(id);
-  if (!event) notFound();
+  if (!event || !canViewEventStatus(event.status, currentUser.role)) notFound();
 
   const isAdmin = currentUser.role === "admin";
   const canEditSetlist = await canManageEventSetlist(event.id, currentUser);

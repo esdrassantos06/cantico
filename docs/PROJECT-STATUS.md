@@ -27,6 +27,8 @@
 - `ThemeToggle` sem divergência de hidratação: ícones alternados apenas por CSS e label estável; campo de novo ministério mantém `h-11` no mobile com `sm:flex-1`.
 - BPM opcional nas músicas do repertório, capturado como snapshot no setlist e apresentado no repertório, evento, histórico, home e páginas públicas.
 - Pesquisa de músicas do evento assinala com badge as músicas que têm mais de uma versão.
+- Escalas publicadas visíveis para todos os utilizadores (Agenda, Home e Eventos) com destaque da atribuição pessoal; rascunhos restritos a administradores.
+- Histórico de eventos separado por mês com cabeçalhos mensais e contagem de eventos.
 
 ## Funcionalidades em Desenvolvimento
 - Fase 7 concluída em código/automação; faltam verificações manuais em dispositivos reais, deploy, backups automáticos e alertas operacionais.

@@ -35,7 +35,9 @@ async function EventsView({ page }: { page: number }) {
   cacheLife("minutes");
 
   const user = await requireUser();
-  const events = await getEventsList();
+  const events = await getEventsList({
+    publishedOnly: user.role !== "admin",
+  });
   const result = paginate(events, page, PAGE_SIZE);
 
   return (

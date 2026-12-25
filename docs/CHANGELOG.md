@@ -6,9 +6,11 @@
 - Campo BPM opcional nas músicas do repertório (`song.bpm`) e snapshot no setlist (`event_song.bpm`, migration `0008_round_sinister_six.sql`), visível no repertório, na setlist do evento, nas páginas públicas, no histórico e na home.
 - Indicador de múltiplas versões na pesquisa de músicas do evento (badge com a contagem quando a música tem mais de uma versão).
 - Metadados Next.js por página (`buildPageMetadata`), Open Graph/Twitter, `metadataBase` e `generateMetadata` nas páginas públicas de evento e música.
-- Testes do calendário da Agenda (`src/lib/events/calendar.test.ts`), dos metadados (`src/lib/metadata.test.ts`) e do `ThemeToggle` (`src/components/layout/theme-toggle.test.tsx`).
+- Histórico de eventos agrupado por mês, com cabeçalho por mês e contagem de eventos.
+- Testes do calendário e agrupamento mensal (`src/lib/events/calendar.test.ts`), da visibilidade de eventos (`src/lib/events/access.test.ts`), do histórico (`src/components/history/history-list.test.tsx`), dos metadados (`src/lib/metadata.test.ts`) e do `ThemeToggle` (`src/components/layout/theme-toggle.test.tsx`).
 
 ### Alterado
+- Todos os utilizadores consultam as escalas publicadas na Agenda, na Home e em Eventos, mesmo sem estarem escalados; a atribuição pessoal continua em destaque e os rascunhos ficam restritos a administradores.
 - Navegação inferior mobile com um único fundo ativo por item, dimensões iguais em todos os itens e nome do utilizador truncado.
 - Menu de conta mobile em bottom sheet via portal, com backdrop, bloqueio de scroll, `safe-area`, foco inicial e navegação por teclado.
 - Calendário da Agenda em grelha editorial sem caixas por dia, com destaque do dia atual, `aria-current="date"`, pontos de eventos e `+N`.
