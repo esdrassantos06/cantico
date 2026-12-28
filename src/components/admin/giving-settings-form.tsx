@@ -18,6 +18,9 @@ export function GivingSettingsForm({
   const router = useRouter();
   const [options, setOptions] = useState<GivingOptionValue[]>(initialOptions);
   const [pending, startTransition] = useTransition();
+  const hasIncompleteOptions = options.some(
+    (option) => !option.method.trim() || !option.details.trim(),
+  );
 
   function update(index: number, field: keyof GivingOptionValue, value: string) {
     setOptions((current) =>
@@ -41,8 +44,9 @@ export function GivingSettingsForm({
   return (
     <div className="space-y-3">
       <p className="text-xs leading-relaxed text-muted-foreground">
-        Aparecem na página inicial com o nome do método (ex.: PIX, MB Way,
-        Transferência) e os dados que quiseres mostrar. Máximo de 10.
+        Cada opção precisa de método e dados para aparecer na página inicial
+        (ex.: MB Way e o número, ou IBAN). Opções sem dados não são mostradas.
+        Máximo de 10.
       </p>
       <div className="space-y-2">
         {options.map((option, index) => (
@@ -52,10 +56,11 @@ export function GivingSettingsForm({
           >
             <div className="space-y-1">
               <label htmlFor={`giving-method-${index}`} className="text-[11px] font-medium text-muted-foreground">
-                Método
+                Método *
               </label>
               <input
                 id={`giving-method-${index}`}
+                required
                 value={option.method}
                 onChange={(event) => update(index, "method", event.target.value)}
                 maxLength={80}
@@ -66,10 +71,11 @@ export function GivingSettingsForm({
             </div>
             <div className="space-y-1">
               <label htmlFor={`giving-details-${index}`} className="text-[11px] font-medium text-muted-foreground">
-                Dados / descrição
+                Dados / descrição *
               </label>
               <input
                 id={`giving-details-${index}`}
+                required
                 value={option.details}
                 onChange={(event) => update(index, "details", event.target.value)}
                 maxLength={300}
@@ -105,6 +111,11 @@ export function GivingSettingsForm({
           {pending ? "A guardar..." : "Guardar dízimos e ofertas"}
         </button>
       </div>
+      {hasIncompleteOptions ? (
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          Preenche o método e os dados de todas as opções para poderes guardar.
+        </p>
+      ) : null}
       {options.length >= 10 ? (
         <p className="text-[11px] text-muted-foreground">Limite de 10 opções atingido.</p>
       ) : null}

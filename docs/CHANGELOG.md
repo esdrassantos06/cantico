@@ -3,6 +3,10 @@
 ## [Não lançado]
 
 ### Corrigido
+- Dízimos e ofertas exigem método e dados em cada opção; opções incompletas não são guardadas nem aparecem na página inicial. O formulário desativa o guardar e explica o que falta preencher. Versão `1.30.3`.
+
+
+### Corrigido
 - Metadados das sugestões separados: "Sugerida por" fica numa linha e "Ouvir ligação" noutra no telemóvel, com maior espaçamento e ícone de ligação externa no desktop. Versão `1.30.2`.
 
 

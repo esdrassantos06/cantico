@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
   getDb: vi.fn(),
   revalidatePath: vi.fn(),
   recordAudit: vi.fn(),
+  saveGivingOptions: vi.fn(),
+  saveHomeNotice: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
@@ -17,6 +19,10 @@ vi.mock("@/lib/auth/session", () => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
 vi.mock("@/lib/security/audit", () => ({ recordAudit: mocks.recordAudit }));
+vi.mock("@/lib/home/settings", () => ({
+  saveGivingOptions: mocks.saveGivingOptions,
+  saveHomeNotice: mocks.saveHomeNotice,
+}));
 vi.mock("@/lib/security/rate-limit", () => ({
   RATE_LIMIT_RULES: { serverAction: {} },
   consumeRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
@@ -26,6 +32,7 @@ vi.mock("@/lib/security/rate-limit", () => ({
 import {
   clearSongSuggestionsAction,
   deleteSongSuggestionAction,
+  updateGivingOptionsAction,
 } from "./actions";
 
 const suggestionId = "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f";
@@ -98,6 +105,39 @@ describe("clearSongSuggestionsAction", () => {
         metadata: { removed: 2 },
       }),
     );
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
+  });
+});
+
+
+describe("updateGivingOptionsAction", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.requireAdmin.mockResolvedValue({
+      id: "admin-1",
+      organizationId: "org-1",
+    });
+    mocks.saveGivingOptions.mockResolvedValue(undefined);
+  });
+
+  it("exige dados em todas as opções", async () => {
+    const result = await updateGivingOptionsAction({
+      options: [{ method: "MB Way", details: "  " }],
+    });
+
+    expect(result.error).toMatch(/dados do método/i);
+    expect(mocks.saveGivingOptions).not.toHaveBeenCalled();
+  });
+
+  it("guarda opções completas e revalida a home", async () => {
+    const result = await updateGivingOptionsAction({
+      options: [{ method: "MB Way", details: "912 345 678" }],
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(mocks.saveGivingOptions).toHaveBeenCalledWith("org-1", [
+      { method: "MB Way", details: "912 345 678" },
+    ]);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
   });
 });

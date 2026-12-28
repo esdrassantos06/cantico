@@ -7,6 +7,14 @@ export const HOME_SETTING_KEYS = {
 
 export type GivingOption = { method: string; details: string };
 
+export function filterVisibleGivingOptions(
+  options: GivingOption[],
+): GivingOption[] {
+  return options.filter(
+    (item) => item.method.trim().length > 0 && item.details.trim().length > 0,
+  );
+}
+
 export const DEFAULT_GIVING_OPTIONS: GivingOption[] = [
   { method: "PIX", details: "" },
   { method: "Transferência bancária", details: "" },

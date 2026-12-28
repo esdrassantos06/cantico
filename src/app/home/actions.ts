@@ -45,7 +45,11 @@ export async function updateGivingOptionsAction(input: {
         .array(
           z.object({
             method: z.string().trim().min(1, "Nome do método obrigatório.").max(80),
-            details: z.string().trim().max(300),
+            details: z
+              .string()
+              .trim()
+              .min(1, "Informe os dados do método (ex.: IBAN ou chave PIX).")
+              .max(300),
           }),
         )
         .max(10, "Máximo de 10 opções."),

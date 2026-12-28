@@ -2,7 +2,10 @@ import { count, desc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { songSuggestion, user } from "@/lib/db/schema";
 import { getRehearsals } from "@/lib/rehearsals/queries";
-import { getHomeSettings } from "@/lib/home/settings";
+import {
+  filterVisibleGivingOptions,
+  getHomeSettings,
+} from "@/lib/home/settings";
 
 export async function getHomeCommunityData(
   organizationId: string,
@@ -36,7 +39,7 @@ export async function getHomeCommunityData(
   ]);
   return {
     notice: settings.notice,
-    givingOptions: settings.givingOptions.filter((item) => item.method.trim()),
+    givingOptions: filterVisibleGivingOptions(settings.givingOptions),
     rehearsals,
     suggestions: suggestions.map((item) => ({
       ...item,
