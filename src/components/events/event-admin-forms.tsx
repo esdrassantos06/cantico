@@ -246,46 +246,60 @@ export function EventSubstituteForm({
       className="scroll-mt-24 space-y-3 border-t border-border pt-4"
     >
       <input type="hidden" name="eventId" value={eventId} />
-      <div>
-        <p className="meta-label">Substituir membro</p>
-        <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-          Substitui apenas o membro: a função e a condição de ministro mantêm-se.
-          Membros indisponíveis aparecem primeiro e ficam marcados como
-          substituídos, sem poderem voltar a marcar disponibilidade.
+      <div className="space-y-1">
+        <h3 className="text-sm font-semibold">Substituir membro da equipa</h3>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Troca o membro escalado mantendo o instrumento/funções e a condição
+          de ministro. Use quando alguém não pode comparecer. Membros
+          indisponíveis aparecem primeiro e ficam marcados como substituídos,
+          sem poderem voltar a marcar disponibilidade.
         </p>
       </div>
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] sm:items-center">
-        <select
-          name="fromUserId"
-          required
-          disabled={pending}
-          defaultValue={preferredFrom}
-          aria-label="Membro a substituir"
-          className="h-11 w-full rounded-lg border border-input bg-background pl-3 text-xs"
-        >
-          {orderedMinisters.map((minister) => (
-            <option key={minister.userId} value={minister.userId}>
-              {minister.name} · {minister.assignment}
-              {minister.unavailable ? " · indisponível" : ""}
-            </option>
-          ))}
-        </select>
-        <span className="hidden text-xs text-muted-foreground sm:block">
-          por
-        </span>
-        <select
-          name="toUserId"
-          required
-          disabled={pending}
-          aria-label="Novo membro"
-          className="h-11 w-full rounded-lg border border-input bg-background pl-3 text-xs"
-        >
-          {users.map((userOption) => (
-            <option key={userOption.id} value={userOption.id}>
-              {userOption.name}
-            </option>
-          ))}
-        </select>
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+        <div className="space-y-1.5">
+          <label
+            htmlFor="substitute-from"
+            className="text-xs font-medium text-muted-foreground"
+          >
+            Membro a substituir
+          </label>
+          <select
+            id="substitute-from"
+            name="fromUserId"
+            required
+            disabled={pending}
+            defaultValue={preferredFrom}
+            className="h-11 w-full rounded-lg border border-input bg-background px-3 text-xs"
+          >
+            {orderedMinisters.map((minister) => (
+              <option key={minister.userId} value={minister.userId}>
+                {minister.name} · {minister.assignment}
+                {minister.unavailable ? " · indisponível" : ""}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="space-y-1.5">
+          <label
+            htmlFor="substitute-to"
+            className="text-xs font-medium text-muted-foreground"
+          >
+            Novo membro
+          </label>
+          <select
+            id="substitute-to"
+            name="toUserId"
+            required
+            disabled={pending}
+            className="h-11 w-full rounded-lg border border-input bg-background px-3 text-xs"
+          >
+            {users.map((userOption) => (
+              <option key={userOption.id} value={userOption.id}>
+                {userOption.name}
+              </option>
+            ))}
+          </select>
+        </div>
         <button type="submit" disabled={pending} className="btn btn-secondary btn-sm">
           Substituir
         </button>

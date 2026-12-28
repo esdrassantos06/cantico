@@ -267,12 +267,18 @@ async function EventDetailView({ id }: { id: string }) {
       ) : null}
 
       <section aria-label="Equipe escalada" className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="section-title flex items-center gap-2">
-            <Users className="size-4 text-primary" aria-hidden="true" />
-            Equipe e atribuições
-          </h2>
-          <span className="chip font-mono tabular-nums">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h2 className="section-title flex items-center gap-2">
+              <Users className="size-4 text-primary" aria-hidden="true" />
+              Equipe e atribuições
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Membros escalados para este evento, com os respetivos instrumentos
+              ou funções. Para editar ou remover, use os ícones de cada linha.
+            </p>
+          </div>
+          <span className="chip shrink-0 font-mono tabular-nums">
             {event.ministers.length}
           </span>
         </div>
@@ -297,7 +303,15 @@ async function EventDetailView({ id }: { id: string }) {
 
           {isAdmin ? (
             <div className="space-y-4 border-t border-border pt-4">
-              <EventMinisterForm eventId={event.id} users={users} />
+              <EventMinisterForm
+                eventId={event.id}
+                users={users}
+                existingMinisters={event.ministers.map((minister) => ({
+                  userId: minister.userId,
+                  assignment: minister.assignment,
+                  isMinister: minister.isMinister,
+                }))}
+              />
               {event.ministers.length > 0 &&
               users.some(
                 (userOption) =>

@@ -18,9 +18,18 @@ import { Check, Search } from "lucide-react";
 interface EventMinisterFormProps {
   eventId: string;
   users: UserOption[];
+  existingMinisters?: {
+    userId: string;
+    assignment: string;
+    isMinister: boolean;
+  }[];
 }
 
-export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
+export function EventMinisterForm({
+  eventId,
+  users,
+  existingMinisters = [],
+}: EventMinisterFormProps) {
   const [memberQuery, setMemberQuery] = useState("");
   const debouncedQuery = useDebouncedValue(memberQuery);
   const normalizedQuery = debouncedQuery.trim();
@@ -48,6 +57,9 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
 
   const selectedUserId = useWatch({ control, name: "userId" });
   const selectedUser = users.find((userOption) => userOption.id === selectedUserId);
+  const existingMember = existingMinisters.find(
+    (member) => member.userId === selectedUserId,
+  );
   const filteredUsers = useMemo(() => {
     if (!normalizedQuery || !userSearchIndex) return users;
     const ids = searchUserIds(userSearchIndex, normalizedQuery);
@@ -67,10 +79,19 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       <input type="hidden" {...register("eventId")} />
 
+      <div className="space-y-1">
+        <h3 className="text-sm font-semibold">Adicionar ou atualizar membro</h3>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Escolha um membro da organização, os instrumentos ou funções e se
+          fica autorizado como ministro neste evento. Se já estiver na equipa,
+          os dados são carregados para atualizar.
+        </p>
+      </div>
+
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-3">
           <label htmlFor="minister-search" className="text-sm font-medium text-foreground">
-            Membro da equipa
+            Membro da organização
           </label>
           {errors.userId ? (
             <p
@@ -82,10 +103,6 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
             </p>
           ) : null}
         </div>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          Escolha o membro e depois o instrumento. Se já estiver na equipa, os
-          dados são atualizados.
-        </p>
         <input type="hidden" {...register("userId")} />
         {selectedUser ? (
           <div className="space-y-1.5">
@@ -93,6 +110,8 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
               type="button"
               onClick={() => {
                 setValue("userId", "", { shouldValidate: true });
+                setValue("assignment", "");
+                setValue("isMinister", false);
                 setMemberQuery("");
                 clearErrors("userId");
               }}
@@ -108,12 +127,14 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
               </span>
               <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-accent-foreground">
                 <Check className="size-3.5" aria-hidden="true" />
-                Selecionado · trocar
+                {existingMember ? "Na equipa · trocar" : "Novo · trocar"}
               </span>
             </button>
             <p className="text-[11px] leading-relaxed text-muted-foreground">
-              Clique no membro selecionado para o desselecionar e voltar a
-              pesquisar.
+              {existingMember
+                ? "Este membro já está escalado. Guarde para atualizar o instrumento ou a permissão de ministro."
+                : "Este membro ainda não está escalado neste evento."}{" "}
+              Clique no cartão para trocar de membro.
             </p>
           </div>
         ) : (
@@ -165,9 +186,14 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
                     key={userOption.id}
                     type="button"
                     onClick={() => {
+                      const existing = existingMinisters.find(
+                        (member) => member.userId === userOption.id,
+                      );
                       setValue("userId", userOption.id, {
                         shouldValidate: true,
                       });
+                      setValue("assignment", existing?.assignment ?? "");
+                      setValue("isMinister", existing?.isMinister ?? false);
                       setMemberQuery("");
                     }}
                     className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-secondary/60"
@@ -193,6 +219,7 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
         name="assignment"
         render={({ field, fieldState }) => (
           <AssignmentField
+            key={selectedUserId || "new"}
             id="assignment"
             label="Instrumentos e funções"
             required
@@ -222,7 +249,11 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
           disabled={isSubmitting}
           className="btn btn-primary w-full sm:w-auto"
         >
-          {isSubmitting ? "Salvando..." : "Adicionar ou atualizar membro"}
+          {isSubmitting
+            ? "A guardar..."
+            : existingMember
+              ? "Atualizar membro da equipa"
+              : "Adicionar à equipa"}
         </button>
       </div>
     </form>
