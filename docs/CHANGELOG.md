@@ -6,7 +6,8 @@
 - Preview inline de YouTube e Spotify nos itens do setlist do detalhe do evento, nas páginas públicas de eventos e de músicas e no histórico, com o mesmo botão de ouvir/fechar e fallback para o link original quando o serviço não é suportado.
 - Preview de mídia partilhado com altura maior no Spotify (352px), YouTube em proporção 16:9 e sem indentação lateral nos eventos para ocupar a largura disponível.
 - Corrigida a altura do preview YouTube com contentor `aspect-video` e iframe a preencher o contentor, evitando a faixa fina de 150px.
-- Versões de `package.json` e `worker/package.json` atualizadas para 1.11.2.
+- Preview YouTube passa a usar contentor com `padding-bottom: 56.25%` e iframe absoluto, garantindo 16:9 mesmo com iframes substituídos pelo navegador.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.11.3.
 
 
 ### Adicionado (Bloco E: indisponibilidade por evento)

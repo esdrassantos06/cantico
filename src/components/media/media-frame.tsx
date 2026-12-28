@@ -16,14 +16,14 @@ export function MediaFrame({
     return (
       <div
         className={cn(
-          "aspect-video w-full overflow-hidden rounded-xl border border-border bg-black",
+          "relative w-full overflow-hidden rounded-xl border border-border bg-black pb-[56.25%]",
           className,
         )}
       >
         <iframe
           src={preview.embedUrl}
           title={`Preview YouTube de ${title}`}
-          className="block h-full w-full"
+          className="absolute inset-0 block size-full"
           allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
           loading="lazy"
