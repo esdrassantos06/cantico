@@ -29,7 +29,7 @@ A solução separa claramente três componentes:
 │   │   └── page.tsx           # Página inicial (shell Operate)
 │   ├── components/
 │   │   ├── layout/            # AppShell responsivo (bottom nav mobile + rail desktop)
-│   │   ├── pwa/               # Registo seguro do Service Worker
+│   │   ├── pwa/               # Registo do Service Worker, tour de instalação e ilustrações
 │   │   ├── system/            # StatusScreen partilhado para 404 e erros
 │   │   └── ui/                # Componentes base shadcn/ui
 │   └── lib/
