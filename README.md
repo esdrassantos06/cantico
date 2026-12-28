@@ -88,3 +88,18 @@ pnpm dev
 - [Fase 6: Compartilhamento Público](docs/phases/phase-06-public-sharing.md)
 - [Fase 7: Testes e Produção](docs/phases/phase-07-testing-and-production.md)
 - [Fase 8: Funcionalidades Avançadas](docs/phases/phase-08-advanced-membership.md)
+- [Changelog](docs/CHANGELOG.md)
+- [Guia para Agentes](AGENTS.md)
+
+## Contribuição
+
+O repositório está aberto a contribuições. Lê o [CONTRIBUTING.md](CONTRIBUTING.md), o [Código de Conduta](CODE_OF_CONDUCT.md) e o [AGENTS.md](AGENTS.md) antes de abrir uma issue ou Pull Request.
+
+- Usa os templates em `.github/ISSUE_TEMPLATE/` para bugs e sugestões.
+- Corre `pnpm test`, `pnpm typecheck`, `pnpm lint` e `pnpm check:secrets` antes de submeter.
+- Atualiza a documentação em `docs/`, o `docs/CHANGELOG.md` e a versão em `package.json` e `worker/package.json`.
+- Para vulnerabilidades, segue o [SECURITY.md](SECURITY.md) e não abras uma issue pública.
+
+## Licença
+
+A licença ainda não foi definida. Contacta os mantenedores antes de reutilizar o código fora do âmbito de contribuição ou fork pessoal.
