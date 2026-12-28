@@ -122,7 +122,7 @@ export function OrganizationSwitcher({ className }: { className?: string }) {
       >
         <Select.Trigger
           aria-label="Trocar de organização"
-          className="relative flex h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl border border-border bg-card pr-8 pl-9 text-left text-xs font-semibold text-foreground shadow-sm transition-[border-color,box-shadow,background-color] hover:border-primary/40 hover:bg-accent/40 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 data-[popup-open]:border-ring data-[popup-open]:ring-2 data-[popup-open]:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60"
+          className="relative flex h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl border border-border bg-card pr-8 pl-9 text-left text-xs font-semibold text-foreground shadow-sm transition-[border-color,box-shadow,background-color] hover:border-primary/40 hover:bg-accent/40 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 data-popup-open:border-ring data-popup-open:ring-2 data-popup-open:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Building2
             className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-primary"
@@ -152,7 +152,7 @@ export function OrganizationSwitcher({ className }: { className?: string }) {
                       key={organization.id}
                       value={organization.id}
                       className={cn(
-                        "flex cursor-pointer items-center justify-between gap-3 rounded-lg py-2 pr-2.5 text-xs leading-tight outline-none select-none data-[highlighted]:bg-secondary data-[selected]:font-semibold",
+                        "flex cursor-pointer items-center justify-between gap-3 rounded-lg py-2 pr-2.5 text-xs leading-tight outline-none select-none data-highlighted:bg-secondary data-selected:font-semibold",
                         isChild ? "pl-7" : "pl-2.5",
                       )}
                     >
@@ -194,7 +194,7 @@ export function OrganizationSwitcher({ className }: { className?: string }) {
                 <Select.Separator className="my-1 h-px bg-border" />
                 <Select.Item
                   value="__all__"
-                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs leading-tight font-medium outline-none select-none data-[highlighted]:bg-secondary"
+                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs leading-tight font-medium outline-none select-none data-highlighted:bg-secondary"
                 >
                   <LayoutGrid
                     className="size-3.5 shrink-0 text-muted-foreground"
