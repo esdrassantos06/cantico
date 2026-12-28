@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 
+### Adicionado
+- Preview inline de YouTube e Spotify nos itens do setlist do detalhe do evento, nas páginas públicas de eventos e de músicas e no histórico, com o mesmo botão de ouvir/fechar e fallback para o link original quando o serviço não é suportado.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.11.0.
+
+
 ### Adicionado (Bloco E: indisponibilidade por evento)
 - Tabela `member_unavailability` com indisponibilidade por evento e utilizador (`event_id`, `user_id`, `substituted_at`), sem intervalos que afetem outros eventos.
 - Qualquer membro escalado, ministro ou não, pode marcar indisponibilidade em eventos publicados futuros apenas se estiver na equipe; só pode voltar a marcar disponibilidade enquanto não tiver sido substituído.

@@ -19,7 +19,7 @@ describe("EventSchedule", () => {
             mainArtist: "Artista",
             versionLabel: "Ao vivo",
             versionPerformer: "Banda",
-            versionUrl: "https://example.com/video",
+            versionUrl: "https://youtu.be/dQw4w9WgXcQ",
             musicalKey: "G",
             bpm: 120,
           },
@@ -45,7 +45,9 @@ describe("EventSchedule", () => {
     expect(html).toContain("Programação");
     expect(html).toContain("Grande é o Senhor");
     expect(html).toContain('data-song-bpm="120"');
-    expect(html).toContain("https://example.com/video");
+    expect(html).toContain("https://youtu.be/dQw4w9WgXcQ");
+    expect(html).toContain('aria-label="Ouvir aqui Grande é o Senhor"');
+    expect(html).toContain("https://example.com/oferta");
   });
 
   it("mostra estado vazio quando não há músicas", () => {

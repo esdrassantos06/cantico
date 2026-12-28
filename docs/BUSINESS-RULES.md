@@ -12,7 +12,7 @@
 - Tons aceites: `C`, `C#`, `Db`, `D`, `Eb`, `E`, `F`, `F#`, `Gb`, `G`, `Ab`, `A`, `Bb`, `B`.
 - Tags de músicas pertencem à organização principal, são geridas por administradores em `/admin/configuracoes` e associadas às músicas por líderes ou administradores. O repertório filtra por uma ou várias tags e a pesquisa inclui o nome das tags.
 - A última vez cantada de uma música é derivada de eventos finalizados com data até hoje, usando o snapshot do setlist; nunca é guardada na música.
-- O preview de mídia no repertório só carrega YouTube ou Spotify depois de o utilizador clicar, usando URLs validadas e iframes permitidos pela CSP.
+- O preview de mídia no repertório, no setlist dos eventos, no histórico e nas páginas públicas de eventos e músicas só carrega YouTube ou Spotify depois de o utilizador clicar, usando URLs validadas e iframes permitidos pela CSP; links não suportados continuam a abrir diretamente.
 - Novo evento usa o horário predefinido da organização (configurável em `/admin/configuracoes`) quando não duplica outro evento.
 - A configuração inicial do admin é um guia com passos derivados dos dados reais, conclui-se automaticamente quando todos os passos estão cumpridos e pode ser reaberta; depois de reaberta manualmente, não volta a fechar sozinha até ser concluída de novo.
 - A exportação CSV do repertório inclui uma linha por música, tags e dados da primeira versão; a importação CSV aceita `titulo`, `artista` e `versao_url` e campos opcionais de tom, cifra e cifra verificada. Exportação, importação CSV e impressão têm rate limit por utilizador.
