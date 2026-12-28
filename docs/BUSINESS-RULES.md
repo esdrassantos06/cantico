@@ -10,6 +10,12 @@
 - Cifra do CifraClub é opcional e pode ser marcada como verificada manualmente ao criar, editar ou importar músicas; cada item da importação tem a sua própria opção.
 - BPM (batidas por minuto) é opcional, inteiro entre 20 e 400; é guardado na música e copiado como snapshot para o setlist. Músicas externas criadas diretamente no evento também aceitam BPM opcional.
 - Tons aceites: `C`, `C#`, `Db`, `D`, `Eb`, `E`, `F`, `F#`, `Gb`, `G`, `Ab`, `A`, `Bb`, `B`.
+- Tags de músicas pertencem à organização principal, são geridas por administradores em `/admin/configuracoes` e associadas às músicas por líderes ou administradores. O repertório filtra por uma ou várias tags e a pesquisa inclui o nome das tags.
+- A última vez cantada de uma música é derivada de eventos finalizados com data até hoje, usando o snapshot do setlist; nunca é guardada na música.
+- O preview de mídia no repertório só carrega YouTube ou Spotify depois de o utilizador clicar, usando URLs validadas e iframes permitidos pela CSP.
+- Novo evento usa o horário predefinido da organização (configurável em `/admin/configuracoes`) quando não duplica outro evento.
+- A configuração inicial do admin é um guia com passos derivados dos dados reais e pode ser marcada como concluída ou reaberta.
+- A exportação CSV do repertório inclui uma linha por música, tags e dados da primeira versão; a importação CSV aceita `titulo`, `artista` e `versao_url` e campos opcionais de tom, cifra e cifra verificada. Exportação, importação CSV e impressão têm rate limit por utilizador.
 
 ## Eventos
 - Nome obrigatório, data obrigatória (`AAAA-MM-DD`), hora opcional (`HH:MM`), responsável opcional, estado `draft` ou `finalized`.

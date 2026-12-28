@@ -40,6 +40,8 @@ pnpm test:watch
 - `src/lib/sharing/policy.test.ts`: tokens aleatórios, visibilidade de eventos finalizados e rotas públicas.
 - `src/lib/security/secret-scan.test.ts`: deteção de segredos reais e tolerância a placeholders.
 - `src/lib/repertoire/import.test.ts`: parsing de URLs de playlist e análise de duplicados/problemas.
+- `src/lib/repertoire/csv.test.ts`: exportação e importação CSV, aspas, cabeçalhos alternativos, separador ponto e vírgula e linhas incompletas.
+- `src/lib/repertoire/media.test.ts`: validação de URLs YouTube e Spotify para preview inline e rejeição de domínios/IDs inválidos.
 - Verificação de segredos em ficheiros versionados: `pnpm check:secrets`.
 
 - `src/lib/env.test.ts`: Validação de variáveis de servidor e públicas, protocolos `postgres://`/`postgresql://`, formato `HH:MM` e fallbacks.
@@ -91,7 +93,7 @@ pnpm build
 pnpm test:e2e
 ```
 
-O Playwright sobe a app de produção na porta `3100` e um servidor local de email na porta `4010` (`scripts/e2e-email-server.ts`). O `globalSetup` cria uma base de dados temporária `cantico_e2e_<pid>_<timestamp>` no mesmo PostgreSQL, aplica as migrações e o seed (`scripts/e2e-seed.ts`) e o `globalTeardown` apaga-a no fim, sem tocar na base de desenvolvimento. O utilizador PostgreSQL usado nos testes precisa de permissão `CREATEDB`. O fluxo cobre login, criação e finalização de evento, partilha pública com QR e ICS, página pública, expansão de eventos na Agenda, PWA offline com IndexedDB e limpeza no logout, recuperação de senha com extração do link no email capturado, headers `no-store`/`no-referrer`/CSP, e axe nas páginas de login, evento, partilha pública, repertório, agenda, administração, offline e privacidade.
+O Playwright sobe a app de produção na porta `3100` e um servidor local de email na porta `4010` (`scripts/e2e-email-server.ts`). O `globalSetup` cria uma base de dados temporária `cantico_e2e_<pid>_<timestamp>` no mesmo PostgreSQL, aplica as migrações e o seed (`scripts/e2e-seed.ts`) e o `globalTeardown` apaga-a no fim, sem tocar na base de desenvolvimento. O utilizador PostgreSQL usado nos testes precisa de permissão `CREATEDB`. O fluxo cobre login, criação e finalização de evento, partilha pública com QR e ICS, página pública, expansão de eventos na Agenda, PWA offline com IndexedDB e limpeza no logout, filtro de membros por organização, recuperação de senha com extração do link no email capturado, headers `no-store`/`no-referrer`/CSP, e axe nas páginas de login, evento, partilha pública, repertório, agenda, administração, offline e privacidade.
 
 Para a recuperação de senha em E2E, `BREVO_API_URL` aponta para o servidor local com `BREVO_API_URL_ALLOW_OVERRIDE=true`, `BETTER_AUTH_URL` e `NEXT_PUBLIC_APP_URL` apontam para a origem de teste e as chaves são fictícias. Fora de produção o override de `BREVO_API_URL` é permitido; em produção exige a flag explícita.
 

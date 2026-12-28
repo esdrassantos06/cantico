@@ -8,7 +8,7 @@ Todas as variáveis são validadas no servidor via `src/lib/env.ts` com Zod. Con
 | `NEXT_PUBLIC_APP_URL` | Não | `http://localhost:3000` | URL pública da aplicação |
 | `NEXT_PUBLIC_APP_NAME` | Não | `Cântico` | Nome exibido na aplicação |
 | `APP_TIMEZONE` | Não | `Europe/Lisbon` | Fuso horário da instalação |
-| `DEFAULT_EVENT_TIME` | Não | `10:00` | Horário padrão (`HH:MM`) para eventos sem hora |
+| `DEFAULT_EVENT_TIME` | Não | `10:00` | Horário padrão (`HH:MM`) de fallback para eventos sem hora e para lembretes; cada organização pode definir outro valor em `/admin/configuracoes` |
 | `AUDIT_RETENTION_DAYS` | Não | `365` | Dias de retenção de `audit_log` (1 a 3650) |
 | `NOTIFICATION_RETENTION_DAYS` | Não | `90` | Dias de retenção de `notification_log` e jobs terminais (1 a 3650) |
 | `PRIVACY_CONTACT_EMAIL` | Não | - | Email do responsável mostrado em `/privacidade` |

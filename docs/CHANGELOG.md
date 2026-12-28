@@ -2,6 +2,22 @@
 
 ## [Não lançado]
 
+### Adicionado (Bloco D: repertório, administração e operações)
+- Tags de músicas por organização (`song_tag`, `song_tag_link`), gestão em `/admin/configuracoes`, atribuição na edição da música, filtro no repertório e pesquisa MiniSearch por tags.
+- Última vez cantada por música calculada a partir de eventos finalizados anteriores à data atual, com data visível no repertório.
+- Preview inline de YouTube (domínio `youtube-nocookie.com`) e Spotify apenas ao clicar, com URLs validadas e iframe sujeito à CSP existente.
+- `/admin/configuracoes` com configuração inicial guiada para o admin, definições operacionais por organização (horário padrão de novos eventos) e resumo não secreto do ambiente.
+- `installation_setting` passa a ter unicidade por `(organization_id, key)`, permitindo configurações independentes por organização.
+- Exportação do repertório em CSV com rate limit (`/repertorio/exportar`), importação de CSV no ecrã de importação com validação, rate limit e avisos por linha, e descarregamento como modelo.
+- Rota imprimível `/repertorio/imprimir` para imprimir ou guardar em PDF, com o repertório oficial e externo e rate limit por utilizador.
+- `/admin/estatisticas` com membros por papel, músicas por banco, eventos por estado, próximos eventos publicados e músicas mais usadas, em cache curto.
+- Novos índices em `event(status, event_date)` e `event_song(song_id)`.
+- Página `/admin/membros` com seletor customizado de organização, filtros por suborganização, tags visíveis em cada membro e textos mais claros para estados vazios e ações de associação.
+- Menu da conta separa a secção Administração da secção Admin master, exclusiva para quem tem acesso global, com ligação ao novo `/admin/master` (nova organização principal, lista de organizações e administradores globais).
+- Testes unitários de CSV e preview de mídia e ajustes E2E.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.9.0.
+
+
 ### Adicionado (Bloco C: PWA offline com IndexedDB)
 - Service worker versionado com manifesto de precache gerado no build (`scripts/generate-sw-precache.ts`), cache-first para assets estáticos, network-first para navegação com fallback para ecrãs offline e limpeza de caches antigas no `activate`.
 - Service worker deixa de intercetar `/api/*`, páginas de partilha, pedidos RSC/POST e mantém os handlers de push e `notificationclick`.

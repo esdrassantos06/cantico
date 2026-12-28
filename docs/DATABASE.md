@@ -58,6 +58,11 @@ Tags pessoais de instrumentos e habilidades (PK composta `user_id` + `tag`).
 
 ### `song`, `song_version`, `user_song_preference`
 
+- `song_tag`: tags de músicas por organização (`organization_id`, `name`, `color`), únicas por `(organization_id, name)`.
+- `song_tag_link`: associação música/tag (PK composta, FKs cascade).
+- `installation_setting`: única por `(organization_id, key)`; guarda definições operacionais por organização, como `default_event_time` e `onboarding_completed_at`.
+- Índices adicionais: `event(status, event_date)` para listagens e estatísticas e `event_song(song_id)` para contagens de uso.
+
 - `song`: música com `bank` (`official`/`external`), `title`, `main_artist` e `created_by`.
 - `song_version`: versão/gravação ligada a `song` (`url` obrigatório; `label` e `performer` opcionais).
 - `user_song_preference`: tom preferido por utilizador e música (PK composta `user_id` + `song_id`, `preferred_key`).
