@@ -18,7 +18,8 @@ describe("metadata das páginas autenticadas", () => {
   it("usa o nome da organização no título, Open Graph e ícones", async () => {
     mocks.getCurrentUser.mockResolvedValue({
       brandName: "Igreja Central",
-      brandLogoUrl: "/api/media/logo.png",
+      brandLogoSmallUrl: "/api/media/logo-small.png",
+      brandLogoLargeUrl: "/api/media/logo-large.png",
       brandFaviconUrl: "/api/media/favicon.png",
     });
 
@@ -37,6 +38,9 @@ describe("metadata das páginas autenticadas", () => {
     expect(metadata.icons).toEqual({
       icon: [{ url: "/api/media/favicon.png" }],
       apple: [{ url: "/api/media/favicon.png" }],
+    });
+    expect(metadata.openGraph).toMatchObject({
+      images: [{ url: "/api/media/logo-large.png", alt: "Igreja Central" }],
     });
   });
 

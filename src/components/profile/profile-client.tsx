@@ -275,7 +275,7 @@ export function ProfileClient({
               config={avatarConfig}
               size={132}
               label={`Avatar de ${displayName}`}
-              className="h-auto w-[132px]"
+              className="h-auto w-33"
             />
           </div>
           <div className="min-w-0 flex-1 space-y-2.5">

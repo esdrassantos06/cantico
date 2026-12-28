@@ -34,7 +34,8 @@ export async function generateMetadata({
     `${song.mainArtist} · ${bank}${key}${bpm ? ` · ${bpm}` : ""}. Versões disponíveis e link para a cifra.`,
     {
       brandName: song.organizationName,
-      brandLogoUrl: song.organizationLogoUrl,
+      brandLogoUrl:
+        song.organizationLogoLargeUrl ?? song.organizationLogoSmallUrl,
       faviconUrl: song.organizationFaviconUrl,
     },
   );
@@ -64,9 +65,11 @@ async function PublicSongContent({
   return (
     <PublicShell
       brandName={song.organizationName}
-      brandLogoUrl={song.organizationLogoUrl}
-      brandFaviconUrl={song.organizationFaviconUrl}
-      brandLogoInvertTheme={song.organizationLogoInvertTheme}
+      brandLogoSmallUrl={song.organizationLogoSmallUrl}
+      brandLogoLargeUrl={song.organizationLogoLargeUrl}
+      brandLogoSmallInvertTheme={song.organizationLogoSmallInvertTheme}
+      brandLogoLargeInvertTheme={song.organizationLogoLargeInvertTheme}
+      brandHideName={song.organizationHideBrandName}
     >
       <div className="space-y-8">
         <PageHeader

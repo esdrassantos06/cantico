@@ -117,7 +117,7 @@ export async function createInvitationAction(
       role: parsed.data.role,
       invitedByName: admin.name,
       brandName: admin.brandName,
-      brandLogoUrl: admin.brandLogoUrl,
+      brandLogoUrl: admin.brandLogoLargeUrl ?? admin.brandLogoSmallUrl,
     });
   } catch {
     await db.delete(invitation).where(eq(invitation.id, created.id));

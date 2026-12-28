@@ -144,9 +144,12 @@ export type AppShellContext = OrganizationSwitcherData & {
   avatarConfig: AvatarConfig;
   activeOrganizationName: string;
   brandName: string;
-  brandLogoUrl: string | null;
+  brandLogoSmallUrl: string | null;
+  brandLogoLargeUrl: string | null;
   brandFaviconUrl: string | null;
-  brandLogoInvertTheme: LogoInvertTheme;
+  brandLogoSmallInvertTheme: LogoInvertTheme;
+  brandLogoLargeInvertTheme: LogoInvertTheme;
+  brandHideName: boolean;
   activeMinistryType: MinistryType;
   isSuborganization: boolean;
 };
@@ -262,44 +265,43 @@ export function AppShellClient({ children, context }: AppShellProps) {
     return () => cancelAnimationFrame(frame);
   }, [context.brandName, pathname]);
 
-  const brandMark = (compact: boolean) => (
-    <span className="inline-flex min-w-0 max-w-full items-center gap-2">
-      {context.brandLogoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={context.brandLogoUrl}
-          alt=""
-          className={cn(
-            compact
-              ? "h-7 w-auto max-w-28 object-contain"
-              : "h-8 w-auto max-w-32 object-contain",
-            logoInvertClass(context.brandLogoInvertTheme),
-          )}
-        />
-      ) : context.brandFaviconUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={context.brandFaviconUrl}
-          alt=""
-          className={
-            compact
-              ? "size-10 shrink-0 rounded-lg object-contain"
-              : "size-7 shrink-0 rounded-lg object-contain"
-          }
-        />
-      ) : (
-        <LogoMark size={compact ? 26 : 30} />
-      )}
-      <span
-        className={cn(
-          "min-w-0 truncate font-semibold leading-none tracking-[-0.03em]",
-          compact ? "text-base" : "text-lg",
+  const brandMark = (compact: boolean) => {
+    const logoUrl = compact
+      ? (context.brandLogoLargeUrl ?? context.brandLogoSmallUrl)
+      : (context.brandLogoSmallUrl ?? context.brandLogoLargeUrl);
+    const invertTheme = compact
+      ? context.brandLogoLargeInvertTheme
+      : context.brandLogoSmallInvertTheme;
+    return (
+      <span className="inline-flex min-w-0 max-w-full items-center gap-2">
+        {logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={logoUrl}
+            alt=""
+            className={cn(
+              compact
+                ? "h-9 w-auto max-w-36 object-contain"
+                : "h-8 w-auto max-w-32 object-contain",
+              logoInvertClass(invertTheme),
+            )}
+          />
+        ) : (
+          <LogoMark size={compact ? 26 : 30} />
         )}
-      >
-        {context.brandName}
+        {context.brandHideName ? null : (
+          <span
+            className={cn(
+              "min-w-0 truncate font-semibold leading-none tracking-[-0.03em]",
+              compact ? "text-base" : "text-lg",
+            )}
+          >
+            {context.brandName}
+          </span>
+        )}
       </span>
-    </span>
-  );
+    );
+  };
 
   return (
     <div className="min-h-dvh flex flex-col md:flex-row bg-background text-foreground">
@@ -320,6 +322,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
           <Link
             href="/"
             prefetch
+            aria-label={`${context.brandName}, página inicial`}
             className="min-w-0 flex-1 rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {brandMark(false)}
@@ -432,6 +435,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
           <Link
             href="/"
             prefetch
+            aria-label={`${context.brandName}, página inicial`}
             className="flex min-w-0 flex-1 flex-col rounded-lg py-1 pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {brandMark(true)}

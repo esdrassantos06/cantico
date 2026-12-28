@@ -56,7 +56,11 @@ function createAuth() {
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
         const [org] = await db
-          .select({ name: organization.name, logoUrl: organization.logoUrl })
+          .select({
+            name: organization.name,
+            logoSmallUrl: organization.logoSmallUrl,
+            logoLargeUrl: organization.logoLargeUrl,
+          })
           .from(organizationMember)
           .innerJoin(
             organization,
@@ -69,7 +73,7 @@ function createAuth() {
           name: user.name,
           url,
           brandName: org?.name,
-          brandLogoUrl: org?.logoUrl ?? null,
+          brandLogoUrl: org?.logoLargeUrl ?? org?.logoSmallUrl ?? null,
         });
       },
     },

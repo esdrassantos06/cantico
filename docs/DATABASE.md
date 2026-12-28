@@ -17,7 +17,7 @@
 
 ### `organization`, `organization_member` (multitenancy)
 
-- `organization.logo_url`, `organization.favicon_url` e `organization.logo_invert_theme`: URLs públicas no object storage para identidade visual da organização e tema em que a logo deve ser invertida (`none`, `dark`, `light` ou `both`).
+- `organization.logo_url` (logo pequena), `organization.logo_large_url` (logo grande), `organization.favicon_url`, `organization.logo_invert_theme` e `organization.logo_large_invert_theme`: URLs públicas no object storage para identidade visual da organização, tema de inversão independente de cada logo (`none`, `dark`, `light` ou `both`) e `organization.hide_brand_name` para ocultar o nome no cabeçalho.
 
 - `user.is_master_admin`: papel global de admin master, com acesso a todas as organizações principais e suborganizações.
 
@@ -157,6 +157,8 @@ Armazena configurações por organização (avisos, dízimos/ofertas, horário p
 - `drizzle/0015_organization_modules.sql`: Adiciona `organization.enabled_modules` com todos os módulos por omissão.
 - `drizzle/0028_user_avatar.sql`: Cria `user_avatar` para guardar a configuração do avatar de cada utilizador.
 - `drizzle/0029_organization_logo_invert.sql`: Adiciona `organization.logo_invert_theme` para a inversão da logo por tema.
+- `drizzle/0033_organization_logo_large.sql`: Adiciona `organization.logo_large_url` e `organization.logo_large_invert_theme` para a logo grande e a sua inversão independente.
+- `drizzle/0034_organization_hide_brand_name.sql`: Adiciona `organization.hide_brand_name` para ocultar o nome da organização no cabeçalho.
 - `drizzle/0030_user_bio.sql`: Adiciona `user.bio` para a descrição curta do perfil.
 - `drizzle/0031_organization_ministry_type.sql`: Adiciona `organization.ministry_type` e preenche o tipo das suborganizações existentes pelo nome (`worship`, `diaconate`, `kids` ou `other`).
 - `drizzle/0032_organization_ministry_icon.sql`: Adiciona `organization.ministry_icon` e define os ícones iniciais conforme o tipo de ministério.

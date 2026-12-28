@@ -43,9 +43,12 @@ export type PublicEventSong = {
 
 export type PublicEvent = {
   organizationName: string;
-  organizationLogoUrl: string | null;
+  organizationLogoSmallUrl: string | null;
+  organizationLogoLargeUrl: string | null;
   organizationFaviconUrl: string | null;
-  organizationLogoInvertTheme: LogoInvertTheme;
+  organizationLogoSmallInvertTheme: LogoInvertTheme;
+  organizationLogoLargeInvertTheme: LogoInvertTheme;
+  organizationHideBrandName: boolean;
   id: string;
   name: string;
   eventDate: string;
@@ -60,9 +63,12 @@ export type PublicEvent = {
 
 export type PublicSong = {
   organizationName: string;
-  organizationLogoUrl: string | null;
+  organizationLogoSmallUrl: string | null;
+  organizationLogoLargeUrl: string | null;
   organizationFaviconUrl: string | null;
-  organizationLogoInvertTheme: LogoInvertTheme;
+  organizationLogoSmallInvertTheme: LogoInvertTheme;
+  organizationLogoLargeInvertTheme: LogoInvertTheme;
+  organizationHideBrandName: boolean;
   id: string;
   title: string;
   mainArtist: string;
@@ -115,9 +121,12 @@ export async function getPublicEventByToken(
       revokedAt: eventShare.revokedAt,
       responsibleName: user.name,
       organizationName: organization.name,
-      organizationLogoUrl: organization.logoUrl,
+      organizationLogoSmallUrl: organization.logoSmallUrl,
+      organizationLogoLargeUrl: organization.logoLargeUrl,
       organizationFaviconUrl: organization.faviconUrl,
-      organizationLogoInvertTheme: organization.logoInvertTheme,
+      organizationLogoSmallInvertTheme: organization.logoSmallInvertTheme,
+      organizationLogoLargeInvertTheme: organization.logoLargeInvertTheme,
+      organizationHideBrandName: organization.hideBrandName,
     })
     .from(eventShare)
     .innerJoin(event, eq(event.id, eventShare.eventId))
@@ -192,11 +201,16 @@ export async function getPublicEventByToken(
 
   return {
     organizationName: row.organizationName,
-    organizationLogoUrl: row.organizationLogoUrl,
+    organizationLogoSmallUrl: row.organizationLogoSmallUrl,
+    organizationLogoLargeUrl: row.organizationLogoLargeUrl,
     organizationFaviconUrl: row.organizationFaviconUrl,
-    organizationLogoInvertTheme: parseLogoInvertTheme(
-      row.organizationLogoInvertTheme,
+    organizationLogoSmallInvertTheme: parseLogoInvertTheme(
+      row.organizationLogoSmallInvertTheme,
     ),
+    organizationLogoLargeInvertTheme: parseLogoInvertTheme(
+      row.organizationLogoLargeInvertTheme,
+    ),
+    organizationHideBrandName: row.organizationHideBrandName,
     id: row.eventId,
     name: row.name,
     eventDate: row.eventDate,
@@ -230,9 +244,12 @@ export async function getPublicSongById(
       chordsUrl: song.chordsUrl,
       chordsVerified: song.chordsVerified,
       organizationName: organization.name,
-      organizationLogoUrl: organization.logoUrl,
+      organizationLogoSmallUrl: organization.logoSmallUrl,
+      organizationLogoLargeUrl: organization.logoLargeUrl,
       organizationFaviconUrl: organization.faviconUrl,
-      organizationLogoInvertTheme: organization.logoInvertTheme,
+      organizationLogoSmallInvertTheme: organization.logoSmallInvertTheme,
+      organizationLogoLargeInvertTheme: organization.logoLargeInvertTheme,
+      organizationHideBrandName: organization.hideBrandName,
     })
     .from(song)
     .innerJoin(organization, eq(organization.id, song.organizationId))
@@ -258,8 +275,11 @@ export async function getPublicSongById(
     .orderBy(asc(songVersion.createdAt));
   return {
     ...found,
-    organizationLogoInvertTheme: parseLogoInvertTheme(
-      found.organizationLogoInvertTheme,
+    organizationLogoSmallInvertTheme: parseLogoInvertTheme(
+      found.organizationLogoSmallInvertTheme,
+    ),
+    organizationLogoLargeInvertTheme: parseLogoInvertTheme(
+      found.organizationLogoLargeInvertTheme,
     ),
     versions,
   };

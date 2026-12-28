@@ -68,7 +68,7 @@ export const DateField = forwardRef<HTMLInputElement, NativeInputProps>(
 export const TimeField = forwardRef<HTMLInputElement, NativeInputProps>(
   function TimeField({ className, ...props }, ref) {
     return (
-      <div className="relative">
+      <div className="relative w-full min-w-0 max-w-full">
         <Clock
           className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
@@ -78,7 +78,7 @@ export const TimeField = forwardRef<HTMLInputElement, NativeInputProps>(
           type="time"
           className={cn(
             fieldClassName,
-            "pl-10 tabular-nums [color-scheme:light] dark:[color-scheme:dark]",
+            "min-w-0 max-w-full pl-10 tabular-nums [color-scheme:light] dark:[color-scheme:dark]",
             className,
           )}
           {...props}

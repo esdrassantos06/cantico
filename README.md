@@ -18,7 +18,7 @@ Aplicação web progressiva (PWA), mobile-first, para gestão de repertório mus
 - Organizações, suborganizações, módulos ativos, convites por email ou link, aprovação de membros e admin master.
 - Página inicial com avisos, dízimos e ofertas e presença online; na organização principal funciona como hub de suborganizações, e os ensaios e sugestões de louvores ficam no contexto do ministério de Louvor.
 - Avatares de músico personalizáveis em `/perfil/avatar`, com overdrive `Palco vivo`, visíveis no menu, na página inicial, no perfil e no diretório `/membros`, com descrição curta e perfis de membros do mesmo ministério sem email.
-- Identidade da organização com nome, logo e favicon, inversão da logo por tema claro/escuro, SEO dinâmico com a marca da organização, esquemas de tema claros/escuros (incluindo OLED/Off-white) e PWA offline com IndexedDB.
+- Identidade da organização com nome, logo pequena para computador, logo grande para telemóvel, favicon separado, inversão de cores independente por logo, opção de ocultar o nome no cabeçalho, SEO dinâmico com a marca da organização, esquemas de tema claros/escuros (incluindo OLED/Off-white) e PWA offline com IndexedDB.
 
 ## Idioma
 
@@ -29,7 +29,7 @@ A aplicação está em **português europeu (PT-PT)**. O inglês está previsto 
 - **Aplicação Web**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui, Impeccable
 - **Base de Dados**: PostgreSQL 17 + Drizzle ORM + migrations versionadas (`drizzle-kit`)
 - **Autenticação**: Better Auth com sessões, convites, login Google opcional e recuperação de palavra-passe
-- **Armazenamento de Objetos**: Garage S3-compatible no Coolify para logo e favicon
+- **Armazenamento de Objetos**: Garage S3-compatible no Coolify para as duas logos e o favicon
 - **Rate Limiting**: Redis com TLS e fallback em memória
 - **Notificações**: Web Push com worker Node.js dedicado e Cron Job no Coolify
 - **Email**: Brevo

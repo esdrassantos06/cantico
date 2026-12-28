@@ -10,7 +10,7 @@ export async function buildOrganizationPageMetadata(
   if (!user) return buildPageMetadata(title, description);
   return buildPageMetadata(title, description, {
     brandName: user.brandName,
-    brandLogoUrl: user.brandLogoUrl,
+    brandLogoUrl: user.brandLogoLargeUrl ?? user.brandLogoSmallUrl,
     faviconUrl: user.brandFaviconUrl,
   });
 }

@@ -111,9 +111,10 @@
 - Cada organização/suborganização tem módulos ativos; a navegação e o acesso às rotas respeitam esses módulos. Início está sempre ativo.
 - Papéis na organização principal: `admin`, `leader`, `minister` e `member`. Admin master é global, vê e gere todas as organizações e suborganizações, pode atribuir esse papel, pode ser associado a qualquer suborganização como membro e pode mostrar ou ocultar a sua presença como membro em cada organização principal. Ocultar mantém o acesso global e as associações às suborganizações; admins e admin masters visíveis aparecem na lista de membros e nas suborganizações a que pertencem.
 - Admin gere membros, papéis, convites, auditoria e configurações. Líder e admin gerem eventos, repertório oficial, partilha e importação. Ministro mantém permissão contextual no setlist. Membro comum só consulta o que está publicado.
-- O admin pode inverter as cores da logo da organização por tema (nunca, só no tema escuro, só no tema claro ou em ambos); a opção aplica-se à navegação e às páginas públicas e não altera o favicon nem os emails.
+- A organização tem duas logos: a pequena aparece no computador e a grande no telemóvel, com fallback entre ambas quando só uma está definida. O admin pode inverter as cores de cada logo separadamente por tema (nunca, só no tema escuro, só no tema claro ou em ambos); a opção aplica-se apenas a essa logo na navegação e nas páginas públicas e não altera o favicon nem os emails.
+- O admin pode ocultar o nome da organização no cabeçalho, deixando apenas a logo na aplicação e nas páginas públicas; o nome continua nos títulos, emails e metadados. O favicon é usado apenas como favicon e não substitui a logo.
 - A criação de uma nova organização principal exige admin master e é feita num diálogo modal aberto pelo botão `Nova organização` em `/admin/organizacoes`, `/admin/membros` e `/admin/master`.
-- Os metadados das páginas autenticadas usam o nome, logo e favicon da organização ativa.
+- Os metadados das páginas autenticadas usam o nome, a logo grande (com fallback para a pequena) e o favicon da organização ativa.
 - Um utilizador pode pertencer a várias organizações principais; a organização ativa é escolhida no menu.
 - Os dados existentes pertencem à organização principal inicial criada na migração.
 

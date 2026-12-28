@@ -56,9 +56,12 @@ export type ActiveOrganization = {
   enabledModules: OrganizationModule[];
   isSuborganization: boolean;
   brandName: string;
-  brandLogoUrl: string | null;
+  brandLogoSmallUrl: string | null;
+  brandLogoLargeUrl: string | null;
   brandFaviconUrl: string | null;
-  brandLogoInvertTheme: LogoInvertTheme;
+  brandLogoSmallInvertTheme: LogoInvertTheme;
+  brandLogoLargeInvertTheme: LogoInvertTheme;
+  brandHideName: boolean;
   organizations: UserOrganization[];
 };
 
@@ -247,9 +250,12 @@ export async function getActiveOrganizationForUser(
   const [brand] = await getDb()
     .select({
       name: organization.name,
-      logoUrl: organization.logoUrl,
+      logoSmallUrl: organization.logoSmallUrl,
+      logoLargeUrl: organization.logoLargeUrl,
       faviconUrl: organization.faviconUrl,
-      logoInvertTheme: organization.logoInvertTheme,
+      logoSmallInvertTheme: organization.logoSmallInvertTheme,
+      logoLargeInvertTheme: organization.logoLargeInvertTheme,
+      hideBrandName: organization.hideBrandName,
     })
     .from(organization)
     .where(eq(organization.id, active.rootOrganizationId))
@@ -260,9 +266,16 @@ export async function getActiveOrganizationForUser(
     activeOrganizationId: active.id,
     organizationName: active.name,
     brandName: brand?.name ?? active.name,
-    brandLogoUrl: brand?.logoUrl ?? null,
+    brandLogoSmallUrl: brand?.logoSmallUrl ?? null,
+    brandLogoLargeUrl: brand?.logoLargeUrl ?? null,
     brandFaviconUrl: brand?.faviconUrl ?? null,
-    brandLogoInvertTheme: parseLogoInvertTheme(brand?.logoInvertTheme),
+    brandLogoSmallInvertTheme: parseLogoInvertTheme(
+      brand?.logoSmallInvertTheme,
+    ),
+    brandLogoLargeInvertTheme: parseLogoInvertTheme(
+      brand?.logoLargeInvertTheme,
+    ),
+    brandHideName: brand?.hideBrandName ?? false,
     organizationKind: active.kind,
     ministryType: active.ministryType,
     role: active.role,

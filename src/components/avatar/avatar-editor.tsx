@@ -146,7 +146,7 @@ function AvatarLivePreview({
   );
 }
 
-function previewConfigForOption(
+export function previewConfigForOption(
   config: AvatarConfig,
   key: AvatarConfigKey,
   value: string,
@@ -157,8 +157,10 @@ function previewConfigForOption(
     "eyes",
     "hair",
     "hairColor",
-    "hat",
+    "facialHair",
+    "makeup",
   ].includes(key);
+  const isHatPreview = key === "hat";
   const isolateClothes = [
     "top",
     "topColor",
@@ -171,6 +173,7 @@ function previewConfigForOption(
     ...config,
     [key]: value,
     ...(isolateHead ? { hat: "none", accessory: "none" } : {}),
+    ...(isHatPreview ? { accessory: "none" } : {}),
     ...(isolateClothes ? { instrument: "none" } : {}),
   } as AvatarConfig;
 }
@@ -807,7 +810,7 @@ export function AvatarEditor({
               glowColor={glowColor}
               decorative
               animateGlow={false}
-              className="w-[112px] sm:w-[132px]"
+              className="w-28 sm:w-33"
             />
             {shuffling ? (
               <p className="mt-0.5 text-center text-[10px] font-medium text-primary motion-safe:animate-pulse">

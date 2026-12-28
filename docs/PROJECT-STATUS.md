@@ -10,7 +10,7 @@
 
 - Avatares de músico em SVG com editor por passos em `/perfil/avatar`, guardados em `user_avatar`; visíveis no menu, na homepage, no perfil e no diretório `/membros`, que mostra avatares, papéis, instrumentos e perfis de membros do mesmo ministério sem email.
 - Home da organização principal como hub de suborganizações para admins e admin master; ensaios e sugestões de louvores apenas no contexto da suborganização de Louvor, incluindo navegação, rota e validação no servidor.
-- Overdrive `Palco vivo` no editor de avatar, descrição curta de perfil até 100 caracteres, inversão da logo por tema em `/admin/configuracoes`, metadados autenticados com a marca da organização e criação de organizações em diálogo modal.
+- Overdrive `Palco vivo` no editor de avatar, descrição curta de perfil até 100 caracteres, duas logos (pequena no computador e grande no telemóvel) com inversão independente por tema, favicon separado e opção de ocultar o nome no cabeçalho em `/admin/configuracoes`, metadados autenticados com a marca da organização e criação de organizações em diálogo modal.
 - Tipo de ministério explícito (`worship`, `diaconate`, `kids`, `other`) e ícone selecionável por suborganização, configuráveis na administração; o contexto de Louvor deixa de depender do nome.
 - Menu de conta móvel com toggle estável, aba de conta do mesmo tamanho das restantes e painel limitado pelas áreas seguras do iPhone.
 - Menu e painel `/admin/master` exclusivos do admin master, com resumo global, pesquisa de organizações, totais de membros com suborganizações, ligação direta às configurações, troca de contexto e identificação do admin atual; página `/admin/membros` com seletor customizado de organização, filtros por suborganização e tags visíveis.
@@ -105,6 +105,8 @@ O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, c
 - `drizzle/0027_event_setlist_review.sql` (`event_setlist_review`)
 - `drizzle/0028_user_avatar.sql` (`user_avatar`)
 - `drizzle/0029_organization_logo_invert.sql` (`organization.logo_invert_theme`)
+- `drizzle/0033_organization_logo_large.sql` (`organization.logo_large_url`, `organization.logo_large_invert_theme`)
+- `drizzle/0034_organization_hide_brand_name.sql` (`organization.hide_brand_name`)
 - `drizzle/0030_user_bio.sql` (`user.bio`)
 - `drizzle/0031_organization_ministry_type.sql` (`organization.ministry_type`)
 - `drizzle/0032_organization_ministry_icon.sql` (`organization.ministry_icon`)

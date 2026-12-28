@@ -1,4 +1,4 @@
-export type IdentityAssetKind = "logo" | "favicon";
+export type IdentityAssetKind = "logo-small" | "logo-large" | "favicon";
 
 export type ImageDimensions = {
   width: number;
@@ -247,15 +247,17 @@ export function validateIdentityImage(input: {
     return null;
   }
   const rules = IDENTITY_IMAGE_RULES.logo;
+  const label =
+    input.kind === "logo-small" ? "A logo pequena" : "A logo grande";
   if (width < rules.minWidth || height < rules.minHeight) {
-    return `A logo tem ${width} x ${height} px. O mínimo é ${rules.minWidth} x ${rules.minHeight} px.`;
+    return `${label} tem ${width} x ${height} px. O mínimo é ${rules.minWidth} x ${rules.minHeight} px.`;
   }
   if (width > rules.maxWidth || height > rules.maxHeight) {
-    return `A logo tem ${width} x ${height} px. O máximo é ${rules.maxWidth} x ${rules.maxHeight} px.`;
+    return `${label} tem ${width} x ${height} px. O máximo é ${rules.maxWidth} x ${rules.maxHeight} px.`;
   }
   const aspectRatio = Math.max(width / height, height / width);
   if (aspectRatio > rules.maxAspectRatio) {
-    return `A logo tem uma proporção demasiado larga ou alta. O máximo é ${rules.maxAspectRatio}:1.`;
+    return `${label} tem uma proporção demasiado larga ou alta. O máximo é ${rules.maxAspectRatio}:1.`;
   }
   return null;
 }

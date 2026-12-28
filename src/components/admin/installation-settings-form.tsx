@@ -32,16 +32,16 @@ export function InstallationSettingsForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="max-w-xs space-y-1.5">
+      <div className="w-full max-w-xs min-w-0 space-y-1.5">
         <label
           htmlFor="defaultEventTime"
-          className="flex items-center gap-2 text-xs font-medium"
+          className="flex min-w-0 items-center gap-2 text-xs font-medium"
         >
           <Clock
-            className="size-3.5 text-muted-foreground"
+            className="size-3.5 shrink-0 text-muted-foreground"
             aria-hidden="true"
           />
-          Horário padrão de novos eventos
+          <span className="min-w-0">Horário padrão de novos eventos</span>
         </label>
         <TimeField
           id="defaultEventTime"

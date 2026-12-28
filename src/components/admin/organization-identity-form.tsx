@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { FileField } from "@/components/ui/form-controls";
 import {
   clearOrganizationIdentityAction,
+  updateOrganizationBrandNameVisibilityAction,
   updateOrganizationLogoInvertAction,
   uploadOrganizationIdentityAction,
 } from "@/app/admin/configuracoes/identity-actions";
@@ -15,18 +16,23 @@ import {
   shouldInvertLogo,
   type LogoInvertTheme,
 } from "@/lib/brand/logo-invert";
+import type { IdentityAssetKind } from "@/lib/storage/image-validation";
 import { cn } from "@/lib/utils";
+
+type LogoAssetKind = "logo-small" | "logo-large";
 
 function AssetForm({
   kind,
   label,
   description,
   currentUrl,
+  invert,
 }: {
-  kind: "logo" | "favicon";
+  kind: IdentityAssetKind;
   label: string;
   description: string;
   currentUrl: string | null;
+  invert?: { asset: LogoAssetKind; initialTheme: LogoInvertTheme };
 }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
@@ -44,7 +50,9 @@ function AssetForm({
         toast.error(result.error);
         return;
       }
-      toast.success(`${label} atualizada.`);
+      toast.success(
+        kind === "favicon" ? "Favicon atualizado." : `${label} atualizada.`,
+      );
       formRef.current?.reset();
       router.refresh();
     });
@@ -58,13 +66,15 @@ function AssetForm({
         toast.error(result.error);
         return;
       }
-      toast.success(`${label} removida.`);
+      toast.success(
+        kind === "favicon" ? "Favicon removido." : `${label} removida.`,
+      );
       router.refresh();
     });
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-background p-4">
+    <div className="space-y-4 rounded-xl border border-border bg-background p-4">
       <div>
         <p className="text-sm font-medium">{label}</p>
         <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
@@ -78,9 +88,9 @@ function AssetForm({
             src={currentUrl}
             alt=""
             className={
-              kind === "logo"
-                ? "h-10 w-auto max-w-40 rounded-lg border border-border bg-card object-contain p-1.5"
-                : "size-10 rounded-lg border border-border bg-card object-contain p-1.5"
+              kind === "favicon"
+                ? "size-10 rounded-lg border border-border bg-card object-contain p-1.5"
+                : "h-10 w-auto max-w-40 rounded-lg border border-border bg-card object-contain p-1.5"
             }
           />
           <button
@@ -116,20 +126,33 @@ function AssetForm({
           {pending ? "A enviar..." : "Enviar"}
         </button>
       </form>
+      {invert && currentUrl ? (
+        <LogoInvertForm
+          asset={invert.asset}
+          label={label}
+          logoUrl={currentUrl}
+          initialTheme={invert.initialTheme}
+        />
+      ) : null}
     </div>
   );
 }
 
 function LogoInvertForm({
+  asset,
+  label,
   logoUrl,
   initialTheme,
 }: {
-  logoUrl: string | null;
+  asset: LogoAssetKind;
+  label: string;
+  logoUrl: string;
   initialTheme: LogoInvertTheme;
 }) {
   const router = useRouter();
   const [theme, setTheme] = useState<LogoInvertTheme>(initialTheme);
   const [pending, startTransition] = useTransition();
+  const labelLower = label.toLowerCase();
 
   function selectTheme(nextTheme: LogoInvertTheme) {
     if (pending || nextTheme === theme) return;
@@ -137,6 +160,7 @@ function LogoInvertForm({
     setTheme(nextTheme);
     startTransition(async () => {
       const result = await updateOrganizationLogoInvertAction({
+        asset,
         theme: nextTheme,
       });
       if (result.error) {
@@ -144,63 +168,56 @@ function LogoInvertForm({
         toast.error(result.error);
         return;
       }
-      toast.success("Inversão da logo atualizada.", { duration: 1500 });
+      toast.success(`Inversão da ${labelLower} atualizada.`, {
+        duration: 1500,
+      });
       router.refresh();
     });
   }
 
   return (
-    <div className="space-y-4 rounded-xl border border-border bg-background p-4">
+    <div className="space-y-3 border-t border-border pt-4">
       <div>
-        <p className="text-sm font-medium">Inverter cores da logo</p>
-        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-          Inverte as cores da imagem no tema indicado. Útil quando a logo tem
-          tinta escura e desaparece no fundo escuro, ou o contrário. Não altera
-          o favicon nem os emails.
+        <p className="text-xs font-medium">Inverter cores desta logo</p>
+        <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+          Aplica-se apenas à {labelLower}. Inverte a imagem no tema indicado
+          para continuar visível no fundo.
         </p>
       </div>
 
-      {logoUrl ? (
-        <div className="grid gap-2 sm:grid-cols-2">
-          {(["light", "dark"] as const).map((mode) => (
-            <div
-              key={mode}
+      <div className="grid gap-2 sm:grid-cols-2">
+        {(["light", "dark"] as const).map((mode) => (
+          <div
+            key={mode}
+            className={cn(
+              "flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border border-border p-3",
+              mode === "light" ? "bg-[#fcfcfa]" : "bg-[#111214]",
+            )}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={logoUrl}
+              alt=""
+              className="h-9 w-auto max-w-full object-contain"
+              style={{
+                filter: shouldInvertLogo(theme, mode) ? "invert(1)" : undefined,
+              }}
+            />
+            <span
               className={cn(
-                "flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-border p-3",
-                mode === "light" ? "bg-[#fcfcfa]" : "bg-[#111214]",
+                "text-[10px] font-medium tracking-wide uppercase",
+                mode === "light" ? "text-[#5c5c66]" : "text-[#a1a1aa]",
               )}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={logoUrl}
-                alt=""
-                className="h-10 w-auto max-w-full object-contain"
-                style={{
-                  filter: shouldInvertLogo(theme, mode)
-                    ? "invert(1)"
-                    : undefined,
-                }}
-              />
-              <span
-                className={cn(
-                  "text-[10px] font-medium tracking-wide uppercase",
-                  mode === "light" ? "text-[#5c5c66]" : "text-[#a1a1aa]",
-                )}
-              >
-                {mode === "light" ? "Tema claro" : "Tema escuro"}
-              </span>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <p className="rounded-xl border border-dashed border-border px-4 py-3 text-center text-xs text-muted-foreground">
-          Envie uma logo para ver a pré-visualização nos dois temas.
-        </p>
-      )}
+              {mode === "light" ? "Tema claro" : "Tema escuro"}
+            </span>
+          </div>
+        ))}
+      </div>
 
       <div
         role="radiogroup"
-        aria-label="Inverter cores da logo"
+        aria-label={`Inverter cores da ${labelLower}`}
         className="grid grid-cols-2 gap-2 sm:grid-cols-4"
       >
         {LOGO_INVERT_OPTIONS.map((option) => {
@@ -235,16 +252,91 @@ function LogoInvertForm({
   );
 }
 
+function BrandNameVisibilityToggle({
+  initialHidden,
+}: {
+  initialHidden: boolean;
+}) {
+  const router = useRouter();
+  const [hidden, setHidden] = useState(initialHidden);
+  const [pending, startTransition] = useTransition();
+
+  function toggle() {
+    if (pending) return;
+    const next = !hidden;
+    const previous = hidden;
+    setHidden(next);
+    startTransition(async () => {
+      const result = await updateOrganizationBrandNameVisibilityAction({
+        hidden: next,
+      });
+      if (result.error) {
+        setHidden(previous);
+        toast.error(result.error);
+        return;
+      }
+      toast.success(
+        next
+          ? "O nome deixou de aparecer no cabeçalho."
+          : "O nome voltou a aparecer no cabeçalho.",
+        { duration: 1500 },
+      );
+      router.refresh();
+    });
+  }
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-4">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium">Ocultar nome no cabeçalho</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+          Mostra apenas a logo no cabeçalho da aplicação e das páginas públicas.
+          O nome continua nos títulos, emails e metadados. Sem logo, aparece
+          apenas o ícone padrão.
+        </p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={hidden}
+        aria-label="Ocultar nome da organização no cabeçalho"
+        onClick={toggle}
+        disabled={pending}
+        className={cn(
+          "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-wait disabled:opacity-60",
+          hidden
+            ? "border-transparent bg-primary"
+            : "border-border bg-secondary",
+        )}
+      >
+        <span
+          aria-hidden="true"
+          className={cn(
+            "inline-block size-4 rounded-full bg-background shadow-sm transition-transform",
+            hidden ? "translate-x-4.5" : "translate-x-0.5",
+          )}
+        />
+      </button>
+    </div>
+  );
+}
+
 export function OrganizationIdentityForm({
   organizationName,
-  logoUrl,
+  logoSmallUrl,
+  logoLargeUrl,
   faviconUrl,
-  logoInvertTheme,
+  logoSmallInvertTheme,
+  logoLargeInvertTheme,
+  hideBrandName,
 }: {
   organizationName: string;
-  logoUrl: string | null;
+  logoSmallUrl: string | null;
+  logoLargeUrl: string | null;
   faviconUrl: string | null;
-  logoInvertTheme: LogoInvertTheme;
+  logoSmallInvertTheme: LogoInvertTheme;
+  logoLargeInvertTheme: LogoInvertTheme;
+  hideBrandName: boolean;
 }) {
   return (
     <div className="space-y-4">
@@ -255,21 +347,36 @@ export function OrganizationIdentityForm({
         />
         O nome da organização (
         <span className="font-medium text-foreground">{organizationName}</span>)
-        substitui o Cântico na aplicação, páginas públicas e emails. As imagens
-        são guardadas em object storage S3-compatible (Garage) e servidas pela
-        aplicação como logo e favicon.
+        substitui o Cântico na aplicação, páginas públicas e emails. A logo
+        pequena aparece no computador e a grande no telemóvel; cada uma tem a
+        sua própria inversão de cores. O favicon é usado apenas no separador do
+        navegador.
       </p>
+      <BrandNameVisibilityToggle initialHidden={hideBrandName} />
       <AssetForm
-        kind="logo"
-        label="Logo da organização"
-        description="PNG, JPG, WEBP ou SVG até 1 MB, entre 32 x 32 e 4096 x 2048 px e com proporção até 20:1. Aparece na navegação, páginas públicas e emails."
-        currentUrl={logoUrl}
+        kind="logo-small"
+        label="Logo pequena"
+        description="Aparece no computador: barra lateral da aplicação e cabeçalho das páginas públicas. PNG, JPG, WEBP ou SVG até 1 MB, entre 32 x 32 e 4096 x 2048 px e com proporção até 20:1."
+        currentUrl={logoSmallUrl}
+        invert={{
+          asset: "logo-small",
+          initialTheme: logoSmallInvertTheme,
+        }}
       />
-      <LogoInvertForm logoUrl={logoUrl} initialTheme={logoInvertTheme} />
+      <AssetForm
+        kind="logo-large"
+        label="Logo grande"
+        description="Aparece no telemóvel: cabeçalho da aplicação e das páginas públicas. PNG, JPG, WEBP ou SVG até 1 MB, entre 32 x 32 e 4096 x 2048 px e com proporção até 20:1."
+        currentUrl={logoLargeUrl}
+        invert={{
+          asset: "logo-large",
+          initialTheme: logoLargeInvertTheme,
+        }}
+      />
       <AssetForm
         kind="favicon"
         label="Favicon"
-        description="PNG, JPG, WEBP, SVG ou ICO até 1 MB, quadrado e entre 16 e 1024 px. Usado no separador do navegador e metadados públicos."
+        description="Usado apenas no separador do navegador e nos ícones de metadados. PNG, JPG, WEBP, SVG ou ICO até 1 MB, quadrado e entre 16 e 1024 px. Não substitui nenhuma logo."
         currentUrl={faviconUrl}
       />
     </div>

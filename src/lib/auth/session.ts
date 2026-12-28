@@ -26,9 +26,12 @@ export type CurrentUser = {
   enabledModules: OrganizationModule[];
   isSuborganization: boolean;
   brandName: string;
-  brandLogoUrl: string | null;
+  brandLogoSmallUrl: string | null;
+  brandLogoLargeUrl: string | null;
   brandFaviconUrl: string | null;
-  brandLogoInvertTheme: LogoInvertTheme;
+  brandLogoSmallInvertTheme: LogoInvertTheme;
+  brandLogoLargeInvertTheme: LogoInvertTheme;
+  brandHideName: boolean;
   organizations: UserOrganization[];
 };
 
@@ -59,9 +62,12 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     enabledModules: activeOrganization.enabledModules,
     isSuborganization: activeOrganization.isSuborganization,
     brandName: activeOrganization.brandName,
-    brandLogoUrl: activeOrganization.brandLogoUrl,
+    brandLogoSmallUrl: activeOrganization.brandLogoSmallUrl,
+    brandLogoLargeUrl: activeOrganization.brandLogoLargeUrl,
     brandFaviconUrl: activeOrganization.brandFaviconUrl,
-    brandLogoInvertTheme: activeOrganization.brandLogoInvertTheme,
+    brandLogoSmallInvertTheme: activeOrganization.brandLogoSmallInvertTheme,
+    brandLogoLargeInvertTheme: activeOrganization.brandLogoLargeInvertTheme,
+    brandHideName: activeOrganization.brandHideName,
     organizations: activeOrganization.organizations,
   };
 }
