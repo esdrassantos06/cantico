@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Adicionado (recuperação de senha)
+- Recuperação de senha gerida por administradores em `/admin/membros`: botão "Recuperar senha" envia o link por email via Better Auth e Brevo, com cooldown de 1 minuto por membro.
+- Página pública `/redefinir` para definir nova senha com token de uso único válido por 1 hora e confirmação de senha.
+- Endpoint público `/api/auth/request-password-reset` desativado e sessões revogadas ao redefinir a senha (`revokeSessionsOnPasswordReset`).
+- Testes de política de reset, envio para administradores e cooldown em `src/lib/auth/policy.test.ts` e `src/app/admin/membros/actions.test.ts`.
+
 ### Corrigido
 - Logout passa a fazer navegação completa para `/login` em vez de navegação de cliente, evitando que a tela autenticada em cache continue visível no mobile até carregar em Sair outra vez.
 
@@ -14,11 +20,6 @@
 - Equipe do evento editável linha a linha para administradores: alterar a função, alternar o estado de ministro e guardar sem sair da página.
 - Na pesquisa de membros da equipe, clicar novamente no membro selecionado desmarca a seleção.
 
-### Adicionado (recuperação de senha)
-- Recuperação de senha gerida por administradores em `/admin/membros`: botão "Recuperar senha" envia o link por email via Better Auth e Brevo, com cooldown de 1 minuto por membro.
-- Página pública `/redefinir` para definir nova senha com token de uso único válido por 1 hora e confirmação de senha.
-- Endpoint público `/api/auth/request-password-reset` desativado e sessões revogadas ao redefinir a senha (`revokeSessionsOnPasswordReset`).
-- Testes de política de reset, envio para administradores e cooldown em `src/lib/auth/policy.test.ts` e `src/app/admin/membros/actions.test.ts`.
 
 ## [1.0.0] - BPM, Escalas Publicadas, Histórico Mensal e Estados de Erro
 
