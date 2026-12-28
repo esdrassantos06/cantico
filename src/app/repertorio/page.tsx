@@ -3,7 +3,7 @@ import { cacheLife } from "next/cache";
 import { RepertoirePageSkeleton } from "@/components/ui/skeletons";
 import { AppShell } from "@/components/layout/app-shell";
 import { RepertoireClient } from "@/components/repertoire/repertoire-client";
-import { requireUser } from "@/lib/auth/session";
+import { requireModule } from "@/lib/auth/session";
 import { getSongsByBank, getUserPreferredKeys } from "@/lib/repertoire/queries";
 import { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
@@ -17,10 +17,10 @@ async function RepertoireContent() {
   "use cache: private";
   cacheLife("minutes");
 
-  const user = await requireUser();
+  const user = await requireModule("repertoire");
   const [officialSongs, externalSongs, preferredKeys] = await Promise.all([
-    getSongsByBank("official"),
-    getSongsByBank("external"),
+    getSongsByBank("official", user.organizationId),
+    getSongsByBank("external", user.organizationId),
     getUserPreferredKeys(user.id),
   ]);
 
@@ -29,7 +29,7 @@ async function RepertoireContent() {
       officialSongs={officialSongs}
       externalSongs={externalSongs}
       preferredKeys={preferredKeys}
-      isAdmin={user.role === "admin"}
+      isAdmin={user.role === "master" || user.role === "admin" || user.role === "leader"}
     />
   );
 }

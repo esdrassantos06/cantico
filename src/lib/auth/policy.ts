@@ -4,7 +4,13 @@ export const AUTH_SESSION_EXPIRES_IN_SECONDS = 60 * 60 * 24 * 90;
 export const AUTH_SESSION_UPDATE_AGE_SECONDS = 60 * 60 * 24 * 30;
 export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const PASSWORD_RESET_TTL_SECONDS = 60 * 60;
-export const USER_ROLES = ["admin", "user"] as const;
+export const USER_ROLES = [
+  "master",
+  "admin",
+  "leader",
+  "minister",
+  "member",
+] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
 
@@ -13,7 +19,22 @@ export function normalizeEmail(email: string): string {
 }
 
 export function isUserRole(value: unknown): value is UserRole {
-  return value === "admin" || value === "user";
+  return (
+    value === "master" ||
+    value === "admin" ||
+    value === "leader" ||
+    value === "minister" ||
+    value === "member"
+  );
+}
+
+export function legacyRoleToOrganizationRole(
+  value: unknown,
+): Exclude<UserRole, "master"> {
+  if (isUserRole(value)) {
+    return value === "master" ? "admin" : value;
+  }
+  return value === "admin" ? "admin" : "member";
 }
 
 export function isInviteUsable(

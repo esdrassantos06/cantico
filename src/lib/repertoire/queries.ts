@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { CACHE_TAGS } from "@/lib/cache/tags";
 import { getDb } from "@/lib/db";
@@ -8,6 +8,7 @@ import type { SongWithVersions } from "./types";
 
 export async function getSongsByBank(
   bank: SongBank,
+  organizationId: string,
 ): Promise<SongWithVersions[]> {
   "use cache";
   cacheLife("minutes");
@@ -33,7 +34,12 @@ export async function getSongsByBank(
     })
     .from(song)
     .leftJoin(songVersion, eq(songVersion.songId, song.id))
-    .where(eq(song.bank, bank))
+    .where(
+      and(
+        eq(song.bank, bank),
+        eq(song.organizationId, organizationId),
+      ),
+    )
     .orderBy(asc(song.title), asc(songVersion.createdAt));
 
   const songs = new Map<string, SongWithVersions>();
@@ -82,7 +88,7 @@ export async function getUserPreferredKeys(
   );
 }
 
-export async function getSongById(songId: string) {
+export async function getSongById(songId: string, organizationId: string) {
   const db = getDb();
   const [found] = await db
     .select({
@@ -96,7 +102,9 @@ export async function getSongById(songId: string) {
       chordsVerified: song.chordsVerified,
     })
     .from(song)
-    .where(eq(song.id, songId))
+    .where(
+      and(eq(song.id, songId), eq(song.organizationId, organizationId)),
+    )
     .limit(1);
   if (!found) return null;
 

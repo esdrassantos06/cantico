@@ -60,13 +60,17 @@ async function HomeContent() {
   cacheLife("minutes");
 
   const user = await requireUser();
+  const canManage = user.role === "master" || user.role === "admin" || user.role === "leader";
   const events = await getUpcomingAgendaEvents(
     user.id,
-    user.role === "admin",
+    canManage,
     getTodayInAppTimezone(),
+    user.organizationId,
   );
   const nextEvent = events[0] ?? null;
-  const nextDetail = nextEvent ? await getEventDetail(nextEvent.id) : null;
+  const nextDetail = nextEvent
+    ? await getEventDetail(nextEvent.id, user.organizationId)
+    : null;
   const otherEvents = events.slice(1);
   const numbered =
     nextDetail?.songs.filter((item) => item.category === "numbered") ?? [];
@@ -146,17 +150,17 @@ async function HomeContent() {
             titleAs="h1"
             title="Sem escalas futuras"
             description={
-              user.role === "admin"
+              canManage
                 ? "Crie um evento para começar a montar a próxima escala."
                 : "Os eventos publicados aparecem aqui assim que forem criados."
             }
             action={
               <Link
-                href={user.role === "admin" ? "/eventos/novo" : "/agenda"}
+                href={canManage ? "/eventos/novo" : "/agenda"}
                 prefetch
                 className="btn btn-brand btn-sm"
               >
-                {user.role === "admin" ? "Criar evento" : "Abrir agenda"}
+                {canManage ? "Criar evento" : "Abrir agenda"}
               </Link>
             }
           />

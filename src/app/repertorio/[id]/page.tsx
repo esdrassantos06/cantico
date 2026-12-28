@@ -11,7 +11,7 @@ import { VersionAddForm } from "@/components/repertoire/version-add-form";
 import { VersionEditRow } from "@/components/repertoire/version-edit-row";
 import { PageHeader } from "@/components/ui/page-header";
 import { EditSongPageSkeleton } from "@/components/ui/skeletons";
-import { requireAdmin } from "@/lib/auth/session";
+import { requireLeader, requireModule } from "@/lib/auth/session";
 import { getSongById } from "@/lib/repertoire/queries";
 import { publicSongPath } from "@/lib/sharing/policy";
 import { buildPageMetadata } from "@/lib/metadata";
@@ -36,8 +36,9 @@ async function EditSongView({ id }: { id: string }) {
   "use cache: private";
   cacheLife("minutes");
 
-  await requireAdmin();
-  const song = await getSongById(id);
+  await requireModule("repertoire");
+  const admin = await requireLeader();
+  const song = await getSongById(id, admin.organizationId);
   if (!song) notFound();
 
   return (

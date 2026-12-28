@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
-import { requireUser } from "@/lib/auth/session";
+import { requireModule } from "@/lib/auth/session";
 import { parseServerEnv } from "@/lib/env";
 import { getMonthGrid, isValidMonth, shiftMonth } from "@/lib/events/calendar";
 import {
@@ -58,7 +58,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
   "use cache: private";
   cacheLife("minutes");
 
-  const user = await requireUser();
+  const user = await requireModule("agenda");
   const { APP_TIMEZONE } = parseServerEnv();
   const currentMonth = getCurrentMonth();
   const todayKey = new Intl.DateTimeFormat("en-CA", {
@@ -73,12 +73,13 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
   const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
   const startDate = `${month}-01`;
   const endDate = `${month}-${String(daysInMonth).padStart(2, "0")}`;
-  const isAdmin = user.role === "admin";
+  const isAdmin = user.role === "master" || user.role === "admin" || user.role === "leader";
   const events = await getAgendaEventsForRange(
     user.id,
     isAdmin,
     startDate,
     endDate,
+    user.organizationId,
   );
   const showUpcoming = shouldShowUpcomingSection(
     month,
@@ -87,7 +88,12 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
     todayKey,
   );
   const upcomingEvents = showUpcoming
-    ? await getUpcomingAgendaEvents(user.id, isAdmin, todayKey)
+    ? await getUpcomingAgendaEvents(
+        user.id,
+        isAdmin,
+        todayKey,
+        user.organizationId,
+      )
     : [];
   const orderedEvents = orderAgendaEvents(events, todayKey);
 
@@ -112,7 +118,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
       <PageHeader
         title="Agenda"
         description={
-          user.role === "admin"
+          isAdmin
             ? "Calendário de eventos e escalas da igreja."
             : "Escalas publicadas no mês, com a tua atribuição em destaque."
         }
@@ -243,7 +249,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
         <div className="flex items-center justify-between gap-2">
           <h2 className="section-title flex items-center gap-2">
             <CalendarRange className="size-4 text-primary" aria-hidden="true" />
-            {user.role === "admin"
+            {isAdmin
               ? "Todos os eventos do mês"
               : "Escalas publicadas no mês"}
           </h2>
@@ -256,7 +262,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
             icon={CalendarRange}
             title="Nenhum evento neste mês"
             description={
-              user.role === "admin"
+              isAdmin
                 ? "Escolha outro mês ou crie um novo evento."
                 : "Escolha outro mês para consultar as escalas publicadas."
             }

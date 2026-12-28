@@ -1,6 +1,6 @@
 "use server";
 
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/session";
 import { updateNameSchema } from "@/lib/auth/policy";
@@ -8,12 +8,12 @@ import { getDb } from "@/lib/db";
 import {
   event,
   eventMinister,
-  ministry,
+  organization,
+  organizationMember,
   pushSubscription,
   song,
   user,
   userInstrumentTag,
-  userMinistry,
   userSongPreference,
 } from "@/lib/db/schema";
 import { instrumentTagsSchema } from "@/lib/events/policy";
@@ -81,11 +81,19 @@ export async function exportPersonalDataAction(): Promise<
         .where(eq(userInstrumentTag.userId, currentUser.id))
         .orderBy(asc(userInstrumentTag.tag)),
       db
-        .select({ name: ministry.name })
-        .from(userMinistry)
-        .innerJoin(ministry, eq(ministry.id, userMinistry.ministryId))
-        .where(eq(userMinistry.userId, currentUser.id))
-        .orderBy(asc(ministry.name)),
+        .select({ name: organization.name })
+        .from(organizationMember)
+        .innerJoin(
+          organization,
+          eq(organization.id, organizationMember.organizationId),
+        )
+        .where(
+          and(
+            eq(organizationMember.userId, currentUser.id),
+            eq(organization.parentId, currentUser.organizationId),
+          ),
+        )
+        .orderBy(asc(organization.name)),
       db
         .select({
           songId: userSongPreference.songId,

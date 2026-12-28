@@ -6,7 +6,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { EventForm } from "@/components/events/event-form";
 import { PageHeader } from "@/components/ui/page-header";
 import { SongFormPageSkeleton } from "@/components/ui/skeletons";
-import { requireAdmin } from "@/lib/auth/session";
+import { requireLeader, requireModule } from "@/lib/auth/session";
 import {
   getEventDates,
   getEventDetail,
@@ -34,11 +34,12 @@ async function EditEventView({ id }: { id: string }) {
   "use cache: private";
   cacheLife("minutes");
 
-  await requireAdmin();
+  await requireModule("events");
+  const admin = await requireLeader();
   const [event, users, dates] = await Promise.all([
-    getEventDetail(id),
-    getUsersList(),
-    getEventDates(),
+    getEventDetail(id, admin.organizationId),
+    getUsersList(admin.organizationId),
+    getEventDates(admin.organizationId),
   ]);
   if (!event) notFound();
 

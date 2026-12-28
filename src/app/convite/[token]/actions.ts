@@ -3,16 +3,23 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import {
   acceptInviteSchema,
   type AcceptInviteInput,
   isInviteUsable,
+  legacyRoleToOrganizationRole,
   normalizeEmail,
 } from "@/lib/auth/policy";
 import { getAuth } from "@/lib/auth/server";
 import { getDb } from "@/lib/db";
-import { account, invitation, user } from "@/lib/db/schema";
+import {
+  account,
+  invitation,
+  organizationMember,
+  user,
+} from "@/lib/db/schema";
+import { ACTIVE_ORGANIZATION_COOKIE } from "@/lib/organizations/context";
 
 export type AcceptInviteState = { error?: string; success?: string };
 
@@ -78,6 +85,11 @@ export async function acceptInviteAction(
         userId,
         password: passwordHash,
       });
+      await tx.insert(organizationMember).values({
+        organizationId: invite.organizationId,
+        userId,
+        role: legacyRoleToOrganizationRole(invite.role),
+      });
     });
   } catch (error) {
     if (error instanceof Error && error.message === "INVITE_UNAVAILABLE") {
@@ -87,6 +99,13 @@ export async function acceptInviteAction(
   }
 
   try {
+    (await cookies()).set(ACTIVE_ORGANIZATION_COOKIE, invite.organizationId, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+    });
     await getAuth().api.signInEmail({
       body: { email, password: parsed.data.password },
       headers: await headers(),

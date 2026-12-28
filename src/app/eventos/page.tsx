@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
-import { requireUser } from "@/lib/auth/session";
+import { requireModule } from "@/lib/auth/session";
 import { parseServerEnv } from "@/lib/env";
 import { orderAgendaEvents } from "@/lib/events/agenda";
 import { getEventsList } from "@/lib/events/queries";
@@ -36,7 +36,7 @@ async function EventsView({ page }: { page: number }) {
   "use cache: private";
   cacheLife("minutes");
 
-  const user = await requireUser();
+  const user = await requireModule("events");
   const { APP_TIMEZONE } = parseServerEnv();
   const todayKey = new Intl.DateTimeFormat("en-CA", {
     timeZone: APP_TIMEZONE,
@@ -44,8 +44,10 @@ async function EventsView({ page }: { page: number }) {
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
+  const canManage = user.role === "master" || user.role === "admin" || user.role === "leader";
   const events = await getEventsList({
-    publishedOnly: user.role !== "admin",
+    organizationId: user.organizationId,
+    publishedOnly: !canManage,
     userId: user.id,
   });
   const orderedEvents = orderAgendaEvents(events, todayKey);
@@ -57,7 +59,7 @@ async function EventsView({ page }: { page: number }) {
         title="Eventos"
         description="Cultos, ensaios e escalas da igreja."
         actions={
-          user.role === "admin" ? (
+          canManage ? (
             <Link href="/eventos/novo" prefetch className="btn btn-primary btn-sm">
               <Plus className="size-4" aria-hidden="true" />
               Novo evento
@@ -71,12 +73,12 @@ async function EventsView({ page }: { page: number }) {
           icon={CalendarDays}
           title="Nenhum evento criado ainda"
           description={
-            user.role === "admin"
+            canManage
               ? "Crie o primeiro evento para montar a escala e o setlist."
               : "Os eventos publicados pelos administradores aparecerão aqui."
           }
           action={
-            user.role === "admin" ? (
+            canManage ? (
               <Link href="/eventos/novo" prefetch className="btn btn-brand btn-sm">
                 <Plus className="size-4" aria-hidden="true" />
                 Criar evento
@@ -92,7 +94,7 @@ async function EventsView({ page }: { page: number }) {
                 key={item.id}
                 item={item}
                 todayKey={todayKey}
-                isAdmin={user.role === "admin"}
+                isAdmin={canManage}
               />
             ))}
           </div>

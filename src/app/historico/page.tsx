@@ -5,7 +5,7 @@ import { buildPageMetadata } from "@/lib/metadata";
 import { AppShell } from "@/components/layout/app-shell";
 import { HistoryList } from "@/components/history/history-list";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
-import { requireUser } from "@/lib/auth/session";
+import { requireModule } from "@/lib/auth/session";
 import { getEventDetail, getEventsList } from "@/lib/events/queries";
 import type { EventDetail } from "@/lib/events/types";
 
@@ -18,13 +18,16 @@ async function HistoryContent() {
   "use cache: private";
   cacheLife("minutes");
 
-  await requireUser();
-  const eventsList = await getEventsList({ publishedOnly: true });
+  const user = await requireModule("history");
+  const eventsList = await getEventsList({
+    organizationId: user.organizationId,
+    publishedOnly: true,
+  });
   const finalized = eventsList.sort((left, right) =>
     right.eventDate.localeCompare(left.eventDate),
   );
   const details = await Promise.all(
-    finalized.map((item) => getEventDetail(item.id)),
+    finalized.map((item) => getEventDetail(item.id, user.organizationId)),
   );
   const events = details.filter((item): item is EventDetail => item !== null);
   return <HistoryList events={events} />;

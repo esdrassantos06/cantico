@@ -1,0 +1,220 @@
+import { asc, eq, inArray } from "drizzle-orm";
+import { cookies } from "next/headers";
+import { getDb } from "@/lib/db";
+import { organization, organizationMember, user } from "@/lib/db/schema";
+import {
+  DEFAULT_ORGANIZATION_MODULES,
+  normalizeOrganizationModules,
+  type OrganizationModule,
+} from "./modules";
+
+export const ACTIVE_ORGANIZATION_COOKIE = "cantico_org";
+
+export const ORGANIZATION_ROLES = [
+  "master",
+  "admin",
+  "leader",
+  "minister",
+  "member",
+] as const;
+export type OrganizationRole = (typeof ORGANIZATION_ROLES)[number];
+
+export type OrganizationKind =
+  | "church"
+  | "band"
+  | "other"
+  | "suborganization";
+
+export type UserOrganization = {
+  id: string;
+  name: string;
+  kind: OrganizationKind;
+  role: OrganizationRole;
+  parentId: string | null;
+  rootOrganizationId: string;
+  enabledModules: OrganizationModule[];
+};
+
+export type ActiveOrganization = {
+  organizationId: string;
+  activeOrganizationId: string;
+  organizationName: string;
+  organizationKind: OrganizationKind;
+  role: OrganizationRole;
+  enabledModules: OrganizationModule[];
+  isSuborganization: boolean;
+  organizations: UserOrganization[];
+};
+
+export function isOrganizationRole(value: unknown): value is OrganizationRole {
+  return (
+    value === "master" ||
+    value === "admin" ||
+    value === "leader" ||
+    value === "minister" ||
+    value === "member"
+  );
+}
+
+const ROLE_WEIGHT: Record<OrganizationRole, number> = {
+  master: 5,
+  admin: 4,
+  leader: 3,
+  minister: 2,
+  member: 1,
+};
+
+function sortOrganizations(
+  organizations: UserOrganization[],
+): UserOrganization[] {
+  return [...organizations].sort((left, right) => {
+    const leftRoot = left.parentId === null ? 0 : 1;
+    const rightRoot = right.parentId === null ? 0 : 1;
+    if (leftRoot !== rightRoot) return leftRoot - rightRoot;
+    return left.name.localeCompare(right.name);
+  });
+}
+
+export async function getUserOrganizations(
+  userId: string,
+): Promise<UserOrganization[]> {
+  const db = getDb();
+  const [account] = await db
+    .select({ isMasterAdmin: user.isMasterAdmin })
+    .from(user)
+    .where(eq(user.id, userId))
+    .limit(1);
+
+  if (account?.isMasterAdmin) {
+    const all = await db
+      .select({
+        id: organization.id,
+        name: organization.name,
+        kind: organization.kind,
+        parentId: organization.parentId,
+        enabledModules: organization.enabledModules,
+      })
+      .from(organization)
+      .orderBy(asc(organization.createdAt), asc(organization.name));
+    return sortOrganizations(
+      all.map((row) => ({
+        id: row.id,
+        name: row.name,
+        kind: row.kind,
+        role: "master" as const,
+        parentId: row.parentId,
+        rootOrganizationId: row.parentId ?? row.id,
+        enabledModules: normalizeOrganizationModules(row.enabledModules),
+      })),
+    );
+  }
+
+  const memberships = await db
+    .select({
+      id: organization.id,
+      name: organization.name,
+      kind: organization.kind,
+      parentId: organization.parentId,
+      role: organizationMember.role,
+      enabledModules: organization.enabledModules,
+    })
+    .from(organizationMember)
+    .innerJoin(
+      organization,
+      eq(organization.id, organizationMember.organizationId),
+    )
+    .where(eq(organizationMember.userId, userId));
+
+  const byId = new Map<string, UserOrganization>();
+  const roots: UserOrganization[] = [];
+  for (const row of memberships) {
+    const context: UserOrganization = {
+      id: row.id,
+      name: row.name,
+      kind: row.kind,
+      role: isOrganizationRole(row.role) ? row.role : "member",
+      parentId: row.parentId,
+      rootOrganizationId: row.parentId ?? row.id,
+      enabledModules: normalizeOrganizationModules(row.enabledModules),
+    };
+    byId.set(context.id, context);
+    if (context.parentId === null) roots.push(context);
+  }
+
+  const managedRootIds = roots
+    .filter((root) => root.role === "admin" || root.role === "leader")
+    .map((root) => root.id);
+  if (managedRootIds.length > 0) {
+    const children = await db
+      .select({
+        id: organization.id,
+        name: organization.name,
+        kind: organization.kind,
+        parentId: organization.parentId,
+        enabledModules: organization.enabledModules,
+      })
+      .from(organization)
+      .where(inArray(organization.parentId, managedRootIds));
+    for (const child of children) {
+      if (!child.parentId) continue;
+      const root = roots.find((item) => item.id === child.parentId);
+      if (!root) continue;
+      const existing = byId.get(child.id);
+      if (
+        existing &&
+        ROLE_WEIGHT[existing.role] >= ROLE_WEIGHT[root.role]
+      ) {
+        continue;
+      }
+      byId.set(child.id, {
+        id: child.id,
+        name: child.name,
+        kind: child.kind,
+        role: root.role,
+        parentId: child.parentId,
+        rootOrganizationId: root.id,
+        enabledModules: normalizeOrganizationModules(child.enabledModules),
+      });
+    }
+  }
+
+  return sortOrganizations(Array.from(byId.values()));
+}
+
+export async function getActiveOrganizationForUser(
+  userId: string,
+  requestedOrganizationId?: string,
+): Promise<ActiveOrganization | null> {
+  const organizations = await getUserOrganizations(userId);
+  if (organizations.length === 0) return null;
+
+  let cookieOrganizationId: string | undefined;
+  if (!requestedOrganizationId) {
+    try {
+      cookieOrganizationId = (await cookies()).get(
+        ACTIVE_ORGANIZATION_COOKIE,
+      )?.value;
+    } catch {
+      cookieOrganizationId = undefined;
+    }
+  }
+
+  const active =
+    organizations.find((item) => item.id === requestedOrganizationId) ??
+    organizations.find((item) => item.id === cookieOrganizationId) ??
+    organizations[0];
+
+  return {
+    organizationId: active.rootOrganizationId,
+    activeOrganizationId: active.id,
+    organizationName: active.name,
+    organizationKind: active.kind,
+    role: active.role,
+    enabledModules:
+      active.enabledModules.length > 0
+        ? active.enabledModules
+        : [...DEFAULT_ORGANIZATION_MODULES],
+    isSuborganization: active.parentId !== null,
+    organizations,
+  };
+}

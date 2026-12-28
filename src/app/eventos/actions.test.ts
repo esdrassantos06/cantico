@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
+  requireLeader: vi.fn(),
   requireUser: vi.fn(),
   getDb: vi.fn(),
   revalidatePath: vi.fn(),
@@ -14,6 +15,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("@/lib/auth/session", () => ({
   requireAdmin: mocks.requireAdmin,
+  requireLeader: mocks.requireLeader,
   requireUser: mocks.requireUser,
 }));
 vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
@@ -74,7 +76,8 @@ function mockDeleteDb(returningRows: unknown[]) {
 describe("event form actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireLeader.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
     mocks.requireUser.mockResolvedValue({ id: "admin-1", role: "admin" });
     mocks.recordAudit.mockResolvedValue(undefined);
     mocks.syncEventNotifications.mockResolvedValue(undefined);
@@ -175,10 +178,12 @@ describe("event form actions", () => {
   it("substitui um membro da equipe e devolve o resultado", async () => {
     const limit = vi
       .fn()
+      .mockResolvedValueOnce([{ id: eventId }])
       .mockResolvedValueOnce([{ id: "user-2" }])
       .mockResolvedValueOnce([]);
     const where = vi.fn().mockReturnValue({ limit });
-    const from = vi.fn().mockReturnValue({ where });
+    const innerJoin = vi.fn().mockReturnValue({ where });
+    const from = vi.fn().mockReturnValue({ where, innerJoin });
     const select = vi.fn().mockReturnValue({ from });
     const returning = vi.fn().mockResolvedValue([{ id: "row-1" }]);
     const updateWhere = vi.fn().mockReturnValue({ returning });
@@ -214,7 +219,19 @@ describe("event form actions", () => {
   });
 
   it("remove um membro da equipe e devolve o resultado", async () => {
-    const db = mockDeleteDb([{ id: "row-1" }]);
+    function mockRemoveDb(deleted: { id: string }[]) {
+      const eventLimit = vi.fn().mockResolvedValue([{ id: eventId }]);
+      const eventWhere = vi.fn().mockReturnValue({ limit: eventLimit });
+      const eventFrom = vi.fn().mockReturnValue({ where: eventWhere });
+      const select = vi.fn().mockReturnValue({ from: eventFrom });
+      const returning = vi.fn().mockResolvedValue(deleted);
+      const where = vi.fn().mockReturnValue({ returning });
+      const del = vi.fn().mockReturnValue({ where });
+      mocks.getDb.mockReturnValue({ select, delete: del });
+      return { delete: del };
+    }
+
+    const db = mockRemoveDb([{ id: "row-1" }]);
 
     const result = await removeEventMinisterAction(
       eventForm({ eventId, userId: "user-1" }),
@@ -227,7 +244,7 @@ describe("event form actions", () => {
     });
     expect(mocks.revalidateEventViews).toHaveBeenCalledWith(eventId);
 
-    mockDeleteDb([]);
+    mockRemoveDb([]);
     expect(
       await removeEventMinisterAction(
         eventForm({ eventId, userId: "user-1" }),

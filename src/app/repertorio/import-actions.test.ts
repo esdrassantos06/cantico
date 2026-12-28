@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
+  requireLeader: vi.fn(),
   getDb: vi.fn(),
   revalidatePath: vi.fn(),
   invalidateOfficialSongsCache: vi.fn(),
@@ -9,7 +10,10 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
-vi.mock("@/lib/auth/session", () => ({ requireAdmin: mocks.requireAdmin }));
+vi.mock("@/lib/auth/session", () => ({
+  requireAdmin: mocks.requireAdmin,
+  requireLeader: mocks.requireLeader,
+}));
 vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
 vi.mock("@/lib/cache", () => ({
   invalidateOfficialSongsCache: mocks.invalidateOfficialSongsCache,
@@ -24,7 +28,8 @@ import { importSongsAction } from "./import-actions";
 const songId = "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f";
 
 function mockImportDb() {
-  const leftJoin = vi.fn().mockResolvedValue([]);
+  const where = vi.fn().mockResolvedValue([]);
+  const leftJoin = vi.fn().mockReturnValue({ where });
   const from = vi.fn().mockReturnValue({ leftJoin });
   const select = vi.fn().mockReturnValue({ from });
   const songValues = vi
@@ -65,7 +70,8 @@ function importItem(overrides: Record<string, unknown> = {}) {
 describe("importSongsAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireLeader.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
   });
 
   it("guarda o estado de cifra verificada de cada música importada", async () => {

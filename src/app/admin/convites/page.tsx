@@ -11,14 +11,23 @@ import { Pagination } from "@/components/ui/pagination";
 import { AdminInvitesPageSkeleton } from "@/components/ui/skeletons";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { invitation, user } from "@/lib/db/schema";
+import { invitation, organizationMember, user } from "@/lib/db/schema";
 import { buildPaginationHref, paginate, parsePageParam } from "@/lib/pagination";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 
 export const metadata: Metadata = buildPageMetadata(
   "Convites",
   "Gere, acompanhe e revogue convites de acesso ao Cântico.",
 );
+
+const ROLE_LABELS: Record<string, string> = {
+  master: "Admin master",
+  admin: "Administrador",
+  leader: "Líder",
+  minister: "Ministro",
+  member: "Membro",
+  user: "Membro",
+};
 
 function getInitials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -52,7 +61,7 @@ async function AdminView({
   "use cache: private";
   cacheLife("minutes");
 
-  await requireAdmin();
+  const admin = await requireAdmin();
   const db = getDb();
   const [users, invites] = await Promise.all([
     db
@@ -60,11 +69,14 @@ async function AdminView({
         id: user.id,
         name: user.name,
         email: user.email,
-        role: user.role,
-        createdAt: user.createdAt,
+        role: organizationMember.role,
+        isMasterAdmin: user.isMasterAdmin,
+        createdAt: organizationMember.createdAt,
       })
-      .from(user)
-      .orderBy(desc(user.createdAt)),
+      .from(organizationMember)
+      .innerJoin(user, eq(user.id, organizationMember.userId))
+      .where(eq(organizationMember.organizationId, admin.organizationId))
+      .orderBy(desc(organizationMember.createdAt)),
     db
       .select({
         id: invitation.id,
@@ -75,6 +87,7 @@ async function AdminView({
         createdAt: invitation.createdAt,
       })
       .from(invitation)
+      .where(eq(invitation.organizationId, admin.organizationId))
       .orderBy(desc(invitation.createdAt)),
   ]);
   const invitesResult = paginate(invites, invitesPage, 10);
@@ -122,7 +135,7 @@ async function AdminView({
                   <div className="min-w-0 space-y-1">
                     <p className="truncate text-sm font-medium">{invite.email}</p>
                     <p className="truncate font-mono text-xs text-muted-foreground">
-                      {invite.role === "admin" ? "Administrador" : "Membro"}
+                      {ROLE_LABELS[invite.role] ?? invite.role}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
@@ -195,12 +208,14 @@ async function AdminView({
               </div>
               <span
                 className={
-                  member.role === "admin"
+                  member.isMasterAdmin || member.role === "admin"
                     ? "chip shrink-0 bg-accent text-accent-foreground"
                     : "chip shrink-0"
                 }
               >
-                {member.role === "admin" ? "Administrador" : "Membro"}
+                {ROLE_LABELS[
+                  member.isMasterAdmin ? "master" : member.role
+                ] ?? member.role}
               </span>
             </div>
           ))}

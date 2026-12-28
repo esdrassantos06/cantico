@@ -3,7 +3,13 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
 import { normalizeEmail } from "../src/lib/auth/policy";
 import { getDb } from "../src/lib/db";
-import { account, invitation, user } from "../src/lib/db/schema";
+import {
+  account,
+  invitation,
+  organization,
+  organizationMember,
+  user,
+} from "../src/lib/db/schema";
 
 async function main() {
   const email = process.env.ADMIN_EMAIL
@@ -18,6 +24,20 @@ async function main() {
   }
 
   const db = getDb();
+  const [rootOrganization] = await db
+    .select({ id: organization.id })
+    .from(organization)
+    .where(isNull(organization.parentId))
+    .limit(1);
+  const organizationId =
+    rootOrganization?.id ??
+    (
+      await db
+        .insert(organization)
+        .values({ name: "Organização principal", kind: "church" })
+        .returning({ id: organization.id })
+    )[0].id;
+
   const [existing] = await db
     .select({ id: user.id })
     .from(user)
@@ -27,8 +47,15 @@ async function main() {
   if (existing) {
     await db
       .update(user)
-      .set({ role: "admin" })
+      .set({ role: "admin", isMasterAdmin: true })
       .where(eq(user.id, existing.id));
+    await db
+      .insert(organizationMember)
+      .values({ organizationId, userId: existing.id, role: "admin" })
+      .onConflictDoUpdate({
+        target: [organizationMember.organizationId, organizationMember.userId],
+        set: { role: "admin" },
+      });
     console.log(`Usuário existente promovido a admin: ${email}`);
     return;
   }
@@ -55,6 +82,7 @@ async function main() {
       email,
       emailVerified: true,
       role: "admin",
+      isMasterAdmin: true,
     });
     await tx.insert(account).values({
       id: randomUUID(),
@@ -62,6 +90,11 @@ async function main() {
       providerId: "credential",
       userId,
       password: passwordHash,
+    });
+    await tx.insert(organizationMember).values({
+      organizationId,
+      userId,
+      role: "admin",
     });
     if (pending) {
       await tx

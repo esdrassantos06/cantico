@@ -7,7 +7,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { EventSchedule } from "@/components/events/event-schedule";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventDetailPageSkeleton } from "@/components/ui/skeletons";
-import { requireUser } from "@/lib/auth/session";
+import { requireModule } from "@/lib/auth/session";
 import { formatEventDate } from "@/lib/events/policy";
 import { getEventDetail } from "@/lib/events/queries";
 import { buildPageMetadata } from "@/lib/metadata";
@@ -32,8 +32,8 @@ async function HistoryDetailView({ id }: { id: string }) {
   "use cache: private";
   cacheLife("minutes");
 
-  await requireUser();
-  const event = await getEventDetail(id);
+  const user = await requireModule("history");
+  const event = await getEventDetail(id, user.organizationId);
   if (!event || event.status !== "finalized") notFound();
 
   return (

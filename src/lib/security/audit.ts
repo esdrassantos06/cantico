@@ -2,6 +2,7 @@ import { and, desc, eq, gte, ilike, lte, type SQL } from "drizzle-orm";
 import { headers } from "next/headers";
 import { getDb } from "@/lib/db";
 import { auditLog, user } from "@/lib/db/schema";
+import { getActiveOrganizationForUser } from "@/lib/organizations/context";
 import { getClientIp } from "./rate-limit";
 
 const FORBIDDEN_METADATA_KEY =
@@ -36,6 +37,7 @@ export function sanitizeAuditMetadata(
 
 export type RecordAuditInput = {
   actorUserId: string | null;
+  organizationId?: string;
   action: string;
   entityType: string;
   entityId?: string | null;
@@ -50,10 +52,23 @@ export async function recordAudit(input: RecordAuditInput): Promise<void> {
     ip = null;
   }
 
+  let organizationId = input.organizationId;
+  if (!organizationId && input.actorUserId) {
+    try {
+      organizationId = (
+        await getActiveOrganizationForUser(input.actorUserId)
+      )?.organizationId;
+    } catch {
+      organizationId = undefined;
+    }
+  }
+  if (!organizationId) return;
+
   try {
     await getDb()
       .insert(auditLog)
       .values({
+        organizationId,
         actorUserId: input.actorUserId,
         action: input.action,
         entityType: input.entityType,
@@ -88,8 +103,11 @@ function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
-export async function listAuditLogs(filters: AuditFilters) {
-  const conditions: SQL[] = [];
+export async function listAuditLogs(
+  filters: AuditFilters,
+  organizationId: string,
+) {
+  const conditions: SQL[] = [eq(auditLog.organizationId, organizationId)];
   if (filters.action?.trim()) {
     conditions.push(
       ilike(auditLog.action, `%${escapeLike(filters.action.trim())}%`),

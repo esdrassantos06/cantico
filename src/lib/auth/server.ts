@@ -6,10 +6,12 @@ import { getDb } from "@/lib/db";
 import {
   account,
   invitation,
+  organizationMember,
   session,
   user as userTable,
   verification,
 } from "@/lib/db/schema";
+import { legacyRoleToOrganizationRole } from "./policy";
 import { parseServerEnv } from "@/lib/env";
 import { sendPasswordResetEmail } from "@/lib/email/brevo";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
@@ -160,6 +162,31 @@ function createAuth() {
           },
           after: async (createdUser) => {
             const email = normalizeEmail(createdUser.email);
+            const [pending] = await db
+              .select({
+                id: invitation.id,
+                organizationId: invitation.organizationId,
+                role: invitation.role,
+              })
+              .from(invitation)
+              .where(
+                and(
+                  eq(invitation.email, email),
+                  isNull(invitation.acceptedAt),
+                  gt(invitation.expiresAt, new Date()),
+                ),
+              )
+              .limit(1);
+            if (pending) {
+              await db
+                .insert(organizationMember)
+                .values({
+                  organizationId: pending.organizationId,
+                  userId: createdUser.id,
+                  role: legacyRoleToOrganizationRole(pending.role),
+                })
+                .onConflictDoNothing();
+            }
             await db
               .update(invitation)
               .set({ acceptedAt: new Date() })

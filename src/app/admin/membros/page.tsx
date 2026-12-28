@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
 import { Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { OrganizationCreateForm } from "@/components/admin/organization-create-form";
 import { MemberAnonymizeForm } from "@/components/admin/member-anonymize-form";
 import { MemberDeleteForm } from "@/components/admin/member-delete-form";
 import { MemberResetPasswordForm } from "@/components/admin/member-reset-password-form";
@@ -43,23 +44,34 @@ async function MembersView({ page }: { page: number }) {
   cacheLife("minutes");
 
   const admin = await requireAdmin();
-  const { members, allMinistries } = await getAdminMembersData();
+  const { members, allMinistries } = await getAdminMembersData(
+    admin.organizationId,
+  );
   const result = paginate(members, page, PAGE_SIZE);
 
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Membros e ministérios"
-        description="Gerir papéis, ministérios e consultar instrumentos dos membros."
+        title="Membros e suborganizações"
+        description="Gerir papéis, suborganizações e consultar instrumentos dos membros."
       />
 
-      <section aria-label="Ministérios" className="space-y-3">
-        <h2 className="section-title">Ministérios</h2>
+      {admin.role === "master" ? (
+        <section aria-label="Organizações" className="space-y-3">
+          <h2 className="section-title">Nova organização principal</h2>
+          <div className="surface p-5">
+            <OrganizationCreateForm />
+          </div>
+        </section>
+      ) : null}
+
+      <section aria-label="Suborganizações" className="space-y-3">
+        <h2 className="section-title">Suborganizações</h2>
         <div className="surface space-y-4 p-5">
           <MinistryCreateForm />
           {allMinistries.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Nenhum ministério criado ainda.
+              Nenhuma suborganização criada ainda.
             </p>
           ) : (
             <div className="flex flex-wrap gap-2">
@@ -115,6 +127,7 @@ async function MembersView({ page }: { page: number }) {
                       userId={member.id}
                       memberName={member.name}
                       role={member.role}
+                      canAssignMaster={admin.role === "master"}
                     />
                     <MemberResetPasswordForm
                       userId={member.id}

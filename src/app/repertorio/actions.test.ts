@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
+  requireLeader: vi.fn(),
   requireUser: vi.fn(),
   getDb: vi.fn(),
   revalidatePath: vi.fn(),
@@ -13,6 +14,7 @@ vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/lib/auth/session", () => ({
   requireAdmin: mocks.requireAdmin,
+  requireLeader: mocks.requireLeader,
   requireUser: mocks.requireUser,
 }));
 vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
@@ -90,7 +92,8 @@ function mockCreateDb() {
 describe("createSongAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireLeader.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
   });
 
   it("guarda a cifra verificada e devolve o identificador da música", async () => {
@@ -133,7 +136,8 @@ describe("createSongAction", () => {
 describe("updateVersionAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireLeader.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
   });
 
   it("mostra erro quando a versão não existe", async () => {
@@ -223,7 +227,8 @@ function mockDeleteDb({
 describe("deleteVersionAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireLeader.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
   });
 
   function form() {
@@ -261,7 +266,8 @@ describe("deleteVersionAction", () => {
 describe("deleteSongAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireLeader.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
   });
 
   it("remove a música e devolve sucesso", async () => {

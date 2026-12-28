@@ -47,7 +47,7 @@ interface ProfileClientProps {
   user: {
     name: string;
     email: string;
-    role: "admin" | "user";
+    role: "master" | "admin" | "leader" | "minister" | "member";
   };
   initialTags: string[];
   preferredSongs: {
@@ -140,7 +140,17 @@ export function ProfileClient({
     <div className="space-y-8">
       <PageHeader
         title={displayName}
-        description={`${user.email} · ${user.role === "admin" ? "Administrador" : "Membro"}`}
+        description={`${user.email} · ${
+          user.role === "master"
+            ? "Admin master"
+            : user.role === "admin"
+            ? "Administrador"
+            : user.role === "leader"
+              ? "Líder"
+              : user.role === "minister"
+                ? "Ministro"
+                : "Membro"
+        }`}
         badge={
           ministries.length > 0 ? (
             <span className="chip bg-accent text-accent-foreground">

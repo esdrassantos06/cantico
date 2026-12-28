@@ -6,7 +6,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { SongCreateForm } from "@/components/repertoire/song-create-form";
 import { PageHeader } from "@/components/ui/page-header";
 import { SongFormPageSkeleton } from "@/components/ui/skeletons";
-import { requireAdmin } from "@/lib/auth/session";
+import { requireLeader, requireModule } from "@/lib/auth/session";
 
 export const metadata: Metadata = buildPageMetadata(
   "Nova música",
@@ -17,7 +17,8 @@ async function NewSongContent() {
   "use cache: private";
   cacheLife("minutes");
 
-  await requireAdmin();
+  await requireModule("repertoire");
+  await requireLeader();
 
   return (
     <div className="space-y-6">

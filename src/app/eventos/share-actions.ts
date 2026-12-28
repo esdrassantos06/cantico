@@ -3,7 +3,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth/session";
+import { requireLeader } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { event, eventShare } from "@/lib/db/schema";
 import { parsePublicEnv } from "@/lib/env";
@@ -26,7 +26,7 @@ export async function createEventShareAction(
   qrSvg?: string;
   error?: string;
 }> {
-  const admin = await requireAdmin();
+  const admin = await requireLeader();
   const parsed = eventIdSchema.safeParse(eventId);
   if (!parsed.success) return { error: "Evento inválido." };
 
@@ -34,7 +34,12 @@ export async function createEventShareAction(
   const [found] = await db
     .select({ id: event.id, status: event.status })
     .from(event)
-    .where(eq(event.id, parsed.data))
+    .where(
+      and(
+        eq(event.id, parsed.data),
+        eq(event.organizationId, admin.organizationId),
+      ),
+    )
     .limit(1);
   if (!found) return { error: "Evento não encontrado." };
   if (found.status !== "finalized") {
@@ -88,9 +93,21 @@ export async function createEventShareAction(
 export async function revokeEventShareAction(
   eventId: string,
 ): Promise<{ ok?: true; error?: string }> {
-  const admin = await requireAdmin();
+  const admin = await requireLeader();
   const parsed = eventIdSchema.safeParse(eventId);
   if (!parsed.success) return { error: "Evento inválido." };
+
+  const [eventInOrganization] = await getDb()
+    .select({ id: event.id })
+    .from(event)
+    .where(
+      and(
+        eq(event.id, parsed.data),
+        eq(event.organizationId, admin.organizationId),
+      ),
+    )
+    .limit(1);
+  if (!eventInOrganization) return { error: "Evento não encontrado." };
 
   const revoked = await getDb()
     .update(eventShare)

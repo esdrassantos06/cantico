@@ -5,18 +5,20 @@ import { ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { setUserRoleAction } from "@/app/admin/membros/actions";
 
-type Role = "admin" | "user";
+type Role = "master" | "admin" | "leader" | "minister" | "member";
 
 interface MemberRoleFormProps {
   userId: string;
   memberName: string;
   role: Role;
+  canAssignMaster?: boolean;
 }
 
 export function MemberRoleForm({
   userId,
   memberName,
   role,
+  canAssignMaster = false,
 }: MemberRoleFormProps) {
   const [selectedRole, setSelectedRole] = useState<Role>(role);
   const [pending, startTransition] = useTransition();
@@ -55,8 +57,13 @@ export function MemberRoleForm({
         aria-label={`Papel de ${memberName}`}
         className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background pl-3 text-xs disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
       >
-        <option value="user">Membro</option>
+        <option value="member">Membro</option>
+        <option value="minister">Ministro</option>
+        <option value="leader">Líder</option>
         <option value="admin">Administrador</option>
+        {canAssignMaster || role === "master" ? (
+          <option value="master">Admin master</option>
+        ) : null}
       </select>
       <button
         type="submit"

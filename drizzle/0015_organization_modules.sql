@@ -1,0 +1,1 @@
+ALTER TABLE "organization" ADD COLUMN "enabled_modules" text[] DEFAULT '{"home","repertoire","events","agenda","history","notifications"}' NOT NULL;

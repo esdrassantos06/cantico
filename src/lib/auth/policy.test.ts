@@ -63,7 +63,10 @@ describe("auth policy", () => {
 
   it("valida papéis permitidos", () => {
     expect(isUserRole("admin")).toBe(true);
-    expect(isUserRole("user")).toBe(true);
+    expect(isUserRole("member")).toBe(true);
+    expect(isUserRole("leader")).toBe(true);
+    expect(isUserRole("minister")).toBe(true);
+    expect(isUserRole("user")).toBe(false);
     expect(isUserRole("owner")).toBe(false);
   });
 

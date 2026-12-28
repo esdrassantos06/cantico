@@ -28,7 +28,7 @@ export function MinistryCreateForm() {
         toast.error(result.error);
         return;
       }
-      toast.success("Ministério criado.");
+      toast.success("Suborganização criada.");
       formRef.current?.reset();
       router.refresh();
     });
@@ -44,8 +44,8 @@ export function MinistryCreateForm() {
         name="name"
         required
         maxLength={80}
-        placeholder="Nome do ministério"
-        aria-label="Nome do novo ministério"
+        placeholder="Nome da suborganização"
+        aria-label="Nome da nova suborganização"
         disabled={pending}
         className={cn(fieldClassName, "sm:flex-1")}
       />
@@ -83,7 +83,7 @@ export function MinistryDeleteForm({
         toast.error(result.error);
         return;
       }
-      toast.success("Ministério removido.");
+      toast.success("Suborganização removida.");
       router.refresh();
     });
   }
@@ -94,7 +94,7 @@ export function MinistryDeleteForm({
       <button
         type="submit"
         disabled={pending}
-        aria-label={`Remover ministério ${name}`}
+        aria-label={`Remover suborganização ${name}`}
         className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-secondary px-3.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50"
       >
         {name}
@@ -130,7 +130,7 @@ export function MinistryUnassignForm({
         toast.error(result.error);
         return;
       }
-      toast.success("Ministério removido do membro.");
+      toast.success("Suborganização removida do membro.");
       router.refresh();
     });
   }
@@ -177,7 +177,7 @@ export function MinistryAssignForm({
         toast.error(result.error);
         return;
       }
-      toast.success("Ministério atribuído.");
+      toast.success("Suborganização atribuída.");
       formRef.current?.reset();
       router.refresh();
     });
@@ -194,10 +194,10 @@ export function MinistryAssignForm({
         name="ministryId"
         required
         disabled={pending}
-        aria-label={`Ministério para ${memberName}`}
+        aria-label={`Suborganização para ${memberName}`}
         className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background pl-3 text-xs sm:flex-none"
       >
-        <option value="">Adicionar ministério</option>
+        <option value="">Adicionar suborganização</option>
         {availableMinistries.map((item) => (
           <option key={item.id} value={item.id}>
             {item.name}

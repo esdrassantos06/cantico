@@ -10,14 +10,84 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
+export const organization = pgTable(
+  "organization",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    name: text("name").notNull(),
+    kind: text("kind", {
+      enum: ["church", "band", "other", "suborganization"],
+    })
+      .default("church")
+      .notNull(),
+    parentId: uuid("parent_id").references(
+      (): AnyPgColumn => organization.id,
+      { onDelete: "cascade" },
+    ),
+    enabledModules: text("enabled_modules")
+      .array()
+      .$type<
+        ("home" | "repertoire" | "events" | "agenda" | "history" | "notifications")[]
+      >()
+      .notNull()
+      .default([
+        "home",
+        "repertoire",
+        "events",
+        "agenda",
+        "history",
+        "notifications",
+      ]),
+    createdBy: text("created_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [index("organization_parent_id_idx").on(table.parentId)],
+);
+
+export const organizationMember = pgTable(
+  "organization_member",
+  {
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    role: text("role", {
+      enum: ["admin", "leader", "minister", "member"],
+    })
+      .default("member")
+      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.organizationId, table.userId] }),
+    index("organization_member_user_id_idx").on(table.userId),
+  ],
+);
+
 /**
- * Configurações globais desta instalação independente (sem multi-tenancy).
- * Armazena parâmetros operacionais como fuso horário e horário padrão de eventos.
+ * Configurações por organização (tenant). Armazena parâmetros operacionais
+ * como fuso horário e horário padrão de eventos.
  */
 export const installationSetting = pgTable("installation_setting", {
   id: uuid("id").defaultRandom().primaryKey(),
+  organizationId: uuid("organization_id")
+    .notNull()
+    .references(() => organization.id, { onDelete: "cascade" }),
   key: text("key").notNull().unique(),
   value: text("value").notNull(),
   description: text("description"),
@@ -36,6 +106,7 @@ export const user = pgTable("user", {
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
   role: text("role", { enum: ["admin", "user"] }).default("user").notNull(),
+  isMasterAdmin: boolean("is_master_admin").default(false).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
@@ -120,6 +191,9 @@ export const invitation = pgTable(
   "invitation",
   {
     id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
     role: text("role", { enum: ["admin", "user"] }).default("user").notNull(),
     token: text("token").notNull().unique(),
@@ -139,6 +213,9 @@ export const song = pgTable(
   "song",
   {
     id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
     bank: text("bank", { enum: ["official", "external"] }).notNull(),
     title: text("title").notNull(),
     mainArtist: text("main_artist").notNull(),
@@ -157,7 +234,10 @@ export const song = pgTable(
       .notNull()
       .$onUpdate(() => new Date()),
   },
-  (table) => [index("song_bank_idx").on(table.bank)],
+  (table) => [
+    index("song_bank_idx").on(table.bank),
+    index("song_organization_id_idx").on(table.organizationId),
+  ],
 );
 
 export const songVersion = pgTable(
@@ -220,6 +300,9 @@ export const event = pgTable(
   "event",
   {
     id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     eventDate: date("event_date", { mode: "string" }).notNull(),
     startTime: text("start_time"),
@@ -241,7 +324,10 @@ export const event = pgTable(
       .notNull()
       .$onUpdate(() => new Date()),
   },
-  (table) => [index("event_date_idx").on(table.eventDate)],
+  (table) => [
+    index("event_date_idx").on(table.eventDate),
+    index("event_organization_id_idx").on(table.organizationId),
+  ],
 );
 
 export const eventMinister = pgTable(
@@ -489,6 +575,9 @@ export const auditLog = pgTable(
   "audit_log",
   {
     id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
     actorUserId: text("actor_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
@@ -503,10 +592,18 @@ export const auditLog = pgTable(
   },
   (table) => [
     index("audit_log_created_at_idx").on(table.createdAt),
+    index("audit_log_organization_idx").on(
+      table.organizationId,
+      table.createdAt,
+    ),
     index("audit_log_entity_idx").on(table.entityType, table.entityId),
   ],
 );
 
+export type Organization = typeof organization.$inferSelect;
+export type NewOrganization = typeof organization.$inferInsert;
+export type OrganizationMember = typeof organizationMember.$inferSelect;
+export type NewOrganizationMember = typeof organizationMember.$inferInsert;
 export type InstallationSetting = typeof installationSetting.$inferSelect;
 export type NewInstallationSetting = typeof installationSetting.$inferInsert;
 export type User = typeof user.$inferSelect;

@@ -23,6 +23,7 @@ const runIntegration =
 describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
   let db: ReturnType<typeof getDb>;
   const suffix = randomUUID();
+  const organizationId = "00000000-0000-0000-0000-000000000001";
   const userId = `test-user-${suffix}`;
   const eventIds: string[] = [];
   const songIds: string[] = [];
@@ -57,6 +58,7 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
     const [createdEvent] = await db
       .insert(event)
       .values({
+        organizationId,
         name: "Evento Teste Notificações",
         eventDate: "2026-12-28",
         startTime: "10:00",
@@ -129,6 +131,7 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
     const [createdEvent] = await db
       .insert(event)
       .values({
+        organizationId,
         name: "Evento Teste Partilha",
         eventDate: "2026-12-29",
         status: "finalized",
@@ -169,6 +172,7 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
     const [createdEvent] = await db
       .insert(event)
       .values({
+        organizationId,
         name: "Evento Teste Atualização",
         eventDate: "2027-06-15",
         startTime: "10:00",
@@ -287,6 +291,7 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
     const versionId = randomUUID();
     songIds.push(songId);
     await db.insert(song).values({
+      organizationId,
       id: songId,
       bank: "official",
       title: "Título Original",
@@ -302,6 +307,7 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
     const [createdEvent] = await db
       .insert(event)
       .values({
+        organizationId,
         name: "Evento Teste Snapshot",
         eventDate: "2026-12-30",
         status: "finalized",

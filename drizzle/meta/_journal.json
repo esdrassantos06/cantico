@@ -92,6 +92,27 @@
       "when": 1798474422867,
       "tag": "0012_event_calendar_sequence",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798477681570,
+      "tag": "0013_organizations_multitenancy",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798478318196,
+      "tag": "0014_master_admin_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798478701012,
+      "tag": "0015_organization_modules",
+      "breakpoints": true
     }
   ]
 }

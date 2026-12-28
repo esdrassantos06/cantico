@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth/session";
+import { requireLeader } from "@/lib/auth/session";
 import {
   invalidateExternalSongsCache,
   invalidateOfficialSongsCache,
@@ -28,7 +28,9 @@ export type PreviewImportItem = ImportedTrack & {
   chordsVerified: boolean;
 };
 
-async function getExistingIdentities(): Promise<SongIdentity[]> {
+async function getExistingIdentities(
+  organizationId: string,
+): Promise<SongIdentity[]> {
   const rows = await getDb()
     .select({
       title: song.title,
@@ -36,7 +38,8 @@ async function getExistingIdentities(): Promise<SongIdentity[]> {
       versionUrl: songVersion.url,
     })
     .from(song)
-    .leftJoin(songVersion, eq(songVersion.songId, song.id));
+    .leftJoin(songVersion, eq(songVersion.songId, song.id))
+    .where(eq(song.organizationId, organizationId));
   return rows
     .filter((row): row is SongIdentity => Boolean(row.versionUrl))
     .map((row) => ({
@@ -48,8 +51,9 @@ async function getExistingIdentities(): Promise<SongIdentity[]> {
 
 async function verifyItems(
   items: (ImportedTrack & { chordsVerified?: boolean })[],
+  organizationId: string,
 ): Promise<PreviewImportItem[]> {
-  const existing = await getExistingIdentities();
+  const existing = await getExistingIdentities(organizationId);
   const analysis = analyzeImportItems(items, existing);
   return items.map((item, index) => ({
     ...item,
@@ -67,7 +71,7 @@ export async function previewImportAction(input: {
       items: PreviewImportItem[];
     }
 > {
-  await requireAdmin();
+  const admin = await requireLeader();
   const parsed = z
     .object({ url: z.url().max(2048) })
     .safeParse(input);
@@ -80,7 +84,10 @@ export async function previewImportAction(input: {
     if (tracks.length === 0) {
       return { error: "Não foi possível encontrar músicas neste link." };
     }
-    return { provider, items: await verifyItems(tracks) };
+    return {
+      provider,
+      items: await verifyItems(tracks, admin.organizationId),
+    };
   } catch (caught) {
     return {
       error:
@@ -94,7 +101,7 @@ export async function previewImportAction(input: {
 export async function verifyImportItemsAction(input: {
   items: ImportedTrack[];
 }): Promise<{ error: string } | { items: PreviewImportItem[] }> {
-  await requireAdmin();
+  const admin = await requireLeader();
   const parsed = z
     .object({ items: z.array(importDraftItemSchema) })
     .safeParse(input);
@@ -107,7 +114,7 @@ export async function verifyImportItemsAction(input: {
     chordsUrl: item.chordsUrl ?? "",
     chordsVerified: item.chordsVerified ?? false,
   }));
-  return { items: await verifyItems(items) };
+  return { items: await verifyItems(items, admin.organizationId) };
 }
 
 export async function importSongsAction(input: {
@@ -116,7 +123,7 @@ export async function importSongsAction(input: {
 }): Promise<
   { error: string; items?: PreviewImportItem[] } | { success: string }
 > {
-  const admin = await requireAdmin();
+  const admin = await requireLeader();
   const parsed = bulkImportSchema.safeParse({
     bank: input.bank,
     items: input.items.map((item) => ({
@@ -138,6 +145,7 @@ export async function importSongsAction(input: {
         chordsUrl: item.chordsUrl ?? "",
         chordsVerified: item.chordsVerified ?? false,
       })),
+      admin.organizationId,
     );
     return {
       error: parsed.error.issues[0]?.message ?? "Dados inválidos.",
@@ -151,7 +159,7 @@ export async function importSongsAction(input: {
     originalKey: item.originalKey ?? "",
     chordsUrl: item.chordsUrl ?? "",
     chordsVerified: item.chordsVerified ?? false,
-  })));
+  })), admin.organizationId);
   if (checkedItems.some((item) => item.issues.length > 0)) {
     return {
       error: "Corrija os itens assinalados antes de importar.",
@@ -166,6 +174,7 @@ export async function importSongsAction(input: {
       const [created] = await tx
         .insert(song)
         .values({
+          organizationId: admin.organizationId,
           bank: parsed.data.bank,
           title: item.title.trim(),
           mainArtist: item.mainArtist.trim(),

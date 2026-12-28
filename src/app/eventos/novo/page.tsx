@@ -6,7 +6,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { EventForm } from "@/components/events/event-form";
 import { PageHeader } from "@/components/ui/page-header";
 import { SongFormPageSkeleton } from "@/components/ui/skeletons";
-import { requireAdmin } from "@/lib/auth/session";
+import { requireLeader, requireModule } from "@/lib/auth/session";
 import { getEventDates, getEventDetail, getUsersList } from "@/lib/events/queries";
 
 export const metadata: Metadata = buildPageMetadata(
@@ -27,9 +27,15 @@ async function NewEventView({ duplicateFromId }: { duplicateFromId?: string }) {
   "use cache: private";
   cacheLife("minutes");
 
-  await requireAdmin();
-  const [users, dates] = await Promise.all([getUsersList(), getEventDates()]);
-  const source = duplicateFromId ? await getEventDetail(duplicateFromId) : null;
+  await requireModule("events");
+  const admin = await requireLeader();
+  const [users, dates] = await Promise.all([
+    getUsersList(admin.organizationId),
+    getEventDates(admin.organizationId),
+  ]);
+  const source = duplicateFromId
+    ? await getEventDetail(duplicateFromId, admin.organizationId)
+    : null;
 
   return (
     <div className="space-y-6">

@@ -71,7 +71,8 @@ function mockDeleteDb(deleted: { id: string }[]) {
 function mockFindMemberDb(member: { email: string }[]) {
   const limit = vi.fn().mockResolvedValue(member);
   const where = vi.fn().mockReturnValue({ limit });
-  const from = vi.fn().mockReturnValue({ where });
+  const innerJoin = vi.fn().mockReturnValue({ where });
+  const from = vi.fn().mockReturnValue({ where, innerJoin });
   const select = vi.fn().mockReturnValue({ from });
   mocks.getDb.mockReturnValue({ select });
   return { select, from, where, limit };
@@ -81,7 +82,7 @@ describe("sendPasswordResetAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     resetRateLimits();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
     mocks.parseServerEnv.mockReturnValue({
       BETTER_AUTH_URL: "https://app.example.com",
     });
@@ -138,7 +139,7 @@ describe("sendPasswordResetAction", () => {
 describe("deleteMemberAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
   });
 
   it("impede apagar a própria conta", async () => {
@@ -147,7 +148,7 @@ describe("deleteMemberAction", () => {
     const result = await deleteMemberAction(formData("admin-1", ""));
 
     expect(result).toEqual({
-      error: "Não é possível apagar a sua própria conta.",
+      error: "Não é possível remover a sua própria conta.",
     });
     expect(db.delete).not.toHaveBeenCalled();
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
@@ -179,13 +180,17 @@ describe("deleteMemberAction", () => {
 describe("anonymizeMemberAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
   });
 
   function mockAnonymizeDb(member: { id: string; name: string }[]) {
     const limit = vi.fn().mockResolvedValue(member);
     const selectWhere = vi.fn().mockReturnValue({ limit });
-    const selectFrom = vi.fn().mockReturnValue({ where: selectWhere });
+    const innerJoin = vi.fn().mockReturnValue({ where: selectWhere });
+    const selectFrom = vi.fn().mockReturnValue({
+      where: selectWhere,
+      innerJoin,
+    });
     const select = vi.fn().mockReturnValue({ from: selectFrom });
     const deleteWhere = vi.fn().mockResolvedValue(undefined);
     const del = vi.fn().mockReturnValue({ where: deleteWhere });
@@ -250,66 +255,49 @@ describe("ministry actions", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireAdmin.mockResolvedValue({
+      id: "admin-1",
+      organizationId: "org-1",
+    });
   });
 
-  function mockCreateDb(created: { id: string }[]) {
-    const returning = vi.fn().mockResolvedValue(created);
-    const onConflictDoNothing = vi.fn().mockReturnValue({ returning });
-    const values = vi.fn().mockReturnValue({ onConflictDoNothing });
+  it("cria uma suborganização ligada à organização ativa", async () => {
+    const values = vi.fn().mockResolvedValue(undefined);
     const insert = vi.fn().mockReturnValue({ values });
     mocks.getDb.mockReturnValue({ insert });
-    return { insert, values, onConflictDoNothing, returning };
-  }
-
-  function mockDeleteDb() {
-    const where = vi.fn().mockResolvedValue(undefined);
-    const del = vi.fn().mockReturnValue({ where });
-    mocks.getDb.mockReturnValue({ delete: del });
-    return { delete: del, where };
-  }
-
-  function mockAssignDb() {
-    const onConflictDoNothing = vi.fn().mockResolvedValue(undefined);
-    const values = vi.fn().mockReturnValue({ onConflictDoNothing });
-    const insert = vi.fn().mockReturnValue({ values });
-    mocks.getDb.mockReturnValue({ insert });
-    return { insert, values, onConflictDoNothing };
-  }
-
-  it("cria um ministério e revalida a página de membros", async () => {
-    const db = mockCreateDb([{ id: ministryId }]);
     const data = new FormData();
     data.set("name", "Louvor");
 
     const result = await createMinistryAction(data);
 
     expect(result).toEqual({ ok: true });
-    expect(db.values).toHaveBeenCalledWith({ name: "Louvor" });
+    expect(values).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "Louvor",
+        kind: "suborganization",
+        parentId: "org-1",
+        createdBy: "admin-1",
+      }),
+    );
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/membros");
   });
 
-  it("devolve erro quando o ministério já existe ou o nome é inválido", async () => {
-    mockCreateDb([]);
-    const duplicate = new FormData();
-    duplicate.set("name", "Louvor");
-
-    expect(await createMinistryAction(duplicate)).toEqual({
-      error: "Já existe um ministério com esse nome.",
-    });
-
+  it("rejeita nome inválido de suborganização", async () => {
     const invalid = new FormData();
     invalid.set("name", "x");
     expect((await createMinistryAction(invalid)).error).toMatch(/curto/);
   });
 
-  it("remove um ministério válido e rejeita identificadores inválidos", async () => {
-    const db = mockDeleteDb();
+  it("remove uma suborganização válida e rejeita identificadores inválidos", async () => {
+    const returning = vi.fn().mockResolvedValue([{ id: ministryId }]);
+    const where = vi.fn().mockReturnValue({ returning });
+    const del = vi.fn().mockReturnValue({ where });
+    mocks.getDb.mockReturnValue({ delete: del });
     const data = new FormData();
     data.set("ministryId", ministryId);
 
     expect(await deleteMinistryAction(data)).toEqual({ ok: true });
-    expect(db.delete).toHaveBeenCalled();
+    expect(del).toHaveBeenCalled();
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/membros");
 
     const invalid = new FormData();
@@ -319,23 +307,34 @@ describe("ministry actions", () => {
     });
   });
 
-  it("atribui e remove ministérios de um membro", async () => {
-    const assignDb = mockAssignDb();
-    const assignData = new FormData();
-    assignData.set("userId", "user-1");
-    assignData.set("ministryId", ministryId);
+  it("atribui e remove uma suborganização de um membro", async () => {
+    const limit = vi
+      .fn()
+      .mockResolvedValueOnce([{ id: ministryId }])
+      .mockResolvedValueOnce([{ userId: "user-1" }])
+      .mockResolvedValueOnce([{ id: ministryId }]);
+    const where = vi.fn().mockReturnValue({ limit });
+    const from = vi.fn().mockReturnValue({ where });
+    const select = vi.fn().mockReturnValue({ from });
+    const onConflictDoNothing = vi.fn().mockResolvedValue(undefined);
+    const values = vi.fn().mockReturnValue({ onConflictDoNothing });
+    const insert = vi.fn().mockReturnValue({ values });
+    const deleteWhere = vi.fn().mockResolvedValue(undefined);
+    const del = vi.fn().mockReturnValue({ where: deleteWhere });
+    mocks.getDb.mockReturnValue({ select, insert, delete: del });
+    const data = new FormData();
+    data.set("userId", "user-1");
+    data.set("ministryId", ministryId);
 
-    expect(await assignMinistryAction(assignData)).toEqual({ ok: true });
-    expect(assignDb.values).toHaveBeenCalledWith({
+    expect(await assignMinistryAction(data)).toEqual({ ok: true });
+    expect(values).toHaveBeenCalledWith({
+      organizationId: ministryId,
       userId: "user-1",
-      ministryId,
+      role: "member",
     });
 
-    const deleteDb = mockDeleteDb();
-    expect(await removeMinistryAssignmentAction(assignData)).toEqual({
-      ok: true,
-    });
-    expect(deleteDb.delete).toHaveBeenCalled();
+    expect(await removeMinistryAssignmentAction(data)).toEqual({ ok: true });
+    expect(del).toHaveBeenCalled();
 
     const invalid = new FormData();
     expect(await assignMinistryAction(invalid)).toEqual({
@@ -347,7 +346,7 @@ describe("ministry actions", () => {
 describe("setUserRoleAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
   });
 
   it("mostra erro quando o membro não existe", async () => {
@@ -373,9 +372,9 @@ describe("setUserRoleAction", () => {
   });
 
   it("impede remover o próprio acesso de administrador", async () => {
-    const db = mockDb({ updated: [{ role: "user" }] });
+    const db = mockDb({ updated: [{ role: "member" }] });
 
-    const result = await setUserRoleAction(formData("admin-1", "user"));
+    const result = await setUserRoleAction(formData("admin-1", "member"));
 
     expect(result).toEqual({
       error: "Não é possível remover o seu próprio acesso de administrador.",
@@ -386,7 +385,7 @@ describe("setUserRoleAction", () => {
   it("impede remover o último administrador", async () => {
     const db = mockDb({ otherAdmins: [], updated: [] });
 
-    const result = await setUserRoleAction(formData("user-1", "user"));
+    const result = await setUserRoleAction(formData("user-1", "member"));
 
     expect(result).toEqual({
       error: "É necessário manter pelo menos um administrador.",

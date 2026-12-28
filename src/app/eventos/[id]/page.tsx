@@ -108,16 +108,23 @@ async function EventDetailView({ id }: { id: string }) {
   cacheLife("minutes");
 
   const currentUser = await requireUser();
-  const event = await getEventDetail(id);
+  const event = await getEventDetail(id, currentUser.organizationId);
   if (!event || !canViewEventStatus(event.status, currentUser.role)) notFound();
 
-  const isAdmin = currentUser.role === "admin";
+  const isAdmin =
+    currentUser.role === "master" || currentUser.role === "admin" || currentUser.role === "leader";
   const canEditSetlist = await canManageEventSetlist(event.id, currentUser);
   const [officialSongs, externalSongs, users, preferredKeys, activeShare] =
     await Promise.all([
-      canEditSetlist ? getSongsByBank("official") : Promise.resolve([]),
-      canEditSetlist ? getSongsByBank("external") : Promise.resolve([]),
-      isAdmin ? getUsersList() : Promise.resolve([]),
+      canEditSetlist
+        ? getSongsByBank("official", currentUser.organizationId)
+        : Promise.resolve([]),
+      canEditSetlist
+        ? getSongsByBank("external", currentUser.organizationId)
+        : Promise.resolve([]),
+      isAdmin
+        ? getUsersList(currentUser.organizationId)
+        : Promise.resolve([]),
       getUserPreferredKeys(currentUser.id),
       isAdmin ? getActiveEventShare(event.id) : Promise.resolve(null),
     ]);
