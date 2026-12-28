@@ -239,7 +239,7 @@ async function ConfiguracoesView() {
               <dt className="text-[11px] font-medium text-muted-foreground">
                 {row.label}
               </dt>
-              <dd className="mt-0.5 break-words font-mono text-xs">
+              <dd className="mt-0.5 wrap-break-word font-mono text-xs">
                 {row.value}
               </dd>
             </div>

@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Adicionado
+- Overdrive na home principal, home de suborganizações e perfil: entrada com spring, ações rápidas por módulos, presença online com pulso animado, transições de vista ao mudar de tema e de contexto, estado de abertura por suborganização e transição partilhada do palco principal.
+- Perfil com navegação rápida por secções, guardar nome otimista com estado `Guardado`, contagem de instrumentos selecionados e animação tátil nas tags; seletor de tema com View Transitions e cartões com spring.
+- Versão `1.33.0` em `package.json` e `worker/package.json`.
+
+
 ### Documentação
 - README atualizado com multiorganização, funcionalidades atuais, Garage S3, Redis, worker, temas e política de privacidade.
 - Política de privacidade em `/privacidade` atualizada com presença online, sugestões de louvores, identidade da organização, armazenamento S3-compatible, dados locais/offline e exportação pessoal alargada a sugestões e última presença.

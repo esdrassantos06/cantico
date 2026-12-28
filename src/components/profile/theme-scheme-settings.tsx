@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
+import { motion } from "motion/react";
 import { Check, Palette, RotateCcw } from "lucide-react";
 import {
   applyThemeSelectionInBrowser,
@@ -14,6 +16,8 @@ import {
   type ThemeSchemeId,
   type UserThemeSelection,
 } from "@/lib/theme/themes";
+import { runViewTransition } from "@/lib/motion/view-transition";
+import { SPRING_SNAPPY } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export function ThemeSchemeSettings() {
@@ -43,13 +47,15 @@ export function ThemeSchemeSettings() {
   }, []);
 
   function save(next: UserThemeSelection) {
-    setSelection(next);
-    try {
-      localStorage.setItem(THEME_SCHEME_KEY, JSON.stringify(next));
-    } catch {
-      // Armazenamento indisponível.
-    }
-    applyThemeSelectionInBrowser(next);
+    void runViewTransition(() => {
+      flushSync(() => setSelection(next));
+      try {
+        localStorage.setItem(THEME_SCHEME_KEY, JSON.stringify(next));
+      } catch {
+        // Armazenamento indisponível.
+      }
+      applyThemeSelectionInBrowser(next);
+    });
   }
 
   function update(schemeId: ThemeSchemeId) {
@@ -61,7 +67,7 @@ export function ThemeSchemeSettings() {
   }
 
   return (
-    <section aria-label="Esquema de cores" className="surface space-y-5 p-5 sm:p-6">
+    <section id="tema" aria-label="Esquema de cores" className="surface scroll-mt-24 space-y-5 p-5 sm:p-6">
       <div className="space-y-1">
         <h2 className="section-title flex items-center gap-2">
           <Palette className="size-4 text-primary" aria-hidden="true" />
@@ -78,13 +84,16 @@ export function ThemeSchemeSettings() {
         {THEME_SCHEMES.map((scheme) => {
           const selected = activeSchemeId === scheme.id;
           return (
-            <button
+            <motion.button
               key={scheme.id}
               type="button"
               aria-pressed={selected}
               onClick={() => update(scheme.id)}
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.985 }}
+              transition={SPRING_SNAPPY}
               className={cn(
-                "group relative flex min-h-11 items-center gap-3 rounded-xl border p-3 text-left transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "group relative flex min-h-11 items-center gap-3 rounded-xl border p-3 text-left transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 selected
                   ? "border-primary ring-2 ring-primary/40"
                   : "border-border hover:border-ring/50",
@@ -133,7 +142,7 @@ export function ThemeSchemeSettings() {
                   {scheme.description}
                 </span>
               </span>
-            </button>
+            </motion.button>
           );
         })}
       </div>

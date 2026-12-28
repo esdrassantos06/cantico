@@ -70,13 +70,25 @@ export async function HomeExtras({
 
   return (
     <>
-      <section aria-label="Membros online" className="surface flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <p className="flex items-center gap-2 text-sm font-medium">
-          <span className="size-2 rounded-full bg-success" aria-hidden="true" />
-          {online.count} {online.count === 1 ? "membro online" : "membros online"}
-        </p>
+      <section
+        aria-label="Membros online"
+        className="surface flex flex-wrap items-center justify-between gap-3 px-4 py-3.5"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="presence-pulse inline-flex size-5 items-center justify-center" aria-hidden="true">
+            <span className="size-2.5 rounded-full bg-success" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-medium" aria-live="polite">
+              {online.count} {online.count === 1 ? "membro online" : "membros online"}
+            </p>
+            <p className="text-[11px] text-muted-foreground">
+              Atividade nos últimos 2 minutos
+            </p>
+          </div>
+        </div>
         {online.members.length > 0 ? (
-          <p className="truncate text-xs text-muted-foreground">
+          <p className="max-w-full truncate text-xs text-muted-foreground sm:max-w-[55%]">
             {online.members.map((member) => member.name).join(", ")}
           </p>
         ) : null}
@@ -186,7 +198,7 @@ export async function HomeExtras({
               <div key={`${option.method}-${index}`} className="px-4 py-3">
                 <p className="text-sm font-medium">{option.method}</p>
                 {option.details ? (
-                  <p className="mt-0.5 text-xs leading-relaxed break-words text-muted-foreground">
+                  <p className="mt-0.5 text-xs leading-relaxed wrap-break-word text-muted-foreground">
                     {option.details}
                   </p>
                 ) : null}
@@ -220,16 +232,16 @@ export async function HomeExtras({
                     : suggestionCountLabel(data.suggestionsTotal)}
                 </p>
               </div>
-              <div className="max-h-[30rem] divide-y divide-border overflow-y-auto overscroll-contain rounded-xl border border-border">
+              <div className="max-h-120 divide-y divide-border overflow-y-auto overscroll-contain rounded-xl border border-border">
                 {data.suggestions.map((item) => (
                   <article key={item.id} className="px-3.5 py-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm leading-snug font-medium break-words text-foreground">
+                        <p className="text-sm leading-snug font-medium wrap-break-word text-foreground">
                           {item.title}
                         </p>
                         {item.artist ? (
-                          <p className="mt-0.5 text-xs leading-relaxed break-words text-muted-foreground">
+                          <p className="mt-0.5 text-xs leading-relaxed wrap-break-word text-muted-foreground">
                             {item.artist}
                           </p>
                         ) : null}
@@ -242,13 +254,13 @@ export async function HomeExtras({
                       </time>
                     </div>
                     {item.note ? (
-                      <p className="mt-1.5 text-xs leading-relaxed break-words text-muted-foreground">
+                      <p className="mt-1.5 text-xs leading-relaxed wrap-break-word text-muted-foreground">
                         {item.note}
                       </p>
                     ) : null}
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                       <div className="flex min-w-0 flex-col items-start gap-1 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:gap-4">
-                        <span className="min-w-0 break-words">
+                        <span className="min-w-0 wrap-break-word">
                           Sugerida por{" "}
                           <span className="font-medium text-foreground/80">
                             {item.userName}

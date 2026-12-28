@@ -13,7 +13,9 @@ import { buildPageMetadata } from "@/lib/metadata";
 import { EscaladoBadge, MinisterBadge } from "@/components/events/assignment-badges";
 import { AppShell } from "@/components/layout/app-shell";
 import { HomeExtras } from "@/components/home/home-extras";
+import { HomeQuickActions } from "@/components/home/home-quick-actions";
 import { RemindersBanner } from "@/components/home/reminders-banner";
+import { HomeReveal } from "@/components/motion/home-reveal";
 import { OrganizationExitButton } from "@/components/organizations/organization-exit-button";
 import { OrganizationLauncher } from "@/components/organizations/organization-launcher";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -87,10 +89,14 @@ async function HomeContent() {
       )
       .sort((left, right) => left.name.localeCompare(right.name));
     return (
-      <div className="space-y-8">
+      <HomeReveal>
         <OrganizationLauncher
           root={root}
           suborganizations={suborganizations}
+          canManage={canManage}
+        />
+        <HomeQuickActions
+          modules={user.enabledModules}
           canManage={canManage}
         />
         <HomeExtras
@@ -103,7 +109,7 @@ async function HomeContent() {
           }
           includeRehearsals={user.enabledModules.includes("rehearsals")}
         />
-      </div>
+      </HomeReveal>
     );
   }
   const events = hasEvents
@@ -146,7 +152,7 @@ async function HomeContent() {
       : null;
 
   return (
-    <div className="space-y-8">
+    <HomeReveal>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="meta-label flex items-center gap-1.5">
@@ -180,6 +186,7 @@ async function HomeContent() {
         <section
           aria-label={hasRepertoire ? "Próxima escala" : "Próximo evento"}
           className="surface p-5 sm:p-6"
+          style={{ viewTransitionName: "home-stage" }}
         >
           <div className="space-y-3.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -234,6 +241,7 @@ async function HomeContent() {
         <section
           aria-label={hasEvents ? "Próximo evento" : "Início"}
           className="space-y-4"
+          style={{ viewTransitionName: "home-stage" }}
         >
           {hasEvents ? (
             <EmptyState
@@ -457,7 +465,7 @@ async function HomeContent() {
       />
 
       {hasNotifications ? <RemindersBanner /> : null}
-    </div>
+    </HomeReveal>
   );
 }
 

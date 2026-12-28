@@ -16,6 +16,15 @@ function prefersReducedMotion(): boolean {
   );
 }
 
+export function supportsViewTransition(): boolean {
+  return (
+    typeof document !== "undefined" &&
+    typeof (document as ViewTransitionDocument).startViewTransition ===
+      "function" &&
+    !prefersReducedMotion()
+  );
+}
+
 export async function runViewTransition(
   update: () => void | Promise<void>,
 ): Promise<void> {
@@ -36,4 +45,19 @@ export async function runViewTransition(
   } catch {
     await update();
   }
+}
+
+export const runWithViewTransition = runViewTransition;
+
+export async function navigateWithViewTransition(
+  navigate: () => void,
+): Promise<void> {
+  await runViewTransition(async () => {
+    navigate();
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => resolve());
+      });
+    });
+  });
 }

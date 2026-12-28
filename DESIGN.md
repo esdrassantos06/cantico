@@ -52,6 +52,7 @@
 - **Sugestões de louvores**: formulário no topo e lista em linhas com divisores `1px`, scroll interno quando há muitas sugestões, contagem total e estado vazio explícito. Líderes/admins têm `Adicionar ao repertório`, `Apagar sugestão` e `Apagar todas`, sempre com confirmação e nomes de ação específicos; links YouTube, YouTube Music e Spotify pré-preenchem o formulário de nova música.
 - **Admin master**: resumo em chips no cabeçalho, lista de organizações com pesquisa condicional, suborganizações e módulos visíveis, contexto atual marcado e ações `Configurações`/`Abrir contexto`; administradores globais com chip `Você`; criação de organização no fim do painel.
 - **Skeletons**: `skeleton-shimmer` com `aria-label` em português ("Carregando ...") e `aria-busy="true"`, mantendo a geometria final.
+- **Overdrive (Fluxo vivo)**: entrada em spring na home principal, home de suborganização e perfil; ações rápidas em pills horizontalmente roláveis; pulso na presença online; View Transitions na mudança de tema e transição partilhada `home-stage` entre organização e próxima escala; perfil com navegação por secções, guardar nome otimista e feedback `Guardado`. Respeita `prefers-reduced-motion` com fallback estático.
 - **Movimento**: animações sutis (`page-enter`, shimmer) desativadas ou reduzidas em `prefers-reduced-motion`; `scroll-smooth` desligado nesse modo.
 
 ## Marca

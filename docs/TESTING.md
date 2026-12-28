@@ -26,6 +26,7 @@ pnpm test:watch
 - `src/lib/events/calendar.test.ts`: validação de meses, navegação, grelha mensal e agrupamento/formatação de eventos por mês.
 - `src/lib/events/access.test.ts`: visibilidade de eventos publicados e rascunhos por papel.
 - `src/components/history/history-list.test.tsx`: separação do histórico em secções por mês e títulos de evento em `h3`.
+- `src/components/home/home-quick-actions.test.tsx`: ações rápidas filtradas pelos módulos e permissão de gestão.
 - `src/components/ui/segmented-tabs.test.tsx`: ligação tab/painel, roving tabindex e navegação por setas/Home/End.
 - `src/components/ui/empty-state.test.tsx`: título como `h1` quando o estado vazio é o conteúdo principal.
 - `src/components/events/event-song-row.test.tsx`: rótulos de tom e remoção específicos por música.

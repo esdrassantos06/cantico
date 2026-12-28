@@ -1,6 +1,6 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.32.1
+- **Versão atual**: 1.33.0
 - **Fase atual**: Blocos A-M concluídos (presença online adicionada)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
@@ -36,6 +36,7 @@
 - Cache privado por sessão nas ecrãs internas (`use cache: private`) com prefetch das rotas dinâmicas, navegação sem skeleton repetido e invalidação alargada após mutações.
 - Estado de permissão de notificações reativo em `/notificacoes`, atualizado após autorização e por eventos do navegador (Permissions API, foco e visibilidade). Quando a permissão é revogada no dispositivo, a inscrição push é removida do navegador e revogada no servidor.
 - Metadados Next.js consistentes em todas as páginas (título, descrição, Open Graph e Twitter), com `generateMetadata` nas páginas públicas dinâmicas.
+- Overdrive (Fluxo vivo): home principal com lançador de suborganizações animado, ações rápidas por módulos, presença com pulso e View Transitions; home de suborganizações com palco principal partilhado e entrada em spring; perfil com navegação por secções, guardar nome otimista, tags táteis e mudança de tema com View Transitions.
 - Polimento mobile: campos com fonte mínima de `16px` para evitar zoom no iOS, navegação inferior com um único fundo ativo por item e menu de conta em bottom sheet acessível.
 - Calendário da Agenda sem caixas por dia, com destaque do dia atual, pontos de eventos e `+N` para dias com mais de três eventos.
 - `ThemeToggle` sem divergência de hidratação: ícones alternados apenas por CSS e label estável; campo de novo ministério mantém `h-11` no mobile com `sm:flex-1`.

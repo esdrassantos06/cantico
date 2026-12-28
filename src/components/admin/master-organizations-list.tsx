@@ -94,7 +94,7 @@ export function MasterOrganizationsList({
                   </span>
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-medium break-words text-foreground">
+                      <p className="text-sm font-medium wrap-break-word text-foreground">
                         {root.name}
                       </p>
                       <span className="chip shrink-0">
@@ -114,7 +114,7 @@ export function MasterOrganizationsList({
                         : "suborganizações"}
                     </p>
                     {root.suborganizations.length > 0 ? (
-                      <p className="text-[11px] leading-relaxed break-words text-muted-foreground">
+                      <p className="text-[11px] leading-relaxed wrap-break-word text-muted-foreground">
                         Suborganizações:{" "}
                         {root.suborganizations
                           .slice(0, 4)
