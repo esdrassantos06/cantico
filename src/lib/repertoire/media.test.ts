@@ -62,3 +62,25 @@ describe("mediaFieldsFromUrl", () => {
     );
   });
 });
+
+
+describe("mediaFieldsFromUrl edge cases", () => {
+  it("cobre HTTP, YouTube Music, YouTube nocookie e Spotify", () => {
+    expect(mediaFieldsFromUrl("ftp://youtube.com/watch?v=x")).toEqual({});
+    expect(mediaFieldsFromUrl("http://youtu.be/dQw4w9WgXcQ")).toEqual({
+      youtubeUrl: "http://youtu.be/dQw4w9WgXcQ",
+    });
+    expect(
+      mediaFieldsFromUrl("https://music.youtube.com/watch?v=dQw4w9WgXcQ"),
+    ).toHaveProperty("youtubeMusicUrl");
+    expect(
+      mediaFieldsFromUrl("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"),
+    ).toEqual({
+      youtubeUrl: "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    });
+    expect(mediaFieldsFromUrl("https://spotify.com/track/abc")).toEqual({
+      spotifyUrl: "https://spotify.com/track/abc",
+    });
+    expect(mediaFieldsFromUrl("not-a-url")).toEqual({});
+  });
+});

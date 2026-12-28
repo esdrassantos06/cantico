@@ -161,3 +161,175 @@ describe("image validation", () => {
     ).toContain("dimensões");
   });
 });
+
+
+function webpVp8(width: number, height: number): Uint8Array {
+  const bytes = webpVp8x(width, height);
+  bytes.set([0x56, 0x50, 0x38, 0x20], 12);
+  bytes[26] = width & 0xff;
+  bytes[27] = (width >> 8) & 0xff;
+  bytes[28] = height & 0xff;
+  bytes[29] = (height >> 8) & 0xff;
+  return bytes;
+}
+
+function webpVp8l(width: number, height: number): Uint8Array {
+  const bytes = webpVp8x(width, height);
+  bytes.set([0x56, 0x50, 0x38, 0x4c], 12);
+  bytes[20] = 0x2f;
+  const bits =
+    ((width - 1) & 0x3fff) | (((height - 1) & 0x3fff) << 14);
+  bytes[21] = bits & 0xff;
+  bytes[22] = (bits >> 8) & 0xff;
+  bytes[23] = (bits >> 16) & 0xff;
+  bytes[24] = (bits >> 24) & 0xff;
+  return bytes;
+}
+
+describe("image validation edge cases", () => {
+  it("rejeita assinaturas, formatos e ficheiros truncados", () => {
+    expect(readImageDimensions(new Uint8Array(10), "image/png")).toBeNull();
+    expect(readImageDimensions(new Uint8Array(24), "image/png")).toBeNull();
+    expect(readImageDimensions(png(0, 100), "image/png")).toBeNull();
+    expect(readImageDimensions(new Uint8Array(3), "image/jpeg")).toBeNull();
+    expect(
+      readImageDimensions(new Uint8Array([0xff, 0xd8]), "image/jpeg"),
+    ).toBeNull();
+    expect(readImageDimensions(new Uint8Array(29), "image/webp")).toBeNull();
+    expect(readImageDimensions(new Uint8Array(8), "image/x-icon")).toBeNull();
+    expect(readImageDimensions(new Uint8Array(8), "image/gif")).toBeNull();
+  });
+
+  it("lê JPEG com segmentos antes do SOF e marcadores ignorados", () => {
+    const bytes = new Uint8Array([
+      0xff, 0xd8, 0xff, 0xd9, 0xff, 0x01, 0xff, 0xd0, 0xff, 0xc0, 0x00, 0x11,
+      0x08, 0x02, 0x58, 0x03, 0x20,
+    ]);
+    expect(readImageDimensions(bytes, "image/jpeg")).toEqual({
+      width: 800,
+      height: 600,
+    });
+    expect(
+      readImageDimensions(
+        new Uint8Array([0xff, 0xd8, 0x00, 0x00, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x00, 0x0a, 0x00, 0x14]),
+        "image/jpeg",
+      ),
+    ).toEqual({ width: 20, height: 10 });
+  });
+
+  it("rejeita JPEG truncado ou com comprimento inválido", () => {
+    expect(
+      readImageDimensions(
+        new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x01]),
+        "image/jpeg",
+      ),
+    ).toBeNull();
+    expect(
+      readImageDimensions(
+        new Uint8Array([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11]),
+        "image/jpeg",
+      ),
+    ).toBeNull();
+  });
+
+  it("lê WEBP VP8 e VP8L e rejeita cabeçalhos inválidos", () => {
+    expect(readImageDimensions(webpVp8(320, 240), "image/webp")).toEqual({
+      width: 320,
+      height: 240,
+    });
+    expect(readImageDimensions(webpVp8l(640, 480), "image/webp")).toEqual({
+      width: 640,
+      height: 480,
+    });
+    const badSignature = webpVp8l(100, 100);
+    badSignature[20] = 0;
+    expect(readImageDimensions(badSignature, "image/webp")).toBeNull();
+    const unknownChunk = webpVp8x(100, 100);
+    unknownChunk.set([0x41, 0x42, 0x43, 0x44], 12);
+    expect(readImageDimensions(unknownChunk, "image/webp")).toBeNull();
+    const badRiff = webpVp8x(100, 100);
+    badRiff[0] = 0;
+    expect(readImageDimensions(badRiff, "image/webp")).toBeNull();
+  });
+
+  it("lê ICO 256 e rejeita cabeçalhos inválidos", () => {
+    expect(readImageDimensions(ico(0, 0), "image/x-icon")).toEqual({
+      width: 256,
+      height: 256,
+    });
+    expect(
+      readImageDimensions(new Uint8Array([1, 0, 1, 0, 1, 0, 32, 32]), "image/x-icon"),
+    ).toBeNull();
+    expect(
+      readImageDimensions(new Uint8Array([0, 0, 2, 0, 1, 0, 32, 32]), "image/x-icon"),
+    ).toBeNull();
+    expect(
+      readImageDimensions(new Uint8Array([0, 0, 1, 0, 0, 0, 32, 32]), "image/x-icon"),
+    ).toBeNull();
+  });
+
+  it("lê SVG com px, percentagem e viewBox inválido", () => {
+    expect(
+      readImageDimensions(
+        svg('<svg width="640px" height="320px"/>'),
+        "image/svg+xml",
+      ),
+    ).toEqual({ width: 640, height: 320 });
+    expect(
+      readImageDimensions(
+        svg('<svg width="100%" height="100%" viewBox="0 0 320 160"/>'),
+        "image/svg+xml",
+      ),
+    ).toEqual({ width: 320, height: 160 });
+    expect(
+      readImageDimensions(
+        svg('<svg viewBox="0 0 0 100"/>'),
+        "image/svg+xml",
+      ),
+    ).toBeNull();
+    expect(
+      readImageDimensions(svg("<div/>"), "image/svg+xml"),
+    ).toBeNull();
+    expect(
+      readImageDimensions(svg('<svg width="0" height="0"/>'), "image/svg+xml"),
+    ).toBeNull();
+  });
+
+  it("cobre limites de altura e proporção da logo e favicon", () => {
+    expect(
+      validateIdentityImage({
+        kind: "logo",
+        bytes: png(100, 16),
+        mimeType: "image/png",
+      }),
+    ).toContain("mínimo");
+    expect(
+      validateIdentityImage({
+        kind: "logo",
+        bytes: png(100, 3000),
+        mimeType: "image/png",
+      }),
+    ).toContain("2000 x 2000");
+    expect(
+      validateIdentityImage({
+        kind: "logo",
+        bytes: png(100, 500),
+        mimeType: "image/png",
+      }),
+    ).toContain("proporção");
+    expect(
+      validateIdentityImage({
+        kind: "favicon",
+        bytes: png(8, 8),
+        mimeType: "image/png",
+      }),
+    ).toContain("16 e 1024");
+    expect(
+      validateIdentityImage({
+        kind: "favicon",
+        bytes: png(2000, 2000),
+        mimeType: "image/png",
+      }),
+    ).toContain("16 e 1024");
+  });
+});

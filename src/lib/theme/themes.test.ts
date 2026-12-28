@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyThemeSelectionInBrowser,
   DEFAULT_THEME_SELECTION,
   EARLY_THEME_SELECTION_SCRIPT,
   parseUserThemeSelection,
@@ -54,5 +55,41 @@ describe("themes", () => {
     expect(EARLY_THEME_SELECTION_SCRIPT).toContain("data-theme-light");
     expect(EARLY_THEME_SELECTION_SCRIPT).toContain("data-theme-dark");
     expect(EARLY_THEME_SELECTION_SCRIPT).toContain("teal");
+  });
+});
+
+
+describe("themes edge cases", () => {
+  it("lida com valores nulos, arrays e tipos inválidos", () => {
+    expect(parseUserThemeSelection("null")).toEqual(DEFAULT_THEME_SELECTION);
+    expect(parseUserThemeSelection("[]")).toEqual(DEFAULT_THEME_SELECTION);
+    expect(
+      parseUserThemeSelection(
+        JSON.stringify({ light: 42, dark: "desconhecido" }),
+      ),
+    ).toEqual(DEFAULT_THEME_SELECTION);
+    expect(
+      parseUserThemeSelection(
+        JSON.stringify({ light: "blue", dark: "#000000" }),
+      ).light,
+    ).toBe("blue");
+  });
+
+  it("aplica os atributos de tema no elemento html", () => {
+    const previous = globalThis.document;
+    const dataset: Record<string, string> = {};
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: { documentElement: { dataset } },
+    });
+    try {
+      applyThemeSelectionInBrowser({ light: "blue", dark: "rose" });
+      expect(dataset).toEqual({ themeLight: "blue", themeDark: "rose" });
+    } finally {
+      Object.defineProperty(globalThis, "document", {
+        configurable: true,
+        value: previous,
+      });
+    }
   });
 });
