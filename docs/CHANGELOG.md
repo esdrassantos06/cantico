@@ -3,7 +3,7 @@
 ## [Não lançado]
 
 ### Alterado
-- A configuração inicial em `/admin/configuracoes` conclui-se automaticamente quando os 5 passos estão cumpridos, com animação de colapso na primeira abertura e faixa compacta “Configuração inicial concluída”. Reabrir a configuração manualmente desativa a conclusão automática até nova conclusão.
+- A configuração inicial em `/admin/configuracoes` conclui-se automaticamente quando os 5 passos estão cumpridos, com animação de colapso na primeira abertura (também quando já estava concluída sem animação registada) e faixa compacta “Configuração inicial concluída”. A ação de conclusão só é enviada depois do fecho para não interromper a animação; reabrir manualmente desativa a conclusão automática até nova conclusão.
 - Versões de `package.json` e `worker/package.json` atualizadas para 1.9.1.
 
 

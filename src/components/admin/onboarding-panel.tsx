@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CheckCircle2, Circle, Sparkles } from "lucide-react";
@@ -36,51 +36,67 @@ export function OnboardingPanel({
 }) {
   const prefersReduced = Boolean(useReducedMotion());
   const [phase, setPhase] = useState<Phase>("expanded");
-  const autoRan = useRef(false);
   const storageKey = `cantico-onboarding-concluida:${organizationId}`;
 
   useEffect(() => {
-    if (!shouldAutoComplete || autoRan.current) return;
-    autoRan.current = true;
-    void completeOnboardingAction().then((result) => {
-      if ("error" in result && result.error) {
-        toast.error(result.error);
-      }
-    });
-
-    let alreadyAnimated = false;
+    let stored = false;
     try {
-      alreadyAnimated = localStorage.getItem(storageKey) === "1";
+      stored = localStorage.getItem(storageKey) === "1";
     } catch {
-      alreadyAnimated = false;
+      stored = false;
     }
-    if (alreadyAnimated || prefersReduced) {
+    const eligible = completed || shouldAutoComplete;
+    if (!eligible) {
       try {
-        localStorage.setItem(storageKey, "1");
+        localStorage.removeItem(storageKey);
       } catch {
-        // Armazenamento indisponível: segue sem persistir a animação.
+        // Armazenamento indisponível.
       }
-      const instantTimer = window.setTimeout(
-        () => setPhase("collapsed"),
-        0,
-      );
+      return;
+    }
+
+    function completeIfNeeded() {
+      if (!shouldAutoComplete) return;
+      void completeOnboardingAction().then((result) => {
+        if ("error" in result && result.error) {
+          toast.error(result.error);
+        }
+      });
+    }
+
+    if (stored) {
+      const instantTimer = window.setTimeout(() => setPhase("collapsed"), 0);
       return () => window.clearTimeout(instantTimer);
     }
 
-    const collapseTimer = window.setTimeout(() => setPhase("collapsing"), 460);
+    if (prefersReduced) {
+      try {
+        localStorage.setItem(storageKey, "1");
+      } catch {
+        // Armazenamento indisponível.
+      }
+      const instantTimer = window.setTimeout(() => {
+        setPhase("collapsed");
+        completeIfNeeded();
+      }, 0);
+      return () => window.clearTimeout(instantTimer);
+    }
+
+    const collapseTimer = window.setTimeout(() => setPhase("collapsing"), 520);
     const doneTimer = window.setTimeout(() => {
       try {
         localStorage.setItem(storageKey, "1");
       } catch {
-        // Armazenamento indisponível: segue sem persistir a animação.
+        // Armazenamento indisponível.
       }
       setPhase("collapsed");
-    }, 980);
+      completeIfNeeded();
+    }, 1100);
     return () => {
       window.clearTimeout(collapseTimer);
       window.clearTimeout(doneTimer);
     };
-  }, [prefersReduced, shouldAutoComplete, storageKey]);
+  }, [completed, prefersReduced, shouldAutoComplete, storageKey]);
 
   const autoEligible = completed || shouldAutoComplete;
   const collapsed = phase === "collapsed" && autoEligible;
