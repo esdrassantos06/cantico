@@ -123,7 +123,7 @@ export function SortableSetlist({ eventId, items }: SortableSetlistProps) {
       toast.error(result.error);
       setOptimisticIds(null);
     } else {
-      toast.success("Ordem do setlist atualizada.");
+      toast.success(result?.success ?? "Ordem do setlist atualizada.");
     }
   }
 

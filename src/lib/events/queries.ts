@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import {
   event,
   eventMinister,
+  eventSetlistReview,
   memberUnavailability,
   eventSong,
   organizationMember,
@@ -158,6 +159,7 @@ export async function getEventDetail(
   eventId: string,
   organizationId: string,
   suborganizationId?: string | null,
+  options: { includePendingSetlist?: boolean } = {},
 ): Promise<EventDetail | null> {
   const db = getDb();
   const [found] = await db
@@ -186,7 +188,7 @@ export async function getEventDetail(
     .limit(1);
   if (!found) return null;
 
-  const [ministers, songs, unavailabilities] = await Promise.all([
+  const [ministers, songs, unavailabilities, reviewRows] = await Promise.all([
     db
       .select({
         id: eventMinister.id,
@@ -232,6 +234,11 @@ export async function getEventDetail(
       .innerJoin(user, eq(user.id, memberUnavailability.userId))
       .where(eq(memberUnavailability.eventId, eventId))
       .orderBy(asc(user.name)),
+    db
+      .select({ snapshot: eventSetlistReview.snapshot })
+      .from(eventSetlistReview)
+      .where(eq(eventSetlistReview.eventId, eventId))
+      .limit(1),
   ]);
 
   const categoryOrder: Record<string, number> = {
@@ -240,7 +247,12 @@ export async function getEventDetail(
     communion: 2,
     post_word: 3,
   };
-  songs.sort((left: EventSongDto, right: EventSongDto) => {
+  const approvedSnapshot = reviewRows[0]?.snapshot;
+  const visibleSongs: EventSongDto[] =
+    approvedSnapshot && !options.includePendingSetlist
+      ? approvedSnapshot.map((row) => ({ ...row, eventId }))
+      : songs;
+  visibleSongs.sort((left: EventSongDto, right: EventSongDto) => {
     const categoryDiff =
       categoryOrder[left.category] - categoryOrder[right.category];
     if (categoryDiff !== 0) return categoryDiff;
@@ -258,11 +270,30 @@ export async function getEventDetail(
       isMinister: row.isMinister,
       isGuest: row.isGuest,
     })),
-    songs,
+    songs: visibleSongs,
     unavailabilities: unavailabilities.map((row) => ({
       ...row,
       substitutedAt: row.substitutedAt ? row.substitutedAt.toISOString() : null,
     })),
+  };
+}
+
+export async function getEventSetlistReview(
+  eventId: string,
+): Promise<{ requestedByName: string; requestedAt: string } | null> {
+  const [row] = await getDb()
+    .select({
+      requestedByName: user.name,
+      requestedAt: eventSetlistReview.requestedAt,
+    })
+    .from(eventSetlistReview)
+    .leftJoin(user, eq(user.id, eventSetlistReview.requestedBy))
+    .where(eq(eventSetlistReview.eventId, eventId))
+    .limit(1);
+  if (!row) return null;
+  return {
+    requestedByName: row.requestedByName ?? "Membro",
+    requestedAt: row.requestedAt.toISOString(),
   };
 }
 

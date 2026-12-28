@@ -10,7 +10,9 @@ import { FormField } from "@/components/ui/form-field";
 import { RhfSelect } from "@/components/ui/form-select";
 import { createInviteSchema, type CreateInviteInput } from "@/lib/auth/policy";
 
-export function InviteAdminForm() {
+export function InviteAdminForm({
+  canInviteAdmins = false,
+}: { canInviteAdmins?: boolean } = {}) {
   const [justSent, setJustSent] = useState(false);
   const {
     register,
@@ -85,7 +87,9 @@ export function InviteAdminForm() {
             ariaLabel="Papel do convidado"
             options={[
               { value: "user", label: "Membro" },
-              { value: "admin", label: "Administrador" },
+              ...(canInviteAdmins
+                ? [{ value: "admin", label: "Administrador" }]
+                : []),
             ]}
             error={errors.role?.message}
           />

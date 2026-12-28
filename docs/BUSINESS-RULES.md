@@ -35,7 +35,8 @@
 - O administrador escala membros e define os instrumentos/funções reais de cada um no evento, podendo selecionar várias tags de instrumentos e habilidades e acrescentar `Outro instrumento` com texto livre.
 - Escalas publicadas (`finalized`) são visíveis para todos os utilizadores autenticados na Agenda, Home, Eventos e detalhe do evento, mesmo sem estarem escalados; a atribuição pessoal fica em destaque. Rascunhos (`draft`) ficam restritos a administradores.
 - `isMinister` é uma permissão contextual por evento, não um papel global.
-- Administradores e ministros autorizados podem adicionar/remover músicas, escolher tons e reordenar o setlist desse evento.
+- Administradores, líderes e admin master podem adicionar/remover músicas, escolher tons e reordenar o setlist diretamente.
+- Ministros autorizados podem propor alterações ao setlist (adicionar, remover, alterar tom ou reordenar), mas ficam pendentes em `event_setlist_review` até aceitação de um líder, administrador ou admin master; rejeitar repõe o snapshot anterior e aprovar sincroniza notificações.
 - Tags pessoais de instrumentos do perfil não concedem permissão nem definem a escala.
 
 ## Setlist e limites
@@ -84,7 +85,8 @@
 
 ## Convites por link (Bloco K)
 
-- Administradores podem criar um link de convite reutilizável e ilimitado, válido por 1 hora e revogável a qualquer momento; o token só é mostrado na criação e a base guarda apenas o hash SHA-256.
+- Líderes, administradores e admin master podem criar, revogar, aprovar e rejeitar convites por email ou link; apenas administradores e admin master podem convidar novos administradores.
+- Um link de convite é reutilizável e ilimitado, válido por 1 hora e revogável a qualquer momento; o token só é mostrado na criação e a base guarda apenas o hash SHA-256.
 - Quem se registar pelo link escolhe nome, email e palavra-passe e fica em `pending_member`; não consegue entrar até um admin aprovar. A aprovação cria a conta e adiciona como `member`; a rejeição remove o pedido.
 - Convites por email continuam a criar acesso imediato.
 - Criação e utilização do link têm rate limit e auditoria (`invite_link.create/revoke`, `member.approve/reject`).

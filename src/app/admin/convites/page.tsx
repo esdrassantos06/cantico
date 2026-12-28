@@ -11,7 +11,7 @@ import { InviteLinkManager } from "@/components/auth/invite-link-manager";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { AdminInvitesPageSkeleton } from "@/components/ui/skeletons";
-import { requireAdmin } from "@/lib/auth/session";
+import { requireLeader } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import {
   invitation,
@@ -73,7 +73,7 @@ async function AdminView({
   "use cache: private";
   cacheLife("minutes");
 
-  const admin = await requireAdmin();
+  const admin = await requireLeader();
   const db = getDb();
   const [users, invites, activeLinks, pendingRequests] = await Promise.all([
     db
@@ -170,7 +170,9 @@ async function AdminView({
           Novo convite
         </h2>
         <div className="surface p-5 sm:p-6">
-          <InviteAdminForm />
+          <InviteAdminForm
+            canInviteAdmins={admin.role === "admin" || admin.role === "master"}
+          />
         </div>
       </section>
 

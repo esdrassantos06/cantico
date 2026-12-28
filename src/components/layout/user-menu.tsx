@@ -64,6 +64,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
   const isMaster = organizationData?.role === "master";
   const isAdmin =
     role === "admin" || organizationData?.role === "admin" || isMaster;
+  const canAccessInvites = isAdmin || organizationData?.role === "leader";
   const showSwitcher = Boolean(
     organizationData &&
     (organizationData.organizations.length > 1 ||
@@ -265,6 +266,25 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
             <Bell className="size-4 text-muted-foreground" aria-hidden="true" />
             Notificações e dispositivos
           </Link>
+
+          {canAccessInvites && !isAdmin ? (
+            <>
+              <p className={sectionLabelClassName}>Convites</p>
+              <Link
+                href="/admin/convites"
+                prefetch
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <Mail
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Convites e adesões
+              </Link>
+            </>
+          ) : null}
 
           {isAdmin ? (
             <>

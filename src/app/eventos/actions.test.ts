@@ -34,7 +34,9 @@ vi.mock("@/lib/security/audit", () => ({
 }));
 
 import {
+  approveEventSetlistAction,
   deleteEventAction,
+  rejectEventSetlistAction,
   duplicateEventAction,
   removeEventMinisterAction,
   setEventAvailabilityAction,
@@ -312,5 +314,108 @@ describe("event form actions", () => {
       available: false,
     });
     expect(result.error).toContain("Só membros escalados");
+  });
+});
+
+describe("setlist review actions", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.requireLeader.mockResolvedValue({
+      id: "leader-1",
+      role: "leader",
+      organizationId: "org-1",
+      isSuborganization: false,
+      activeOrganizationId: "org-1",
+    });
+    mocks.requireUser.mockResolvedValue({
+      id: "leader-1",
+      role: "leader",
+      organizationId: "org-1",
+    });
+    mocks.recordAudit.mockResolvedValue(undefined);
+    mocks.syncEventNotifications.mockResolvedValue(undefined);
+  });
+
+  function mockTransactionDb(
+    review: { eventId: string; requestedBy?: string | null }[],
+    snapshot: unknown[] = [],
+  ) {
+    const tx = {
+      select: vi
+        .fn()
+        .mockReturnValueOnce({
+          from: () => ({
+            where: () => ({
+              limit: () => ({
+                for: vi.fn().mockResolvedValue([{ id: eventId }]),
+              }),
+            }),
+          }),
+        })
+        .mockReturnValueOnce({
+          from: () => ({
+            where: () => ({
+              limit: vi
+                .fn()
+                .mockResolvedValue(
+                  review.length > 0 ? [{ ...review[0], snapshot }] : [],
+                ),
+            }),
+          }),
+        }),
+      delete: vi.fn().mockReturnValue({
+        where: vi.fn().mockResolvedValue(undefined),
+      }),
+      insert: vi
+        .fn()
+        .mockReturnValue({ values: vi.fn().mockResolvedValue(undefined) }),
+    };
+    mocks.getDb.mockReturnValue({
+      transaction: vi.fn(
+        async (callback: (txArg: typeof tx) => Promise<unknown>) =>
+          callback(tx),
+      ),
+    });
+    return tx;
+  }
+
+  it("aceita alterações pendentes e notifica os participantes", async () => {
+    const tx = mockTransactionDb([{ eventId, requestedBy: "user-1" }]);
+
+    const result = await approveEventSetlistAction({ eventId });
+
+    expect(result).toEqual({ success: "Alterações ao setlist aceites." });
+    expect(tx.delete).toHaveBeenCalled();
+    expect(mocks.syncEventNotifications).toHaveBeenCalledWith(eventId, {
+      notifyUpdate: true,
+    });
+    expect(mocks.recordAudit).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "event_setlist.approve" }),
+    );
+  });
+
+  it("rejeita alterações, repõe o snapshot e não notifica", async () => {
+    const tx = mockTransactionDb([{ eventId, requestedBy: "user-1" }], []);
+
+    const result = await rejectEventSetlistAction({ eventId });
+
+    expect(result).toEqual({ success: "Alterações ao setlist rejeitadas." });
+    expect(tx.delete).toHaveBeenCalledTimes(2);
+    expect(mocks.syncEventNotifications).not.toHaveBeenCalled();
+    expect(mocks.recordAudit).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "event_setlist.reject" }),
+    );
+  });
+
+  it("devolve erro quando não há alterações pendentes", async () => {
+    mockTransactionDb([]);
+    expect(await approveEventSetlistAction({ eventId })).toEqual({
+      error: "Não há alterações pendentes no setlist.",
+    });
+
+    mockTransactionDb([]);
+    expect(await rejectEventSetlistAction({ eventId })).toEqual({
+      error: "Não há alterações pendentes no setlist.",
+    });
   });
 });

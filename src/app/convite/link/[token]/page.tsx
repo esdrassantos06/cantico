@@ -66,7 +66,7 @@ async function InviteLinkContent({
           <span className="font-medium text-foreground">
             {link.organizationName}
           </span>
-          . O pedido fica pendente até aprovação de um administrador.
+          . O pedido fica pendente até aprovação de um líder ou administrador.
         </p>
       </div>
       <div className="surface p-5 sm:p-6">

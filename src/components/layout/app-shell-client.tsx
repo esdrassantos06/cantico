@@ -165,6 +165,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
     context.role,
     context.isSuborganization,
   );
+  const isOrganizationLeader = isRootContext && context.role === "leader";
   const adminNav = isOrganizationAdmin
     ? [
         context.role === "master"
@@ -185,7 +186,15 @@ export function AppShellClient({ children, context }: AppShellProps) {
             ]
           : []),
       ]
-    : [];
+    : isOrganizationLeader
+      ? [
+          {
+            href: "/admin/convites",
+            label: "Convites e adesões",
+            icon: Mail,
+          },
+        ]
+      : [];
   const activeOrganization = context.organizations.find(
     (organization) => organization.id === context.activeOrganizationId,
   );
@@ -313,7 +322,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
           aria-label="Navegação principal"
         >
           <div className="space-y-2 px-2.5 pb-3">
-            <p className="text-[10px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
+            <p className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">
               Navegação
             </p>
             <p
@@ -359,8 +368,10 @@ export function AppShellClient({ children, context }: AppShellProps) {
 
           {adminNav.length > 0 ? (
             <div className="mt-4 space-y-1 border-t border-sidebar-border pt-3">
-              <p className="px-2.5 pb-1 text-[10px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
-                Administração
+              <p className="px-2.5 pb-1 text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">
+                {isOrganizationLeader && !isOrganizationAdmin
+                  ? "Convites"
+                  : "Administração"}
               </p>
               {adminNav.map((item) => {
                 const Icon = item.icon;

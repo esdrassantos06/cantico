@@ -51,6 +51,10 @@ Indisponibilidade por evento: `event_id` (cascade), `user_id` (cascade), `create
 
 Sugestões de louvores por organização: `organization_id`, `user_id`, `title`, `artist`, `link`, `note`, `created_at`.
 
+### `event_setlist_review`
+
+Revisão pendente do setlist de um evento: `event_id` (PK, FK `event.id` cascade), `organization_id` (FK `organization.id` cascade), `requested_by` (FK `user.id` set null), `requested_at` e `snapshot` jsonb com o setlist aprovado antes das alterações do ministro. Existe enquanto houver alterações pendentes de aprovação.
+
 ### `invite_link`, `pending_member` (Bloco K)
 
 - `invite_link`: link reutilizável por organização com `token_hash` único (SHA-256), `expires_at` (1 hora), `revoked_at` e `created_by`.

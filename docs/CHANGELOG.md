@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.34.0] - 2026-12-28
+
+### Adicionado
+
+- Aprovação de alterações ao setlist: edições feitas por ministros (adicionar, remover, alterar tom ou reordenar) ficam pendentes até um líder, admin ou admin master aceitar ou rejeitar; rejeitar repõe o snapshot anterior e aprovar notifica os participantes.
+- Nova tabela `event_setlist_review` e migração `0027_event_setlist_review.sql`.
+- Líderes podem criar, revogar, aprovar e rejeitar convites por email ou link, com acesso em `/admin/convites` e na navegação; apenas admins e master podem convidar administradores.
+- Versão `1.34.0` em `package.json` e `worker/package.json`.
+
 ## [1.33.2] - 2026-12-28
 
 ### Corrigido

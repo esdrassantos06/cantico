@@ -10,7 +10,7 @@ import {
   hashInviteLinkToken,
   inviteLinkExpiry,
 } from "@/lib/auth/invite-links";
-import { requireAdmin } from "@/lib/auth/session";
+import { requireLeader } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import {
   account,
@@ -35,7 +35,7 @@ export type InviteLinkActionState = {
 };
 
 export async function createMemberInviteLinkAction(): Promise<InviteLinkActionState> {
-  const admin = await requireAdmin();
+  const admin = await requireLeader();
   const limit = await consumeRateLimit(
     `invite-link-create:${admin.id}`,
     RATE_LIMIT_RULES.memberInviteLinkCreate,
@@ -76,7 +76,7 @@ export async function createMemberInviteLinkAction(): Promise<InviteLinkActionSt
 export async function revokeMemberInviteLinkAction(input: {
   linkId: string;
 }): Promise<{ ok?: true; error?: string }> {
-  const admin = await requireAdmin();
+  const admin = await requireLeader();
   const parsed = z.object({ linkId: z.uuid() }).safeParse(input);
   if (!parsed.success) return { error: "Link inválido." };
   const [revoked] = await getDb()
@@ -105,7 +105,7 @@ export async function revokeMemberInviteLinkAction(input: {
 export async function approvePendingMemberAction(input: {
   pendingId: string;
 }): Promise<{ ok?: true; error?: string }> {
-  const admin = await requireAdmin();
+  const admin = await requireLeader();
   const parsed = z.object({ pendingId: z.uuid() }).safeParse(input);
   if (!parsed.success) return { error: "Pedido inválido." };
   const db = getDb();
@@ -175,7 +175,7 @@ export async function approvePendingMemberAction(input: {
 export async function rejectPendingMemberAction(input: {
   pendingId: string;
 }): Promise<{ ok?: true; error?: string }> {
-  const admin = await requireAdmin();
+  const admin = await requireLeader();
   const parsed = z.object({ pendingId: z.uuid() }).safeParse(input);
   if (!parsed.success) return { error: "Pedido inválido." };
   const [deleted] = await getDb()
