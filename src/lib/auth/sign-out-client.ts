@@ -2,9 +2,15 @@
 
 import { removePushSubscriptionByEndpointAction } from "@/app/notificacoes/actions";
 import { authClient } from "@/lib/auth/client";
+import { clearOfflineData } from "@/lib/offline/db";
 import { clearLastTab } from "@/lib/navigation/last-tab";
 
 export async function signOutWithCleanup(): Promise<void> {
+  try {
+    await clearOfflineData();
+  } catch {
+    // A limpeza dos dados offline é best-effort; o logout não deve falhar.
+  }
   try {
     if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
       const registration = await navigator.serviceWorker.getRegistration();

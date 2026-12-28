@@ -6,6 +6,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <AppShellClient
       context={{
+        userId: user.id,
         activeOrganizationId: user.activeOrganizationId,
         activeOrganizationName: user.organizationName,
         isSuborganization: user.isSuborganization,

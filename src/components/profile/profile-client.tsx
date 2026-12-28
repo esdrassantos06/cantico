@@ -31,6 +31,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { updateNameSchema, type UpdateNameInput } from "@/lib/auth/policy";
 import { INSTRUMENT_TAGS } from "@/lib/events/policy";
 import { cn } from "@/lib/utils";
+import { ClearOfflineDataButton } from "@/components/offline/clear-offline-data-button";
 import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
 
 const TAG_ICONS: Record<string, typeof Drum> = {
@@ -332,6 +333,7 @@ export function ProfileClient({
             <Download className="size-3.5" aria-hidden="true" />
             {exporting ? "A exportar..." : "Exportar os meus dados"}
           </button>
+          <ClearOfflineDataButton className="btn btn-secondary btn-sm" />
           <Link href="/privacidade" className="btn btn-outline btn-sm">
             Política de privacidade
           </Link>

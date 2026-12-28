@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { WifiOff } from "lucide-react";
+import { ClearOfflineDataButton } from "@/components/offline/clear-offline-data-button";
 import { StatusCode, StatusScreen } from "@/components/system/status-screen";
 import { buildPageMetadata } from "@/lib/metadata";
 
@@ -21,12 +22,13 @@ export default function OfflinePage() {
             <WifiOff className="size-4" aria-hidden="true" />
             Tentar novamente
           </Link>
-          <Link href="/eventos" className="btn btn-outline">
-            Eventos
+          <Link href="/offline/eventos" className="btn btn-outline">
+            Eventos offline
           </Link>
-          <Link href="/repertorio" className="btn btn-outline">
-            Repertório
+          <Link href="/offline/repertorio" className="btn btn-outline">
+            Repertório offline
           </Link>
+          <ClearOfflineDataButton />
         </>
       }
     />

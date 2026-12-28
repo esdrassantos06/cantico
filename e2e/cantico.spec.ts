@@ -204,3 +204,73 @@ test("recuperação de senha com servidor local de email", async ({
   await page.context().clearCookies();
   await login(page, MEMBER.email, MEMBER.newPassword);
 });
+
+test("PWA offline com IndexedDB, limpeza no logout e caches antigas", async ({
+  page,
+  context,
+}) => {
+  await login(page, MEMBER.email, MEMBER.newPassword);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      window.location.reload();
+    }
+  });
+  await page.waitForLoadState("domcontentloaded");
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await page.waitForFunction(() =>
+    Boolean(localStorage.getItem("cantico-offline-user")),
+  );
+
+
+  await context.setOffline(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+  await expect(
+    page.getByText(/Sem ligação: está em modo de leitura/),
+  ).toBeVisible();
+
+  await page.goto("/eventos");
+  await expect(
+    page.getByRole("heading", { name: "Eventos offline" }),
+  ).toBeVisible();
+  await expect(page.getByText(/Dados sincronizados em/)).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Culto E2E/ }).first(),
+  ).toBeVisible();
+
+  await page.goto("/repertorio");
+  await expect(
+    page.getByRole("heading", { name: "Repertório offline" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Dados sincronizados em/).first(),
+  ).toBeVisible();
+
+  await context.setOffline(false);
+  await page.evaluate(async () => {
+    await caches.open("cantico-cache-antiga");
+    const registrations =
+      await navigator.serviceWorker.getRegistrations();
+    await Promise.all(
+      registrations.map((registration) => registration.unregister()),
+    );
+  });
+  await page.goto("/offline");
+  await page.waitForFunction(async () => {
+    const keys = await caches.keys();
+    return keys.some((key) => key.startsWith("cantico-")) &&
+      !keys.includes("cantico-cache-antiga");
+  });
+
+  await page.goto("/perfil");
+  await page.getByRole("button", { name: "Sair", exact: true }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  const cleared = await page.evaluate(async () => {
+    const databases = await indexedDB.databases();
+    return {
+      user: localStorage.getItem("cantico-offline-user"),
+      dbExists: databases.some((database) => database.name === "cantico-offline"),
+    };
+  });
+  expect(cleared).toEqual({ user: null, dbExists: false });
+});

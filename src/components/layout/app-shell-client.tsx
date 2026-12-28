@@ -15,6 +15,8 @@ import { Logo } from "@/components/brand/logo";
 import { PageTransition } from "@/components/motion/page-transition";
 import { PwaInstallTour } from "@/components/pwa/pwa-install-tour";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { OfflineStatus } from "@/components/offline/offline-status";
+import { OfflineSync } from "@/components/offline/offline-sync";
 import {
   OrganizationSwitcher,
   type OrganizationSwitcherData,
@@ -86,6 +88,7 @@ function useActivePathname() {
 }
 
 export type AppShellContext = OrganizationSwitcherData & {
+  userId: string;
   activeOrganizationName: string;
   isSuborganization: boolean;
 };
@@ -153,6 +156,10 @@ export function AppShellClient({ children, context }: AppShellProps) {
 
   return (
     <div className="min-h-dvh flex flex-col md:flex-row bg-background text-foreground">
+      <OfflineSync
+        userId={context.userId}
+        contextId={context.activeOrganizationId}
+      />
       <a
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background"
@@ -225,6 +232,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
       </aside>
 
       <div className="flex-1 flex flex-col md:pl-64 pb-20 md:pb-0">
+        <OfflineStatus />
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 px-5 backdrop-blur-md md:hidden">
           <Link
             href="/"

@@ -15,6 +15,7 @@
 /.vitest/
 /test-results/
 /playwright-report/
+/public/sw-precache.js
 
 # next.js
 /.next/
