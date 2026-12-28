@@ -30,6 +30,7 @@ export async function getAgendaEventsForRange(
   startDate: string,
   endDate: string,
   organizationId: string,
+  suborganizationId?: string | null,
 ): Promise<AgendaItem[]> {
   const rows = await getDb()
     .select({
@@ -57,6 +58,9 @@ export async function getAgendaEventsForRange(
         eq(event.organizationId, organizationId),
         gte(event.eventDate, startDate),
         lte(event.eventDate, endDate),
+        ...(suborganizationId
+          ? [eq(event.suborganizationId, suborganizationId)]
+          : []),
         ...(isAdmin ? [] : [eq(event.status, "finalized")]),
       ),
     )
@@ -69,6 +73,7 @@ export async function getUpcomingAgendaEvents(
   isAdmin: boolean,
   fromDate: string,
   organizationId: string,
+  suborganizationId?: string | null,
   limit = 6,
 ): Promise<AgendaItem[]> {
   const rows = await getDb()
@@ -96,6 +101,9 @@ export async function getUpcomingAgendaEvents(
       and(
         eq(event.organizationId, organizationId),
         gte(event.eventDate, fromDate),
+        ...(suborganizationId
+          ? [eq(event.suborganizationId, suborganizationId)]
+          : []),
         ...(isAdmin ? [] : [eq(event.status, "finalized")]),
       ),
     )
@@ -106,6 +114,7 @@ export async function getUpcomingAgendaEvents(
 
 export async function getEventsList(options: {
   organizationId: string;
+  suborganizationId?: string | null;
   publishedOnly?: boolean;
   userId?: string;
 }): Promise<AgendaItem[]> {
@@ -133,6 +142,9 @@ export async function getEventsList(options: {
     .where(
       and(
         eq(event.organizationId, options.organizationId),
+        ...(options.suborganizationId
+          ? [eq(event.suborganizationId, options.suborganizationId)]
+          : []),
         ...(options.publishedOnly ? [eq(event.status, "finalized")] : []),
       ),
     )
@@ -144,6 +156,7 @@ export async function getEventsList(options: {
 export async function getEventDetail(
   eventId: string,
   organizationId: string,
+  suborganizationId?: string | null,
 ): Promise<EventDetail | null> {
   const db = getDb();
   const [found] = await db
@@ -162,6 +175,9 @@ export async function getEventDetail(
       and(
         eq(event.id, eventId),
         eq(event.organizationId, organizationId),
+        ...(suborganizationId
+          ? [eq(event.suborganizationId, suborganizationId)]
+          : []),
       ),
     )
     .limit(1);
@@ -230,11 +246,21 @@ export async function getUsersList(
     .orderBy(asc(user.name));
 }
 
-export async function getEventDates(organizationId: string): Promise<string[]> {
+export async function getEventDates(
+  organizationId: string,
+  suborganizationId?: string | null,
+): Promise<string[]> {
   const rows = await getDb()
     .select({ eventDate: event.eventDate })
     .from(event)
-    .where(eq(event.organizationId, organizationId));
+    .where(
+      and(
+        eq(event.organizationId, organizationId),
+        ...(suborganizationId
+          ? [eq(event.suborganizationId, suborganizationId)]
+          : []),
+      ),
+    );
   return rows.map((row) => row.eventDate);
 }
 

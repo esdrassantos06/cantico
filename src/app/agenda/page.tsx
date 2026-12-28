@@ -73,13 +73,18 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
   const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
   const startDate = `${month}-01`;
   const endDate = `${month}-${String(daysInMonth).padStart(2, "0")}`;
-  const isAdmin = user.role === "master" || user.role === "admin" || user.role === "leader";
+  const isAdmin =
+    user.role === "master" ||
+    user.role === "admin" ||
+    user.role === "leader";
+  const scope = user.isSuborganization ? user.activeOrganizationId : null;
   const events = await getAgendaEventsForRange(
     user.id,
     isAdmin,
     startDate,
     endDate,
     user.organizationId,
+    scope,
   );
   const showUpcoming = shouldShowUpcomingSection(
     month,
@@ -93,6 +98,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
         isAdmin,
         todayKey,
         user.organizationId,
+        scope,
       )
     : [];
   const orderedEvents = orderAgendaEvents(events, todayKey);

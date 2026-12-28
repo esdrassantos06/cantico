@@ -33,7 +33,11 @@ async function HistoryDetailView({ id }: { id: string }) {
   cacheLife("minutes");
 
   const user = await requireModule("history");
-  const event = await getEventDetail(id, user.organizationId);
+  const event = await getEventDetail(
+    id,
+    user.organizationId,
+    user.isSuborganization ? user.activeOrganizationId : null,
+  );
   if (!event || event.status !== "finalized") notFound();
 
   return (

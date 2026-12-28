@@ -36,10 +36,11 @@ async function EditEventView({ id }: { id: string }) {
 
   await requireModule("events");
   const admin = await requireLeader();
+  const scope = admin.isSuborganization ? admin.activeOrganizationId : null;
   const [event, users, dates] = await Promise.all([
-    getEventDetail(id, admin.organizationId),
+    getEventDetail(id, admin.organizationId, scope),
     getUsersList(admin.organizationId),
-    getEventDates(admin.organizationId),
+    getEventDates(admin.organizationId, scope),
   ]);
   if (!event) notFound();
 

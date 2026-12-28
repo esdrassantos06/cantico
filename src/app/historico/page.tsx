@@ -19,15 +19,17 @@ async function HistoryContent() {
   cacheLife("minutes");
 
   const user = await requireModule("history");
+  const scope = user.isSuborganization ? user.activeOrganizationId : null;
   const eventsList = await getEventsList({
     organizationId: user.organizationId,
+    suborganizationId: scope,
     publishedOnly: true,
   });
   const finalized = eventsList.sort((left, right) =>
     right.eventDate.localeCompare(left.eventDate),
   );
   const details = await Promise.all(
-    finalized.map((item) => getEventDetail(item.id, user.organizationId)),
+    finalized.map((item) => getEventDetail(item.id, user.organizationId, scope)),
   );
   const events = details.filter((item): item is EventDetail => item !== null);
   return <HistoryList events={events} />;

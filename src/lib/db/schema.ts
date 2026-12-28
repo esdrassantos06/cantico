@@ -303,6 +303,10 @@ export const event = pgTable(
     organizationId: uuid("organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
+    suborganizationId: uuid("suborganization_id").references(
+      () => organization.id,
+      { onDelete: "set null" },
+    ),
     name: text("name").notNull(),
     eventDate: date("event_date", { mode: "string" }).notNull(),
     startTime: text("start_time"),
@@ -327,6 +331,7 @@ export const event = pgTable(
   (table) => [
     index("event_date_idx").on(table.eventDate),
     index("event_organization_id_idx").on(table.organizationId),
+    index("event_suborganization_id_idx").on(table.suborganizationId),
   ],
 );
 

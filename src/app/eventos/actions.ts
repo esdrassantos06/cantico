@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql, type SQL } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireLeader, requireUser } from "@/lib/auth/session";
@@ -56,10 +56,20 @@ function textField(formData: FormData, name: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function eventScopeCondition(user: {
+  isSuborganization: boolean;
+  activeOrganizationId: string;
+}): SQL | undefined {
+  return user.isSuborganization
+    ? eq(event.suborganizationId, user.activeOrganizationId)
+    : undefined;
+}
+
 async function lockEvent(
   tx: Transaction,
   eventId: string,
   organizationId: string,
+  suborganizationId: string | null,
 ) {
   const [row] = await tx
     .select({ id: event.id })
@@ -68,6 +78,9 @@ async function lockEvent(
       and(
         eq(event.id, eventId),
         eq(event.organizationId, organizationId),
+        suborganizationId
+          ? eq(event.suborganizationId, suborganizationId)
+          : undefined,
       ),
     )
     .limit(1)
@@ -132,7 +145,11 @@ export async function createEventAction(
   const db = getDb();
   const sourceId = parsed.data.duplicateFromId || null;
   const source = sourceId
-    ? await getEventDetail(sourceId, admin.organizationId)
+    ? await getEventDetail(
+        sourceId,
+        admin.organizationId,
+        admin.isSuborganization ? admin.activeOrganizationId : null,
+      )
     : null;
   if (sourceId && !source) return { error: "Evento original não encontrado." };
 
@@ -142,6 +159,9 @@ export async function createEventAction(
       .insert(event)
       .values({
         organizationId: admin.organizationId,
+        suborganizationId: admin.isSuborganization
+          ? admin.activeOrganizationId
+          : null,
         name: parsed.data.name.trim(),
         eventDate: parsed.data.eventDate,
         startTime: parsed.data.startTime || null,
@@ -218,6 +238,7 @@ export async function updateEventAction(
       and(
         eq(event.id, parsed.data.id),
         eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
       ),
     )
     .limit(1);
@@ -238,6 +259,7 @@ export async function updateEventAction(
       and(
         eq(event.id, parsed.data.id),
         eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
       ),
     );
 
@@ -274,6 +296,7 @@ export async function setEventStatusAction(input: {
       and(
         eq(event.id, parsed.data.eventId),
         eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
       ),
     )
     .limit(1);
@@ -323,6 +346,7 @@ export async function cancelEventAction(input: {
       and(
         eq(event.id, parsed.data.eventId),
         eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
         eq(event.status, "finalized"),
       ),
     )
@@ -356,6 +380,7 @@ export async function deleteEventAction(
       and(
         eq(event.id, parsed.data),
         eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
       ),
     )
     .returning({ id: event.id, name: event.name });
@@ -385,6 +410,7 @@ export async function duplicateEventAction(
       and(
         eq(event.id, parsed.data),
         eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
       ),
     )
     .limit(1);
@@ -413,6 +439,7 @@ export async function upsertEventMinisterAction(
         and(
           eq(event.id, parsed.data.eventId),
           eq(event.organizationId, admin.organizationId),
+          eventScopeCondition(admin),
         ),
       )
       .limit(1),
@@ -494,6 +521,7 @@ export async function substituteEventMinisterAction(
       and(
         eq(event.id, parsed.data.eventId),
         eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
       ),
     )
     .limit(1);
@@ -569,6 +597,7 @@ export async function removeEventMinisterAction(
       and(
         eq(event.id, eventId),
         eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
       ),
     )
     .limit(1);
@@ -616,7 +645,12 @@ export async function addEventSongAction(
 
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
-    if (!(await lockEvent(tx, parsed.data.eventId, currentUser.organizationId))) {
+    if (!(await lockEvent(
+      tx,
+      parsed.data.eventId,
+      currentUser.organizationId,
+      currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+    ))) {
       return { error: "Evento não encontrado." } as const;
     }
 
@@ -724,7 +758,12 @@ export async function addNewExternalEventSongAction(
   const externalBpm = parseBpm(parsed.data.bpm);
   let createdSongId = "";
   const outcome = await db.transaction(async (tx) => {
-    if (!(await lockEvent(tx, parsed.data.eventId, currentUser.organizationId))) {
+    if (!(await lockEvent(
+      tx,
+      parsed.data.eventId,
+      currentUser.organizationId,
+      currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+    ))) {
       return { error: "Evento não encontrado." } as const;
     }
 
@@ -851,7 +890,12 @@ export async function deleteEventSongAction(input: {
 
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
-    if (!(await lockEvent(tx, parsed.data.eventId, currentUser.organizationId))) {
+    if (!(await lockEvent(
+      tx,
+      parsed.data.eventId,
+      currentUser.organizationId,
+      currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+    ))) {
       return { error: "Evento não encontrado." } as const;
     }
     const [item] = await tx
@@ -912,7 +956,12 @@ export async function moveEventSongAction(input: {
 
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
-    if (!(await lockEvent(tx, parsed.data.eventId, currentUser.organizationId))) {
+    if (!(await lockEvent(
+      tx,
+      parsed.data.eventId,
+      currentUser.organizationId,
+      currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+    ))) {
       return { error: "Evento não encontrado." } as const;
     }
     const numbered = await tx
@@ -970,7 +1019,12 @@ export async function reorderEventSongsAction(input: {
 
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
-    if (!(await lockEvent(tx, parsed.data.eventId, currentUser.organizationId))) {
+    if (!(await lockEvent(
+      tx,
+      parsed.data.eventId,
+      currentUser.organizationId,
+      currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+    ))) {
       return { error: "Evento não encontrado." } as const;
     }
     const numbered = await tx
@@ -1037,6 +1091,7 @@ export async function updateEventSongKeyAction(
       and(
         eq(event.id, item.eventId),
         eq(event.organizationId, currentUser.organizationId),
+        eventScopeCondition(currentUser),
       ),
     )
     .limit(1);

@@ -47,6 +47,9 @@ async function EventsView({ page }: { page: number }) {
   const canManage = user.role === "master" || user.role === "admin" || user.role === "leader";
   const events = await getEventsList({
     organizationId: user.organizationId,
+    suborganizationId: user.isSuborganization
+      ? user.activeOrganizationId
+      : null,
     publishedOnly: !canManage,
     userId: user.id,
   });

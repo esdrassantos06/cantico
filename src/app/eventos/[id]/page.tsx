@@ -108,7 +108,11 @@ async function EventDetailView({ id }: { id: string }) {
   cacheLife("minutes");
 
   const currentUser = await requireUser();
-  const event = await getEventDetail(id, currentUser.organizationId);
+  const event = await getEventDetail(
+    id,
+    currentUser.organizationId,
+    currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+  );
   if (!event || !canViewEventStatus(event.status, currentUser.role)) notFound();
 
   const isAdmin =

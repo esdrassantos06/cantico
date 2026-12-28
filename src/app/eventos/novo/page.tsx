@@ -29,12 +29,13 @@ async function NewEventView({ duplicateFromId }: { duplicateFromId?: string }) {
 
   await requireModule("events");
   const admin = await requireLeader();
+  const scope = admin.isSuborganization ? admin.activeOrganizationId : null;
   const [users, dates] = await Promise.all([
     getUsersList(admin.organizationId),
-    getEventDates(admin.organizationId),
+    getEventDates(admin.organizationId, scope),
   ]);
   const source = duplicateFromId
-    ? await getEventDetail(duplicateFromId, admin.organizationId)
+    ? await getEventDetail(duplicateFromId, admin.organizationId, scope)
     : null;
 
   return (
