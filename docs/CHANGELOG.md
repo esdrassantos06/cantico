@@ -15,6 +15,7 @@
 - O favicon passa a ser usado apenas como favicon do separador e dos ícones de metadados, deixando de substituir a logo quando não existe imagem própria; sem logo, o cabeçalho usa o símbolo padrão do Cântico.
 - Os metadados públicos e os emails usam a logo grande quando existe, com fallback para a logo pequena.
 - A pré-visualização das opções na etapa `Chapéu` volta a mostrar cada chapéu escolhido em vez de o esconder.
+- O campo `Horário padrão de novos eventos` em `/admin/configuracoes` passa a respeitar a largura do contentor no telemóvel, sem sair do ecrã.
 - Versão `1.37.0` em `package.json` e `worker/package.json`.
 
 ### Documentação
