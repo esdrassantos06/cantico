@@ -98,10 +98,18 @@ export function PlaylistImportClient() {
     }
   }
 
-  function updateItem(
+  type ImportEditableField =
+    | "title"
+    | "mainArtist"
+    | "versionUrl"
+    | "originalKey"
+    | "chordsUrl"
+    | "chordsVerified";
+
+  function updateItem<K extends ImportEditableField>(
     index: number,
-    field: keyof PreviewImportItem,
-    value: string,
+    field: K,
+    value: PreviewImportItem[K],
   ) {
     if (loading) return;
     setItems((current) =>
@@ -400,6 +408,24 @@ export function PlaylistImportClient() {
                     maxLength={2048}
                     className={cn(fieldClassName, "text-sm")}
                   />
+                </div>
+                <div className="flex min-h-11 items-center gap-2.5">
+                  <input
+                    id={`import-chords-verified-${index}`}
+                    type="checkbox"
+                    checked={item.chordsVerified}
+                    onChange={(event) =>
+                      updateItem(index, "chordsVerified", event.target.checked)
+                    }
+                    disabled={loading}
+                    className="size-4 rounded border-input accent-primary disabled:cursor-not-allowed disabled:opacity-50"
+                  />
+                  <label
+                    htmlFor={`import-chords-verified-${index}`}
+                    className="cursor-pointer text-sm"
+                  >
+                    Cifra verificada
+                  </label>
                 </div>
                 {item.issues.length > 0 ? (
                   <ul className="space-y-1 rounded-lg bg-destructive/8 px-3 py-2 text-xs leading-relaxed text-destructive">

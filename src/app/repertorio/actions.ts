@@ -56,7 +56,7 @@ export async function createSongAction(
         originalKey: parsed.data.originalKey || null,
         bpm: parseBpm(parsed.data.bpm),
         chordsUrl: parsed.data.chordsUrl?.trim() || null,
-        chordsVerified: false,
+        chordsVerified: parsed.data.chordsVerified ?? false,
         createdBy: admin.id,
       })
       .returning({ id: song.id });

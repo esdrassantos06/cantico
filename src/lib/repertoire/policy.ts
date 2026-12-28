@@ -120,6 +120,7 @@ export const createSongSchema = z.object({
   originalKey: optionalOriginalKeySchema,
   bpm: optionalBpmInputSchema,
   chordsUrl: optionalChordsUrlSchema,
+  chordsVerified: z.boolean().optional(),
   versionUrl: httpUrlSchema,
 });
 export type CreateSongInput = z.infer<typeof createSongSchema>;
@@ -151,6 +152,7 @@ export const bulkImportItemSchema = z.object({
   versionUrl: httpUrlSchema,
   originalKey: optionalOriginalKeySchema,
   chordsUrl: optionalChordsUrlSchema,
+  chordsVerified: z.boolean().optional(),
 });
 export type BulkImportItemInput = z.infer<typeof bulkImportItemSchema>;
 
@@ -168,6 +170,7 @@ export const importDraftItemSchema = z.object({
   versionUrl: z.string().max(2048),
   originalKey: z.string().max(8),
   chordsUrl: z.string().max(2048).optional(),
+  chordsVerified: z.boolean().optional(),
 });
 export type ImportDraftItem = z.infer<typeof importDraftItemSchema>;
 

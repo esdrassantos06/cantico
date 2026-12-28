@@ -31,6 +31,7 @@ export function SongCreateForm() {
       originalKey: "",
       bpm: "",
       chordsUrl: "",
+      chordsVerified: false,
       versionUrl: "",
     },
   });
@@ -129,6 +130,18 @@ export function SongCreateForm() {
         error={errors.chordsUrl?.message}
         {...register("chordsUrl")}
       />
+
+      <div className="flex min-h-11 items-center gap-2.5">
+        <input
+          id="chordsVerified"
+          type="checkbox"
+          className="size-4 rounded border-input accent-primary"
+          {...register("chordsVerified")}
+        />
+        <label htmlFor="chordsVerified" className="cursor-pointer text-sm">
+          Cifra verificada
+        </label>
+      </div>
 
       <div className="space-y-4 border-t border-border pt-5">
         <div className="space-y-1">
