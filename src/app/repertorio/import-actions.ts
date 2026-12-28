@@ -11,6 +11,12 @@ import {
 import { getDb } from "@/lib/db";
 import { song, songVersion } from "@/lib/db/schema";
 import { parseServerEnv } from "@/lib/env";
+import { parseSongsCsv } from "@/lib/repertoire/csv";
+import {
+  RATE_LIMIT_RULES,
+  consumeRateLimit,
+  rateLimitErrorMessage,
+} from "@/lib/security/rate-limit";
 import { recordAudit } from "@/lib/security/audit";
 import {
   analyzeImportItems,
@@ -210,4 +216,49 @@ export async function importSongsAction(input: {
   });
   revalidatePath("/repertorio");
   return { success: `${parsed.data.items.length} música(s) importada(s).` };
+}
+
+export async function previewCsvAction(input: {
+  csv: string;
+}): Promise<
+  { error: string } | { items: PreviewImportItem[]; warnings: string[] }
+> {
+  const admin = await requireLeader();
+  const parsed = z
+    .object({ csv: z.string().min(1, "O ficheiro está vazio.").max(2_000_000) })
+    .safeParse(input);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "CSV inválido." };
+  }
+  const limit = await consumeRateLimit(
+    `repertoire-import-csv:${admin.id}`,
+    RATE_LIMIT_RULES.repertoireImportCsv,
+  );
+  if (!limit.allowed) {
+    return {
+      error: rateLimitErrorMessage((limit.retryAfterSeconds ?? 60)),
+    };
+  }
+  const { items: csvItems, errors } = parseSongsCsv(parsed.data.csv);
+  if (csvItems.length === 0) {
+    return { error: errors[0] ?? "Nenhuma música encontrada no CSV." };
+  }
+  const verified = await verifyItems(
+    csvItems.map((item) => ({
+      title: item.title,
+      mainArtist: item.mainArtist,
+      versionUrl: item.versionUrl,
+      originalKey: item.originalKey,
+      chordsUrl: item.chordsUrl ?? "",
+      chordsVerified: item.chordsVerified,
+    })),
+    admin.organizationId,
+  );
+  const items = verified.map((item, index) => ({
+    ...item,
+    issues: Array.from(
+      new Set([...(csvItems[index]?.issues ?? []), ...item.issues]),
+    ),
+  }));
+  return { items, warnings: errors.slice(0, 3) };
 }

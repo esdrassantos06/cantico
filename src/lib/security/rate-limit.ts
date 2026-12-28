@@ -20,6 +20,9 @@ export const RATE_LIMIT_RULES = {
   inviteAccept: { windowMs: 10 * 60_000, max: 20 },
   passwordResetPage: { windowMs: 60_000, max: 30 },
   passwordResetEmail: { windowMs: 60_000, max: 1 },
+  repertoireExport: { windowMs: 10 * 60_000, max: 10 },
+  repertoireImportCsv: { windowMs: 10 * 60_000, max: 10 },
+  repertoirePrint: { windowMs: 60_000, max: 30 },
 } as const satisfies Record<string, RateLimitRule>;
 
 export const RATE_LIMIT_LUA_SCRIPT = `
