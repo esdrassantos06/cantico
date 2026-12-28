@@ -29,20 +29,24 @@ describe("worker notifications", () => {
     expect(
       buildNotificationPayload("member_unavailable", event, {
         name: "Ana",
-        startDate: "2027-06-14",
-        endDate: "2027-06-16",
+        startDate: "2026-12-28",
+        endDate: "2026-12-28",
       }),
     ).toMatchObject({
       title: "Membro indisponível",
+      body: "Ana indicou indisponibilidade para o evento Culto de Domingo, no dia 28/12/2026.",
       data: { url: "/eventos/ev-1" },
     });
     expect(
       buildNotificationPayload("member_available", event, {
         name: "Ana",
-        startDate: "2027-06-14",
-        endDate: "2027-06-16",
-      }).title,
-    ).toBe("Membro disponível novamente");
+        startDate: "2026-12-28",
+        endDate: "2026-12-28",
+      }),
+    ).toMatchObject({
+      title: "Membro disponível novamente",
+      body: "A indisponibilidade de Ana para o evento Culto de Domingo, no dia 28/12/2026, foi resolvida.",
+    });
   });
   it("remove inscrições inexistentes e limita o backoff", () => {
     expect(isSubscriptionGone(404)).toBe(true);

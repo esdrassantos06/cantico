@@ -14,6 +14,7 @@ function event(id: string, name: string, eventDate: string): EventDetail {
     responsibleName: null,
     ministers: [],
     songs: [],
+    unavailabilities: [],
   };
 }
 

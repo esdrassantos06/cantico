@@ -20,6 +20,10 @@ import {
   EventStatusForm,
   EventSubstituteForm,
 } from "@/components/events/event-admin-forms";
+import {
+  EventAvailabilityPanel,
+  type AvailabilityState,
+} from "@/components/events/event-availability-panel";
 import { EventMinisterForm } from "@/components/events/event-minister-form";
 import { EventMinisterRow } from "@/components/events/event-minister-row";
 import { EventSongRow } from "@/components/events/event-song-row";
@@ -45,6 +49,7 @@ import {
 } from "@/lib/repertoire/queries";
 import { getActiveEventShare } from "@/lib/sharing/queries";
 import { buildPageMetadata } from "@/lib/metadata";
+import { parseServerEnv } from "@/lib/env";
 
 const SortableSetlist = dynamic(
   () =>
@@ -133,6 +138,34 @@ async function EventDetailView({ id }: { id: string }) {
       isAdmin ? getActiveEventShare(event.id) : Promise.resolve(null),
     ]);
   const allSongs = [...officialSongs, ...externalSongs];
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: parseServerEnv().APP_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const myUnavailability =
+    event.unavailabilities.find(
+      (item) => item.userId === currentUser.id,
+    ) ?? null;
+  const isScheduled = event.ministers.some(
+    (minister) => minister.userId === currentUser.id,
+  );
+  const availabilityState: AvailabilityState | null =
+    event.status === "finalized" && event.eventDate >= today
+      ? myUnavailability?.substitutedAt
+        ? "substituted"
+        : myUnavailability
+          ? "unavailable"
+          : isScheduled
+            ? "available"
+            : null
+      : null;
+  const unavailableByUser = new Map(
+    event.unavailabilities
+      .filter((item) => !item.substitutedAt)
+      .map((item) => [item.userId, item]),
+  );
   const numbered = event.songs.filter((item) => item.category === "numbered");
   const special = (category: (typeof SPECIAL_CATEGORIES)[number]) =>
     event.songs.find((item) => item.category === category) ?? null;
@@ -193,6 +226,15 @@ async function EventDetailView({ id }: { id: string }) {
         }
       />
 
+      {availabilityState ? (
+        <EventAvailabilityPanel
+          eventId={event.id}
+          eventName={event.name}
+          eventDate={event.eventDate}
+          state={availabilityState}
+        />
+      ) : null}
+
       {isAdmin ? (
         <section aria-label="Link público" className="surface space-y-3 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -247,6 +289,7 @@ async function EventDetailView({ id }: { id: string }) {
                   eventId={event.id}
                   minister={minister}
                   canEdit={isAdmin}
+                  unavailable={unavailableByUser.has(minister.userId)}
                 />
               ))}
             </div>
@@ -264,7 +307,10 @@ async function EventDetailView({ id }: { id: string }) {
               ) ? (
                 <EventSubstituteForm
                   eventId={event.id}
-                  ministers={event.ministers}
+                  ministers={event.ministers.map((minister) => ({
+                    ...minister,
+                    unavailable: unavailableByUser.has(minister.userId),
+                  }))}
                   users={users.filter(
                     (userOption) =>
                       !event.ministers.some(

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { CalendarX2, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { MinisterBadge } from "@/components/events/assignment-badges";
 import {
@@ -15,12 +15,14 @@ interface EventMinisterRowProps {
   eventId: string;
   minister: EventMinisterDto;
   canEdit: boolean;
+  unavailable?: boolean;
 }
 
 export function EventMinisterRow({
   eventId,
   minister,
   canEdit,
+  unavailable = false,
 }: EventMinisterRowProps) {
   const [editing, setEditing] = useState(false);
   const [assignment, setAssignment] = useState(minister.assignment);
@@ -75,7 +77,21 @@ export function EventMinisterRow({
               {minister.assignment}
             </p>
             {minister.isMinister ? <MinisterBadge /> : null}
+            {unavailable ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold text-destructive">
+                <CalendarX2 className="size-3" aria-hidden="true" />
+                Indisponível
+              </span>
+            ) : null}
           </div>
+          {unavailable && canEdit && !editing ? (
+            <a
+              href="#substituir-membro"
+              className="mt-1 inline-flex text-[11px] font-medium text-primary underline underline-offset-4"
+            >
+              Substituir membro
+            </a>
+          ) : null}
         </div>
         {canEdit && !editing ? (
           <div className="flex shrink-0 items-center gap-0.5">

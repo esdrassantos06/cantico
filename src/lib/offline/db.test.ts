@@ -60,6 +60,7 @@ const snapshot: OfflineSnapshot = {
           bpm: 80,
         },
       ],
+      unavailabilities: [],
     },
   },
   officialSongs: [

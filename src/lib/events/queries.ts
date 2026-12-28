@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import {
   event,
   eventMinister,
+  memberUnavailability,
   eventSong,
   organizationMember,
   song,
@@ -183,7 +184,7 @@ export async function getEventDetail(
     .limit(1);
   if (!found) return null;
 
-  const [ministers, songs] = await Promise.all([
+  const [ministers, songs, unavailabilities] = await Promise.all([
     db
       .select({
         id: eventMinister.id,
@@ -217,6 +218,17 @@ export async function getEventDetail(
       })
       .from(eventSong)
       .where(eq(eventSong.eventId, eventId)),
+    db
+      .select({
+        userId: memberUnavailability.userId,
+        name: user.name,
+        email: user.email,
+        substitutedAt: memberUnavailability.substitutedAt,
+      })
+      .from(memberUnavailability)
+      .innerJoin(user, eq(user.id, memberUnavailability.userId))
+      .where(eq(memberUnavailability.eventId, eventId))
+      .orderBy(asc(user.name)),
   ]);
 
   const categoryOrder: Record<string, number> = {
@@ -232,7 +244,15 @@ export async function getEventDetail(
     return (left.position ?? 0) - (right.position ?? 0);
   });
 
-  return { ...found, ministers, songs };
+  return {
+    ...found,
+    ministers,
+    songs,
+    unavailabilities: unavailabilities.map((row) => ({
+      ...row,
+      substitutedAt: row.substitutedAt ? row.substitutedAt.toISOString() : null,
+    })),
+  };
 }
 
 export async function getUsersList(

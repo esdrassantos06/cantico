@@ -37,9 +37,17 @@ export type EventSongDto = {
   bpm: number | null;
 };
 
+export type EventUnavailabilityDto = {
+  userId: string;
+  name: string;
+  email: string;
+  substitutedAt: string | null;
+};
+
 export type EventDetail = EventListItem & {
   ministers: EventMinisterDto[];
   songs: EventSongDto[];
+  unavailabilities: EventUnavailabilityDto[];
 };
 
 export type UserOption = {

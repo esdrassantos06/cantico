@@ -29,6 +29,12 @@
 - `bpm`: andamento opcional em batidas por minuto (inteiro entre 20 e 400).
 
 
+### `member_unavailability`
+
+Indisponibilidade por evento: `event_id` (cascade), `user_id` (cascade), `created_at`, `updated_at` e `substituted_at` (preenchido quando o admin substitui o membro). Único por `(event_id, user_id)`, com índices em `event_id` e `user_id`. Não existem intervalos de datas nem motivos clínicos.
+
+`notification_job.subject_user_id` (opcional, FK `user.id` set null) identifica o membro a que se refere uma notificação de disponibilidade.
+
 ### `event_share`
 
 Link público de evento: `event_id` (cascade), `token` nullable e vazio (coluna legada), `token_hash` único e obrigatório (SHA-256 do token), `created_by` (set null), `created_at`, `revoked_at`. A aplicação guarda e procura apenas `token_hash`.

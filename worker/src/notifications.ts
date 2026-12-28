@@ -56,20 +56,20 @@ export function buildNotificationPayload(
   }
   if (type === "member_unavailable") {
     const detail = member
-      ? `${member.name} indicou indisponibilidade entre ${formatEventDate(member.startDate)} e ${formatEventDate(member.endDate)}.`
-      : "Foi registada uma nova indisponibilidade de um membro.";
+      ? `${member.name} indicou indisponibilidade para o evento ${event.name}, no dia ${date}.`
+      : `Foi registada uma nova indisponibilidade para o evento ${event.name}, no dia ${date}.`;
     return {
       title: "Membro indisponível",
-      body: `${detail} Evento afetado: ${event.name}, no dia ${date}.`,
+      body: detail,
       data: { url: `/eventos/${event.id}` },
     };
   }
   const detail = member
-    ? `${member.name} voltou a estar disponível para o período indicado.`
-    : "A disponibilidade de um membro foi atualizada.";
+    ? `A indisponibilidade de ${member.name} para o evento ${event.name}, no dia ${date}, foi resolvida.`
+    : `A disponibilidade de um membro para o evento ${event.name}, no dia ${date}, foi atualizada.`;
   return {
     title: "Membro disponível novamente",
-    body: `${detail} Evento: ${event.name}, no dia ${date}.`,
+    body: detail,
     data: { url: `/eventos/${event.id}` },
   };
 }

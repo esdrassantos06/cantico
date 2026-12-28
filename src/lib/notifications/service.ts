@@ -1,13 +1,16 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
   event,
   eventMinister,
   notificationJob,
+  organizationMember,
+  user,
 } from "@/lib/db/schema";
 import { parseServerEnv } from "@/lib/env";
 import {
   EVENT_UPDATE_GROUPING_MS,
+  availabilityNotificationJobKey,
   getReminderSchedule,
   notificationJobKey,
   type NotificationType,
@@ -175,6 +178,166 @@ export async function syncEventNotifications(
           .values({
             eventId,
             userId: item.userId,
+            notificationType: item.type,
+            scheduledAt: item.scheduledAt,
+            idempotencyKey: key,
+          })
+          .onConflictDoNothing();
+        continue;
+      }
+      if (found.status === "cancelled") {
+        await tx
+          .update(notificationJob)
+          .set({
+            status: "pending",
+            scheduledAt: item.scheduledAt,
+            nextAttemptAt: null,
+            lockedAt: null,
+            sentAt: null,
+            errorMessage: null,
+            attempts: 0,
+            updatedAt: new Date(),
+          })
+          .where(eq(notificationJob.id, found.id));
+      } else if (
+        found.status === "pending" &&
+        found.scheduledAt.getTime() !== item.scheduledAt.getTime()
+      ) {
+        await tx
+          .update(notificationJob)
+          .set({ scheduledAt: item.scheduledAt, updatedAt: new Date() })
+          .where(eq(notificationJob.id, found.id));
+      }
+    }
+  });
+}
+
+function todayInTimeZone(timeZone: string): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+export async function queueMemberAvailabilityNotification(input: {
+  eventId: string;
+  subjectUserId: string;
+  available: boolean;
+  now?: Date;
+}): Promise<void> {
+  const env = parseServerEnv();
+  const db = getDb();
+  const now = input.now ?? new Date();
+  const type = input.available ? "member_available" : "member_unavailable";
+
+  await db.transaction(async (tx) => {
+    const [currentEvent] = await tx
+      .select({
+        id: event.id,
+        organizationId: event.organizationId,
+        status: event.status,
+        eventDate: event.eventDate,
+      })
+      .from(event)
+      .where(eq(event.id, input.eventId))
+      .limit(1);
+    if (
+      !currentEvent ||
+      currentEvent.status !== "finalized" ||
+      currentEvent.eventDate < todayInTimeZone(env.APP_TIMEZONE)
+    ) {
+      return;
+    }
+
+    const [admins, masters] = await Promise.all([
+      tx
+        .selectDistinct({ userId: organizationMember.userId })
+        .from(organizationMember)
+        .where(
+          and(
+            eq(
+              organizationMember.organizationId,
+              currentEvent.organizationId,
+            ),
+            inArray(organizationMember.role, ["admin", "leader"]),
+          ),
+        ),
+      tx
+        .select({ userId: user.id })
+        .from(user)
+        .where(eq(user.isMasterAdmin, true)),
+    ]);
+    const recipients = Array.from(
+      new Set([
+        ...admins.map((row) => row.userId),
+        ...masters.map((row) => row.userId),
+      ]),
+    );
+
+    const desired = new Map<
+      string,
+      {
+        userId: string;
+        type: "member_unavailable" | "member_available";
+        scheduledAt: Date;
+      }
+    >();
+    for (const recipientId of recipients) {
+      desired.set(
+        availabilityNotificationJobKey(
+          type,
+          input.eventId,
+          recipientId,
+          input.subjectUserId,
+          now.getTime(),
+        ),
+        { userId: recipientId, type, scheduledAt: now },
+      );
+    }
+
+    const existing = await tx
+      .select({
+        id: notificationJob.id,
+        idempotencyKey: notificationJob.idempotencyKey,
+        status: notificationJob.status,
+        scheduledAt: notificationJob.scheduledAt,
+      })
+      .from(notificationJob)
+      .where(
+        and(
+          eq(notificationJob.eventId, input.eventId),
+          eq(notificationJob.subjectUserId, input.subjectUserId),
+          or(
+            eq(notificationJob.notificationType, "member_unavailable"),
+            eq(notificationJob.notificationType, "member_available"),
+          ),
+        ),
+      );
+
+    for (const job of existing) {
+      if (desired.has(job.idempotencyKey)) continue;
+      if (job.status === "pending" || job.status === "failed") {
+        await tx
+          .update(notificationJob)
+          .set({ status: "cancelled", updatedAt: new Date() })
+          .where(eq(notificationJob.id, job.id));
+      }
+    }
+
+    const existingByKey = new Map(
+      existing.map((job) => [job.idempotencyKey, job]),
+    );
+    for (const [key, item] of desired) {
+      const found = existingByKey.get(key);
+      if (!found) {
+        await tx
+          .insert(notificationJob)
+          .values({
+            eventId: input.eventId,
+            userId: item.userId,
+            subjectUserId: input.subjectUserId,
             notificationType: item.type,
             scheduledAt: item.scheduledAt,
             idempotencyKey: key,

@@ -45,14 +45,17 @@ type JobRow = {
   event_id: string;
   user_id: string;
   notification_type: WorkerNotificationType;
+  subject_user_id: string | null;
   attempts: number;
 };
 
 type EventRow = {
+  organization_id: string;
   status: string;
   name: string;
   event_date: string;
   minister_id: string | null;
+  subject_name: string | null;
 };
 
 type SubscriptionRow = {
@@ -89,7 +92,7 @@ async function claimJobs(
       `UPDATE notification_job
        SET status = 'processing', locked_at = now(), updated_at = now()
        WHERE id = ANY($1::uuid[])
-       RETURNING id, event_id, user_id, notification_type, attempts`,
+       RETURNING id, event_id, user_id, notification_type, subject_user_id, attempts`,
       [ids],
     );
     await client.query("COMMIT");
@@ -167,15 +170,19 @@ async function processJob(
   timeZone: string,
 ): Promise<string> {
   const detail = await pool.query<EventRow>(
-    `SELECT e.status,
+    `SELECT e.organization_id,
+            e.status,
             e.name,
             to_char(e.event_date, 'YYYY-MM-DD') AS event_date,
-            em.id AS minister_id
+            em.id AS minister_id,
+            subject.name AS subject_name
      FROM event e
      LEFT JOIN event_minister em
        ON em.event_id = e.id AND em.user_id = $2
+     LEFT JOIN "user" subject
+       ON subject.id = $3
      WHERE e.id = $1`,
-    [job.event_id, job.user_id],
+    [job.event_id, job.user_id, job.subject_user_id],
   );
   const event = detail.rows[0];
   const isAvailability =
@@ -184,15 +191,26 @@ async function processJob(
   const isCancellation = job.notification_type === "event_cancelled";
 
   if (isAvailability) {
-    const recipient = await pool.query<{ role: string }>(
-      'SELECT role FROM "user" WHERE id = $1',
-      [job.user_id],
+    const recipient = await pool.query<{ is_admin: boolean }>(
+      `SELECT (
+         EXISTS (
+           SELECT 1 FROM organization_member om
+           WHERE om.user_id = $1
+             AND om.organization_id = $2
+             AND om.role IN ('admin', 'leader')
+         )
+         OR EXISTS (
+           SELECT 1 FROM "user" u
+           WHERE u.id = $1 AND u.is_master_admin = true
+         )
+       ) AS is_admin`,
+      [job.user_id, event?.organization_id ?? null],
     );
     if (
       !event ||
       event.status !== "finalized" ||
       event.event_date < todayInTimeZone(timeZone) ||
-      recipient.rows[0]?.role !== "admin"
+      !recipient.rows[0]?.is_admin
     ) {
       await completeJob(
         pool,
@@ -229,11 +247,21 @@ async function processJob(
     return "skipped";
   }
 
-  const payload = buildNotificationPayload(job.notification_type, {
-    id: job.event_id,
-    name: event.name,
-    eventDate: event.event_date,
-  });
+  const payload = buildNotificationPayload(
+    job.notification_type,
+    {
+      id: job.event_id,
+      name: event.name,
+      eventDate: event.event_date,
+    },
+    isAvailability
+      ? {
+          name: event.subject_name ?? "Um membro",
+          startDate: event.event_date,
+          endDate: event.event_date,
+        }
+      : undefined,
+  );
   let sentCount = 0;
   let failedCount = 0;
   let lastError = "";

@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   revalidateEventViews: vi.fn(),
   invalidateExternalSongsCache: vi.fn(),
   syncEventNotifications: vi.fn(),
+  queueMemberAvailabilityNotification: vi.fn(),
   recordAudit: vi.fn(),
 }));
 
@@ -25,6 +26,8 @@ vi.mock("@/lib/cache", () => ({
 }));
 vi.mock("@/lib/notifications/service", () => ({
   syncEventNotifications: mocks.syncEventNotifications,
+  queueMemberAvailabilityNotification:
+    mocks.queueMemberAvailabilityNotification,
 }));
 vi.mock("@/lib/security/audit", () => ({
   recordAudit: mocks.recordAudit,
@@ -34,6 +37,7 @@ import {
   deleteEventAction,
   duplicateEventAction,
   removeEventMinisterAction,
+  setEventAvailabilityAction,
   setEventStatusAction,
   substituteEventMinisterAction,
   updateEventAction,
@@ -180,6 +184,7 @@ describe("event form actions", () => {
       .fn()
       .mockResolvedValueOnce([{ id: eventId }])
       .mockResolvedValueOnce([{ id: "user-2" }])
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([]);
     const where = vi.fn().mockReturnValue({ limit });
     const innerJoin = vi.fn().mockReturnValue({ where });
@@ -205,6 +210,7 @@ describe("event form actions", () => {
     expect(mocks.syncEventNotifications).toHaveBeenCalledWith(eventId, {
       notifyUpdate: true,
     });
+    expect(mocks.queueMemberAvailabilityNotification).toHaveBeenCalled();
     expect(mocks.revalidateEventViews).toHaveBeenCalledWith(eventId);
 
     expect(
@@ -250,5 +256,59 @@ describe("event form actions", () => {
         eventForm({ eventId, userId: "user-1" }),
       ),
     ).toEqual({ error: "Membro não encontrado na equipe." });
+  });
+
+  it("bloqueia volta a estar disponível depois de substituído", async () => {
+    mocks.requireUser.mockResolvedValue({
+      id: "user-1",
+      organizationId: "org-1",
+      activeOrganizationId: "org-1",
+      isSuborganization: false,
+      role: "member",
+    });
+    const limit = vi
+      .fn()
+      .mockResolvedValueOnce([
+        { id: eventId, status: "finalized", eventDate: "2099-12-28" },
+      ])
+      .mockResolvedValueOnce([{ id: "unavail-1", substitutedAt: new Date() }]);
+    const where = vi.fn().mockReturnValue({ limit });
+    const from = vi.fn().mockReturnValue({ where });
+    const select = vi.fn().mockReturnValue({ from });
+    mocks.getDb.mockReturnValue({ select });
+
+    const result = await setEventAvailabilityAction({
+      eventId,
+      available: true,
+    });
+    expect(result.error).toContain("substituído");
+    expect(mocks.queueMemberAvailabilityNotification).not.toHaveBeenCalled();
+  });
+
+  it("só permite marcar indisponibilidade a membros escalados", async () => {
+    mocks.requireUser.mockResolvedValue({
+      id: "user-1",
+      organizationId: "org-1",
+      activeOrganizationId: "org-1",
+      isSuborganization: false,
+      role: "member",
+    });
+    const limit = vi
+      .fn()
+      .mockResolvedValueOnce([
+        { id: eventId, status: "finalized", eventDate: "2099-12-28" },
+      ])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([]);
+    const where = vi.fn().mockReturnValue({ limit });
+    const from = vi.fn().mockReturnValue({ where });
+    const select = vi.fn().mockReturnValue({ from });
+    mocks.getDb.mockReturnValue({ select });
+
+    const result = await setEventAvailabilityAction({
+      eventId,
+      available: false,
+    });
+    expect(result.error).toContain("Só membros escalados");
   });
 });

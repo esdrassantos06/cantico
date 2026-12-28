@@ -198,7 +198,12 @@ export function EventDeleteForm({ eventId }: { eventId: string }) {
 
 interface EventSubstituteFormProps {
   eventId: string;
-  ministers: { userId: string; name: string; assignment: string }[];
+  ministers: {
+    userId: string;
+    name: string;
+    assignment: string;
+    unavailable?: boolean;
+  }[];
   users: { id: string; name: string }[];
 }
 
@@ -225,24 +230,42 @@ export function EventSubstituteForm({
     });
   }
 
+  const orderedMinisters = [...ministers].sort(
+    (left, right) =>
+      Number(Boolean(right.unavailable)) - Number(Boolean(left.unavailable)),
+  );
+  const preferredFrom =
+    orderedMinisters.find((minister) => minister.unavailable)?.userId ??
+    orderedMinisters[0]?.userId ??
+    "";
+
   return (
     <form
+      id="substituir-membro"
       onSubmit={handleSubmit}
-      className="space-y-3 border-t border-border pt-4"
+      className="scroll-mt-24 space-y-3 border-t border-border pt-4"
     >
       <input type="hidden" name="eventId" value={eventId} />
-      <p className="meta-label">Substituir membro</p>
+      <div>
+        <p className="meta-label">Substituir membro</p>
+        <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+          Membros indisponíveis aparecem primeiro e ficam marcados como
+          substituídos, sem poderem voltar a marcar disponibilidade.
+        </p>
+      </div>
       <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] sm:items-center">
         <select
           name="fromUserId"
           required
           disabled={pending}
+          defaultValue={preferredFrom}
           aria-label="Membro a substituir"
           className="h-11 w-full rounded-lg border border-input bg-background pl-3 text-xs"
         >
-          {ministers.map((minister) => (
+          {orderedMinisters.map((minister) => (
             <option key={minister.userId} value={minister.userId}>
               {minister.name} · {minister.assignment}
+              {minister.unavailable ? " · indisponível" : ""}
             </option>
           ))}
         </select>

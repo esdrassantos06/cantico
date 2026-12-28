@@ -41,6 +41,14 @@
 - O tom é obrigatório ao adicionar uma música ao setlist do evento, tanto em músicas existentes como em novas externas.
 - Não é permitida a mesma música repetida no setlist do evento (por música de origem, URL da versão ou título + artista).
 
+## Indisponibilidade por evento (Bloco E)
+- A indisponibilidade é sempre registada para um evento específico (`member_unavailability`), sem intervalos que afetem outros eventos.
+- Pode marcar indisponibilidade qualquer membro escalado no evento, ministro ou não, desde que o evento esteja publicado e não tenha passado.
+- O membro pode desmarcar e voltar a estar disponível enquanto não tiver sido substituído. Depois de o admin o substituir, a indisponibilidade fica marcada como substituída e o membro já não pode voltar a marcar disponibilidade nem indisponibilidade para esse evento.
+- O admin vê o aviso de indisponível na equipe, pode substituir por outro membro que não esteja indisponível, e a substituição envia `member_available` aos administradores e `event_updated` à nova equipe.
+- Ao marcar indisponibilidade num evento publicado futuro, os administradores, líderes e admins master recebem `member_unavailable` com push; ao desmarcar ou substituir recebem `member_available`. O payload não inclui motivo clínico nem detalhe pessoal.
+- Cancelar o evento cancela jobs pendentes de disponibilidade. Remover o membro da equipe limpa a indisponibilidade e resolve o aviso pendente.
+
 ## Snapshots históricos
 - Cada item do setlist guarda snapshot de título, artista principal, nome e intérprete da versão, link, tom, banco de origem, posição e categoria.
 - Alterações ou exclusões futuras no repertório não alteram eventos já realizados.

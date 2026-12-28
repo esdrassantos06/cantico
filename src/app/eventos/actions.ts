@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, asc, eq, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireLeader, requireUser } from "@/lib/auth/session";
@@ -11,6 +11,7 @@ import {
   event,
   eventMinister,
   eventSong,
+  memberUnavailability,
   organizationMember,
   song,
   songVersion,
@@ -37,7 +38,10 @@ import {
   getEventDetail,
   getSongWithVersionForEvent,
 } from "@/lib/events/queries";
-import { syncEventNotifications } from "@/lib/notifications/service";
+import {
+  queueMemberAvailabilityNotification,
+  syncEventNotifications,
+} from "@/lib/notifications/service";
 import { recordAudit } from "@/lib/security/audit";
 import { parseBpm } from "@/lib/repertoire/policy";
 
@@ -50,6 +54,16 @@ export type EventFormState = {
 
 type DbClient = ReturnType<typeof getDb>;
 type Transaction = Parameters<Parameters<DbClient["transaction"]>[0]>[0];
+
+function todayInTimeZone(): string {
+  const timeZone = process.env.APP_TIMEZONE?.trim() || "Europe/Lisbon";
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
 
 function textField(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -478,6 +492,16 @@ export async function upsertEventMinisterAction(
       },
     });
 
+  await db
+    .delete(memberUnavailability)
+    .where(
+      and(
+        eq(memberUnavailability.eventId, parsed.data.eventId),
+        eq(memberUnavailability.userId, parsed.data.userId),
+        isNotNull(memberUnavailability.substitutedAt),
+      ),
+    );
+
   await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
   await recordAudit({
     actorUserId: admin.id,
@@ -554,6 +578,20 @@ export async function substituteEventMinisterAction(
   if (existingTarget) {
     return { error: "O membro escolhido já está na equipe." };
   }
+  const [targetUnavailable] = await db
+    .select({ id: memberUnavailability.id })
+    .from(memberUnavailability)
+    .where(
+      and(
+        eq(memberUnavailability.eventId, parsed.data.eventId),
+        eq(memberUnavailability.userId, parsed.data.toUserId),
+        isNull(memberUnavailability.substitutedAt),
+      ),
+    )
+    .limit(1);
+  if (targetUnavailable) {
+    return { error: "O membro escolhido está indisponível para este evento." };
+  }
 
   const updated = await db
     .update(eventMinister)
@@ -567,6 +605,24 @@ export async function substituteEventMinisterAction(
     .returning({ id: eventMinister.id });
   if (updated.length === 0) {
     return { error: "O membro a substituir não está na equipe." };
+  }
+  const resolved = await db
+    .update(memberUnavailability)
+    .set({ substitutedAt: new Date(), updatedAt: new Date() })
+    .where(
+      and(
+        eq(memberUnavailability.eventId, parsed.data.eventId),
+        eq(memberUnavailability.userId, parsed.data.fromUserId),
+        isNull(memberUnavailability.substitutedAt),
+      ),
+    )
+    .returning({ id: memberUnavailability.id });
+  if (resolved.length > 0) {
+    await queueMemberAvailabilityNotification({
+      eventId: parsed.data.eventId,
+      subjectUserId: parsed.data.fromUserId,
+      available: true,
+    });
   }
   await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
   await recordAudit({
@@ -602,7 +658,8 @@ export async function removeEventMinisterAction(
     )
     .limit(1);
   if (!eventInOrganization) return { error: "Evento não encontrado." };
-  const [removed] = await getDb()
+  const db = getDb();
+  const [removed] = await db
     .delete(eventMinister)
     .where(
       and(
@@ -612,6 +669,22 @@ export async function removeEventMinisterAction(
     )
     .returning({ id: eventMinister.id });
   if (!removed) return { error: "Membro não encontrado na equipe." };
+  const [removedUnavailability] = await db
+    .delete(memberUnavailability)
+    .where(
+      and(
+        eq(memberUnavailability.eventId, eventId),
+        eq(memberUnavailability.userId, userId),
+      ),
+    )
+    .returning({ substitutedAt: memberUnavailability.substitutedAt });
+  if (removedUnavailability && !removedUnavailability.substitutedAt) {
+    await queueMemberAvailabilityNotification({
+      eventId,
+      subjectUserId: userId,
+      available: true,
+    });
+  }
   await syncEventNotifications(eventId, { notifyUpdate: true });
   await recordAudit({
     actorUserId: admin.id,
@@ -622,6 +695,125 @@ export async function removeEventMinisterAction(
   });
   revalidateEventViews(eventId);
   return { success: "Membro removido da equipe." };
+}
+
+export async function setEventAvailabilityAction(input: {
+  eventId: string;
+  available: boolean;
+}): Promise<EventFormState> {
+  const currentUser = await requireUser();
+  const parsed = z
+    .object({ eventId: z.uuid(), available: z.boolean() })
+    .safeParse(input);
+  if (!parsed.success) return { error: "Dados inválidos." };
+
+  const db = getDb();
+  const [foundEvent] = await db
+    .select({
+      id: event.id,
+      status: event.status,
+      eventDate: event.eventDate,
+    })
+    .from(event)
+    .where(
+      and(
+        eq(event.id, parsed.data.eventId),
+        eq(event.organizationId, currentUser.organizationId),
+        eventScopeCondition(currentUser),
+      ),
+    )
+    .limit(1);
+  if (!foundEvent) return { error: "Evento não encontrado." };
+  if (foundEvent.status !== "finalized") {
+    return { error: "Só eventos publicados permitem indicar indisponibilidade." };
+  }
+  if (foundEvent.eventDate < todayInTimeZone()) {
+    return { error: "Este evento já passou." };
+  }
+
+  const [existing] = await db
+    .select({
+      id: memberUnavailability.id,
+      substitutedAt: memberUnavailability.substitutedAt,
+    })
+    .from(memberUnavailability)
+    .where(
+      and(
+        eq(memberUnavailability.eventId, parsed.data.eventId),
+        eq(memberUnavailability.userId, currentUser.id),
+      ),
+    )
+    .limit(1);
+
+  if (parsed.data.available) {
+    if (existing?.substitutedAt) {
+      return {
+        error:
+          "Já foste substituído neste evento. Não é possível voltar a marcar disponibilidade.",
+      };
+    }
+    if (!existing) {
+      return { error: "Não estás marcado como indisponível." };
+    }
+    await db
+      .delete(memberUnavailability)
+      .where(eq(memberUnavailability.id, existing.id));
+    await queueMemberAvailabilityNotification({
+      eventId: parsed.data.eventId,
+      subjectUserId: currentUser.id,
+      available: true,
+    });
+  } else {
+    if (existing?.substitutedAt) {
+      return {
+        error: "Já foste substituído neste evento e não podes marcar indisponibilidade.",
+      };
+    }
+    const [assigned] = await db
+      .select({ id: eventMinister.id })
+      .from(eventMinister)
+      .where(
+        and(
+          eq(eventMinister.eventId, parsed.data.eventId),
+          eq(eventMinister.userId, currentUser.id),
+        ),
+      )
+      .limit(1);
+    if (!assigned) {
+      return { error: "Só membros escalados podem indicar indisponibilidade." };
+    }
+    if (!existing) {
+      await db
+        .insert(memberUnavailability)
+        .values({
+          eventId: parsed.data.eventId,
+          userId: currentUser.id,
+        })
+        .onConflictDoNothing();
+      await queueMemberAvailabilityNotification({
+        eventId: parsed.data.eventId,
+        subjectUserId: currentUser.id,
+        available: false,
+      });
+    }
+  }
+
+  await recordAudit({
+    actorUserId: currentUser.id,
+    organizationId: currentUser.organizationId,
+    action: parsed.data.available
+      ? "event_availability.available"
+      : "event_availability.unavailable",
+    entityType: "event",
+    entityId: parsed.data.eventId,
+    metadata: { userId: currentUser.id },
+  });
+  revalidateEventViews(parsed.data.eventId);
+  return {
+    success: parsed.data.available
+      ? "Voltaste a estar disponível."
+      : "Indisponibilidade registada.",
+  };
 }
 
 export async function addEventSongAction(

@@ -85,6 +85,16 @@ export function notificationJobKey(
   return `${type}:${eventId}:${userId}:${eventInstantMs ?? 0}`;
 }
 
+export function availabilityNotificationJobKey(
+  type: "member_unavailable" | "member_available",
+  eventId: string,
+  recipientUserId: string,
+  subjectUserId: string,
+  timestampMs: number,
+): string {
+  return `${type}:${eventId}:${recipientUserId}:${subjectUserId}:${timestampMs}`;
+}
+
 export function computeBackoffSeconds(attempts: number): number {
   return Math.min(3600, 60 * 2 ** Math.max(0, attempts));
 }

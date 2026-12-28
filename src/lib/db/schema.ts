@@ -371,6 +371,35 @@ export const eventMinister = pgTable(
   ],
 );
 
+export const memberUnavailability = pgTable(
+  "member_unavailability",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => event.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+    substitutedAt: timestamp("substituted_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("member_unavailability_event_user_idx").on(
+      table.eventId,
+      table.userId,
+    ),
+    index("member_unavailability_event_id_idx").on(table.eventId),
+    index("member_unavailability_user_id_idx").on(table.userId),
+  ],
+);
+
 export const eventSong = pgTable(
   "event_song",
   {
@@ -546,6 +575,9 @@ export const notificationJob = pgTable(
         "member_available",
       ],
     }).notNull(),
+    subjectUserId: text("subject_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
     scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
     status: text("status", {
       enum: [
@@ -673,6 +705,7 @@ export type UserInstrumentTag = typeof userInstrumentTag.$inferSelect;
 export type Event = typeof event.$inferSelect;
 export type NewEvent = typeof event.$inferInsert;
 export type EventMinister = typeof eventMinister.$inferSelect;
+export type MemberUnavailability = typeof memberUnavailability.$inferSelect;
 export type EventSong = typeof eventSong.$inferSelect;
 export type EventShare = typeof eventShare.$inferSelect;
 export type SongTag = typeof songTag.$inferSelect;

@@ -12,7 +12,8 @@
 3. `reminder_day`: no instante do evento. Título: "Hoje tem escala".
 4. `event_updated`: após edição de um evento finalizado (nome, data, hora, músicas ou atribuições), para os membros atualmente escalados. Agrupado numa janela de 2 minutos, mantendo apenas o job mais recente por evento e utilizador.
 5. `event_cancelled`: ao cancelar um evento finalizado, para cada membro atualmente escalado, com chave idempotente por evento e utilizador.
-6. `member_unavailable` e `member_available`: reservados para indisponibilidade de membros (Bloco E), enviados apenas a administradores ativos com push.
+6. `member_unavailable`: quando um membro escalado marca indisponibilidade num evento publicado futuro, para administradores, líderes e admins master da organização (e masters globais). Título: "Membro indisponível", com o nome do membro e o evento.
+7. `member_available`: quando o membro volta a estar disponível, é substituído ou removido da equipe depois de indisponível, para os mesmos destinatários. Título: "Membro disponível novamente".
 
 Instantes calculados em `src/lib/notifications/policy.ts` usando `APP_TIMEZONE` e `DEFAULT_EVENT_TIME` para eventos sem hora. Todos os payloads incluem deep link para `/eventos/[id]` e evitam dados pessoais desnecessários.
 
@@ -30,7 +31,8 @@ Instantes calculados em `src/lib/notifications/policy.ts` usando `APP_TIMEZONE` 
 - Ao voltar para rascunho: todos os jobs pendentes/falhados do evento são cancelados.
 - Evento excluído remove jobs e logs por cascata.
 - Evento duplicado não copia jobs nem logs.
-- Antes do envio, o worker confirma que o evento continua finalizado (ou cancelado, no caso de `event_cancelled`) e que o membro continua escalado. Para indisponibilidade, confirma que o destinatário continua administrador ativo e que o evento continua finalizado e futuro.
+- Antes do envio, o worker confirma que o evento continua finalizado (ou cancelado, no caso de `event_cancelled`) e que o membro continua escalado. Para indisponibilidade, confirma que o destinatário é admin master ou tem papel `admin`/`leader` na organização do evento, e que o evento continua finalizado e futuro.
+- Indisponibilidade usa `notification_job.subject_user_id` e chaves idempotentes por evento, destinatário, membro e instante do registo; ao mudar de estado, jobs pendentes do estado anterior são cancelados.
 - Séries no máximo com `WORKER_MAX_ATTEMPTS` tentativas e backoff exponencial (60s até 3600s). No fim de cada tick o worker aplica a retenção configurada.
 
 ## Worker
