@@ -3,6 +3,12 @@
 ## [Não lançado]
 
 ### Alterado
+- Rota `/repertorio/importar` polida e clarificada: seletor de banco com explicação do destino, painel de ajuda do modo `Colar lista` com ordem dos campos, exemplo copiável, texto monoespaçado, contador visual e botão para limpar lista.
+- Tabs segmentados ajustados para ecrãs pequenos (padding responsivo) e alvos de toque mantidos.
+- Versão `1.21.0` em `package.json` e `worker/package.json`.
+
+
+### Alterado
 - Nav bar polida: sidebar desktop com contexto da organização em chip, itens com ícone em contentor próprio, foco visível e transições; cabeçalho móvel com contexto ativo; bottom nav com pill, labels truncadas e alvo de toque consistente com o menu da conta (agora com label `Menu` e iniciais).
 - Versão `1.20.0` em `package.json` e `worker/package.json`.
 

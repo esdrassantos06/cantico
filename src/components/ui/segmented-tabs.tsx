@@ -84,7 +84,7 @@ export function SegmentedTabs({
             disabled={item.disabled}
             onClick={() => onValueChange(item.value)}
             className={cn(
-              "relative isolate inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+              "relative isolate inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium sm:px-4 transition-colors disabled:cursor-not-allowed disabled:opacity-60",
               active
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",
