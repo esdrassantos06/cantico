@@ -18,7 +18,7 @@ export async function updateOrganizationAction(
   const kindValue = formData.get("kind");
   const parsed = z
     .object({
-      organizationId: z.uuid(),
+      organizationId: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, "Organização inválida."),
       name: z.string().trim().min(2, "Nome muito curto.").max(80),
       kind: z
         .enum(["church", "band", "other", "suborganization"])

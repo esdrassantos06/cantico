@@ -100,7 +100,7 @@ export async function setActiveOrganizationAction(
   organizationId: string,
 ): Promise<{ ok?: true; error?: string }> {
   const currentUser = await requireUser();
-  const parsed = z.uuid().safeParse(organizationId);
+  const parsed = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, "Organização inválida.").safeParse(organizationId);
   if (!parsed.success) return { error: "Organização inválida." };
 
   const organizations = await getUserOrganizations(currentUser.id);
