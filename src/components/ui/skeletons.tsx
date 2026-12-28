@@ -176,6 +176,27 @@ export function InvitePageSkeleton() {
   );
 }
 
+export function ResetPasswordPageSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Carregando redefinição de senha"
+      className="space-y-6"
+    >
+      <div className="space-y-2">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-4 w-72 max-w-full" />
+      </div>
+      <div className="surface space-y-5 p-5 sm:p-6">
+        <FieldSkeleton />
+        <FieldSkeleton />
+        <Skeleton className="h-11 w-full rounded-full" />
+      </div>
+    </div>
+  );
+}
+
 export function HomePageSkeleton() {
   return (
     <div

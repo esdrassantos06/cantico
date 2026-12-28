@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
+import { ResetPasswordPageSkeleton } from "@/components/ui/skeletons";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata(
@@ -9,7 +11,7 @@ export const metadata: Metadata = buildPageMetadata(
   "Defina uma nova senha para a sua conta do Cântico.",
 );
 
-export default async function ResetPasswordPage({
+async function ResetPasswordContent({
   searchParams,
 }: {
   searchParams: Promise<{ token?: string; error?: string }>;
@@ -18,7 +20,7 @@ export default async function ResetPasswordPage({
   const invalid = Boolean(error) || !token;
 
   return (
-    <AuthShell>
+    <>
       <div className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
           Redefinir senha
@@ -44,6 +46,20 @@ export default async function ResetPasswordPage({
           <ResetPasswordForm token={token} />
         )}
       </div>
+    </>
+  );
+}
+
+export default function ResetPasswordPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string; error?: string }>;
+}) {
+  return (
+    <AuthShell>
+      <Suspense fallback={<ResetPasswordPageSkeleton />}>
+        <ResetPasswordContent searchParams={searchParams} />
+      </Suspense>
     </AuthShell>
   );
 }
