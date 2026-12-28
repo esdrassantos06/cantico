@@ -1,0 +1,77 @@
+import { Suspense } from "react";
+import { cacheLife } from "next/cache";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { History } from "lucide-react";
+import { AppShell } from "@/components/layout/app-shell";
+import { EventSchedule } from "@/components/events/event-schedule";
+import { PageHeader } from "@/components/ui/page-header";
+import { EventDetailPageSkeleton } from "@/components/ui/skeletons";
+import { requireUser } from "@/lib/auth/session";
+import { formatEventDate } from "@/lib/events/policy";
+import { getEventDetail } from "@/lib/events/queries";
+import { buildPageMetadata } from "@/lib/metadata";
+
+export const metadata: Metadata = buildPageMetadata(
+  "Evento do histórico",
+  "Detalhes preservados de um evento finalizado, com equipe e setlist.",
+);
+
+export const instant = false;
+
+async function HistoryDetailContent({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  return <HistoryDetailView id={id} />;
+}
+
+async function HistoryDetailView({ id }: { id: string }) {
+  "use cache: private";
+  cacheLife("minutes");
+
+  await requireUser();
+  const event = await getEventDetail(id);
+  if (!event || event.status !== "finalized") notFound();
+
+  return (
+    <div className="stagger-enter space-y-8">
+      <PageHeader
+        back={{ href: "/historico", label: "Histórico" }}
+        badge={
+          <span className="chip bg-accent text-accent-foreground">
+            <History className="size-3.5" aria-hidden="true" />
+            Snapshot imutável
+          </span>
+        }
+        title={event.name}
+        meta={
+          <p className="font-mono text-sm text-muted-foreground tabular-nums">
+            {formatEventDate(event.eventDate)}
+            {event.startTime ? ` · ${event.startTime}` : ""}
+            {event.responsibleName
+              ? ` · Resp. ${event.responsibleName}`
+              : ""}
+          </p>
+        }
+      />
+      <EventSchedule ministers={event.ministers} songs={event.songs} />
+    </div>
+  );
+}
+
+export default function HistoryDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <AppShell>
+      <Suspense fallback={<EventDetailPageSkeleton />}>
+        <HistoryDetailContent params={params} />
+      </Suspense>
+    </AppShell>
+  );
+}

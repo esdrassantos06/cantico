@@ -3,6 +3,7 @@ import {
   AUTH_SESSION_EXPIRES_IN_SECONDS,
   AUTH_SESSION_UPDATE_AGE_SECONDS,
   INVITE_TTL_MS,
+  PASSWORD_RESET_TTL_SECONDS,
   acceptInviteSchema,
   createInviteSchema,
   isInviteUsable,
@@ -10,6 +11,7 @@ import {
   isUserRole,
   loginSchema,
   normalizeEmail,
+  resetPasswordSchema,
   updateNameSchema,
 } from "./policy";
 
@@ -21,6 +23,38 @@ describe("auth policy", () => {
 
   it("mantém convites válidos por 7 dias", () => {
     expect(INVITE_TTL_MS).toBe(7 * 24 * 60 * 60 * 1000);
+  });
+
+  it("mantém links de recuperação de senha válidos por 1 hora", () => {
+    expect(PASSWORD_RESET_TTL_SECONDS).toBe(60 * 60);
+  });
+
+  it("valida a nova senha e a confirmação", () => {
+    expect(
+      resetPasswordSchema.safeParse({
+        token: "token",
+        newPassword: "senha123",
+        confirmPassword: "senha123",
+      }).success,
+    ).toBe(true);
+    expect(
+      resetPasswordSchema.safeParse({
+        token: "token",
+        newPassword: "curta",
+        confirmPassword: "curta",
+      }).success,
+    ).toBe(false);
+    const mismatch = resetPasswordSchema.safeParse({
+      token: "token",
+      newPassword: "senha123",
+      confirmPassword: "senha124",
+    });
+    expect(mismatch.success).toBe(false);
+    if (!mismatch.success) {
+      expect(mismatch.error.issues[0]?.message).toBe(
+        "As senhas não coincidem.",
+      );
+    }
   });
 
   it("normaliza emails removendo espaços e maiúsculas", () => {
@@ -61,6 +95,7 @@ describe("auth policy", () => {
   it("identifica rotas públicas e protegidas", () => {
     expect(isPublicPath("/login")).toBe(true);
     expect(isPublicPath("/convite/abc123")).toBe(true);
+    expect(isPublicPath("/redefinir")).toBe(true);
     expect(isPublicPath("/api/auth/sign-in/email")).toBe(true);
     expect(isPublicPath("/api/health")).toBe(true);
     expect(isPublicPath("/")).toBe(false);

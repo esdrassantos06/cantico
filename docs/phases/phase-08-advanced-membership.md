@@ -1,7 +1,7 @@
 # Fase 8: Funcionalidades Avançadas
 
 ## 1. Objetivo da Fase
-Adicionar gestão avançada de membros e ministérios, agenda mensal, substituições de escala, importação em lote de músicas por playlist, tom original e cifras do CifraClub. A revisão visual com Impeccable foi deixada de fora por decisão do utilizador (outra sessão).
+Adicionar gestão avançada de membros e ministérios, agenda mensal, substituições de escala, importação em lote de músicas únicas ou playlists, tom original e cifras do CifraClub. A revisão visual com Impeccable foi deixada de fora por decisão do utilizador (outra sessão).
 
 ## 2. O que foi efetivamente implementado
 - Tabelas `ministry` e `user_ministry`; `song.original_key`, `song.chords_url` e `song.chords_verified` (migration `0007_wise_runaways.sql`).
@@ -13,8 +13,8 @@ Adicionar gestão avançada de membros e ministérios, agenda mensal, substitui�
 - Tom original opcional ao criar/editar/importar música; usado como fallback ao adicionar ao setlist quando não há preferência pessoal e o tom está definido.
 - Cifra do CifraClub opcional com estado `chordsVerified`, visível no repertório e na página pública da música.
 - Importação em lote em `/repertorio/importar`:
-  - Playlist YouTube (Data API v3, `playlistItems.list`, `part=snippet`, playlists públicas/não listadas com `YOUTUBE_API_KEY`); o artista é enriquecido pelo metadata do YouTube Music e, em vídeos UGC de canais de terceiros, procurado no catálogo pelo título (o canal fica como fallback se indisponível).
-  - Playlist Spotify (Web API `GET /v1/playlists/{id}/items`, `item` com fallback `track`, `market`, `GET/POST` token client_credentials; artistas vêm de `track.artists`; playlists públicas; editoriais dão 404 e privadas 403 com mensagens claras).
+  - YouTube aceita playlists e músicas únicas: playlists via Data API v3 (`playlistItems.list`, `part=snippet`, públicas/não listadas com `YOUTUBE_API_KEY`); músicas únicas via `watch?v=...` ou `youtu.be/...` (`videos.list`, `part=snippet`; `/shorts` é rejeitado). O artista é enriquecido pelo metadata do YouTube Music e, em vídeos UGC de canais de terceiros, procurado no catálogo pelo título (o canal fica como fallback se indisponível).
+  - Spotify aceita playlists e faixas únicas: playlists via Web API `GET /v1/playlists/{id}/items` (`item` com fallback `track`, `market`) e faixas via `GET /v1/tracks/{id}`; ambos com `GET/POST` token client_credentials, artistas de `track.artists`, links com prefixo `/intl-xx/`; playlists/faixas públicas; editoriais dão 404 e privadas 403 com mensagens claras.
   - Playlists grandes são carregadas por inteiro e a lista aparece em blocos de 20 com "Mostrar mais"; a importação é enviada ao servidor em lotes de 50.
   - Modo manual `Título | Artista | URL | Tom (opcional) | Cifra (opcional)` quando não há chaves API.
   - Pré-visualização editável com verificação: campos obrigatórios, URL http(s), tom válido quando preenchido, cifra válida, duplicados na lista e duplicados já existentes no repertório (por URL ou título+artista).
@@ -68,8 +68,8 @@ Adicionar gestão avançada de membros e ministérios, agenda mensal, substitui�
 - Nenhuma dependência nova; APIs externas via `fetch` nativo.
 
 ## 10. Variáveis de Ambiente
-- `YOUTUBE_API_KEY` (opcional; playlists públicas/não listadas do YouTube).
-- `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_MARKET` (opcional, default `PT`; playlists públicas).
+- `YOUTUBE_API_KEY` (opcional; playlists e vídeos públicos/não listados do YouTube).
+- `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_MARKET` (opcional, default `PT`; playlists e faixas públicas).
 - Sem chaves, o modo manual continua disponível.
 
 ## 11. Testes
@@ -82,7 +82,7 @@ Adicionar gestão avançada de membros e ministérios, agenda mensal, substitui�
 
 ## 13. Decisões Técnicas
 - Spotify usa o endpoint atual `/items` (o antigo `/tracks` está em transição) e lê `item` com fallback `track`; limit 100 por página e `market`.
-- YouTube usa `playlistItems.list` com `part=snippet` e API key para playlists públicas/não listadas; playlists privadas exigiriam OAuth e ficam fora do âmbito.
+- YouTube usa `playlistItems.list` para playlists e `videos.list` para músicas únicas, com `part=snippet` e API key; playlists privadas exigiriam OAuth e ficam fora do âmbito. Shorts do YouTube não são suportados.
 - Pré-visualização editável permite corrigir títulos/artistas/URLs/tons/cifras antes de gravar; a validação final é sempre repetida no servidor.
 - Ministérios são tags administrativas independentes das tags de instrumentos e das permissões de ministro por evento.
 

@@ -3,7 +3,13 @@ import { cacheLife } from "next/cache";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
-import { CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  CalendarClock,
+  CalendarRange,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { EscaladoBadge, MinisterBadge } from "@/components/events/assignment-badges";
 import { AppShell } from "@/components/layout/app-shell";
 import { cn } from "@/lib/utils";
@@ -13,9 +19,15 @@ import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { requireUser } from "@/lib/auth/session";
 import { parseServerEnv } from "@/lib/env";
 import { getMonthGrid, isValidMonth, shiftMonth } from "@/lib/events/calendar";
+import {
+  isPastEventDate,
+  orderAgendaEvents,
+  shouldShowUpcomingSection,
+} from "@/lib/events/agenda";
 import { formatEventDate } from "@/lib/events/policy";
 import {
   getAgendaEventsForRange,
+  getUpcomingAgendaEvents,
   type AgendaItem,
 } from "@/lib/events/queries";
 
@@ -63,12 +75,23 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
   const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
   const startDate = `${month}-01`;
   const endDate = `${month}-${String(daysInMonth).padStart(2, "0")}`;
+  const isAdmin = user.role === "admin";
   const events = await getAgendaEventsForRange(
     user.id,
-    user.role === "admin",
+    isAdmin,
     startDate,
     endDate,
   );
+  const showUpcoming = shouldShowUpcomingSection(
+    month,
+    currentMonth,
+    events,
+    todayKey,
+  );
+  const upcomingEvents = showUpcoming
+    ? await getUpcomingAgendaEvents(user.id, isAdmin, todayKey)
+    : [];
+  const orderedEvents = orderAgendaEvents(events, todayKey);
 
   const eventsByDate = new Map<string, AgendaItem[]>();
   for (const item of events) {
@@ -143,6 +166,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
             const dateKey = `${month}-${String(day).padStart(2, "0")}`;
             const dayEvents = eventsByDate.get(dateKey) ?? [];
             const isToday = dateKey === todayKey;
+            const isPastDay = dateKey < todayKey;
             const hasEvents = dayEvents.length > 0;
             return (
               <div
@@ -155,7 +179,9 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
                 }
                 className={cn(
                   "flex h-14 flex-col items-center justify-between rounded-xl p-1.5 transition-colors sm:h-16 sm:p-2",
-                  hasEvents ? "bg-accent" : "bg-transparent",
+                  hasEvents &&
+                    (isPastDay ? "bg-secondary/60" : "bg-accent"),
+                  !hasEvents && "bg-transparent",
                   isToday && "ring-1 ring-primary/60 ring-inset",
                 )}
               >
@@ -164,8 +190,12 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
                   className={cn(
                     "inline-flex size-6 items-center justify-center rounded-full font-mono text-xs tabular-nums",
                     isToday && "bg-primary font-semibold text-primary-foreground",
-                    !isToday && hasEvents && "font-semibold text-accent-foreground",
-                    !isToday && !hasEvents && "text-muted-foreground",
+                    !isToday &&
+                      hasEvents &&
+                      !isPastDay &&
+                      "font-semibold text-accent-foreground",
+                    (!isToday && (!hasEvents || isPastDay)) &&
+                      "text-muted-foreground",
                   )}
                 >
                   {day}
@@ -185,11 +215,21 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
                     {dayEvents.slice(0, 3).map((item, dotIndex) => (
                       <span
                         key={`${item.id}-${dotIndex}`}
-                        className="size-1.5 rounded-full bg-primary"
+                        className={cn(
+                          "size-1.5 rounded-full",
+                          isPastDay ? "bg-muted-foreground/50" : "bg-primary",
+                        )}
                       />
                     ))}
                     {dayEvents.length > 3 ? (
-                      <span className="font-mono text-[9px] font-semibold text-primary tabular-nums">
+                      <span
+                        className={cn(
+                          "font-mono text-[9px] font-semibold tabular-nums",
+                          isPastDay
+                            ? "text-muted-foreground"
+                            : "text-primary",
+                        )}
+                      >
                         +{dayEvents.length - 3}
                       </span>
                     ) : null}
@@ -223,39 +263,109 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
           />
         ) : (
           <div className="stagger-enter surface divide-y divide-border overflow-hidden">
-            {events.map((item) => (
-              <Link
-                key={item.id}
-                href={`/eventos/${item.id}`}
-                prefetch
-                className="flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50 active:bg-secondary/70 sm:px-5"
-              >
-                <div className="min-w-0 space-y-1">
-                  <p className="truncate text-sm font-medium">{item.name}</p>
-                  <p className="truncate font-mono text-xs text-muted-foreground tabular-nums">
-                    {formatEventDate(item.eventDate)}
-                    {item.startTime ? ` · ${item.startTime}` : ""}
-                    {item.responsibleName
-                      ? ` · Resp. ${item.responsibleName}`
-                      : ""}
-                  </p>
-                </div>
-                {item.assignment ? (
-                  <div className="flex max-w-[60%] shrink-0 flex-wrap items-center justify-end gap-1.5">
-                    <EscaladoBadge assignment={item.assignment} />
-                    {item.isMinister ? <MinisterBadge /> : null}
-                  </div>
-                ) : (
-                  <span className="chip shrink-0">
-                    {item.status === "finalized" ? "Publicado" : "Rascunho"}
-                  </span>
-                )}
-              </Link>
+            {orderedEvents.map((item) => (
+              <AgendaEventRow key={item.id} item={item} todayKey={todayKey} />
             ))}
           </div>
         )}
       </section>
+
+      {showUpcoming ? (
+        <section aria-label="Próximas escalas" className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="section-title flex items-center gap-2">
+              <CalendarClock className="size-4 text-primary" aria-hidden="true" />
+              {isAdmin ? "Próximos eventos" : "Próximas escalas"}
+            </h2>
+            <div className="flex items-center gap-2">
+              {month !== currentMonth ? (
+                <Link href="/agenda" prefetch className="btn btn-outline btn-sm">
+                  Mês atual
+                </Link>
+              ) : null}
+              <span className="chip font-mono tabular-nums">
+                {upcomingEvents.length}
+              </span>
+            </div>
+          </div>
+          {upcomingEvents.length === 0 ? (
+            <EmptyState
+              icon={CalendarClock}
+              title={
+                isAdmin ? "Sem eventos futuros" : "Sem escalas futuras"
+              }
+              description={
+                isAdmin
+                  ? "Crie um evento para ver a próxima data aqui."
+                  : "As próximas escalas publicadas aparecem aqui."
+              }
+            />
+          ) : (
+            <div className="stagger-enter surface divide-y divide-border overflow-hidden">
+              {upcomingEvents.map((item) => (
+                <AgendaEventRow key={item.id} item={item} todayKey={todayKey} />
+              ))}
+            </div>
+          )}
+        </section>
+      ) : null}
     </div>
+  );
+}
+
+function AgendaEventRow({
+  item,
+  todayKey,
+}: {
+  item: AgendaItem;
+  todayKey: string;
+}) {
+  const isPast = isPastEventDate(item.eventDate, todayKey);
+  return (
+    <Link
+      href={`/eventos/${item.id}`}
+      prefetch
+      className={cn(
+        "flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50 active:bg-secondary/70 sm:px-5",
+        isPast && "bg-secondary/30",
+      )}
+    >
+      <div className="min-w-0 space-y-1">
+        <p
+          className={cn(
+            "truncate text-sm font-medium",
+            isPast && "text-muted-foreground",
+          )}
+        >
+          {item.name}
+        </p>
+        <p className="truncate font-mono text-xs text-muted-foreground tabular-nums">
+          {formatEventDate(item.eventDate)}
+          {item.startTime ? ` · ${item.startTime}` : ""}
+          {item.responsibleName ? ` · Resp. ${item.responsibleName}` : ""}
+        </p>
+      </div>
+      <div className="flex max-w-[60%] shrink-0 flex-wrap items-center justify-end gap-1.5">
+        {isPast ? (
+          <span className="chip shrink-0">
+            <Check className="size-3" aria-hidden="true" />
+            Passado
+          </span>
+        ) : null}
+        {item.assignment ? (
+          <>
+            <EscaladoBadge assignment={item.assignment} />
+            {item.isMinister ? <MinisterBadge /> : null}
+          </>
+        ) : !isPast ? (
+          <span className="chip shrink-0">
+            {item.status === "finalized" ? "Publicado" : "Rascunho"}
+          </span>
+        ) : item.status === "draft" ? (
+          <span className="chip shrink-0">Rascunho</span>
+        ) : null}
+      </div>
+    </Link>
   );
 }
 

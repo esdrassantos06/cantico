@@ -54,3 +54,4 @@
 3. **Convites de uso único**: token aleatório de 32 bytes, expiração de 7 dias e consumo atómico na criação da conta.
 4. **Sessões**: cookie httpOnly gerido pelo Better Auth, com 90 dias de validade e renovação a cada 30 dias.
 5. **Autorização no servidor**: `requireUser`/`requireAdmin` são chamados em páginas e Server Actions; o proxy apenas faz verificação otimista do cookie.
+6. **Recuperação de senha**: apenas administradores enviam o email, o endpoint público de pedido está desativado, o token expira em 1 hora, é de uso único e o reset revoga todas as sessões do utilizador.

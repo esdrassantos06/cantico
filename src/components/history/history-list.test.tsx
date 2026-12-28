@@ -60,6 +60,17 @@ describe("HistoryList", () => {
     expect(html).toContain("Culto de Dezembro");
   });
 
+  it("abre o detalhe do evento ao clicar no snapshot", () => {
+    const html = renderToStaticMarkup(
+      <HistoryList
+        events={[event("abc-123", "Culto de Dezembro", "2026-12-20")]}
+      />,
+    );
+
+    expect(html).toContain('href="/historico/abc-123"');
+    expect(html).toContain("Ver detalhes");
+  });
+
   it("mostra BPM no histórico tal como o tom", () => {
     const withSong = event("1", "Culto de Dezembro", "2026-12-20");
     withSong.songs = [song(120)];
