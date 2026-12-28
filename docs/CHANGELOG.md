@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Alterado
+- Sugestões de louvores polidas e clarificadas: estado vazio explícito, títulos e artistas sem truncagem, data semântica, contagem clara das mais recentes, ações de administração com verbos consistentes (`Apagar sugestão`/`Apagar todas`) e confirmações que explicam a consequência para toda a organização.
+- Formulário de nova música a partir de sugestão explica que os dados foram pré-preenchidos e pede confirmação do artista, banco e link de mídia; botões de BPM com cursor e foco consistentes.
+- Versão `1.30.1` em `package.json` e `worker/package.json`.
+
+
 ### Adicionado
 - Gestão de sugestões para líderes/admins: apagar uma sugestão com confirmação, limpar todas as sugestões da organização e lista com contagem total, limite de 50 recentes e scroll interno para não estender a home.
 - O botão de adicionar sugestão ao repertório deteta automaticamente links do YouTube, YouTube Music e Spotify e pré-preenche o campo de mídia correspondente; outros domínios são ignorados e o campo fica para preencher manualmente.

@@ -42,7 +42,8 @@ export function DeleteSuggestionButton({
         onClick={() => setOpen(true)}
         disabled={pending}
         aria-label={`Apagar sugestão ${title}`}
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50"
+        title="Apagar sugestão"
+        className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Trash2 className="size-4" aria-hidden="true" />
       </button>
@@ -52,11 +53,12 @@ export function DeleteSuggestionButton({
         title="Apagar sugestão?"
         description={
           <p>
-            A sugestão <span className="font-medium text-foreground">{title}</span>{" "}
-            será removida da lista.
+            A sugestão{" "}
+            <span className="font-medium text-foreground">{title}</span> será
+            apagada para toda a organização. Esta ação não pode ser anulada.
           </p>
         }
-        confirmLabel="Apagar"
+        confirmLabel="Apagar sugestão"
         pendingLabel="A apagar..."
         onConfirm={handleDelete}
         pending={pending}
@@ -79,7 +81,7 @@ export function ClearSuggestionsButton({ total }: { total: number }) {
         return;
       }
       setOpen(false);
-      toast.success("Sugestões limpas.");
+      toast.success("Todas as sugestões foram apagadas.");
       router.refresh();
     });
   }
@@ -90,24 +92,26 @@ export function ClearSuggestionsButton({ total }: { total: number }) {
         type="button"
         onClick={() => setOpen(true)}
         disabled={pending}
-        className="btn btn-outline btn-sm text-destructive"
+        aria-label="Apagar todas as sugestões"
+        className="btn btn-outline btn-sm text-destructive hover:bg-destructive/10 hover:text-destructive"
       >
         <Trash2 className="size-3.5" aria-hidden="true" />
-        {pending ? "A limpar..." : "Limpar todas"}
+        {pending ? "A apagar..." : "Apagar todas"}
       </button>
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        title="Limpar todas as sugestões?"
+        title="Apagar todas as sugestões?"
         description={
           <p>
-            Serão removidas {total}{" "}
-            {total === 1 ? "sugestão" : "sugestões"} desta organização. Esta ação
-            não pode ser anulada.
+            {total === 1
+              ? "A sugestão desta organização será apagada."
+              : `As ${total} sugestões desta organização serão apagadas.`}{" "}
+            Esta ação não pode ser anulada.
           </p>
         }
-        confirmLabel="Limpar todas"
-        pendingLabel="A limpar..."
+        confirmLabel="Apagar todas"
+        pendingLabel="A apagar..."
         onConfirm={handleClear}
         pending={pending}
       />

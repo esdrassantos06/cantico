@@ -28,6 +28,10 @@ function formatSuggestionDate(value: string): string {
   }).format(date);
 }
 
+function suggestionCountLabel(total: number): string {
+  return `${total} ${total === 1 ? "sugestão" : "sugestões"}`;
+}
+
 function suggestionSongHref(item: {
   title: string;
   artist: string | null;
@@ -204,49 +208,55 @@ export async function HomeExtras({
         <div className="surface space-y-4 p-4 sm:p-5">
           <SongSuggestionForm />
           {data.suggestions.length > 0 ? (
-            <div className="space-y-2 border-t border-border pt-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="space-y-2.5 border-t border-border pt-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <p className="text-xs font-medium text-muted-foreground">
-                  Sugestões recentes
+                  Recebidas recentemente
                 </p>
                 <p className="text-[11px] text-muted-foreground tabular-nums">
                   {data.suggestionsTotal > data.suggestions.length
-                    ? `A mostrar ${data.suggestions.length} de ${data.suggestionsTotal}`
-                    : `${data.suggestionsTotal} ${data.suggestionsTotal === 1 ? "sugestão" : "sugestões"}`}
+                    ? `A mostrar as ${data.suggestions.length} mais recentes de ${suggestionCountLabel(data.suggestionsTotal)}`
+                    : suggestionCountLabel(data.suggestionsTotal)}
                 </p>
               </div>
-              <div className="max-h-[30rem] divide-y divide-border overflow-y-auto rounded-xl border border-border">
+              <div className="max-h-[30rem] divide-y divide-border overflow-y-auto overscroll-contain rounded-xl border border-border">
                 {data.suggestions.map((item) => (
-                  <div key={item.id} className="px-3.5 py-2.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="min-w-0 truncate text-sm font-medium">
-                        {item.title}
+                  <article key={item.id} className="px-3.5 py-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm leading-snug font-medium break-words text-foreground">
+                          {item.title}
+                        </p>
                         {item.artist ? (
-                          <span className="font-normal text-muted-foreground">
-                            {" "}· {item.artist}
-                          </span>
+                          <p className="mt-0.5 text-xs leading-relaxed break-words text-muted-foreground">
+                            {item.artist}
+                          </p>
                         ) : null}
-                      </p>
-                      <span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
+                      </div>
+                      <time
+                        dateTime={item.createdAt}
+                        className="shrink-0 pt-0.5 font-mono text-[10px] text-muted-foreground tabular-nums"
+                      >
                         {formatSuggestionDate(item.createdAt)}
-                      </span>
+                      </time>
                     </div>
                     {item.note ? (
-                      <p className="mt-0.5 text-xs text-muted-foreground">
+                      <p className="mt-1.5 text-xs leading-relaxed break-words text-muted-foreground">
                         {item.note}
                       </p>
                     ) : null}
-                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-                      <p className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-                        <span>Por {item.userName}</span>
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                        <span>Sugerida por {item.userName}</span>
                         {item.link ? (
                           <a
                             href={item.link}
                             target="_blank"
                             rel="noreferrer"
+                            aria-label={`Ouvir ${item.title} numa nova janela`}
                             className="font-medium text-primary underline underline-offset-4"
                           >
-                            Ouvir
+                            Ouvir ligação
                           </a>
                         ) : null}
                       </p>
@@ -270,11 +280,16 @@ export async function HomeExtras({
                         ) : null}
                       </div>
                     </div>
-                  </div>
+                  </article>
                 ))}
               </div>
             </div>
-          ) : null}
+          ) : (
+            <p className="border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
+              Ainda não há sugestões nesta organização. A primeira que for
+              enviada aparece aqui.
+            </p>
+          )}
         </div>
       </section>
     </>

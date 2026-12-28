@@ -101,8 +101,8 @@ export function SongSuggestionForm() {
       </button>
       <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
         <Lightbulb className="size-3.5" aria-hidden="true" />
-        A sugestão fica visível para a equipa e não adiciona automaticamente ao
-        repertório.
+        A sugestão fica visível para a equipa. Líderes e admins podem depois
+        adicioná-la ao repertório.
       </p>
     </form>
   );

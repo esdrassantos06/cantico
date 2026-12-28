@@ -148,7 +148,7 @@ export const NumberField = forwardRef<HTMLInputElement, NativeInputProps>(
             tabIndex={-1}
             onClick={() => step(-1)}
             disabled={disabled || readOnly}
-            className="flex w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
+            className="flex w-11 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
           >
             <Minus className="size-3.5" />
           </button>
@@ -158,7 +158,7 @@ export const NumberField = forwardRef<HTMLInputElement, NativeInputProps>(
             tabIndex={-1}
             onClick={() => step(1)}
             disabled={disabled || readOnly}
-            className="flex w-11 items-center justify-center border-l border-input text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
+            className="flex w-11 cursor-pointer items-center justify-center border-l border-input text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
           >
             <Plus className="size-3.5" />
           </button>

@@ -92,6 +92,12 @@ export function SongCreateForm({
       noValidate
       className="space-y-5"
     >
+      {hasPrefill ? (
+        <p className="rounded-lg bg-accent/50 px-3.5 py-3 text-xs leading-relaxed text-accent-foreground">
+          Dados pré-preenchidos a partir da sugestão. Confirme o artista, o
+          banco e o link de mídia antes de guardar.
+        </p>
+      ) : null}
       <FormField
         id="title"
         label="Título"
