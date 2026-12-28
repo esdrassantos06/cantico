@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Building2,
-  ChevronDown,
   CornerDownRight,
   Crown,
   Plus,
+  UserPlus,
   Users,
 } from "lucide-react";
 import { MemberAnonymizeForm } from "@/components/admin/member-anonymize-form";
@@ -27,9 +27,8 @@ type Suborganization = { id: string; name: string };
 
 function roleLabel(role: string): string {
   return (
-    ORGANIZATION_ROLE_LABELS[
-      role as keyof typeof ORGANIZATION_ROLE_LABELS
-    ] ?? role
+    ORGANIZATION_ROLE_LABELS[role as keyof typeof ORGANIZATION_ROLE_LABELS] ??
+    role
   );
 }
 
@@ -41,10 +40,44 @@ function MemberSummary({ member }: { member: MemberAdminView }) {
       </h4>
       <p className="truncate text-xs text-muted-foreground">{member.email}</p>
       {member.tags.length > 0 ? (
-        <p className="pt-0.5 text-xs text-muted-foreground">
-          {member.tags.join(" · ")}
-        </p>
+        <div className="flex flex-wrap gap-1 pt-0.5">
+          {member.tags.map((tag) => (
+            <span
+              key={tag}
+              className="inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-secondary-foreground"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
       ) : null}
+    </div>
+  );
+}
+
+function OrganizationTags({
+  ministries,
+}: {
+  ministries: { id: string; name: string }[];
+}) {
+  if (ministries.length === 0) {
+    return (
+      <p className="text-[11px] text-muted-foreground">
+        Sem suborganização associada.
+      </p>
+    );
+  }
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {ministries.map((item) => (
+        <span
+          key={item.id}
+          className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-accent px-2.5 py-0.5 text-[11px] font-medium text-accent-foreground"
+        >
+          <CornerDownRight className="size-3" aria-hidden="true" />
+          {item.name}
+        </span>
+      ))}
     </div>
   );
 }
@@ -62,36 +95,49 @@ export function MembersAdminClient({
   members: MemberAdminView[];
   suborganizations: Suborganization[];
 }) {
-  const [openSection, setOpenSection] = useState<string | null>(null);
-  const masters = members.filter((member) => member.role === "master");
-  const rootMembers = members.filter((member) => member.role !== "master");
+  const [selectedOrg, setSelectedOrg] = useState<string>("root");
+  const [subFilter, setSubFilter] = useState<string>("all");
+  const masters = useMemo(
+    () => members.filter((member) => member.role === "master"),
+    [members],
+  );
+  const rootMembers = useMemo(
+    () => members.filter((member) => member.role !== "master"),
+    [members],
+  );
   const isMaster = adminRole === "master";
 
-  function toggle(section: string) {
-    setOpenSection((current) => (current === section ? null : section));
-  }
+  const selectedSuborganization =
+    suborganizations.find((item) => item.id === selectedOrg) ?? null;
 
-  function sectionButton(section: string, label: string) {
-    const open = openSection === section;
-    return (
-      <button
-        type="button"
-        onClick={() => toggle(section)}
-        aria-expanded={open}
-        aria-controls={`section-${section}`}
-        className="btn btn-secondary btn-sm shrink-0"
-      >
-        {open ? "Fechar" : label}
-        <ChevronDown
-          className={cn(
-            "size-3.5 transition-transform duration-200",
-            open && "rotate-180",
-          )}
-          aria-hidden="true"
-        />
-      </button>
+  const rootMembersBySub = useMemo(() => {
+    const map = new Map<string, MemberAdminView[]>();
+    for (const sub of suborganizations) {
+      map.set(
+        sub.id,
+        rootMembers.filter((member) =>
+          member.ministries.some((item) => item.id === sub.id),
+        ),
+      );
+    }
+    return map;
+  }, [rootMembers, suborganizations]);
+
+  const filteredRootMembers = useMemo(() => {
+    if (subFilter === "all") return rootMembers;
+    if (subFilter === "none") {
+      return rootMembers.filter((member) => member.ministries.length === 0);
+    }
+    return rootMembers.filter((member) =>
+      member.ministries.some((item) => item.id === subFilter),
     );
-  }
+  }, [rootMembers, subFilter]);
+
+  const selectedLabel = selectedSuborganization
+    ? `${selectedSuborganization.name} · suborganização de ${organizationName}`
+    : selectedOrg === "master"
+      ? "Admin master · acesso global"
+      : `${organizationName} · organização principal`;
 
   function renderMemberActions(member: MemberAdminView) {
     return (
@@ -112,291 +158,405 @@ export function MembersAdminClient({
               userId={member.id}
               memberName={member.name}
             />
-            <MemberDeleteForm
-              userId={member.id}
-              memberName={member.name}
-            />
+            <MemberDeleteForm userId={member.id} memberName={member.name} />
           </>
         ) : null}
       </div>
     );
   }
 
+  function renderRootMemberCard(member: MemberAdminView) {
+    return (
+      <article
+        key={member.id}
+        className="space-y-3 rounded-xl border border-border bg-card p-4"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 space-y-2">
+            <MemberSummary member={member} />
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-secondary-foreground">
+                {roleLabel(member.role)}
+              </span>
+            </div>
+            <div className="space-y-1">
+              <p className="text-[10px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                Suborganizações
+              </p>
+              <OrganizationTags ministries={member.ministries} />
+            </div>
+          </div>
+          {renderMemberActions(member)}
+        </div>
+      </article>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      {masters.length > 0 ? (
-        <section aria-label="Admin master" className="surface overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
-            <div className="flex min-w-0 items-center gap-3">
-              <span
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground"
+      <section
+        aria-label="Escolher organização"
+        className="surface space-y-3 p-4 sm:p-5"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="w-full space-y-1.5 sm:max-w-md">
+            <label
+              htmlFor="members-org-select"
+              className="flex items-center gap-2 text-xs font-semibold"
+            >
+              <Building2
+                className="size-3.5 text-muted-foreground"
                 aria-hidden="true"
-              >
-                <Crown className="size-4.5" />
-              </span>
-              <div className="min-w-0">
-                <h2 className="text-sm font-semibold">Admin master</h2>
+              />
+              Organização
+            </label>
+            <select
+              id="members-org-select"
+              value={selectedOrg}
+              onChange={(event) => {
+                setSelectedOrg(event.target.value);
+                setSubFilter("all");
+              }}
+              className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
+              <option value="root">
+                {organizationName} · Organização principal (
+                {rootMembers.length})
+              </option>
+              {suborganizations.map((sub) => (
+                <option key={sub.id} value={sub.id}>
+                  ↳ {sub.name} · Suborganização (
+                  {rootMembersBySub.get(sub.id)?.length ?? 0})
+                </option>
+              ))}
+              <option value="master">Admin master ({masters.length})</option>
+            </select>
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground sm:max-w-xs sm:text-right">
+            A mostrar <span className="font-medium text-foreground">{selectedLabel}</span>
+          </p>
+        </div>
+      </section>
+
+      {selectedOrg === "root" ? (
+        <>
+          <section
+            aria-label="Membros da organização principal"
+            className="surface overflow-hidden"
+          >
+            <div className="space-y-3 border-b border-border p-4 sm:p-5">
+              <div>
+                <h2 className="text-sm font-semibold">
+                  Membros da organização principal
+                </h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {masters.length}{" "}
-                  {masters.length === 1
-                    ? "administrador global"
-                    : "administradores globais"}{" "}
-                  · acesso independente da organização ou suborganização
+                  {filteredRootMembers.length} de {rootMembers.length}{" "}
+                  {rootMembers.length === 1 ? "membro" : "membros"}. Passe numa
+                  tag para filtrar quem pertence a cada suborganização.
                 </p>
               </div>
+              <div
+                role="group"
+                aria-label="Filtrar membros por suborganização"
+                className="flex flex-wrap gap-2"
+              >
+                <button
+                  type="button"
+                  aria-pressed={subFilter === "all"}
+                  onClick={() => setSubFilter("all")}
+                  className={cn(
+                    "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+                    subFilter === "all"
+                      ? "border-primary/40 bg-accent text-accent-foreground"
+                      : "border-border bg-background text-muted-foreground hover:bg-secondary",
+                  )}
+                >
+                  Todos
+                  <span className="font-mono tabular-nums opacity-70">
+                    {rootMembers.length}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={subFilter === "none"}
+                  onClick={() => setSubFilter("none")}
+                  className={cn(
+                    "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+                    subFilter === "none"
+                      ? "border-primary/40 bg-accent text-accent-foreground"
+                      : "border-border bg-background text-muted-foreground hover:bg-secondary",
+                  )}
+                >
+                  Sem suborganização
+                  <span className="font-mono tabular-nums opacity-70">
+                    {
+                      rootMembers.filter(
+                        (member) => member.ministries.length === 0,
+                      ).length
+                    }
+                  </span>
+                </button>
+                {suborganizations.map((sub) => {
+                  const active = subFilter === sub.id;
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setSubFilter(sub.id)}
+                      className={cn(
+                        "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+                        active
+                          ? "border-primary/40 bg-accent text-accent-foreground"
+                          : "border-border bg-background text-muted-foreground hover:bg-secondary",
+                      )}
+                    >
+                      <CornerDownRight className="size-3" aria-hidden="true" />
+                      {sub.name}
+                      <span className="font-mono tabular-nums opacity-70">
+                        {rootMembersBySub.get(sub.id)?.length ?? 0}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            {sectionButton("master", "Abrir admin master")}
-          </div>
-          {openSection === "master" ? (
-            <div
-              id="section-master"
-              className="space-y-3 border-t border-border bg-background/40 p-4 sm:p-5"
-            >
-              {isMaster ? (
-                <p className="text-xs text-muted-foreground">
-                  Só um admin master pode alterar o papel de outro admin
-                  master. Remover o papel aqui retira o acesso global.
+            <div className="space-y-3 bg-background/40 p-4 sm:p-5">
+              {filteredRootMembers.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-border bg-card px-4 py-5 text-sm text-muted-foreground">
+                  {subFilter === "all"
+                    ? "Nenhum membro na organização principal."
+                    : "Nenhum membro corresponde a este filtro."}
                 </p>
               ) : (
-                <p className="text-xs text-muted-foreground">
-                  Apenas um admin master pode alterar estes papéis.
-                </p>
+                filteredRootMembers.map(renderRootMemberCard)
               )}
-              {masters.map((member) => (
-                <article
-                  key={member.id}
-                  className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-border bg-card p-4"
-                >
-                  <MemberSummary member={member} />
-                  <div className="flex flex-wrap items-start gap-2 sm:flex-col sm:items-end">
-                    {isMaster ? (
-                      <MemberRoleForm
-                        userId={member.id}
-                        memberName={member.name}
-                        role={member.role}
-                        canAssignMaster
-                      />
-                    ) : null}
-                    <MemberResetPasswordForm
-                      userId={member.id}
-                      memberName={member.name}
+            </div>
+          </section>
+
+          <section aria-label="Suborganizações" className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="section-title">Suborganizações</h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Áreas dentro de {organizationName}. Crie uma nova ou abra uma
+                  existente para adicionar ou remover membros.
+                </p>
+              </div>
+              <span className="chip font-mono tabular-nums">
+                {suborganizations.length}
+              </span>
+            </div>
+
+            <div className="surface space-y-3 p-4 sm:p-5">
+              <p className="flex items-center gap-1.5 text-xs font-medium">
+                <Plus className="size-3.5" aria-hidden="true" />
+                Nova suborganização
+              </p>
+              <MinistryCreateForm />
+            </div>
+
+            {suborganizations.length === 0 ? (
+              <div className="surface px-4 py-6 text-center">
+                <p className="text-sm text-muted-foreground">
+                  Ainda não existem suborganizações em {organizationName}. Crie a
+                  primeira acima e depois abra-a para adicionar membros.
+                </p>
+              </div>
+            ) : (
+              <div className="surface divide-y divide-border">
+                {suborganizations.map((sub) => {
+                  const count = rootMembersBySub.get(sub.id)?.length ?? 0;
+                  return (
+                    <div
+                      key={sub.id}
+                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground"
+                          aria-hidden="true"
+                        >
+                          <CornerDownRight className="size-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium">
+                            {sub.name}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {count} {count === 1 ? "membro" : "membros"}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedOrg(sub.id)}
+                        className="btn btn-secondary btn-sm shrink-0"
+                      >
+                        <Users className="size-3.5" aria-hidden="true" />
+                        Abrir suborganização
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </>
+      ) : null}
+
+      {selectedSuborganization ? (
+        <section
+          aria-label={`Suborganização ${selectedSuborganization.name}`}
+          className="surface overflow-hidden"
+        >
+          <div className="space-y-1 border-b border-border p-4 sm:p-5">
+            <h2 className="text-sm font-semibold">
+              {selectedSuborganization.name}
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Suborganização de {organizationName}. Membros aqui associados
+              recebem esta tag na organização principal.
+            </p>
+          </div>
+          <div className="space-y-4 bg-background/40 p-4 sm:p-5">
+            {(() => {
+              const assigned = rootMembers.filter((member) =>
+                member.ministries.some(
+                  (item) => item.id === selectedSuborganization.id,
+                ),
+              );
+              const available = rootMembers.filter(
+                (member) =>
+                  !member.ministries.some(
+                    (item) => item.id === selectedSuborganization.id,
+                  ),
+              );
+              return (
+                <>
+                  <div className="space-y-3">
+                    <h3 className="flex items-center gap-1.5 text-xs font-semibold">
+                      <Users className="size-3.5" aria-hidden="true" />
+                      Membros nesta suborganização
+                      <span className="font-mono font-normal text-muted-foreground">
+                        {assigned.length}
+                      </span>
+                    </h3>
+                    {assigned.length === 0 ? (
+                      <p className="rounded-xl border border-dashed border-border bg-card px-4 py-4 text-sm text-muted-foreground">
+                        Nenhum membro associado ainda. Adicione membros da
+                        organização principal abaixo.
+                      </p>
+                    ) : (
+                      assigned.map((member) => (
+                        <div
+                          key={member.id}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5"
+                        >
+                          <div className="min-w-0 space-y-1.5">
+                            <MemberSummary member={member} />
+                            <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-secondary-foreground">
+                              {roleLabel(member.role)}
+                            </span>
+                          </div>
+                          <MinistryUnassignForm
+                            userId={member.id}
+                            memberName={member.name}
+                            ministryId={selectedSuborganization.id}
+                            ministryName={selectedSuborganization.name}
+                          />
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  {available.length > 0 ? (
+                    <div className="space-y-2 border-t border-border pt-4">
+                      <h3 className="flex items-center gap-1.5 text-xs font-semibold">
+                        <UserPlus className="size-3.5" aria-hidden="true" />
+                        Adicionar membros da organização principal
+                      </h3>
+                      <div className="space-y-2">
+                        {available.map((member) => (
+                          <div
+                            key={member.id}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-border p-3"
+                          >
+                            <MemberSummary member={member} />
+                            <MinistryAssignForm
+                              userId={member.id}
+                              memberName={member.name}
+                              availableMinistries={[
+                                selectedSuborganization,
+                              ]}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                    <p className="text-xs text-muted-foreground">
+                      Remover a suborganização remove também as associações dos
+                      membros.
+                    </p>
+                    <MinistryDeleteForm
+                      ministryId={selectedSuborganization.id}
+                      name={selectedSuborganization.name}
                     />
                   </div>
-                </article>
-              ))}
-            </div>
-          ) : null}
+                </>
+              );
+            })()}
+          </div>
         </section>
       ) : null}
 
-      <section aria-label="Organização principal" className="surface overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
-          <div className="flex min-w-0 items-center gap-3">
-            <span
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground"
-              aria-hidden="true"
-            >
-              <Building2 className="size-4.5" />
-            </span>
-            <div className="min-w-0">
-              <h2 className="text-sm font-semibold">
-                Organização principal · {organizationName}
-              </h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {rootMembers.length}{" "}
-                {rootMembers.length === 1 ? "membro" : "membros"} · papéis,
-                senha e dados de conta (sem contar admin master)
-              </p>
-            </div>
-          </div>
-          {sectionButton("root", "Abrir organização")}
-        </div>
-        {openSection === "root" ? (
-          <div
-            id="section-root"
-            className="space-y-3 border-t border-border bg-background/40 p-4 sm:p-5"
-          >
-            {rootMembers.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Nenhum membro na organização principal.
-              </p>
-            ) : (
-              rootMembers.map((member) => (
-                <article
-                  key={member.id}
-                  className="space-y-3 rounded-xl border border-border bg-card p-4"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-1">
-                      <MemberSummary member={member} />
-                      <p className="text-xs text-muted-foreground">
-                        Papel: {roleLabel(member.role)}
-                      </p>
-                      {member.ministries.length > 0 ? (
-                        <p className="text-[11px] text-muted-foreground">
-                          Suborganizações:{" "}
-                          {member.ministries
-                            .map((item) => item.name)
-                            .join(", ")}
-                        </p>
-                      ) : null}
-                    </div>
-                    {renderMemberActions(member)}
-                  </div>
-                </article>
-              ))
-            )}
-          </div>
-        ) : null}
-      </section>
-
-      <section aria-label="Suborganizações" className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h2 className="section-title">Suborganizações</h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Áreas dentro de {organizationName} (por exemplo Louvor, Diaconia
-              ou Kids). Abra uma para adicionar ou remover membros.
+      {selectedOrg === "master" ? (
+        <section aria-label="Admin master" className="surface overflow-hidden">
+          <div className="space-y-1 border-b border-border p-4 sm:p-5">
+            <h2 className="flex items-center gap-2 text-sm font-semibold">
+              <Crown className="size-4 text-primary" aria-hidden="true" />
+              Admin master
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              {masters.length}{" "}
+              {masters.length === 1
+                ? "administrador global"
+                : "administradores globais"}{" "}
+              · acesso independente da organização ou suborganização.
+              {isMaster
+                ? " Remover o papel aqui retira o acesso global."
+                : " Apenas um admin master pode alterar estes papéis."}
             </p>
           </div>
-          <span className="chip font-mono tabular-nums">
-            {suborganizations.length}
-          </span>
-        </div>
-
-        <div className="surface space-y-3 p-4 sm:p-5">
-          <p className="text-xs font-medium">Nova suborganização</p>
-          <MinistryCreateForm />
-        </div>
-
-        {suborganizations.length === 0 ? (
-          <div className="surface px-4 py-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              Ainda não existem suborganizações em {organizationName}. Crie a
-              primeira acima e depois abra-a para adicionar membros.
-            </p>
-          </div>
-        ) : (
-          suborganizations.map((suborganization) => {
-            const sectionId = `sub-${suborganization.id}`;
-            const assigned = members.filter((member) =>
-              member.ministries.some(
-                (item) => item.id === suborganization.id,
-              ),
-            );
-            const available = members.filter(
-              (member) =>
-                !member.ministries.some(
-                  (item) => item.id === suborganization.id,
-                ),
-            );
-            const open = openSection === sectionId;
-            return (
+          <div className="space-y-3 bg-background/40 p-4 sm:p-5">
+            {masters.map((member) => (
               <article
-                key={suborganization.id}
-                aria-label={suborganization.name}
-                className="surface overflow-hidden"
+                key={member.id}
+                className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-border bg-card p-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span
-                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground"
-                      aria-hidden="true"
-                    >
-                      <CornerDownRight className="size-4.5" />
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="truncate text-sm font-semibold">
-                        {suborganization.name}
-                      </h3>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {assigned.length}{" "}
-                        {assigned.length === 1 ? "membro" : "membros"} ·
-                        suborganização
-                      </p>
-                    </div>
-                  </div>
-                  {sectionButton(sectionId, "Abrir suborganização")}
+                <MemberSummary member={member} />
+                <div className="flex flex-wrap items-start gap-2 sm:flex-col sm:items-end">
+                  {isMaster ? (
+                    <MemberRoleForm
+                      userId={member.id}
+                      memberName={member.name}
+                      role={member.role}
+                      canAssignMaster
+                    />
+                  ) : null}
+                  <MemberResetPasswordForm
+                    userId={member.id}
+                    memberName={member.name}
+                  />
                 </div>
-
-                {open ? (
-                  <div
-                    id={`section-${sectionId}`}
-                    className="space-y-4 border-t border-border bg-background/40 p-4 sm:p-5"
-                  >
-                    <div className="space-y-3">
-                      <h4 className="flex items-center gap-1.5 text-xs font-semibold">
-                        <Users className="size-3.5" aria-hidden="true" />
-                        Membros nesta suborganização
-                      </h4>
-                      {assigned.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
-                          Nenhum membro associado.
-                        </p>
-                      ) : (
-                        assigned.map((member) => (
-                          <div
-                            key={member.id}
-                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5"
-                          >
-                            <div className="min-w-0">
-                              <MemberSummary member={member} />
-                              <p className="mt-1 text-xs text-muted-foreground">
-                                {roleLabel(member.role)}
-                              </p>
-                            </div>
-                            <MinistryUnassignForm
-                              userId={member.id}
-                              memberName={member.name}
-                              ministryId={suborganization.id}
-                              ministryName={suborganization.name}
-                            />
-                          </div>
-                        ))
-                      )}
-                    </div>
-
-                    {available.length > 0 ? (
-                      <div className="space-y-2 border-t border-border pt-4">
-                        <h4 className="flex items-center gap-1.5 text-xs font-semibold">
-                          <Plus className="size-3.5" aria-hidden="true" />
-                          Adicionar membro
-                        </h4>
-                        <div className="space-y-2">
-                          {available.map((member) => (
-                            <div
-                              key={member.id}
-                              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-border p-3"
-                            >
-                              <MemberSummary member={member} />
-                              <MinistryAssignForm
-                                userId={member.id}
-                                memberName={member.name}
-                                availableMinistries={[suborganization]}
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ) : null}
-
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                      <p className="text-xs text-muted-foreground">
-                        Remover a suborganização remove também as associações
-                        dos membros.
-                      </p>
-                      <MinistryDeleteForm
-                        ministryId={suborganization.id}
-                        name={suborganization.name}
-                      />
-                    </div>
-                  </div>
-                ) : null}
               </article>
-            );
-          })
-        )}
-      </section>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

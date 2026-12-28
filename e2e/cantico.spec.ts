@@ -130,7 +130,6 @@ test("páginas principais sem violações axe", async ({ page }) => {
   }
   await page.goto("/admin/membros");
   await expectNoAxeViolations(page);
-  await page.getByRole("button", { name: "Abrir organização" }).click();
   await expect(
     page.getByRole("button", { name: "Anonimizar Membro E2E" }),
   ).toBeVisible();
@@ -161,7 +160,6 @@ test("recuperação de senha com servidor local de email", async ({
   await request.delete("http://127.0.0.1:4010/messages");
   await login(page, ADMIN.email, ADMIN.password);
   await page.goto("/admin/membros");
-  await page.getByRole("button", { name: "Abrir organização" }).click();
   await page
     .getByRole("button", {
       name: "Enviar recuperação de senha para Membro E2E",

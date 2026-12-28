@@ -36,7 +36,7 @@ async function MembersView() {
     <div className="space-y-6">
       <PageHeader
         title="Membros e suborganizações"
-        description="Abra a organização principal, uma suborganização ou o admin master para ver e gerir as opções desse contexto."
+        description="Escolha uma organização no menu para ver membros, papéis e suborganizações. Cada membro mostra as suborganizações a que pertence."
       />
 
       <OrganizationContextBanner
