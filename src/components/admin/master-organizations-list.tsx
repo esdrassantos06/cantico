@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Building2, Search, Settings2, X } from "lucide-react";
 import { EnterOrganizationButton } from "@/components/admin/enter-organization-button";
+import { MasterVisibilityToggle } from "@/components/admin/master-visibility-toggle";
 import { ORGANIZATION_KIND_LABELS } from "@/lib/organizations/labels";
 import { MODULE_LABELS } from "@/lib/organizations/modules";
 import type { MasterOverviewOrganization } from "@/lib/organizations/master-overview";
@@ -18,9 +19,11 @@ function kindLabel(kind: string): string {
 export function MasterOrganizationsList({
   organizations,
   activeOrganizationId,
+  visibleOrganizationIds,
 }: {
   organizations: MasterOverviewOrganization[];
   activeOrganizationId: string;
+  visibleOrganizationIds: string[];
 }) {
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLowerCase();
@@ -134,6 +137,13 @@ export function MasterOrganizationsList({
                         {modules}
                       </p>
                     ) : null}
+                    <div className="pt-1">
+                      <MasterVisibilityToggle
+                        organizationId={root.id}
+                        organizationName={root.name}
+                        visible={visibleOrganizationIds.includes(root.id)}
+                      />
+                    </div>
                   </div>
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">

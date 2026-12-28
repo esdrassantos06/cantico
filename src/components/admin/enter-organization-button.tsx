@@ -34,7 +34,7 @@ export function EnterOrganizationButton({
       type="button"
       onClick={enter}
       disabled={pending}
-      aria-label={`Abrir o contexto de ${organizationName}`}
+      aria-label={`Abrir contexto de ${organizationName}`}
       className="btn btn-outline btn-sm shrink-0 disabled:cursor-not-allowed"
     >
       {pending ? "A abrir..." : "Abrir contexto"}
