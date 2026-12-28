@@ -5,10 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { addNewExternalEventSongAction } from "@/app/eventos/actions";
-import {
-  FieldLabelRow,
-  FormField,
-} from "@/components/ui/form-field";
+import { FieldLabelRow, FormField } from "@/components/ui/form-field";
+import { FormNumberField } from "@/components/ui/form-controls";
 import { RhfSelect } from "@/components/ui/form-select";
 import {
   addNewExternalEventSongSchema,
@@ -16,7 +14,7 @@ import {
   SETLIST_CATEGORY_LABELS,
   type AddNewExternalEventSongInput,
 } from "@/lib/events/policy";
-import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
+import { BPM_MAX, BPM_MIN, MUSICAL_KEYS } from "@/lib/repertoire/policy";
 
 interface AddNewExternalSongFormProps {
   eventId: string;
@@ -149,13 +147,13 @@ export function AddNewExternalSongForm({
             error={errors.musicalKey?.message}
           />
         </div>
-        <FormField
+        <FormNumberField
           id="external-bpm"
           label="BPM (opcional)"
-          inputMode="numeric"
-          maxLength={3}
+          min={BPM_MIN}
+          max={BPM_MAX}
+          step={1}
           placeholder="Ex.: 120"
-          suppressInvalid={justAdded}
           error={errors.bpm?.message}
           {...register("bpm")}
         />

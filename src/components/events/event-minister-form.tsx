@@ -6,6 +6,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { upsertEventMinisterAction } from "@/app/eventos/actions";
 import { AssignmentField } from "@/components/events/assignment-field";
+import { Checkbox } from "@/components/ui/form-controls";
 import {
   eventMinisterSchema,
   type EventMinisterInput,
@@ -216,12 +217,7 @@ export function EventMinisterForm({
       </div>
 
       <div className="flex min-h-11 items-center gap-2.5">
-        <input
-          id="isGuest"
-          type="checkbox"
-          className="size-4 rounded border-input accent-primary"
-          {...register("isGuest")}
-        />
+        <Checkbox id="isGuest" {...register("isGuest")} />
         <label htmlFor="isGuest" className="cursor-pointer text-sm">
           Convidado(a) sem conta
         </label>
@@ -245,12 +241,7 @@ export function EventMinisterForm({
       />
 
       <div className="flex min-h-11 items-center gap-2.5">
-        <input
-          id="isMinister"
-          type="checkbox"
-          className="size-4 rounded border-input accent-primary"
-          {...register("isMinister")}
-        />
+        <Checkbox id="isMinister" {...register("isMinister")} />
         <label htmlFor="isMinister" className="cursor-pointer text-sm">
           Autorizar como ministro neste evento
         </label>

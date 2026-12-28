@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Megaphone, Save } from "lucide-react";
 import { toast } from "sonner";
 import { updateHomeNoticeAction } from "@/app/home/actions";
+import { textareaClassName } from "@/components/ui/form-field";
 
 export function HomeNoticeForm({ initialNotice }: { initialNotice: string | null }) {
   const router = useRouter();
@@ -43,7 +44,7 @@ export function HomeNoticeForm({ initialNotice }: { initialNotice: string | null
         rows={2}
         disabled={pending}
         placeholder="Ex.: Ensaio geral na quinta-feira às 20h."
-        className="w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-50"
+        className={textareaClassName}
       />
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={pending} className="btn btn-primary btn-sm">

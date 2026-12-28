@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
 import { updateOrganizationAction } from "@/app/admin/organizacoes/actions";
+import { Checkbox } from "@/components/ui/form-controls";
 import { fieldClassName } from "@/components/ui/form-field";
 import { FormSelect } from "@/components/ui/form-select";
 import {
@@ -105,15 +106,13 @@ export function OrganizationSettingsForm({
                   key={module}
                   className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3.5 text-xs font-medium `has-checked:text-accent-foreground has-checked:bg-accent has-checked:text-accent-foreground"
                 >
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     name="modules"
                     value={module}
                     defaultChecked={
                       isHome || organization.enabledModules.includes(module)
                     }
                     disabled={pending || isHome}
-                    className="size-4 accent-primary"
                   />
                   {MODULE_LABELS[module]}
                 </label>

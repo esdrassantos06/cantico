@@ -5,6 +5,7 @@ import { ShieldCheck } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
+import { DateField } from "@/components/ui/form-controls";
 import { fieldClassName } from "@/components/ui/form-field";
 import { requireAdmin } from "@/lib/auth/session";
 import {
@@ -101,21 +102,11 @@ async function AuditView({
           </label>
           <label className="space-y-1.5 text-xs font-medium">
             <span>De</span>
-            <input
-              type="date"
-              name="from"
-              defaultValue={from}
-              className={fieldClassName}
-            />
+            <DateField name="from" defaultValue={from} />
           </label>
           <label className="space-y-1.5 text-xs font-medium">
             <span>Até</span>
-            <input
-              type="date"
-              name="to"
-              defaultValue={to}
-              className={fieldClassName}
-            />
+            <DateField name="to" defaultValue={to} />
           </label>
           <button type="submit" className="btn btn-primary">
             Filtrar

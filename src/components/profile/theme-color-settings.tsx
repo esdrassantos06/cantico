@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ColorField } from "@/components/ui/form-controls";
 import { Palette, RotateCcw } from "lucide-react";
 import {
   applyThemeColorsInBrowser,
@@ -82,12 +83,11 @@ export function ThemeColorSettings() {
             Cor principal no modo claro
           </label>
           <div className="flex items-center gap-2">
-            <input
+            <ColorField
               id="theme-light-primary"
-              type="color"
               value={colors.light}
               onChange={(event) => update({ ...colors, light: event.target.value })}
-              className="h-11 w-14 cursor-pointer rounded-lg border border-input bg-background p-1"
+              className="w-14"
             />
             <span className="font-mono text-xs text-muted-foreground">
               {colors.light.toUpperCase()}
@@ -99,12 +99,11 @@ export function ThemeColorSettings() {
             Cor principal no modo escuro
           </label>
           <div className="flex items-center gap-2">
-            <input
+            <ColorField
               id="theme-dark-primary"
-              type="color"
               value={colors.dark}
               onChange={(event) => update({ ...colors, dark: event.target.value })}
-              className="h-11 w-14 cursor-pointer rounded-lg border border-input bg-background p-1"
+              className="w-14"
             />
             <span className="font-mono text-xs text-muted-foreground">
               {colors.dark.toUpperCase()}

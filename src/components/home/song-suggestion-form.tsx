@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Lightbulb, Send } from "lucide-react";
 import { toast } from "sonner";
 import { submitSongSuggestionAction } from "@/app/home/actions";
-import { fieldClassName } from "@/components/ui/form-field";
+import { fieldClassName, textareaClassName } from "@/components/ui/form-field";
 import { cn } from "@/lib/utils";
 
 export function SongSuggestionForm() {
@@ -85,7 +85,7 @@ export function SongSuggestionForm() {
             maxLength={300}
             disabled={pending}
             placeholder="Ex.: Usada num culto de jovens."
-            className="w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-50"
+            className={textareaClassName}
           />
         </div>
       </div>

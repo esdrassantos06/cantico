@@ -4,6 +4,7 @@ import { useRef, useTransition, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ImageIcon, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { FileField } from "@/components/ui/form-controls";
 import {
   clearOrganizationIdentityAction,
   uploadOrganizationIdentityAction,
@@ -87,14 +88,13 @@ function AssetForm({
         </div>
       ) : null}
       <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <input
-          type="file"
+        <FileField
           name="file"
           required
           disabled={pending}
           accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon"
           aria-label={`Ficheiro de ${label.toLowerCase()}`}
-          className="block min-h-11 w-full min-w-0 flex-1 cursor-pointer rounded-lg border border-input bg-background px-3 py-2 text-xs file:mr-3 file:rounded-full file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-xs file:font-medium"
+          className="flex-1"
         />
         <button type="submit" disabled={pending} className="btn btn-secondary btn-sm shrink-0">
           <Upload className="size-3.5" aria-hidden="true" />

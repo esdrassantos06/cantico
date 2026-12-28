@@ -1,0 +1,61 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import {
+  Checkbox,
+  ColorField,
+  DateField,
+  FileField,
+  FormNumberField,
+  NumberField,
+  TimeField,
+} from "./form-controls";
+
+describe("form-controls", () => {
+  it("renderiza data e hora com ícone e campos padronizados", () => {
+    const dateHtml = renderToStaticMarkup(<DateField id="event-date" />);
+    const timeHtml = renderToStaticMarkup(<TimeField id="event-time" />);
+
+    expect(dateHtml).toContain('type="date"');
+    expect(dateHtml).toContain("tabular-nums");
+    expect(timeHtml).toContain('type="time"');
+    expect(timeHtml).toContain("tabular-nums");
+  });
+
+  it("renderiza número com botões de incremento e decremento", () => {
+    const html = renderToStaticMarkup(
+      <NumberField id="bpm" min={20} max={400} step={1} defaultValue="120" />,
+    );
+
+    expect(html).toContain('type="number"');
+    expect(html).toContain('inputMode="numeric"');
+    expect(html).toContain('aria-label="Diminuir"');
+    expect(html).toContain('aria-label="Aumentar"');
+  });
+
+  it("integra campos numéricos em formulários com label e erro", () => {
+    const html = renderToStaticMarkup(
+      <FormNumberField
+        id="bpm"
+        label="BPM (opcional)"
+        error="BPM inválido."
+        hint="Entre 20 e 400."
+      />,
+    );
+
+    expect(html).toContain('for="bpm"');
+    expect(html).toContain("BPM (opcional)");
+    expect(html).toContain('aria-invalid="true"');
+    expect(html).toContain('aria-describedby="bpm-hint bpm-error"');
+  });
+
+  it("padroniza checkbox, cor e ficheiro", () => {
+    const checkboxHtml = renderToStaticMarkup(<Checkbox id="verified" />);
+    const colorHtml = renderToStaticMarkup(<ColorField id="color" />);
+    const fileHtml = renderToStaticMarkup(<FileField id="file" />);
+
+    expect(checkboxHtml).toContain("accent-primary");
+    expect(colorHtml).toContain('type="color"');
+    expect(fileHtml).toContain('type="file"');
+    expect(fileHtml).toContain("min-h-11");
+  });
+});

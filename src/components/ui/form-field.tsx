@@ -9,6 +9,9 @@ const invalidFieldClassName =
 
 export const fieldClassName = `${baseFieldClassName} ${invalidFieldClassName}`;
 
+export const textareaClassName =
+  "w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 user-invalid:border-destructive user-invalid:focus-visible:ring-destructive/30 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30";
+
 export function FormMessage({
   message,
   tone = "error",

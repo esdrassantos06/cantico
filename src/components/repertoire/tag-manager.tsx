@@ -8,6 +8,7 @@ import {
   createTagAction,
   deleteTagAction,
 } from "@/app/repertorio/tags-actions";
+import { ColorField } from "@/components/ui/form-controls";
 import { fieldClassName } from "@/components/ui/form-field";
 import { cn } from "@/lib/utils";
 
@@ -62,13 +63,11 @@ export function TagManager({
           disabled={pending}
           className={cn(fieldClassName, "sm:flex-1")}
         />
-        <input
+        <ColorField
           name="color"
-          type="color"
           defaultValue="#0f766e"
           aria-label="Cor da tag"
           disabled={pending}
-          className="h-11 w-16 shrink-0 cursor-pointer rounded-lg border border-input bg-background p-1"
         />
         <button type="submit" disabled={pending} className="btn btn-primary shrink-0">
           <Plus className="size-4" aria-hidden="true" />

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Clock, Save } from "lucide-react";
 import { toast } from "sonner";
 import { updateInstallationSettingsAction } from "@/app/admin/configuracoes/actions";
-import { fieldClassName } from "@/components/ui/form-field";
+import { TimeField } from "@/components/ui/form-controls";
 
 export function InstallationSettingsForm({
   defaultEventTime,
@@ -40,14 +40,12 @@ export function InstallationSettingsForm({
           <Clock className="size-3.5 text-muted-foreground" aria-hidden="true" />
           Horário padrão de novos eventos
         </label>
-        <input
+        <TimeField
           id="defaultEventTime"
           name="defaultEventTime"
-          type="time"
           required
           defaultValue={defaultEventTime}
           disabled={pending}
-          className={fieldClassName}
         />
         <p className="text-[11px] leading-relaxed text-muted-foreground">
           Usado como sugestão ao criar eventos sem duplicar outro. Pode ser

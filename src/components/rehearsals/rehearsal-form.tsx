@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
 import { saveRehearsalAction } from "@/app/ensaios/actions";
-import { fieldClassName } from "@/components/ui/form-field";
+import { fieldClassName, textareaClassName } from "@/components/ui/form-field";
+import { Checkbox, DateField, TimeField } from "@/components/ui/form-controls";
 import { FormSelect } from "@/components/ui/form-select";
 import {
   WEEKDAY_LABELS,
@@ -89,14 +90,12 @@ export function RehearsalForm({
           <label htmlFor={`rehearsal-time-${defaults?.id ?? kind}`} className="text-sm font-medium">
             Hora
           </label>
-          <input
+          <TimeField
             id={`rehearsal-time-${defaults?.id ?? kind}`}
             name="startTime"
-            type="time"
             required
             defaultValue={defaults?.startTime ?? "20:00"}
             disabled={pending}
-            className={fieldClassName}
           />
         </div>
         {kind === "fixed" ? (
@@ -122,14 +121,12 @@ export function RehearsalForm({
               <label htmlFor={`rehearsal-date-${defaults?.id ?? kind}`} className="text-sm font-medium">
                 Data
               </label>
-              <input
+              <DateField
                 id={`rehearsal-date-${defaults?.id ?? kind}`}
                 name="date"
-                type="date"
                 required
                 defaultValue={defaults?.date ?? ""}
                 disabled={pending}
-                className={fieldClassName}
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
@@ -165,7 +162,7 @@ export function RehearsalForm({
           maxLength={500}
           defaultValue={defaults?.description ?? ""}
           disabled={pending}
-          className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-50"
+          className={textareaClassName}
         />
       </div>
       {kind === "extraordinary" ? (
@@ -184,13 +181,11 @@ export function RehearsalForm({
                   key={member.id}
                   className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm hover:bg-secondary/60"
                 >
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     name="participantIds"
                     value={member.id}
                     defaultChecked={defaults?.participantIds.includes(member.id)}
                     disabled={pending}
-                    className="size-4 rounded border-input accent-primary"
                   />
                   <span className="truncate">{member.name}</span>
                 </label>

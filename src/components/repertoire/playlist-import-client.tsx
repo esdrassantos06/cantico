@@ -20,7 +20,8 @@ import {
   verifyImportItemsAction,
   type PreviewImportItem,
 } from "@/app/repertorio/import-actions";
-import { fieldClassName } from "@/components/ui/form-field";
+import { Checkbox, FileField } from "@/components/ui/form-controls";
+import { fieldClassName, textareaClassName } from "@/components/ui/form-field";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { FormSelect } from "@/components/ui/form-select";
 import { TRANSITION_BASE } from "@/lib/motion";
@@ -297,9 +298,8 @@ export function PlaylistImportClient() {
               >
                 Ficheiro CSV
               </label>
-              <input
+              <FileField
                 id="import-csv"
-                type="file"
                 accept=".csv,text/csv"
                 disabled={loading}
                 onChange={(event) => {
@@ -307,7 +307,7 @@ export function PlaylistImportClient() {
                   if (file) void analyzeCsvFile(file);
                   event.target.value = "";
                 }}
-                className="block w-full cursor-pointer rounded-lg border border-input bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-xs file:font-medium"
+                className="text-sm"
               />
               <p className="text-xs leading-relaxed text-muted-foreground">
                 Use as colunas titulo, artista e versao_url. As colunas
@@ -356,7 +356,7 @@ export function PlaylistImportClient() {
                 maxLength={20000}
                 aria-describedby="manual-list-help"
                 placeholder={MANUAL_IMPORT_EXAMPLE}
-                className="w-full rounded-xl border border-input bg-background px-3.5 py-3 font-mono text-xs leading-relaxed placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:text-sm"
+                className={cn(textareaClassName, "py-3 font-mono text-xs leading-relaxed")}
               />
               <p id="manual-list-help" className="text-xs leading-relaxed text-muted-foreground">
                 Ordem dos campos:{" "}
@@ -509,15 +509,13 @@ export function PlaylistImportClient() {
                   />
                 </div>
                 <div className="flex min-h-11 items-center gap-2.5">
-                  <input
+                  <Checkbox
                     id={`import-chords-verified-${index}`}
-                    type="checkbox"
                     checked={item.chordsVerified}
                     onChange={(event) =>
                       updateItem(index, "chordsVerified", event.target.checked)
                     }
                     disabled={loading}
-                    className="size-4 rounded border-input accent-primary disabled:cursor-not-allowed disabled:opacity-50"
                   />
                   <label
                     htmlFor={`import-chords-verified-${index}`}

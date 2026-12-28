@@ -8,10 +8,8 @@ import {
   createEventAction,
   updateEventAction,
 } from "@/app/eventos/actions";
-import {
-  FieldLabelRow,
-  FormField,
-} from "@/components/ui/form-field";
+import { FieldLabelRow, FormField } from "@/components/ui/form-field";
+import { FormDateField, FormTimeField } from "@/components/ui/form-controls";
 import { RhfSelect } from "@/components/ui/form-select";
 import {
   EVENT_TYPES,
@@ -100,10 +98,9 @@ export function EventForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <FormField
+          <FormDateField
             id="eventDate"
             label="Data"
-            type="date"
             required
             error={errors.eventDate?.message}
             {...register("eventDate")}
@@ -118,10 +115,9 @@ export function EventForm({
           ) : null}
         </div>
 
-        <FormField
+        <FormTimeField
           id="startTime"
           label="Hora (opcional)"
-          type="time"
           error={errors.startTime?.message}
           {...register("startTime")}
         />

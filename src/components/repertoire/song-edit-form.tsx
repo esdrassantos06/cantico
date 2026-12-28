@@ -4,12 +4,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { updateSongAction } from "@/app/repertorio/actions";
-import {
-  FieldLabelRow,
-  FormField,
-} from "@/components/ui/form-field";
+import { FieldLabelRow, FormField } from "@/components/ui/form-field";
+import { Checkbox, FormNumberField } from "@/components/ui/form-controls";
 import { RhfSelect } from "@/components/ui/form-select";
 import {
+  BPM_MAX,
+  BPM_MIN,
   MUSICAL_KEYS,
   songDetailsSchema,
   type SongDetailsInput,
@@ -109,11 +109,12 @@ export function SongEditForm({
           />
         </div>
 
-        <FormField
+        <FormNumberField
           id="bpm"
           label="BPM (opcional)"
-          inputMode="numeric"
-          maxLength={3}
+          min={BPM_MIN}
+          max={BPM_MAX}
+          step={1}
           placeholder="Ex.: 120"
           error={errors.bpm?.message}
           {...register("bpm")}
@@ -150,12 +151,7 @@ export function SongEditForm({
       />
 
       <div className="flex min-h-11 items-center gap-2.5">
-        <input
-          id="chordsVerified"
-          type="checkbox"
-          className="size-4 rounded border-input accent-primary"
-          {...register("chordsVerified")}
-        />
+        <Checkbox id="chordsVerified" {...register("chordsVerified")} />
         <label htmlFor="chordsVerified" className="cursor-pointer text-sm">
           Cifra verificada
         </label>

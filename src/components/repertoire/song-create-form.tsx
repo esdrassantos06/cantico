@@ -8,11 +8,11 @@ import { toast } from "sonner";
 import { createSongAction } from "@/app/repertorio/actions";
 import { VersionMediaFields } from "@/components/repertoire/version-media-fields";
 import { RhfSelect } from "@/components/ui/form-select";
+import { FieldLabelRow, FormField } from "@/components/ui/form-field";
+import { Checkbox, FormNumberField } from "@/components/ui/form-controls";
 import {
-  FieldLabelRow,
-  FormField,
-} from "@/components/ui/form-field";
-import {
+  BPM_MAX,
+  BPM_MIN,
   createSongSchema,
   MUSICAL_KEYS,
   type CreateSongInput,
@@ -118,11 +118,12 @@ export function SongCreateForm() {
           />
         </div>
 
-        <FormField
+        <FormNumberField
           id="bpm"
           label="BPM (opcional)"
-          inputMode="numeric"
-          maxLength={3}
+          min={BPM_MIN}
+          max={BPM_MAX}
+          step={1}
           placeholder="Ex.: 120"
           error={errors.bpm?.message}
           {...register("bpm")}
@@ -159,12 +160,7 @@ export function SongCreateForm() {
       />
 
       <div className="flex min-h-11 items-center gap-2.5">
-        <input
-          id="chordsVerified"
-          type="checkbox"
-          className="size-4 rounded border-input accent-primary"
-          {...register("chordsVerified")}
-        />
+        <Checkbox id="chordsVerified" {...register("chordsVerified")} />
         <label htmlFor="chordsVerified" className="cursor-pointer text-sm">
           Cifra verificada
         </label>

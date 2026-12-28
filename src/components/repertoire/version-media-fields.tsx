@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
+import { Checkbox } from "@/components/ui/form-controls";
 import { FieldLabelRow, fieldClassName } from "@/components/ui/form-field";
 import { cn } from "@/lib/utils";
 
@@ -93,10 +94,8 @@ export function VersionMediaFields({
         </div>
       </div>
       <div className="flex min-h-11 items-center gap-2.5">
-        <input
+        <Checkbox
           id={`${idPrefix}-chords-verified`}
-          type="checkbox"
-          className="size-4 rounded border-input accent-primary"
           {...registerChordsVerified}
         />
         <label htmlFor={`${idPrefix}-chords-verified`} className="cursor-pointer text-sm">

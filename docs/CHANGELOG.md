@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Alterado
+- Campos de data, hora, número, cor, ficheiro e checkbox passam a usar componentes padronizados (`FormDateField`/`DateField`, `FormTimeField`/`TimeField`, `FormNumberField`/`NumberField`, `ColorField`, `FileField`, `Checkbox`) com altura de toque de 44px, ícones consistentes, `inputMode` numérico e botões de incremento/decremento no BPM.
+- Textareas de formulários passam a partilhar `textareaClassName` com o mesmo estilo dos restantes campos.
+- Versão `1.27.0` em `package.json` e `worker/package.json`.
+
+
 ### Adicionado
 - Presença online (`user_presence` + heartbeat): todos os membros veem a contagem de membros online da organização; líderes/admins veem também os nomes. Heartbeat a cada 45 segundos enquanto a página está visível.
 - Bloco M marcado como concluído: Garage S3 configurado no Coolify com subdomínios próprios, credenciais na Vercel e Redis TLS do Coolify testado com CA configurado também para PostgreSQL.
