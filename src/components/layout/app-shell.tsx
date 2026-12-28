@@ -15,6 +15,7 @@ import { Logo } from "@/components/brand/logo";
 import { PageTransition } from "@/components/motion/page-transition";
 import { PwaInstallTour } from "@/components/pwa/pwa-install-tour";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { OrganizationSwitcher } from "@/components/layout/organization-switcher";
 import { UserMenu } from "@/components/layout/user-menu";
 import {
   activeTabHref,
@@ -24,20 +25,37 @@ import {
   resolveLaunchHref,
   saveLastTab,
 } from "@/lib/navigation/last-tab";
+import { getOrganizationSwitcherAction } from "@/app/organizacoes/actions";
+import {
+  DEFAULT_ORGANIZATION_MODULES,
+  type OrganizationModule,
+} from "@/lib/organizations/modules";
 import { cn } from "@/lib/utils";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Início", icon: CalendarDays },
-  { href: "/repertorio", label: "Repertório", icon: Music2 },
-  { href: "/eventos", label: "Eventos", icon: ListMusic },
-  { href: "/agenda", label: "Agenda", icon: CalendarRange },
-  { href: "/historico", label: "Histórico", icon: History },
-] as const;
+type NavItem = {
+  href: string;
+  label: string;
+  icon: typeof CalendarDays;
+  module: OrganizationModule;
+};
 
-const SIDEBAR_ITEMS = [
+const NAV_ITEMS: NavItem[] = [
+  { href: "/", label: "Início", icon: CalendarDays, module: "home" },
+  { href: "/repertorio", label: "Repertório", icon: Music2, module: "repertoire" },
+  { href: "/eventos", label: "Eventos", icon: ListMusic, module: "events" },
+  { href: "/agenda", label: "Agenda", icon: CalendarRange, module: "agenda" },
+  { href: "/historico", label: "Histórico", icon: History, module: "history" },
+];
+
+const SIDEBAR_ITEMS: NavItem[] = [
   ...NAV_ITEMS,
-  { href: "/notificacoes", label: "Notificações", icon: Bell },
-] as const;
+  {
+    href: "/notificacoes",
+    label: "Notificações",
+    icon: Bell,
+    module: "notifications",
+  },
+];
 
 let launchChecked = false;
 let restoreHrefPending: string | null = null;
@@ -75,6 +93,37 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const router = useRouter();
   const pathname = useActivePathname();
+  const [enabledModules, setEnabledModules] = useState<OrganizationModule[]>(
+    DEFAULT_ORGANIZATION_MODULES,
+  );
+
+  useEffect(() => {
+    let active = true;
+    function loadModules() {
+      void getOrganizationSwitcherAction().then((result) => {
+        if (!active || "error" in result) return;
+        setEnabledModules(
+          result.enabledModules.filter((module): module is OrganizationModule =>
+            (DEFAULT_ORGANIZATION_MODULES as string[]).includes(module),
+          ),
+        );
+      });
+    }
+    loadModules();
+    window.addEventListener("cantico:organization-changed", loadModules);
+    return () => {
+      active = false;
+      window.removeEventListener("cantico:organization-changed", loadModules);
+    };
+  }, [pathname]);
+
+  const visibleNav = NAV_ITEMS.filter((item) =>
+    enabledModules.includes(item.module),
+  );
+  const visibleSidebar = SIDEBAR_ITEMS.filter((item) =>
+    enabledModules.includes(item.module),
+  );
+  const notificationsEnabled = enabledModules.includes("notifications");
 
   useEffect(() => {
     if (!launchChecked) {
@@ -119,6 +168,8 @@ export function AppShell({ children }: AppShellProps) {
           <ThemeToggle />
         </div>
 
+        <OrganizationSwitcher className="mx-3 mt-3" />
+
         <nav
           className="flex-1 overflow-y-auto px-3 py-4"
           aria-label="Navegação principal"
@@ -127,7 +178,7 @@ export function AppShell({ children }: AppShellProps) {
             Navegação
           </p>
           <div className="space-y-0.5">
-            {SIDEBAR_ITEMS.map((item) => {
+            {visibleSidebar.map((item) => {
               const Icon = item.icon;
               const isActive = isRouteActive(pathname, item.href);
               return (
@@ -170,20 +221,22 @@ export function AppShell({ children }: AppShellProps) {
             <Logo size={28} wordmarkClassName="text-base" />
           </Link>
           <div className="flex items-center gap-1">
-            <Link
-              href="/notificacoes"
-              prefetch
-              aria-label="Notificações e instalação do aplicativo"
-              aria-current={pathname === "/notificacoes" ? "page" : undefined}
-              className={cn(
-                "inline-flex size-11 items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 active:scale-95",
-                pathname === "/notificacoes"
-                  ? "bg-accent text-accent-foreground"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground",
-              )}
-            >
-              <Bell className="size-5" aria-hidden="true" />
-            </Link>
+            {notificationsEnabled ? (
+              <Link
+                href="/notificacoes"
+                prefetch
+                aria-label="Notificações e instalação do aplicativo"
+                aria-current={pathname === "/notificacoes" ? "page" : undefined}
+                className={cn(
+                  "inline-flex size-11 items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 active:scale-95",
+                  pathname === "/notificacoes"
+                    ? "bg-accent text-accent-foreground"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                )}
+              >
+                <Bell className="size-5" aria-hidden="true" />
+              </Link>
+            ) : null}
             <ThemeToggle />
           </div>
         </header>
@@ -200,8 +253,13 @@ export function AppShell({ children }: AppShellProps) {
         className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-md md:hidden"
         aria-label="Navegação móvel"
       >
-        <div className="grid h-16 grid-cols-6">
-          {NAV_ITEMS.map((item) => {
+        <div
+          className="grid h-16"
+          style={{
+            gridTemplateColumns: `repeat(${visibleNav.length + 1}, minmax(0, 1fr))`,
+          }}
+        >
+          {visibleNav.map((item) => {
             const Icon = item.icon;
             const isActive = isRouteActive(pathname, item.href);
             return (

@@ -1,0 +1,128 @@
+"use client";
+
+import { useTransition, type SubmitEvent } from "react";
+import { useRouter } from "next/navigation";
+import { Save } from "lucide-react";
+import { toast } from "sonner";
+import { updateOrganizationAction } from "@/app/admin/organizacoes/actions";
+import { fieldClassName } from "@/components/ui/form-field";
+import {
+  MODULE_LABELS,
+  ORGANIZATION_MODULES,
+  type OrganizationModule,
+} from "@/lib/organizations/modules";
+import { cn } from "@/lib/utils";
+
+interface OrganizationSettingsFormProps {
+  organization: {
+    id: string;
+    name: string;
+    kind: string;
+    parentId: string | null;
+    enabledModules: string[];
+  };
+}
+
+export function OrganizationSettingsForm({
+  organization,
+}: OrganizationSettingsFormProps) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const isSuborganization = organization.parentId !== null;
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const form = event.currentTarget;
+    startTransition(async () => {
+      const result = await updateOrganizationAction(new FormData(form));
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success("Organização atualizada.");
+      router.refresh();
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <input type="hidden" name="organizationId" value={organization.id} />
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_170px]">
+        <label className="space-y-1.5 text-xs font-medium">
+          <span>Nome</span>
+          <input
+            name="name"
+            defaultValue={organization.name}
+            required
+            maxLength={80}
+            disabled={pending}
+            className={fieldClassName}
+          />
+        </label>
+        {isSuborganization ? (
+          <div className="space-y-1.5 text-xs font-medium">
+            <span>Tipo</span>
+            <div className="flex h-11 items-center rounded-lg border border-border bg-secondary/60 px-3.5 text-sm text-muted-foreground">
+              Suborganização
+            </div>
+          </div>
+        ) : (
+          <label className="space-y-1.5 text-xs font-medium">
+            <span>Tipo</span>
+            <select
+              name="kind"
+              defaultValue={organization.kind}
+              disabled={pending}
+              className={cn(fieldClassName)}
+            >
+              <option value="church">Igreja</option>
+              <option value="band">Banda</option>
+              <option value="other">Outro</option>
+            </select>
+          </label>
+        )}
+      </div>
+
+      <fieldset className="space-y-2">
+        <legend className="text-xs font-medium">Módulos ativos</legend>
+        <div className="flex flex-wrap gap-2">
+          {ORGANIZATION_MODULES.map((module: OrganizationModule) => {
+            const isHome = module === "home";
+            return (
+              <label
+                key={module}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3.5 text-xs font-medium has-[:checked]:border-primary/40 has-[:checked]:bg-accent has-[:checked]:text-accent-foreground"
+              >
+                <input
+                  type="checkbox"
+                  name="modules"
+                  value={module}
+                  defaultChecked={
+                    isHome || organization.enabledModules.includes(module)
+                  }
+                  disabled={pending || isHome}
+                  className="size-4 accent-primary"
+                />
+                {MODULE_LABELS[module]}
+              </label>
+            );
+          })}
+        </div>
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          Início está sempre ativo. Desative Repertório em suborganizações como
+          Diaconia ou Kids que não usam músicas.
+        </p>
+      </fieldset>
+
+      <button
+        type="submit"
+        disabled={pending}
+        className="btn btn-primary btn-sm disabled:cursor-not-allowed"
+      >
+        <Save className="size-3.5" aria-hidden="true" />
+        {pending ? "Salvando..." : "Salvar configurações"}
+      </button>
+    </form>
+  );
+}

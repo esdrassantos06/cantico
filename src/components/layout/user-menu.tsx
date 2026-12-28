@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import {
+  Building2,
   ChevronUp,
   LogOut,
   Mail,
@@ -13,6 +14,7 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+import { OrganizationSwitcher } from "@/components/layout/organization-switcher";
 import { authClient } from "@/lib/auth/client";
 import { signOutAndRedirect } from "@/lib/auth/sign-out-client";
 import { TRANSITION_BASE, TRANSITION_FAST } from "@/lib/motion";
@@ -167,6 +169,7 @@ export function UserMenu({ variant }: UserMenuProps) {
               : "fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] origin-bottom rounded-2xl p-2 shadow-xl",
           )}
         >
+          <OrganizationSwitcher className="mx-1 mb-1.5" />
           {variant === "mobile" ? (
             <div className="mb-1.5 flex items-center gap-3 border-b border-border px-3 pt-2 pb-3">
               <span
@@ -203,6 +206,19 @@ export function UserMenu({ variant }: UserMenuProps) {
               <p className="px-3 pt-2.5 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
                 Administração
               </p>
+              <Link
+                href="/admin/organizacoes"
+                prefetch
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <Building2
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Organizações
+              </Link>
               <Link
                 href="/admin/membros"
                 prefetch

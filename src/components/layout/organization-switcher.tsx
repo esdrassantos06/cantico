@@ -1,0 +1,163 @@
+"use client";
+
+import { useEffect, useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Select } from "@base-ui/react/select";
+import { Building2, Check, ChevronDown, LayoutGrid } from "lucide-react";
+import { toast } from "sonner";
+import {
+  getOrganizationSwitcherAction,
+  setActiveOrganizationAction,
+} from "@/app/organizacoes/actions";
+import { cn } from "@/lib/utils";
+
+type SwitcherData = {
+  activeOrganizationId: string;
+  role: string;
+  organizations: {
+    id: string;
+    name: string;
+    kind: string;
+    parentId: string | null;
+  }[];
+};
+
+export function OrganizationSwitcher({ className }: { className?: string }) {
+  const router = useRouter();
+  const [data, setData] = useState<SwitcherData | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    let active = true;
+    void getOrganizationSwitcherAction().then((result) => {
+      if (!active || "error" in result) return;
+      setData({
+        activeOrganizationId: result.activeOrganizationId,
+        role: result.role,
+        organizations: result.organizations,
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (
+    !data ||
+    (data.organizations.length < 2 && data.role !== "master")
+  ) {
+    return null;
+  }
+
+  function handleChange(organizationId: string) {
+    if (!data || pending) return;
+    if (organizationId === "__all__") {
+      router.push("/organizacoes");
+      return;
+    }
+    if (organizationId === data.activeOrganizationId) return;
+    startTransition(async () => {
+      const result = await setActiveOrganizationAction(organizationId);
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      setData((current) =>
+        current
+          ? { ...current, activeOrganizationId: organizationId }
+          : current,
+      );
+      window.dispatchEvent(new Event("cantico:organization-changed"));
+      router.replace("/");
+      router.refresh();
+    });
+  }
+
+  const activeOrganization = data.organizations.find(
+    (organization) => organization.id === data.activeOrganizationId,
+  );
+
+  return (
+    <div className={cn("flex items-center gap-1.5", className)}>
+      <Select.Root
+        value={data.activeOrganizationId}
+        onValueChange={(value) => handleChange(String(value))}
+        disabled={pending}
+      >
+        <Select.Trigger
+          aria-label="Trocar de organização"
+          className="relative flex h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl border border-border bg-card pr-8 pl-9 text-left text-xs font-semibold text-foreground shadow-sm transition-[border-color,box-shadow,background-color] hover:border-primary/40 hover:bg-accent/40 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 data-[popup-open]:border-ring data-[popup-open]:ring-2 data-[popup-open]:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <Building2
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-primary"
+            aria-hidden="true"
+          />
+          <Select.Value className="min-w-0 flex-1 truncate">
+            {activeOrganization?.parentId
+              ? `↳ ${activeOrganization.name}`
+              : (activeOrganization?.name ?? "Organização")}
+          </Select.Value>
+          <Select.Icon className="pointer-events-none absolute right-2.5 top-1/2 flex -translate-y-1/2 text-muted-foreground">
+            <ChevronDown className="size-4" aria-hidden="true" />
+          </Select.Icon>
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner
+            side="bottom"
+            align="start"
+            sideOffset={6}
+            alignItemWithTrigger={false}
+            className="z-[70] outline-none"
+          >
+            <Select.Popup className="max-h-72 min-w-[220px] max-w-[min(320px,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl outline-none">
+              <Select.List className="space-y-0.5">
+                {data.organizations.map((organization) => (
+                  <Select.Item
+                    key={organization.id}
+                    value={organization.id}
+                    className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs leading-tight outline-none select-none data-[highlighted]:bg-secondary data-[selected]:font-semibold"
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <Building2
+                        className="size-3.5 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">
+                        {organization.parentId
+                          ? `↳ ${organization.name}`
+                          : organization.name}
+                      </span>
+                    </span>
+                    <Select.ItemIndicator className="shrink-0 text-primary">
+                      <Check className="size-3.5" aria-hidden="true" />
+                    </Select.ItemIndicator>
+                  </Select.Item>
+                ))}
+                <Select.Separator className="my-1 h-px bg-border" />
+                <Select.Item
+                  value="__all__"
+                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs leading-tight font-medium outline-none select-none data-[highlighted]:bg-secondary"
+                >
+                  <LayoutGrid
+                    className="size-3.5 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  Todas as organizações
+                </Select.Item>
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+      <Link
+        href="/organizacoes"
+        aria-label="Ver todas as organizações"
+        title="Ver todas as organizações"
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground shadow-sm transition-[border-color,background-color,color] hover:border-primary/40 hover:bg-accent/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+      >
+        <LayoutGrid className="size-4" aria-hidden="true" />
+      </Link>
+    </div>
+  );
+}
