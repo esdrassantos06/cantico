@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   Building2,
   ChevronDown,
@@ -146,10 +147,18 @@ export function OrganizationsSettingsClient({
                       Suborganizações de {root.name}
                     </h3>
                     {suborganizations.length === 0 ? (
-                      <p className="rounded-xl border border-dashed border-border bg-card px-4 py-4 text-sm text-muted-foreground">
-                        Ainda não existem suborganizações em {root.name}.
-                        Crie uma em Membros e suborganizações.
-                      </p>
+                      <div className="rounded-xl border border-dashed border-border bg-card px-4 py-4 text-sm text-muted-foreground">
+                        <p>
+                          Ainda não existem suborganizações em {root.name}.
+                        </p>
+                        <Link
+                          href="/admin/membros"
+                          prefetch
+                          className="mt-2 inline-flex text-xs font-medium text-primary underline underline-offset-4"
+                        >
+                          Criar em Membros e suborganizações
+                        </Link>
+                      </div>
                     ) : (
                       <div className="overflow-hidden rounded-xl border border-border bg-card">
                         {suborganizations.map((suborganization) => {

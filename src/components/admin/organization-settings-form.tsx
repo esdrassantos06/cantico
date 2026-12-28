@@ -88,36 +88,44 @@ export function OrganizationSettingsForm({
         )}
       </div>
 
-      <fieldset className="space-y-2">
-        <legend className="text-xs font-medium">Módulos ativos</legend>
-        <div className="flex flex-wrap gap-2">
-          {ORGANIZATION_MODULES.map((module: OrganizationModule) => {
-            const isHome = module === "home";
-            return (
-              <label
-                key={module}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3.5 text-xs font-medium has-[:checked]:border-primary/40 has-[:checked]:bg-accent has-[:checked]:text-accent-foreground"
-              >
-                <input
-                  type="checkbox"
-                  name="modules"
-                  value={module}
-                  defaultChecked={
-                    isHome || organization.enabledModules.includes(module)
-                  }
-                  disabled={pending || isHome}
-                  className="size-4 accent-primary"
-                />
-                {MODULE_LABELS[module]}
-              </label>
-            );
-          })}
-        </div>
-        <p className="text-[11px] leading-relaxed text-muted-foreground">
-          Início está sempre ativo. Desative Repertório em suborganizações como
-          Diaconia ou Kids que não usam músicas.
+      {isSuborganization ? (
+        <fieldset className="space-y-2">
+          <legend className="text-xs font-medium">Módulos ativos</legend>
+          <div className="flex flex-wrap gap-2">
+            {ORGANIZATION_MODULES.map((module: OrganizationModule) => {
+              const isHome = module === "home";
+              return (
+                <label
+                  key={module}
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3.5 text-xs font-medium has-[:checked]:border-primary/40 has-[:checked]:bg-accent has-[:checked]:text-accent-foreground"
+                >
+                  <input
+                    type="checkbox"
+                    name="modules"
+                    value={module}
+                    defaultChecked={
+                      isHome || organization.enabledModules.includes(module)
+                    }
+                    disabled={pending || isHome}
+                    className="size-4 accent-primary"
+                  />
+                  {MODULE_LABELS[module]}
+                </label>
+              );
+            })}
+          </div>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Início está sempre ativo. Desative Repertório em suborganizações
+            como Diaconia ou Kids que não usam músicas.
+          </p>
+        </fieldset>
+      ) : (
+        <p className="rounded-lg bg-secondary/60 px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
+          A organização principal funciona como hub das suborganizações e usa
+          apenas Início na navegação. Os módulos específicos configuram-se em
+          cada suborganização.
         </p>
-      </fieldset>
+      )}
 
       <button
         type="submit"

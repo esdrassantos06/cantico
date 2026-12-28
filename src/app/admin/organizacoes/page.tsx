@@ -4,6 +4,7 @@ import { eq, or } from "drizzle-orm";
 import { AppShell } from "@/components/layout/app-shell";
 import { OrganizationCreateForm } from "@/components/admin/organization-create-form";
 import { OrganizationsSettingsClient } from "@/components/admin/organizations-settings-client";
+import { OrganizationContextBanner } from "@/components/admin/organization-context-banner";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { requireAdmin } from "@/lib/auth/session";
@@ -56,6 +57,9 @@ async function OrganizationsSettingsView() {
     });
 
   const roots = organizations.filter((item) => item.parentId === null);
+  const managedOrganizationName =
+    roots.find((item) => item.id === admin.organizationId)?.name ??
+    admin.organizationName;
   const children = organizations.filter((item) => item.parentId !== null);
   const ordered = [
     ...roots.flatMap((root) => [
@@ -71,6 +75,12 @@ async function OrganizationsSettingsView() {
       <PageHeader
         title="Organizações e módulos"
         description="Cada igreja, banda ou projeto é uma organização principal. Louvor, Diaconia, Kids e outras áreas são suborganizações dentro dela, com módulos próprios."
+      />
+
+      <OrganizationContextBanner
+        organizationName={managedOrganizationName}
+        contextName={admin.organizationName}
+        isSuborganization={admin.isSuborganization}
       />
 
       {admin.role === "master" ? (

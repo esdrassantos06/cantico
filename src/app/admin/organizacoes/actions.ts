@@ -39,6 +39,7 @@ export async function updateOrganizationAction(
       id: organization.id,
       parentId: organization.parentId,
       kind: organization.kind,
+      enabledModules: organization.enabledModules,
     })
     .from(organization)
     .where(eq(organization.id, parsed.data.organizationId))
@@ -58,9 +59,9 @@ export async function updateOrganizationAction(
     : parsed.data.kind === "suborganization"
       ? "church"
       : parsed.data.kind;
-  const enabledModules = normalizeOrganizationModules(
-    formData.getAll("modules").map(String),
-  );
+  const enabledModules = target.parentId
+    ? normalizeOrganizationModules(formData.getAll("modules").map(String))
+    : normalizeOrganizationModules(target.enabledModules);
 
   await db
     .update(organization)

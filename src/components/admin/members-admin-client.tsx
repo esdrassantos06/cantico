@@ -52,11 +52,13 @@ function MemberSummary({ member }: { member: MemberAdminView }) {
 export function MembersAdminClient({
   adminId,
   adminRole,
+  organizationName,
   members,
   suborganizations,
 }: {
   adminId: string;
   adminRole: string;
+  organizationName: string;
   members: MemberAdminView[];
   suborganizations: Suborganization[];
 }) {
@@ -139,7 +141,7 @@ export function MembersAdminClient({
                   {masters.length === 1
                     ? "administrador global"
                     : "administradores globais"}{" "}
-                  · acesso a todas as organizações e suborganizações
+                  · acesso independente da organização ou suborganização
                 </p>
               </div>
             </div>
@@ -197,11 +199,13 @@ export function MembersAdminClient({
               <Building2 className="size-4.5" />
             </span>
             <div className="min-w-0">
-              <h2 className="text-sm font-semibold">Organização principal</h2>
+              <h2 className="text-sm font-semibold">
+                Organização principal · {organizationName}
+              </h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {rootMembers.length}{" "}
-                {rootMembers.length === 1 ? "membro" : "membros"} · papéis e
-                dados de conta
+                {rootMembers.length === 1 ? "membro" : "membros"} · papéis,
+                senha e dados de conta (sem contar admin master)
               </p>
             </div>
           </div>
@@ -251,7 +255,8 @@ export function MembersAdminClient({
           <div>
             <h2 className="section-title">Suborganizações</h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Abra uma suborganização para ver e gerir os membros dessa área.
+              Áreas dentro de {organizationName} (por exemplo Louvor, Diaconia
+              ou Kids). Abra uma para adicionar ou remover membros.
             </p>
           </div>
           <span className="chip font-mono tabular-nums">
@@ -267,7 +272,8 @@ export function MembersAdminClient({
         {suborganizations.length === 0 ? (
           <div className="surface px-4 py-6 text-center">
             <p className="text-sm text-muted-foreground">
-              Nenhuma suborganização criada ainda.
+              Ainda não existem suborganizações em {organizationName}. Crie a
+              primeira acima e depois abra-a para adicionar membros.
             </p>
           </div>
         ) : (

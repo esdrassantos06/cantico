@@ -5,6 +5,7 @@ import { buildPageMetadata } from "@/lib/metadata";
 import { AppShell } from "@/components/layout/app-shell";
 import { MembersAdminClient } from "@/components/admin/members-admin-client";
 import { OrganizationCreateForm } from "@/components/admin/organization-create-form";
+import { OrganizationContextBanner } from "@/components/admin/organization-context-banner";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { requireAdmin } from "@/lib/auth/session";
@@ -27,12 +28,21 @@ async function MembersView() {
   const { members, allMinistries } = await getAdminMembersData(
     admin.organizationId,
   );
+  const organizationName =
+    admin.organizations.find((item) => item.id === admin.organizationId)
+      ?.name ?? admin.organizationName;
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Membros e suborganizações"
         description="Abra a organização principal, uma suborganização ou o admin master para ver e gerir as opções desse contexto."
+      />
+
+      <OrganizationContextBanner
+        organizationName={organizationName}
+        contextName={admin.organizationName}
+        isSuborganization={admin.isSuborganization}
       />
 
       {admin.role === "master" ? (
@@ -47,6 +57,7 @@ async function MembersView() {
       <MembersAdminClient
         adminId={admin.id}
         adminRole={admin.role}
+        organizationName={organizationName}
         members={members}
         suborganizations={allMinistries}
       />
