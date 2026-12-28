@@ -3,6 +3,11 @@
 ## [Não lançado]
 
 ### Adicionado
+- Instrumentos e funções da equipa aceitam seleção múltipla das tags (`Bateria`, `Baixo`, `Teclado`, `Guitarra`, `Violão`, `Vocal`, `Backing vocal`) com `Outro instrumento` para texto personalizado, guardando combinações como `Violão e Vocal`. Valores antigos são interpretados automaticamente nas tags correspondentes.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.13.0.
+
+
+### Adicionado
 - Campo de instrumento na equipa do evento com seleção entre as tags de instrumentos/habilidades (`Bateria`, `Baixo`, `Teclado`, `Guitarra`, `Violão`, `Vocal`, `Backing vocal`) ou `Outro instrumento`; ao escolher outro aparece um campo de texto para indicar qual instrumento vai tocar. Valores antigos personalizados abrem automaticamente em `Outro instrumento`.
 - Seletor de membro da equipa esconde a pesquisa e mostra apenas o membro selecionado; clicar nele desseleciona e volta a mostrar a pesquisa.
 - Versões de `package.json` e `worker/package.json` atualizadas para 1.12.0.

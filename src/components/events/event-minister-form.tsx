@@ -194,7 +194,7 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
         render={({ field, fieldState }) => (
           <AssignmentField
             id="assignment"
-            label="Instrumento"
+            label="Instrumentos e funções"
             required
             value={field.value}
             onChangeValue={field.onChange}

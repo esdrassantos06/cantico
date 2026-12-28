@@ -1,6 +1,6 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.12.0
+- **Versão atual**: 1.13.0
 - **Fase atual**: Bloco E concluído (indisponibilidade por evento)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`

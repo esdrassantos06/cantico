@@ -133,7 +133,7 @@ export function EventMinisterRow({
             <div className="min-w-0">
               <AssignmentField
                 id={`assignment-${minister.id}`}
-                label="Instrumento"
+                label="Instrumentos e funções"
                 value={assignment}
                 onChangeValue={setAssignment}
                 disabled={pending}
