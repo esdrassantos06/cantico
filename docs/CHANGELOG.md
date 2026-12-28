@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.35.0] - 2026-12-28
+
+### Adicionado
+
+- O painel Admin master permite mostrar ou ocultar o próprio admin master como membro em cada organização principal. Mostrar cria a associação de admin na organização; ocultar remove apenas a associação à organização principal, mantendo o acesso global e as associações às suborganizações.
+- Versão `1.35.0` em `package.json` e `worker/package.json`.
+
+## [1.34.1] - 2026-12-28
+
+### Corrigido
+
+- Admins e admin masters aparecem na lista de membros da organização principal e podem ser associados a suborganizações como o Louvor.
+- A lista de membros deixa de esconder o papel de admin master e passa a permitir adicionar e remover esses membros nas suborganizações.
+- Versão `1.34.1` em `package.json` e `worker/package.json`.
+
 ## [1.34.0] - 2026-12-28
 
 ### Adicionado

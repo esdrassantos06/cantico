@@ -26,29 +26,34 @@ async function MasterView() {
 
   const currentMaster = await requireMaster();
   const db = getDb();
-  const [masters, organizationRows, memberCounts] = await Promise.all([
-    db
-      .select({ id: user.id, name: user.name, email: user.email })
-      .from(user)
-      .where(eq(user.isMasterAdmin, true))
-      .orderBy(asc(user.name)),
-    db
-      .select({
-        id: organization.id,
-        name: organization.name,
-        kind: organization.kind,
-        parentId: organization.parentId,
-        enabledModules: organization.enabledModules,
-      })
-      .from(organization),
-    db
-      .select({
-        organizationId: organizationMember.organizationId,
-        value: count(),
-      })
-      .from(organizationMember)
-      .groupBy(organizationMember.organizationId),
-  ]);
+  const [masters, organizationRows, memberCounts, masterMemberships] =
+    await Promise.all([
+      db
+        .select({ id: user.id, name: user.name, email: user.email })
+        .from(user)
+        .where(eq(user.isMasterAdmin, true))
+        .orderBy(asc(user.name)),
+      db
+        .select({
+          id: organization.id,
+          name: organization.name,
+          kind: organization.kind,
+          parentId: organization.parentId,
+          enabledModules: organization.enabledModules,
+        })
+        .from(organization),
+      db
+        .select({
+          organizationId: organizationMember.organizationId,
+          value: count(),
+        })
+        .from(organizationMember)
+        .groupBy(organizationMember.organizationId),
+      db
+        .select({ organizationId: organizationMember.organizationId })
+        .from(organizationMember)
+        .where(eq(organizationMember.userId, currentMaster.id)),
+    ]);
   const overview = buildMasterOverview({
     organizations: organizationRows,
     memberCounts,
@@ -128,6 +133,9 @@ async function MasterView() {
         <MasterOrganizationsList
           organizations={overview.roots}
           activeOrganizationId={currentMaster.activeOrganizationId}
+          visibleOrganizationIds={masterMemberships.map(
+            (row) => row.organizationId,
+          )}
         />
       </section>
 
@@ -143,8 +151,10 @@ async function MasterView() {
               Administradores globais
             </h2>
             <p className="mt-1 max-w-prose text-xs leading-relaxed text-muted-foreground">
-              Têm acesso a todas as organizações e suborganizações. Atribui ou
-              remove este papel em Membros e suborganizações.
+              Têm acesso a todas as organizações e suborganizações. Pode optar
+              por aparecer ou não como membro em cada organização; ocultar não
+              retira o acesso global. Atribui ou remove este papel em Membros e
+              suborganizações.
             </p>
           </div>
           <Link

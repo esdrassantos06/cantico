@@ -95,7 +95,7 @@
 
 - A organização principal é o tenant (igreja, banda ou projeto). Suborganizações agrupam áreas como Louvor, Diaconia ou Kids e não têm admin próprio.
 - Cada organização/suborganização tem módulos ativos; a navegação e o acesso às rotas respeitam esses módulos. Início está sempre ativo.
-- Papéis na organização principal: `admin`, `leader`, `minister` e `member`. Admin master é global, vê e gere todas as organizações e suborganizações e pode atribuir esse papel.
+- Papéis na organização principal: `admin`, `leader`, `minister` e `member`. Admin master é global, vê e gere todas as organizações e suborganizações, pode atribuir esse papel, pode ser associado a qualquer suborganização como membro e pode mostrar ou ocultar a sua presença como membro em cada organização principal. Ocultar mantém o acesso global e as associações às suborganizações; admins e admin masters visíveis aparecem na lista de membros e nas suborganizações a que pertencem.
 - Admin gere membros, papéis, convites, auditoria e configurações. Líder e admin gerem eventos, repertório oficial, partilha e importação. Ministro mantém permissão contextual no setlist. Membro comum só consulta o que está publicado.
 - Um utilizador pode pertencer a várias organizações principais; a organização ativa é escolhida no menu.
 - Os dados existentes pertencem à organização principal inicial criada na migração.
