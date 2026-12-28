@@ -96,7 +96,7 @@ export function LoginForm() {
 
         <FormField
           id="password"
-          label="Senha"
+          label="Palavra-passe"
           type="password"
           autoComplete="current-password"
           required
@@ -136,7 +136,11 @@ export function LoginForm() {
       </button>
 
       <p className="text-center text-xs leading-relaxed text-muted-foreground">
-        O acesso é apenas por convite enviado por um administrador.
+        O acesso é apenas por convite enviado por um administrador.{" "}
+        <a href="/privacidade" className="underline underline-offset-4">
+          Privacidade
+        </a>
+        .
       </p>
     </div>
   );

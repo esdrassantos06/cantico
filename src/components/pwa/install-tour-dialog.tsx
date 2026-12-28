@@ -75,10 +75,10 @@ function CopyAddressButton() {
 
 export function InstallTourDialog({
   context,
-  onClose,
+  onCloseAction,
 }: {
   context: InstallContext;
-  onClose: () => void;
+  onCloseAction: () => void;
 }) {
   const steps = useMemo(() => getInstallTourSteps(context), [context]);
   const [stepIndex, setStepIndex] = useState(0);
@@ -104,7 +104,7 @@ export function InstallTourDialog({
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseAction();
         return;
       }
       if (event.key !== "Tab") return;
@@ -130,13 +130,13 @@ export function InstallTourDialog({
       document.body.style.overflow = previousOverflow;
       previouslyFocused.current?.focus();
     };
-  }, [onClose]);
+  }, [onCloseAction]);
 
   if (!step) return null;
 
   function handlePrimary() {
     if (isLast) {
-      onClose();
+      onCloseAction();
       return;
     }
     setStepIndex((current) => Math.min(current + 1, total - 1));
@@ -153,7 +153,7 @@ export function InstallTourDialog({
         exit={{ opacity: 0, transition: TRANSITION_FAST }}
         transition={TRANSITION_BASE}
         className="absolute inset-0 bg-foreground/30 backdrop-blur-[2px]"
-        onClick={onClose}
+        onClick={onCloseAction}
       />
       <motion.div
         ref={sheetRef}
@@ -178,7 +178,7 @@ export function InstallTourDialog({
           </span>
           <button
             type="button"
-            onClick={onClose}
+            onClick={onCloseAction}
             aria-label="Fechar tutorial"
             className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >

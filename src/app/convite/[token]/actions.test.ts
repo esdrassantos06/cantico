@@ -4,13 +4,17 @@ const mocks = vi.hoisted(() => ({
   getDb: vi.fn(),
   hashPassword: vi.fn(),
   headers: vi.fn(),
+  cookies: vi.fn(),
   signInEmail: vi.fn(),
 }));
 
 vi.mock("better-auth/crypto", () => ({
   hashPassword: mocks.hashPassword,
 }));
-vi.mock("next/headers", () => ({ headers: mocks.headers }));
+vi.mock("next/headers", () => ({
+  headers: mocks.headers,
+  cookies: mocks.cookies,
+}));
 vi.mock("@/lib/auth/server", () => ({
   getAuth: () => ({ api: { signInEmail: mocks.signInEmail } }),
 }));
@@ -26,6 +30,7 @@ function mockDb({
     {
       id: inviteId,
       token: "convite-valido",
+      organizationId: "00000000-0000-0000-0000-000000000001",
       email: "ana@igreja.org",
       role: "user",
       acceptedAt: null,
@@ -64,6 +69,7 @@ describe("acceptInviteAction", () => {
     vi.clearAllMocks();
     mocks.hashPassword.mockResolvedValue("hash");
     mocks.headers.mockResolvedValue(new Headers());
+    mocks.cookies.mockResolvedValue({ set: vi.fn() });
     mocks.signInEmail.mockResolvedValue(undefined);
   });
 
@@ -73,14 +79,14 @@ describe("acceptInviteAction", () => {
     const result = await acceptInviteAction({
       token: "convite-valido",
       name: "Ana Silva",
-      password: "senha-segura",
+      password: "palavra-passe-segura",
     });
 
     expect(result).toEqual({
       success: "Conta criada. Bem-vindo ao Cântico.",
     });
     expect(db.transaction).toHaveBeenCalled();
-    expect(db.insert).toHaveBeenCalledTimes(2);
+    expect(db.insert).toHaveBeenCalledTimes(3);
     expect(mocks.signInEmail).toHaveBeenCalledWith(
       expect.objectContaining({
         body: expect.objectContaining({ email: "ana@igreja.org" }),
@@ -94,7 +100,7 @@ describe("acceptInviteAction", () => {
     const result = await acceptInviteAction({
       token: "convite-invalido",
       name: "Ana Silva",
-      password: "senha-segura",
+      password: "palavra-passe-segura",
     });
 
     expect(result).toEqual({ error: "Convite inválido ou expirado." });
@@ -106,7 +112,7 @@ describe("acceptInviteAction", () => {
     const result = await acceptInviteAction({
       token: "convite-valido",
       name: "Ana Silva",
-      password: "senha-segura",
+      password: "palavra-passe-segura",
     });
 
     expect(result).toEqual({ error: "Já existe uma conta para este email." });
@@ -119,7 +125,7 @@ describe("acceptInviteAction", () => {
     const result = await acceptInviteAction({
       token: "convite-valido",
       name: "Ana Silva",
-      password: "senha-segura",
+      password: "palavra-passe-segura",
     });
 
     expect(result).toEqual({

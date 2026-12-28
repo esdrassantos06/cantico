@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import {
+  Building2,
   CalendarDays,
   ChevronRight,
   ExternalLink,
@@ -11,13 +12,20 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
 import { EscaladoBadge, MinisterBadge } from "@/components/events/assignment-badges";
 import { AppShell } from "@/components/layout/app-shell";
+import { HomeExtras } from "@/components/home/home-extras";
+import { HomeQuickActions } from "@/components/home/home-quick-actions";
 import { RemindersBanner } from "@/components/home/reminders-banner";
+import { HomeReveal } from "@/components/motion/home-reveal";
+import { OrganizationExitButton } from "@/components/organizations/organization-exit-button";
+import { OrganizationLauncher } from "@/components/organizations/organization-launcher";
 import { EmptyState } from "@/components/ui/empty-state";
 import { HomePageSkeleton } from "@/components/ui/skeletons";
 import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
+import { ORGANIZATION_KIND_LABELS } from "@/lib/organizations/labels";
 import { requireUser } from "@/lib/auth/session";
 import { parseServerEnv } from "@/lib/env";
 import {
+  EVENT_STATUS_LABELS,
   formatEventDate,
   SETLIST_CATEGORY_LABELS,
   SPECIAL_CATEGORIES,
@@ -29,7 +37,7 @@ import {
 
 export const metadata: Metadata = buildPageMetadata(
   "Início",
-  "Acesse sua próxima escala, eventos da igreja e atalhos do ministério de louvor.",
+  "Consulte a sua próxima escala, eventos da igreja e atalhos do ministério de louvor.",
 );
 
 function getTodayInAppTimezone(): string {
@@ -59,13 +67,65 @@ async function HomeContent() {
   cacheLife("minutes");
 
   const user = await requireUser();
-  const events = await getUpcomingAgendaEvents(
-    user.id,
-    user.role === "admin",
-    getTodayInAppTimezone(),
-  );
+  const canManage =
+    user.role === "master" || user.role === "admin" || user.role === "leader";
+  const hasEvents =
+    user.enabledModules.includes("events") ||
+    user.enabledModules.includes("agenda");
+  const hasRepertoire = user.enabledModules.includes("repertoire");
+  const hasAgenda = user.enabledModules.includes("agenda");
+  const hasNotifications = user.enabledModules.includes("notifications");
+  const scope = user.isSuborganization ? user.activeOrganizationId : null;
+
+  if (!user.isSuborganization) {
+    const root =
+      user.organizations.find(
+        (organization) => organization.id === user.activeOrganizationId,
+      ) ?? null;
+    const suborganizations = user.organizations
+      .filter(
+        (organization) =>
+          organization.parentId === user.activeOrganizationId,
+      )
+      .sort((left, right) => left.name.localeCompare(right.name));
+    return (
+      <HomeReveal>
+        <OrganizationLauncher
+          root={root}
+          suborganizations={suborganizations}
+          canManage={canManage}
+        />
+        <HomeQuickActions
+          modules={user.enabledModules}
+          canManage={canManage}
+        />
+        <HomeExtras
+          organizationId={user.organizationId}
+          organizationName={user.organizationName}
+          suborganizationId={null}
+          canManage={canManage}
+          canAddToRepertoire={
+            canManage && user.enabledModules.includes("repertoire")
+          }
+          includeRehearsals={user.enabledModules.includes("rehearsals")}
+        />
+      </HomeReveal>
+    );
+  }
+  const events = hasEvents
+    ? await getUpcomingAgendaEvents(
+        user.id,
+        canManage,
+        getTodayInAppTimezone(),
+        user.organizationId,
+        scope,
+      )
+    : [];
   const nextEvent = events[0] ?? null;
-  const nextDetail = nextEvent ? await getEventDetail(nextEvent.id) : null;
+  const nextDetail =
+    nextEvent && hasRepertoire
+      ? await getEventDetail(nextEvent.id, user.organizationId, scope)
+      : null;
   const otherEvents = events.slice(1);
   const numbered =
     nextDetail?.songs.filter((item) => item.category === "numbered") ?? [];
@@ -85,10 +145,49 @@ async function HomeContent() {
         return order[left.category] - order[right.category];
       }) ?? [];
 
+  const firstModuleLink = hasEvents
+    ? { href: canManage ? "/eventos/novo" : "/eventos", label: canManage ? "Criar evento" : "Abrir eventos" }
+    : hasRepertoire
+      ? { href: "/repertorio", label: "Abrir repertório" }
+      : null;
+
   return (
-    <div className="space-y-8">
+    <HomeReveal>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="meta-label flex items-center gap-1.5">
+            <Building2 className="size-3.5" aria-hidden="true" />
+            {user.isSuborganization
+              ? "Suborganização"
+              : ORGANIZATION_KIND_LABELS[user.organizationKind]}
+          </p>
+          <p className="truncate text-lg font-semibold tracking-[-0.02em]">
+            {user.organizationName}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {user.isSuborganization ? (
+            <OrganizationExitButton
+              rootOrganizationId={user.organizationId}
+            />
+          ) : null}
+          <Link
+            href="/organizacoes"
+            prefetch
+            className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-xs font-medium text-primary transition-colors hover:text-primary/80"
+          >
+            Mudar de organização
+            <ChevronRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+
       {nextEvent ? (
-        <section aria-label="Próxima escala" className="surface p-5 sm:p-6">
+        <section
+          aria-label={hasRepertoire ? "Próxima escala" : "Próximo evento"}
+          className="surface p-5 sm:p-6"
+          style={{ viewTransitionName: "home-stage" }}
+        >
           <div className="space-y-3.5">
             <div className="flex flex-wrap items-center gap-2">
               {nextEvent.assignment ? (
@@ -99,9 +198,7 @@ async function HomeContent() {
                     className="size-1.5 rounded-full bg-primary"
                     aria-hidden="true"
                   />
-                  {nextEvent.status === "finalized"
-                    ? "Publicado"
-                    : "Rascunho"}
+                  {EVENT_STATUS_LABELS[nextEvent.status]}
                 </span>
               )}
               {nextEvent.isMinister ? <MinisterBadge /> : null}
@@ -134,37 +231,83 @@ async function HomeContent() {
                 prefetch
                 className="btn btn-primary btn-sm"
               >
-                Ver escala
+                {hasRepertoire ? "Ver escala" : "Ver evento"}
                 <ChevronRight className="size-3.5" aria-hidden="true" />
               </Link>
             </div>
           </div>
         </section>
       ) : (
-        <section aria-label="Próxima escala" className="space-y-4">
-          <EmptyState
-            icon={CalendarDays}
-            titleAs="h1"
-            title="Sem escalas futuras"
-            description={
-              user.role === "admin"
-                ? "Crie um evento para começar a montar a próxima escala."
-                : "Os eventos publicados aparecem aqui assim que forem criados."
-            }
-            action={
-              <Link
-                href={user.role === "admin" ? "/eventos/novo" : "/agenda"}
-                prefetch
-                className="btn btn-brand btn-sm"
-              >
-                {user.role === "admin" ? "Criar evento" : "Abrir agenda"}
-              </Link>
-            }
-          />
+        <section
+          aria-label={hasEvents ? "Próximo evento" : "Início"}
+          className="space-y-4"
+          style={{ viewTransitionName: "home-stage" }}
+        >
+          {hasEvents ? (
+            <EmptyState
+              icon={CalendarDays}
+              titleAs="h1"
+              title={hasRepertoire ? "Sem escalas futuras" : "Sem eventos futuros"}
+              description={
+                canManage
+                  ? "Crie um evento para começar a organizar o próximo encontro."
+                  : "Os eventos publicados aparecem aqui assim que forem criados."
+              }
+              action={
+                <Link
+                  href={
+                    canManage
+                      ? "/eventos/novo"
+                      : hasAgenda
+                        ? "/agenda"
+                        : "/eventos"
+                  }
+                  prefetch
+                  className="btn btn-brand btn-sm"
+                >
+                  {canManage
+                    ? "Criar evento"
+                    : hasAgenda
+                      ? "Abrir agenda"
+                      : "Abrir eventos"}
+                </Link>
+              }
+            />
+          ) : hasRepertoire ? (
+            <EmptyState
+              icon={Music2}
+              titleAs="h1"
+              title="Repertório pronto para consultar"
+              description="Esta organização não tem eventos ativos, mas pode consultar músicas, versões e tons no repertório."
+              action={
+                <Link href="/repertorio" prefetch className="btn btn-brand btn-sm">
+                  Abrir repertório
+                </Link>
+              }
+            />
+          ) : (
+            <EmptyState
+              icon={Building2}
+              titleAs="h1"
+              title={`Bem-vindo a ${user.organizationName}`}
+              description="Use o menu para aceder aos módulos ativos desta organização."
+              action={
+                firstModuleLink ? (
+                  <Link
+                    href={firstModuleLink.href}
+                    prefetch
+                    className="btn btn-brand btn-sm"
+                  >
+                    {firstModuleLink.label}
+                  </Link>
+                ) : undefined
+              }
+            />
+          )}
         </section>
       )}
 
-      {nextEvent ? (
+      {nextEvent && hasRepertoire ? (
         <section aria-label="Setlist da próxima escala" className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
@@ -268,14 +411,16 @@ async function HomeContent() {
             <h2 className="text-sm font-semibold tracking-tight">
               Próximos eventos
             </h2>
-            <Link
-              href="/agenda"
-              prefetch
-              className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-xs font-medium text-primary transition-colors hover:text-primary/80"
-            >
-              Ver agenda
-              <ChevronRight className="size-3.5" aria-hidden="true" />
-            </Link>
+            {hasAgenda ? (
+              <Link
+                href="/agenda"
+                prefetch
+                className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-xs font-medium text-primary transition-colors hover:text-primary/80"
+              >
+                Ver agenda
+                <ChevronRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            ) : null}
           </div>
           <div className="surface divide-y divide-border overflow-hidden">
             {otherEvents.map((item) => (
@@ -299,7 +444,7 @@ async function HomeContent() {
                   </div>
                 ) : (
                   <span className="shrink-0 text-xs text-muted-foreground">
-                    {item.status === "finalized" ? "Publicado" : "Rascunho"}
+                    {EVENT_STATUS_LABELS[item.status]}
                   </span>
                 )}
               </Link>
@@ -308,10 +453,23 @@ async function HomeContent() {
         </section>
       ) : null}
 
-      <RemindersBanner />
-    </div>
+      <HomeExtras
+        organizationId={user.organizationId}
+        organizationName={user.organizationName}
+        suborganizationId={scope}
+        canManage={canManage}
+        canAddToRepertoire={
+          canManage && user.enabledModules.includes("repertoire")
+        }
+        includeRehearsals={user.enabledModules.includes("rehearsals")}
+      />
+
+      {hasNotifications ? <RemindersBanner /> : null}
+    </HomeReveal>
   );
 }
+
+export const instant = false;
 
 export default function HomePage() {
   return (

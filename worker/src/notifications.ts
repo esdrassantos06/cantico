@@ -1,7 +1,77 @@
 export type WorkerNotificationType =
   | "event_published"
   | "reminder_24h"
-  | "reminder_day";
+  | "reminder_day"
+  | "event_updated"
+  | "event_cancelled"
+  | "member_unavailable"
+  | "member_available"
+  | "rehearsal_replaced"
+  | "rehearsal_updated"
+  | "rehearsal_cancelled"
+  | "rehearsal_reminder_24h";
+
+const WEEKDAYS = [
+  "Domingo",
+  "Segunda-feira",
+  "Terça-feira",
+  "Quarta-feira",
+  "Quinta-feira",
+  "Sexta-feira",
+  "Sábado",
+];
+
+export function buildRehearsalNotificationPayload(
+  type:
+    | "rehearsal_replaced"
+    | "rehearsal_updated"
+    | "rehearsal_cancelled"
+    | "rehearsal_reminder_24h",
+  rehearsal: {
+    id: string;
+    name: string;
+    kind: string;
+    date: string | null;
+    weekday: number | null;
+    startTime: string;
+    replacesName: string | null;
+  },
+) {
+  const date = rehearsal.date ? formatEventDate(rehearsal.date) : null;
+  const when = date
+    ? `${date} às ${rehearsal.startTime}`
+    : `${WEEKDAYS[rehearsal.weekday ?? 0] ?? ""} às ${rehearsal.startTime}`;
+  if (type === "rehearsal_reminder_24h") {
+    return {
+      title: "Lembrete de ensaio",
+      body: date
+        ? `Amanhã há ensaio: ${rehearsal.name}, em ${date} às ${rehearsal.startTime}.`
+        : `Amanhã há ensaio: ${rehearsal.name}, às ${rehearsal.startTime}.`,
+      data: { url: "/ensaios" },
+    };
+  }
+  if (type === "rehearsal_replaced") {
+    return {
+      title: "Ensaio substituído",
+      body: rehearsal.replacesName
+        ? `O ensaio fixo ${rehearsal.replacesName} foi substituído por ${rehearsal.name}, em ${when}.`
+        : `O ensaio ${rehearsal.name} foi marcado como extraordinário em ${when}.`,
+      data: { url: "/ensaios" },
+    };
+  }
+  if (type === "rehearsal_updated") {
+    return {
+      title: "Ensaio atualizado",
+      body: `O ensaio ${rehearsal.name} foi alterado. Nova informação: ${when}.`,
+      data: { url: "/ensaios" },
+    };
+  }
+  return {
+    title: "Ensaio cancelado",
+    body: `O ensaio ${rehearsal.name}${date ? ` de ${date}` : ""} foi cancelado.`,
+    data: { url: "/ensaios" },
+  };
+}
 
 export function formatEventDate(value: string): string {
   const [year, month, day] = value.split("-");
@@ -12,6 +82,7 @@ export function formatEventDate(value: string): string {
 export function buildNotificationPayload(
   type: WorkerNotificationType,
   event: { id: string; name: string; eventDate: string },
+  member?: { name: string; startDate: string; endDate: string },
 ) {
   const date = formatEventDate(event.eventDate);
   if (type === "event_published") {
@@ -28,9 +99,43 @@ export function buildNotificationPayload(
       data: { url: `/eventos/${event.id}` },
     };
   }
+  if (type === "reminder_day") {
+    return {
+      title: "Hoje tem escala",
+      body: `Hoje participa no evento ${event.name}. Consulte o horário, as músicas e as suas atribuições.`,
+      data: { url: `/eventos/${event.id}` },
+    };
+  }
+  if (type === "event_updated") {
+    return {
+      title: "Escala atualizada",
+      body: `A escala do evento ${event.name}, no dia ${date}, foi atualizada. Consulte as novas informações.`,
+      data: { url: `/eventos/${event.id}` },
+    };
+  }
+  if (type === "event_cancelled") {
+    return {
+      title: "Escala cancelada",
+      body: `O evento ${event.name}, no dia ${date}, foi cancelado.`,
+      data: { url: `/eventos/${event.id}` },
+    };
+  }
+  if (type === "member_unavailable") {
+    const detail = member
+      ? `${member.name} indicou indisponibilidade para o evento ${event.name}, no dia ${date}.`
+      : `Foi registada uma nova indisponibilidade para o evento ${event.name}, no dia ${date}.`;
+    return {
+      title: "Membro indisponível",
+      body: detail,
+      data: { url: `/eventos/${event.id}` },
+    };
+  }
+  const detail = member
+    ? `A indisponibilidade de ${member.name} para o evento ${event.name}, no dia ${date}, foi resolvida.`
+    : `A disponibilidade de um membro para o evento ${event.name}, no dia ${date}, foi atualizada.`;
   return {
-    title: "Hoje tem escala",
-    body: `Hoje participa no evento ${event.name}. Consulte o horário, as músicas e as suas atribuições.`,
+    title: "Membro disponível novamente",
+    body: detail,
     data: { url: `/eventos/${event.id}` },
   };
 }

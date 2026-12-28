@@ -7,13 +7,18 @@ import {
   eventMinister,
   eventShare,
   eventSong,
+  memberUnavailability,
   notificationJob,
+  organizationMember,
   song,
   songVersion,
   user,
 } from "@/lib/db/schema";
-import { syncEventNotifications } from "@/lib/notifications/service";
-import { generateShareToken } from "@/lib/sharing/policy";
+import {
+  queueMemberAvailabilityNotification,
+  syncEventNotifications,
+} from "@/lib/notifications/service";
+import { generateShareToken, hashShareToken } from "@/lib/sharing/policy";
 import { getPublicEventByToken } from "@/lib/sharing/queries";
 
 const runIntegration =
@@ -23,7 +28,9 @@ const runIntegration =
 describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
   let db: ReturnType<typeof getDb>;
   const suffix = randomUUID();
+  const organizationId = "00000000-0000-0000-0000-000000000001";
   const userId = `test-user-${suffix}`;
+  const adminUserId = `test-admin-${suffix}`;
   const eventIds: string[] = [];
   const songIds: string[] = [];
 
@@ -40,6 +47,7 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
       await db.delete(song).where(eq(song.id, songId));
     }
     await db.delete(user).where(eq(user.id, userId));
+    await db.delete(user).where(eq(user.id, adminUserId));
   });
 
   async function createTestUser() {
@@ -57,6 +65,7 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
     const [createdEvent] = await db
       .insert(event)
       .values({
+        organizationId,
         name: "Evento Teste Notificações",
         eventDate: "2026-12-28",
         startTime: "10:00",
@@ -129,6 +138,7 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
     const [createdEvent] = await db
       .insert(event)
       .values({
+        organizationId,
         name: "Evento Teste Partilha",
         eventDate: "2026-12-29",
         status: "finalized",
@@ -138,7 +148,7 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
     const token = generateShareToken();
     const [share] = await db
       .insert(eventShare)
-      .values({ eventId: createdEvent.id, token })
+      .values({ eventId: createdEvent.id, tokenHash: hashShareToken(token) })
       .returning({ id: eventShare.id });
 
     const active = await getPublicEventByToken(token);
@@ -154,7 +164,7 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
     const newToken = generateShareToken();
     await db.insert(eventShare).values({
       eventId: createdEvent.id,
-      token: newToken,
+      tokenHash: hashShareToken(newToken),
     });
     await db
       .update(event)
@@ -164,12 +174,251 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
     expect(share.id).toBeTruthy();
   });
 
+  it("agrupa alterações, recalcula lembretes e cria cancelamento idempotente", async () => {
+    await createTestUser();
+    const [createdEvent] = await db
+      .insert(event)
+      .values({
+        organizationId,
+        name: "Evento Teste Atualização",
+        eventDate: "2027-06-15",
+        startTime: "10:00",
+        status: "finalized",
+      })
+      .returning({ id: event.id });
+    eventIds.push(createdEvent.id);
+    await db.insert(eventMinister).values({
+      eventId: createdEvent.id,
+      userId,
+      assignment: "Voz",
+      isMinister: false,
+    });
+
+    await syncEventNotifications(createdEvent.id);
+    const firstNow = new Date("2027-06-01T10:00:00.000Z");
+    await syncEventNotifications(createdEvent.id, {
+      notifyUpdate: true,
+      now: firstNow,
+    });
+    const afterUpdate = await db
+      .select({
+        id: notificationJob.id,
+        type: notificationJob.notificationType,
+        status: notificationJob.status,
+        scheduledAt: notificationJob.scheduledAt,
+        idempotencyKey: notificationJob.idempotencyKey,
+      })
+      .from(notificationJob)
+      .where(eq(notificationJob.eventId, createdEvent.id));
+    const updatedJobs = afterUpdate.filter(
+      (job) => job.type === "event_updated",
+    );
+    expect(updatedJobs).toHaveLength(1);
+    expect(updatedJobs[0]).toMatchObject({ status: "pending" });
+    expect(updatedJobs[0]?.scheduledAt.toISOString()).toBe(
+      "2027-06-01T10:02:00.000Z",
+    );
+
+    await syncEventNotifications(createdEvent.id, {
+      notifyUpdate: true,
+      now: new Date("2027-06-01T10:00:30.000Z"),
+    });
+    const sameBucket = await db
+      .select({ id: notificationJob.id })
+      .from(notificationJob)
+      .where(eq(notificationJob.eventId, createdEvent.id));
+    expect(
+      sameBucket.filter((job) => job.id === updatedJobs[0]?.id),
+    ).toHaveLength(1);
+    expect(
+      (
+        await db
+          .select({ id: notificationJob.id })
+          .from(notificationJob)
+          .where(eq(notificationJob.eventId, createdEvent.id))
+      ).filter((job) => job.id === updatedJobs[0]?.id),
+    ).toHaveLength(1);
+
+    await syncEventNotifications(createdEvent.id, {
+      notifyUpdate: true,
+      now: new Date("2027-06-01T10:03:00.000Z"),
+    });
+    const afterSecondBucket = await db
+      .select({
+        id: notificationJob.id,
+        status: notificationJob.status,
+        type: notificationJob.notificationType,
+      })
+      .from(notificationJob)
+      .where(eq(notificationJob.eventId, createdEvent.id));
+    const updatedAfterSecond = afterSecondBucket.filter(
+      (job) => job.type === "event_updated",
+    );
+    expect(updatedAfterSecond).toHaveLength(2);
+    expect(
+      updatedAfterSecond.filter((job) => job.status === "pending"),
+    ).toHaveLength(1);
+    expect(
+      updatedAfterSecond.filter((job) => job.status === "cancelled"),
+    ).toHaveLength(1);
+
+    await db
+      .update(event)
+      .set({ status: "cancelled" })
+      .where(eq(event.id, createdEvent.id));
+    await syncEventNotifications(createdEvent.id);
+    const afterCancel = await db
+      .select({
+        type: notificationJob.notificationType,
+        status: notificationJob.status,
+      })
+      .from(notificationJob)
+      .where(eq(notificationJob.eventId, createdEvent.id));
+    expect(
+      afterCancel.filter((job) => job.status === "pending"),
+    ).toEqual([{ type: "event_cancelled", status: "pending" }]);
+    expect(
+      afterCancel.filter(
+        (job) =>
+          job.type !== "event_cancelled" && job.status !== "cancelled",
+      ),
+    ).toEqual([]);
+
+    await syncEventNotifications(createdEvent.id);
+    const afterSecondCancel = await db
+      .select({ id: notificationJob.id })
+      .from(notificationJob)
+      .where(eq(notificationJob.eventId, createdEvent.id));
+    expect(afterSecondCancel).toHaveLength(afterCancel.length);
+  });
+
+  it("notifica admins sobre indisponibilidade por evento e resolve sem reabrir jobs", async () => {
+    await createTestUser();
+    await db
+      .insert(user)
+      .values({
+        id: adminUserId,
+        name: "Admin Integração",
+        email: `admin-${suffix}@example.test`,
+        emailVerified: true,
+        role: "user",
+      })
+      .onConflictDoNothing();
+    await db
+      .insert(organizationMember)
+      .values({
+        organizationId,
+        userId: adminUserId,
+        role: "admin",
+      })
+      .onConflictDoNothing();
+    const [createdEvent] = await db
+      .insert(event)
+      .values({
+        organizationId,
+        name: "Evento Teste Disponibilidade",
+        eventDate: "2099-12-28",
+        startTime: "10:00",
+        status: "finalized",
+      })
+      .returning({ id: event.id });
+    eventIds.push(createdEvent.id);
+    await db.insert(eventMinister).values({
+      eventId: createdEvent.id,
+      userId,
+      assignment: "Voz",
+      isMinister: false,
+    });
+    await db.insert(memberUnavailability).values({
+      eventId: createdEvent.id,
+      userId,
+    });
+
+    await queueMemberAvailabilityNotification({
+      eventId: createdEvent.id,
+      subjectUserId: userId,
+      available: false,
+      now: new Date("2099-12-01T10:00:00.000Z"),
+    });
+    const unavailableJobs = await db
+      .select({
+        type: notificationJob.notificationType,
+        status: notificationJob.status,
+        userId: notificationJob.userId,
+        subjectUserId: notificationJob.subjectUserId,
+      })
+      .from(notificationJob)
+      .where(eq(notificationJob.eventId, createdEvent.id));
+    expect(
+      unavailableJobs.filter((job) => job.type === "member_unavailable"),
+    ).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          userId: adminUserId,
+          subjectUserId: userId,
+          status: "pending",
+        }),
+      ]),
+    );
+
+    await queueMemberAvailabilityNotification({
+      eventId: createdEvent.id,
+      subjectUserId: userId,
+      available: true,
+      now: new Date("2099-12-01T10:05:00.000Z"),
+    });
+    const afterAvailable = await db
+      .select({
+        type: notificationJob.notificationType,
+        status: notificationJob.status,
+        userId: notificationJob.userId,
+      })
+      .from(notificationJob)
+      .where(eq(notificationJob.eventId, createdEvent.id));
+    expect(
+      afterAvailable.filter(
+        (job) =>
+          job.type === "member_unavailable" &&
+          job.userId === adminUserId &&
+          job.status === "pending",
+      ),
+    ).toEqual([]);
+    expect(
+      afterAvailable.filter(
+        (job) =>
+          job.type === "member_available" &&
+          job.userId === adminUserId &&
+          job.status === "pending",
+      ),
+    ).toHaveLength(1);
+
+    await db
+      .update(event)
+      .set({ status: "cancelled" })
+      .where(eq(event.id, createdEvent.id));
+    await syncEventNotifications(createdEvent.id);
+    const afterCancel = await db
+      .select({
+        type: notificationJob.notificationType,
+        status: notificationJob.status,
+      })
+      .from(notificationJob)
+      .where(eq(notificationJob.eventId, createdEvent.id));
+    expect(
+      afterCancel.filter(
+        (job) =>
+          job.type === "member_available" && job.status === "pending",
+      ),
+    ).toEqual([]);
+  });
+
   it("preserva snapshots do setlist após alterações no repertório", async () => {
     await createTestUser();
     const songId = randomUUID();
     const versionId = randomUUID();
     songIds.push(songId);
     await db.insert(song).values({
+      organizationId,
       id: songId,
       bank: "official",
       title: "Título Original",
@@ -185,6 +434,7 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
     const [createdEvent] = await db
       .insert(event)
       .values({
+        organizationId,
         name: "Evento Teste Snapshot",
         eventDate: "2026-12-30",
         status: "finalized",

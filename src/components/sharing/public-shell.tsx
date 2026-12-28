@@ -1,9 +1,18 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Logo } from "@/components/brand/logo";
+import { LogoMark } from "@/components/brand/logo";
 import { PageTransition } from "@/components/motion/page-transition";
 
-export function PublicShell({ children }: { children: ReactNode }) {
+export function PublicShell({
+  children,
+  brandName,
+  brandLogoUrl,
+}: {
+  children: ReactNode;
+  brandName?: string;
+  brandLogoUrl?: string | null;
+}) {
+  const name = brandName?.trim() || "Cântico";
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <a
@@ -17,10 +26,22 @@ export function PublicShell({ children }: { children: ReactNode }) {
           <Link
             href="/"
             prefetch
-            aria-label="Cântico, página inicial"
-            className="rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={`${name}, página inicial`}
+            className="flex min-w-0 items-center gap-2 rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Logo size={28} wordmarkClassName="text-base" />
+            {brandLogoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={brandLogoUrl}
+                alt=""
+                className="h-7 w-auto max-w-28 object-contain"
+              />
+            ) : (
+              <LogoMark size={28} />
+            )}
+            <span className="truncate text-base font-semibold leading-none tracking-[-0.03em]">
+              {name}
+            </span>
           </Link>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[11px] font-medium text-muted-foreground">
             <span
@@ -41,8 +62,8 @@ export function PublicShell({ children }: { children: ReactNode }) {
 
       <footer className="mx-auto w-full max-w-3xl px-5 pb-10 sm:px-8">
         <p className="border-t border-border pt-5 text-xs leading-relaxed text-muted-foreground">
-          Página pública do Cântico, apenas para consulta durante a preparação
-          e o culto.
+          Página pública de {name}, apenas para consulta durante a preparação e
+          o culto.
         </p>
       </footer>
     </div>

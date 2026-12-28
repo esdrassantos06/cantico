@@ -5,11 +5,16 @@ import {
   eventMinister,
   eventShare,
   eventSong,
+  organization,
   song,
   songVersion,
   user,
 } from "@/lib/db/schema";
-import { canViewPublicEvent, isShareTokenFormat } from "./policy";
+import {
+  canViewPublicEvent,
+  hashShareToken,
+  isShareTokenFormat,
+} from "./policy";
 
 export type PublicEventMinister = {
   name: string;
@@ -32,15 +37,25 @@ export type PublicEventSong = {
 };
 
 export type PublicEvent = {
+  organizationName: string;
+  organizationLogoUrl: string | null;
+  organizationFaviconUrl: string | null;
+  id: string;
   name: string;
   eventDate: string;
   startTime: string | null;
+  status: "draft" | "finalized" | "cancelled";
+  calendarSequence: number;
+  updatedAt: Date;
   responsibleName: string | null;
   ministers: PublicEventMinister[];
   songs: PublicEventSong[];
 };
 
 export type PublicSong = {
+  organizationName: string;
+  organizationLogoUrl: string | null;
+  organizationFaviconUrl: string | null;
   id: string;
   title: string;
   mainArtist: string;
@@ -54,6 +69,12 @@ export type PublicSong = {
     label: string | null;
     performer: string | null;
     url: string;
+    youtubeUrl: string | null;
+    youtubeMusicUrl: string | null;
+    spotifyUrl: string | null;
+    musicalKey: string | null;
+    chordsUrl: string | null;
+    chordsVerified: boolean;
   }[];
 };
 
@@ -61,7 +82,6 @@ export async function getActiveEventShare(eventId: string) {
   const [share] = await getDb()
     .select({
       id: eventShare.id,
-      token: eventShare.token,
       createdAt: eventShare.createdAt,
     })
     .from(eventShare)
@@ -85,13 +105,19 @@ export async function getPublicEventByToken(
       eventDate: event.eventDate,
       startTime: event.startTime,
       status: event.status,
+      calendarSequence: event.calendarSequence,
+      updatedAt: event.updatedAt,
       revokedAt: eventShare.revokedAt,
       responsibleName: user.name,
+      organizationName: organization.name,
+      organizationLogoUrl: organization.logoUrl,
+      organizationFaviconUrl: organization.faviconUrl,
     })
     .from(eventShare)
     .innerJoin(event, eq(event.id, eventShare.eventId))
+    .innerJoin(organization, eq(organization.id, event.organizationId))
     .leftJoin(user, eq(user.id, event.responsibleId))
-    .where(eq(eventShare.token, token))
+    .where(eq(eventShare.tokenHash, hashShareToken(token)))
     .limit(1);
   if (!row || !canViewPublicEvent(row.status, row.revokedAt)) return null;
 
@@ -101,9 +127,10 @@ export async function getPublicEventByToken(
         name: user.name,
         assignment: eventMinister.assignment,
         isMinister: eventMinister.isMinister,
+        isGuest: eventMinister.isGuest,
       })
       .from(eventMinister)
-      .innerJoin(user, eq(user.id, eventMinister.userId))
+      .leftJoin(user, eq(user.id, eventMinister.userId))
       .where(eq(eventMinister.eventId, row.eventId))
       .orderBy(asc(user.name)),
     db
@@ -137,11 +164,22 @@ export async function getPublicEventByToken(
   });
 
   return {
+    organizationName: row.organizationName,
+    organizationLogoUrl: row.organizationLogoUrl,
+    organizationFaviconUrl: row.organizationFaviconUrl,
+    id: row.eventId,
     name: row.name,
     eventDate: row.eventDate,
     startTime: row.startTime,
+    status: row.status,
+    calendarSequence: row.calendarSequence,
+    updatedAt: row.updatedAt,
     responsibleName: row.responsibleName,
-    ministers,
+    ministers: ministers.map((item) => ({
+      name: item.isGuest ? "Convidado(a)" : (item.name ?? "Membro"),
+      assignment: item.assignment,
+      isMinister: item.isMinister,
+    })),
     songs,
   };
 }
@@ -161,8 +199,12 @@ export async function getPublicSongById(
       bpm: song.bpm,
       chordsUrl: song.chordsUrl,
       chordsVerified: song.chordsVerified,
+      organizationName: organization.name,
+      organizationLogoUrl: organization.logoUrl,
+      organizationFaviconUrl: organization.faviconUrl,
     })
     .from(song)
+    .innerJoin(organization, eq(organization.id, song.organizationId))
     .where(eq(song.id, songId))
     .limit(1);
   if (!found) return null;
@@ -173,6 +215,12 @@ export async function getPublicSongById(
       label: songVersion.label,
       performer: songVersion.performer,
       url: songVersion.url,
+      youtubeUrl: songVersion.youtubeUrl,
+      youtubeMusicUrl: songVersion.youtubeMusicUrl,
+      spotifyUrl: songVersion.spotifyUrl,
+      musicalKey: songVersion.musicalKey,
+      chordsUrl: songVersion.chordsUrl,
+      chordsVerified: songVersion.chordsVerified,
     })
     .from(songVersion)
     .where(eq(songVersion.songId, songId))

@@ -8,17 +8,18 @@ import {
   createEventAction,
   updateEventAction,
 } from "@/app/eventos/actions";
+import { FieldLabelRow, FormField } from "@/components/ui/form-field";
+import { FormDateField, FormTimeField } from "@/components/ui/form-controls";
+import { RhfSelect } from "@/components/ui/form-select";
 import {
-  FieldLabelRow,
-  FormField,
-  fieldClassName,
-} from "@/components/ui/form-field";
-import {
+  EVENT_TYPES,
+  EVENT_TYPE_LABELS,
+  MEETING_TYPES,
+  MEETING_TYPE_LABELS,
   eventDetailsSchema,
   type EventDetailsInput,
 } from "@/lib/events/policy";
 import type { UserOption } from "@/lib/events/types";
-import { cn } from "@/lib/utils";
 
 interface EventFormProps {
   mode: "create" | "edit";
@@ -50,6 +51,7 @@ export function EventForm({
   });
 
   const selectedDate = useWatch({ control, name: "eventDate" });
+  const selectedEventType = useWatch({ control, name: "eventType" });
   const hasDateConflict =
     Boolean(selectedDate) && existingDates.includes(selectedDate);
 
@@ -96,10 +98,9 @@ export function EventForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <FormField
+          <FormDateField
             id="eventDate"
             label="Data"
-            type="date"
             required
             error={errors.eventDate?.message}
             {...register("eventDate")}
@@ -114,13 +115,49 @@ export function EventForm({
           ) : null}
         </div>
 
-        <FormField
+        <FormTimeField
           id="startTime"
           label="Hora (opcional)"
-          type="time"
           error={errors.startTime?.message}
           {...register("startTime")}
         />
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <label htmlFor="eventType" className="text-sm font-medium">
+            Tipo
+          </label>
+          <RhfSelect
+            id="eventType"
+            control={control}
+            name="eventType"
+            options={EVENT_TYPES.map((type) => ({
+              value: type,
+              label: EVENT_TYPE_LABELS[type],
+            }))}
+            ariaLabel="Tipo de evento"
+            error={errors.eventType?.message}
+          />
+        </div>
+        {selectedEventType === "meeting" ? (
+          <div className="space-y-1.5">
+            <label htmlFor="meetingType" className="text-sm font-medium">
+              Tipo de reunião
+            </label>
+            <RhfSelect
+              id="meetingType"
+              control={control}
+              name="meetingType"
+              options={MEETING_TYPES.map((type) => ({
+                value: type,
+                label: MEETING_TYPE_LABELS[type],
+              }))}
+              ariaLabel="Tipo de reunião"
+              error={errors.meetingType?.message}
+            />
+          </div>
+        ) : null}
       </div>
 
       <div className="space-y-1.5">
@@ -129,22 +166,20 @@ export function EventForm({
           label="Responsável (opcional)"
           error={errors.responsibleId?.message}
         />
-        <select
+        <RhfSelect
           id="responsibleId"
-          aria-invalid={errors.responsibleId ? true : undefined}
-          aria-describedby={
-            errors.responsibleId ? "responsibleId-error" : undefined
-          }
-          className={cn(fieldClassName)}
-          {...register("responsibleId")}
-        >
-          <option value="">Sem responsável</option>
-          {users.map((userOption) => (
-            <option key={userOption.id} value={userOption.id}>
-              {userOption.name}
-            </option>
-          ))}
-        </select>
+          control={control}
+          name="responsibleId"
+          options={[
+            { value: "", label: "Sem responsável" },
+            ...users.map((userOption) => ({
+              value: userOption.id,
+              label: userOption.name,
+            })),
+          ]}
+          ariaLabel="Responsável"
+          error={errors.responsibleId?.message}
+        />
       </div>
 
       {duplicateFromId ? (
@@ -160,10 +195,10 @@ export function EventForm({
         className="btn btn-primary w-full sm:w-auto"
       >
         {isSubmitting
-          ? "Salvando..."
+          ? "A guardar..."
           : mode === "create"
             ? "Criar evento"
-            : "Salvar alterações"}
+            : "Guardar alterações"}
       </button>
     </form>
   );

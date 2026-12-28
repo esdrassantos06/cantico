@@ -25,11 +25,11 @@ describe("auth policy", () => {
     expect(INVITE_TTL_MS).toBe(7 * 24 * 60 * 60 * 1000);
   });
 
-  it("mantém links de recuperação de senha válidos por 1 hora", () => {
+  it("mantém links de recuperação de palavra-passe válidos por 1 hora", () => {
     expect(PASSWORD_RESET_TTL_SECONDS).toBe(60 * 60);
   });
 
-  it("valida a nova senha e a confirmação", () => {
+  it("valida a nova palavra-passe e a confirmação", () => {
     expect(
       resetPasswordSchema.safeParse({
         token: "token",
@@ -52,7 +52,7 @@ describe("auth policy", () => {
     expect(mismatch.success).toBe(false);
     if (!mismatch.success) {
       expect(mismatch.error.issues[0]?.message).toBe(
-        "As senhas não coincidem.",
+        "As palavras-passe não coincidem.",
       );
     }
   });
@@ -63,7 +63,10 @@ describe("auth policy", () => {
 
   it("valida papéis permitidos", () => {
     expect(isUserRole("admin")).toBe(true);
-    expect(isUserRole("user")).toBe(true);
+    expect(isUserRole("member")).toBe(true);
+    expect(isUserRole("leader")).toBe(true);
+    expect(isUserRole("minister")).toBe(true);
+    expect(isUserRole("user")).toBe(false);
     expect(isUserRole("owner")).toBe(false);
   });
 

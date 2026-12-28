@@ -7,14 +7,14 @@ import { AppShell } from "@/components/layout/app-shell";
 import { EventSchedule } from "@/components/events/event-schedule";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventDetailPageSkeleton } from "@/components/ui/skeletons";
-import { requireUser } from "@/lib/auth/session";
+import { requireModule } from "@/lib/auth/session";
 import { formatEventDate } from "@/lib/events/policy";
 import { getEventDetail } from "@/lib/events/queries";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata(
   "Evento do histórico",
-  "Detalhes preservados de um evento finalizado, com equipe e setlist.",
+  "Detalhes preservados de um evento finalizado, com equipa e setlist.",
 );
 
 export const instant = false;
@@ -32,8 +32,12 @@ async function HistoryDetailView({ id }: { id: string }) {
   "use cache: private";
   cacheLife("minutes");
 
-  await requireUser();
-  const event = await getEventDetail(id);
+  const user = await requireModule("history");
+  const event = await getEventDetail(
+    id,
+    user.organizationId,
+    user.isSuborganization ? user.activeOrganizationId : null,
+  );
   if (!event || event.status !== "finalized") notFound();
 
   return (

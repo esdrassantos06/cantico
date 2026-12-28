@@ -1,16 +1,18 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdmin, requireUser } from "@/lib/auth/session";
+import { requireLeader, requireUser } from "@/lib/auth/session";
 import { invalidateExternalSongsCache, revalidateEventViews } from "@/lib/cache";
 import { getDb } from "@/lib/db";
 import {
   event,
   eventMinister,
   eventSong,
+  memberUnavailability,
+  organizationMember,
   song,
   songVersion,
   user,
@@ -36,7 +38,11 @@ import {
   getEventDetail,
   getSongWithVersionForEvent,
 } from "@/lib/events/queries";
-import { syncEventNotifications } from "@/lib/notifications/service";
+import {
+  queueMemberAvailabilityNotification,
+  syncEventNotifications,
+} from "@/lib/notifications/service";
+import { recordAudit } from "@/lib/security/audit";
 import { parseBpm } from "@/lib/repertoire/policy";
 
 export type EventFormState = {
@@ -49,16 +55,48 @@ export type EventFormState = {
 type DbClient = ReturnType<typeof getDb>;
 type Transaction = Parameters<Parameters<DbClient["transaction"]>[0]>[0];
 
+function todayInTimeZone(): string {
+  const timeZone = process.env.APP_TIMEZONE?.trim() || "Europe/Lisbon";
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
 function textField(formData: FormData, name: string): string {
   const value = formData.get(name);
   return typeof value === "string" ? value.trim() : "";
 }
 
-async function lockEvent(tx: Transaction, eventId: string) {
+function eventScopeCondition(user: {
+  isSuborganization: boolean;
+  activeOrganizationId: string;
+}): SQL | undefined {
+  return user.isSuborganization
+    ? eq(event.suborganizationId, user.activeOrganizationId)
+    : undefined;
+}
+
+async function lockEvent(
+  tx: Transaction,
+  eventId: string,
+  organizationId: string,
+  suborganizationId: string | null,
+) {
   const [row] = await tx
     .select({ id: event.id })
     .from(event)
-    .where(eq(event.id, eventId))
+    .where(
+      and(
+        eq(event.id, eventId),
+        eq(event.organizationId, organizationId),
+        suborganizationId
+          ? eq(event.suborganizationId, suborganizationId)
+          : undefined,
+      ),
+    )
     .limit(1)
     .for("update");
   return row ?? null;
@@ -112,7 +150,7 @@ async function writeNumberedOrder(
 export async function createEventAction(
   input: unknown,
 ): Promise<EventFormState> {
-  const admin = await requireAdmin();
+  const admin = await requireLeader();
   const parsed = createEventSchema.safeParse(input);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
@@ -120,7 +158,13 @@ export async function createEventAction(
 
   const db = getDb();
   const sourceId = parsed.data.duplicateFromId || null;
-  const source = sourceId ? await getEventDetail(sourceId) : null;
+  const source = sourceId
+    ? await getEventDetail(
+        sourceId,
+        admin.organizationId,
+        admin.isSuborganization ? admin.activeOrganizationId : null,
+      )
+    : null;
   if (sourceId && !source) return { error: "Evento original não encontrado." };
 
   let newEventId = "";
@@ -128,11 +172,20 @@ export async function createEventAction(
     const [created] = await tx
       .insert(event)
       .values({
+        organizationId: admin.organizationId,
+        suborganizationId: admin.isSuborganization
+          ? admin.activeOrganizationId
+          : null,
         name: parsed.data.name.trim(),
         eventDate: parsed.data.eventDate,
         startTime: parsed.data.startTime || null,
         responsibleId: parsed.data.responsibleId || null,
         status: "draft",
+        eventType: parsed.data.eventType ?? "service",
+        meetingType:
+          parsed.data.eventType === "meeting"
+            ? ((parsed.data.meetingType || null))
+            : null,
         createdBy: admin.id,
       })
       .returning({ id: event.id });
@@ -172,6 +225,17 @@ export async function createEventAction(
     }
   });
 
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "event.create",
+    entityType: "event",
+    entityId: newEventId,
+    metadata: {
+      name: parsed.data.name.trim(),
+      eventDate: parsed.data.eventDate,
+      duplicatedFromId: sourceId,
+    },
+  });
   revalidateEventViews(newEventId);
   return { success: "Evento criado.", eventId: newEventId };
 }
@@ -179,7 +243,7 @@ export async function createEventAction(
 export async function updateEventAction(
   input: unknown,
 ): Promise<EventFormState> {
-  await requireAdmin();
+  const admin = await requireLeader();
   const parsed = updateEventSchema.safeParse(input);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
@@ -187,11 +251,20 @@ export async function updateEventAction(
 
   const db = getDb();
   const [existing] = await db
-    .select({ id: event.id })
+    .select({ id: event.id, status: event.status })
     .from(event)
-    .where(eq(event.id, parsed.data.id))
+    .where(
+      and(
+        eq(event.id, parsed.data.id),
+        eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
+      ),
+    )
     .limit(1);
   if (!existing) return { error: "Evento não encontrado." };
+  if (existing.status === "cancelled") {
+    return { error: "Um evento cancelado não pode ser editado." };
+  }
 
   await db
     .update(event)
@@ -200,10 +273,32 @@ export async function updateEventAction(
       eventDate: parsed.data.eventDate,
       startTime: parsed.data.startTime || null,
       responsibleId: parsed.data.responsibleId || null,
+      eventType: parsed.data.eventType ?? "service",
+      meetingType:
+        parsed.data.eventType === "meeting"
+          ? ((parsed.data.meetingType || null))
+          : null,
     })
-    .where(eq(event.id, parsed.data.id));
+    .where(
+      and(
+        eq(event.id, parsed.data.id),
+        eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
+      ),
+    );
 
-  await syncEventNotifications(parsed.data.id);
+  await syncEventNotifications(parsed.data.id, { notifyUpdate: true });
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "event.update",
+    entityType: "event",
+    entityId: parsed.data.id,
+    metadata: {
+      name: parsed.data.name.trim(),
+      eventDate: parsed.data.eventDate,
+      startTime: parsed.data.startTime || null,
+    },
+  });
   revalidateEventViews(parsed.data.id);
   return { success: "Evento atualizado.", eventId: parsed.data.id };
 }
@@ -212,10 +307,26 @@ export async function setEventStatusAction(input: {
   eventId: string;
   status: "draft" | "finalized";
 }): Promise<EventFormState> {
-  await requireAdmin();
+  const admin = await requireLeader();
   const parsed = updateEventStatusSchema.safeParse(input);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+  }
+
+  const [current] = await getDb()
+    .select({ status: event.status })
+    .from(event)
+    .where(
+      and(
+        eq(event.id, parsed.data.eventId),
+        eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
+      ),
+    )
+    .limit(1);
+  if (!current) return { error: "Evento não encontrado." };
+  if (current.status === "cancelled") {
+    return { error: "Um evento cancelado não pode mudar de estado." };
   }
 
   await getDb()
@@ -223,6 +334,16 @@ export async function setEventStatusAction(input: {
     .set({ status: parsed.data.status })
     .where(eq(event.id, parsed.data.eventId));
   await syncEventNotifications(parsed.data.eventId);
+  await recordAudit({
+    actorUserId: admin.id,
+    action:
+      parsed.data.status === "finalized"
+        ? "event.finalize"
+        : "event.unfinalize",
+    entityType: "event",
+    entityId: parsed.data.eventId,
+    metadata: { status: parsed.data.status },
+  });
   revalidateEventViews(parsed.data.eventId);
   return {
     success:
@@ -232,33 +353,90 @@ export async function setEventStatusAction(input: {
   };
 }
 
+export async function cancelEventAction(input: {
+  eventId: string;
+}): Promise<EventFormState> {
+  const admin = await requireLeader();
+  const parsed = z.object({ eventId: z.uuid() }).safeParse(input);
+  if (!parsed.success) return { error: "Evento inválido." };
+
+  const [cancelled] = await getDb()
+    .update(event)
+    .set({
+      status: "cancelled",
+      calendarSequence: sql`${event.calendarSequence} + 1`,
+    })
+    .where(
+      and(
+        eq(event.id, parsed.data.eventId),
+        eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
+        eq(event.status, "finalized"),
+      ),
+    )
+    .returning({ id: event.id });
+  if (!cancelled) {
+    return { error: "Só é possível cancelar um evento finalizado." };
+  }
+
+  await syncEventNotifications(cancelled.id);
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "event.cancel",
+    entityType: "event",
+    entityId: cancelled.id,
+    metadata: { status: "cancelled" },
+  });
+  revalidateEventViews(cancelled.id);
+  return { success: "Evento cancelado." };
+}
+
 export async function deleteEventAction(
   formData: FormData,
 ): Promise<EventFormState> {
-  await requireAdmin();
+  const admin = await requireLeader();
   const eventId = textField(formData, "eventId");
   const parsed = z.uuid().safeParse(eventId);
   if (!parsed.success) return { error: "Evento inválido." };
   const [deleted] = await getDb()
     .delete(event)
-    .where(eq(event.id, parsed.data))
-    .returning({ id: event.id });
+    .where(
+      and(
+        eq(event.id, parsed.data),
+        eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
+      ),
+    )
+    .returning({ id: event.id, name: event.name });
   if (!deleted) return { error: "Evento não encontrado." };
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "event.delete",
+    entityType: "event",
+    entityId: deleted.id,
+    metadata: { name: deleted.name },
+  });
   revalidateEventViews(parsed.data);
-  return { success: "Evento excluído." };
+  return { success: "Evento eliminado." };
 }
 
 export async function duplicateEventAction(
   formData: FormData,
 ): Promise<EventFormState> {
-  await requireAdmin();
+  const admin = await requireLeader();
   const eventId = textField(formData, "eventId");
   const parsed = z.uuid().safeParse(eventId);
   if (!parsed.success) return { error: "Evento inválido." };
   const [existing] = await getDb()
     .select({ id: event.id })
     .from(event)
-    .where(eq(event.id, parsed.data))
+    .where(
+      and(
+        eq(event.id, parsed.data),
+        eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
+      ),
+    )
     .limit(1);
   if (!existing) return { error: "Evento não encontrado." };
   return {
@@ -270,54 +448,129 @@ export async function duplicateEventAction(
 export async function upsertEventMinisterAction(
   input: unknown,
 ): Promise<EventFormState> {
-  await requireAdmin();
+  const admin = await requireLeader();
   const parsed = eventMinisterSchema.safeParse(input);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }
 
   const db = getDb();
+  const isGuest = Boolean(parsed.data.isGuest);
+  const targetUserId = isGuest ? null : (parsed.data.userId ?? null);
+  if (!isGuest && !targetUserId) {
+    return { error: "Selecione um membro." };
+  }
   const [[existingEvent], [existingUser]] = await Promise.all([
     db
       .select({ id: event.id })
       .from(event)
-      .where(eq(event.id, parsed.data.eventId))
+      .where(
+        and(
+          eq(event.id, parsed.data.eventId),
+          eq(event.organizationId, admin.organizationId),
+          eventScopeCondition(admin),
+        ),
+      )
       .limit(1),
-    db
-      .select({ id: user.id })
-      .from(user)
-      .where(eq(user.id, parsed.data.userId))
-      .limit(1),
+    targetUserId
+      ? db
+          .select({ id: user.id })
+          .from(user)
+          .innerJoin(
+            organizationMember,
+            eq(organizationMember.userId, user.id),
+          )
+          .where(
+            and(
+              eq(user.id, targetUserId),
+              eq(organizationMember.organizationId, admin.organizationId),
+            ),
+          )
+          .limit(1)
+      : Promise.resolve([{ id: "guest" }]),
   ]);
   if (!existingEvent) return { error: "Evento não encontrado." };
   if (!existingUser) return { error: "Membro não encontrado." };
 
-  await db
-    .insert(eventMinister)
-    .values({
-      eventId: parsed.data.eventId,
-      userId: parsed.data.userId,
-      assignment: parsed.data.assignment.trim(),
-      isMinister: parsed.data.isMinister,
-    })
-    .onConflictDoUpdate({
-      target: [eventMinister.eventId, eventMinister.userId],
-      set: {
+  if (isGuest) {
+    const [guest] = await db
+      .select({ id: eventMinister.id })
+      .from(eventMinister)
+      .where(
+        and(
+          eq(eventMinister.eventId, parsed.data.eventId),
+          eq(eventMinister.isGuest, true),
+        ),
+      )
+      .limit(1);
+    if (guest) {
+      await db
+        .update(eventMinister)
+        .set({
+          assignment: parsed.data.assignment.trim(),
+          isMinister: parsed.data.isMinister,
+          updatedAt: new Date(),
+        })
+        .where(eq(eventMinister.id, guest.id));
+    } else {
+      await db.insert(eventMinister).values({
+        eventId: parsed.data.eventId,
+        userId: null,
+        isGuest: true,
         assignment: parsed.data.assignment.trim(),
         isMinister: parsed.data.isMinister,
-        updatedAt: new Date(),
-      },
-    });
+      });
+    }
+  } else {
+    await db
+      .insert(eventMinister)
+      .values({
+        eventId: parsed.data.eventId,
+        userId: targetUserId,
+        isGuest: false,
+        assignment: parsed.data.assignment.trim(),
+        isMinister: parsed.data.isMinister,
+      })
+      .onConflictDoUpdate({
+        target: [eventMinister.eventId, eventMinister.userId],
+        set: {
+          assignment: parsed.data.assignment.trim(),
+          isMinister: parsed.data.isMinister,
+          updatedAt: new Date(),
+        },
+      });
+    if (targetUserId) {
+      await db
+        .delete(memberUnavailability)
+        .where(
+          and(
+            eq(memberUnavailability.eventId, parsed.data.eventId),
+            eq(memberUnavailability.userId, targetUserId),
+            isNotNull(memberUnavailability.substitutedAt),
+          ),
+        );
+    }
+  }
 
-  await syncEventNotifications(parsed.data.eventId);
+  await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "event_minister.upsert",
+    entityType: "event",
+    entityId: parsed.data.eventId,
+    metadata: {
+      userId: parsed.data.userId,
+      isMinister: parsed.data.isMinister,
+    },
+  });
   revalidateEventViews(parsed.data.eventId);
-  return { success: "Equipe atualizada." };
+  return { success: "Equipa atualizada." };
 }
 
 export async function substituteEventMinisterAction(
   formData: FormData,
 ): Promise<EventFormState> {
-  await requireAdmin();
+  const admin = await requireLeader();
   const parsed = z
     .object({
       eventId: z.uuid(),
@@ -335,10 +588,31 @@ export async function substituteEventMinisterAction(
   }
 
   const db = getDb();
+  const [eventInOrganization] = await db
+    .select({ id: event.id })
+    .from(event)
+    .where(
+      and(
+        eq(event.id, parsed.data.eventId),
+        eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
+      ),
+    )
+    .limit(1);
+  if (!eventInOrganization) return { error: "Evento não encontrado." };
   const [targetUser] = await db
     .select({ id: user.id })
     .from(user)
-    .where(eq(user.id, parsed.data.toUserId))
+    .innerJoin(
+      organizationMember,
+      eq(organizationMember.userId, user.id),
+    )
+    .where(
+      and(
+        eq(user.id, parsed.data.toUserId),
+        eq(organizationMember.organizationId, admin.organizationId),
+      ),
+    )
     .limit(1);
   if (!targetUser) return { error: "Membro não encontrado." };
   const [existingTarget] = await db
@@ -352,7 +626,21 @@ export async function substituteEventMinisterAction(
     )
     .limit(1);
   if (existingTarget) {
-    return { error: "O membro escolhido já está na equipe." };
+    return { error: "O membro escolhido já está na equipa." };
+  }
+  const [targetUnavailable] = await db
+    .select({ id: memberUnavailability.id })
+    .from(memberUnavailability)
+    .where(
+      and(
+        eq(memberUnavailability.eventId, parsed.data.eventId),
+        eq(memberUnavailability.userId, parsed.data.toUserId),
+        isNull(memberUnavailability.substitutedAt),
+      ),
+    )
+    .limit(1);
+  if (targetUnavailable) {
+    return { error: "O membro escolhido está indisponível para este evento." };
   }
 
   const updated = await db
@@ -366,9 +654,37 @@ export async function substituteEventMinisterAction(
     )
     .returning({ id: eventMinister.id });
   if (updated.length === 0) {
-    return { error: "O membro a substituir não está na equipe." };
+    return { error: "O membro a substituir não está na equipa." };
   }
-  await syncEventNotifications(parsed.data.eventId);
+  const resolved = await db
+    .update(memberUnavailability)
+    .set({ substitutedAt: new Date(), updatedAt: new Date() })
+    .where(
+      and(
+        eq(memberUnavailability.eventId, parsed.data.eventId),
+        eq(memberUnavailability.userId, parsed.data.fromUserId),
+        isNull(memberUnavailability.substitutedAt),
+      ),
+    )
+    .returning({ id: memberUnavailability.id });
+  if (resolved.length > 0) {
+    await queueMemberAvailabilityNotification({
+      eventId: parsed.data.eventId,
+      subjectUserId: parsed.data.fromUserId,
+      available: true,
+    });
+  }
+  await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "event_minister.substitute",
+    entityType: "event",
+    entityId: parsed.data.eventId,
+    metadata: {
+      fromUserId: parsed.data.fromUserId,
+      toUserId: parsed.data.toUserId,
+    },
+  });
   revalidateEventViews(parsed.data.eventId);
   return { success: "Membro substituído." };
 }
@@ -376,23 +692,188 @@ export async function substituteEventMinisterAction(
 export async function removeEventMinisterAction(
   formData: FormData,
 ): Promise<EventFormState> {
-  await requireAdmin();
+  const admin = await requireLeader();
   const eventId = textField(formData, "eventId");
   const userId = textField(formData, "userId");
-  if (!eventId || !userId) return { error: "Dados inválidos." };
-  const [removed] = await getDb()
-    .delete(eventMinister)
+  const ministerId = textField(formData, "ministerId");
+  if (!eventId || (!userId && !ministerId)) return { error: "Dados inválidos." };
+  const [eventInOrganization] = await getDb()
+    .select({ id: event.id })
+    .from(event)
     .where(
       and(
-        eq(eventMinister.eventId, eventId),
-        eq(eventMinister.userId, userId),
+        eq(event.id, eventId),
+        eq(event.organizationId, admin.organizationId),
+        eventScopeCondition(admin),
       ),
     )
-    .returning({ id: eventMinister.id });
-  if (!removed) return { error: "Membro não encontrado na equipe." };
-  await syncEventNotifications(eventId);
+    .limit(1);
+  if (!eventInOrganization) return { error: "Evento não encontrado." };
+  const db = getDb();
+  const [removed] = await db
+    .delete(eventMinister)
+    .where(
+      ministerId
+        ? and(
+            eq(eventMinister.eventId, eventId),
+            eq(eventMinister.id, ministerId),
+          )
+        : and(
+            eq(eventMinister.eventId, eventId),
+            eq(eventMinister.userId, userId),
+          ),
+    )
+    .returning({ id: eventMinister.id, userId: eventMinister.userId });
+  if (!removed) return { error: "Membro não encontrado na equipa." };
+  const removedUnavailability = removed.userId
+    ? (
+        await db
+          .delete(memberUnavailability)
+          .where(
+            and(
+              eq(memberUnavailability.eventId, eventId),
+              eq(memberUnavailability.userId, removed.userId),
+            ),
+          )
+          .returning({ substitutedAt: memberUnavailability.substitutedAt })
+      )[0]
+    : undefined;
+  if (removed.userId && removedUnavailability && !removedUnavailability.substitutedAt) {
+    await queueMemberAvailabilityNotification({
+      eventId,
+      subjectUserId: removed.userId,
+      available: true,
+    });
+  }
+  await syncEventNotifications(eventId, { notifyUpdate: true });
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "event_minister.remove",
+    entityType: "event",
+    entityId: eventId,
+    metadata: { userId },
+  });
   revalidateEventViews(eventId);
-  return { success: "Membro removido da equipe." };
+  return { success: "Membro removido da equipa." };
+}
+
+export async function setEventAvailabilityAction(input: {
+  eventId: string;
+  available: boolean;
+}): Promise<EventFormState> {
+  const currentUser = await requireUser();
+  const parsed = z
+    .object({ eventId: z.uuid(), available: z.boolean() })
+    .safeParse(input);
+  if (!parsed.success) return { error: "Dados inválidos." };
+
+  const db = getDb();
+  const [foundEvent] = await db
+    .select({
+      id: event.id,
+      status: event.status,
+      eventDate: event.eventDate,
+    })
+    .from(event)
+    .where(
+      and(
+        eq(event.id, parsed.data.eventId),
+        eq(event.organizationId, currentUser.organizationId),
+        eventScopeCondition(currentUser),
+      ),
+    )
+    .limit(1);
+  if (!foundEvent) return { error: "Evento não encontrado." };
+  if (foundEvent.status !== "finalized") {
+    return { error: "Só eventos publicados permitem indicar indisponibilidade." };
+  }
+  if (foundEvent.eventDate < todayInTimeZone()) {
+    return { error: "Este evento já passou." };
+  }
+
+  const [existing] = await db
+    .select({
+      id: memberUnavailability.id,
+      substitutedAt: memberUnavailability.substitutedAt,
+    })
+    .from(memberUnavailability)
+    .where(
+      and(
+        eq(memberUnavailability.eventId, parsed.data.eventId),
+        eq(memberUnavailability.userId, currentUser.id),
+      ),
+    )
+    .limit(1);
+
+  if (parsed.data.available) {
+    if (existing?.substitutedAt) {
+      return {
+        error:
+          "Já foste substituído neste evento. Não é possível voltar a marcar disponibilidade.",
+      };
+    }
+    if (!existing) {
+      return { error: "Não estás marcado como indisponível." };
+    }
+    await db
+      .delete(memberUnavailability)
+      .where(eq(memberUnavailability.id, existing.id));
+    await queueMemberAvailabilityNotification({
+      eventId: parsed.data.eventId,
+      subjectUserId: currentUser.id,
+      available: true,
+    });
+  } else {
+    if (existing?.substitutedAt) {
+      return {
+        error: "Já foste substituído neste evento e não podes marcar indisponibilidade.",
+      };
+    }
+    const [assigned] = await db
+      .select({ id: eventMinister.id })
+      .from(eventMinister)
+      .where(
+        and(
+          eq(eventMinister.eventId, parsed.data.eventId),
+          eq(eventMinister.userId, currentUser.id),
+        ),
+      )
+      .limit(1);
+    if (!assigned) {
+      return { error: "Só membros escalados podem indicar indisponibilidade." };
+    }
+    if (!existing) {
+      await db
+        .insert(memberUnavailability)
+        .values({
+          eventId: parsed.data.eventId,
+          userId: currentUser.id,
+        })
+        .onConflictDoNothing();
+      await queueMemberAvailabilityNotification({
+        eventId: parsed.data.eventId,
+        subjectUserId: currentUser.id,
+        available: false,
+      });
+    }
+  }
+
+  await recordAudit({
+    actorUserId: currentUser.id,
+    organizationId: currentUser.organizationId,
+    action: parsed.data.available
+      ? "event_availability.available"
+      : "event_availability.unavailable",
+    entityType: "event",
+    entityId: parsed.data.eventId,
+    metadata: { userId: currentUser.id },
+  });
+  revalidateEventViews(parsed.data.eventId);
+  return {
+    success: parsed.data.available
+      ? "Voltaste a estar disponível."
+      : "Indisponibilidade registada.",
+  };
 }
 
 export async function addEventSongAction(
@@ -410,16 +891,41 @@ export async function addEventSongAction(
   const chosen = await getSongWithVersionForEvent(
     parsed.data.songId,
     parsed.data.versionId,
+    currentUser.organizationId,
   );
   if (!chosen) return { error: "Música ou versão não encontrada." };
 
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
-    if (!(await lockEvent(tx, parsed.data.eventId))) {
+    if (!(await lockEvent(
+      tx,
+      parsed.data.eventId,
+      currentUser.organizationId,
+      currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+    ))) {
       return { error: "Evento não encontrado." } as const;
     }
 
+    const [eventMeta] = await tx
+      .select({ eventType: event.eventType, meetingType: event.meetingType })
+      .from(event)
+      .where(eq(event.id, parsed.data.eventId))
+      .limit(1);
+    if (eventMeta?.eventType === "meeting") {
+      if (eventMeta.meetingType !== "technical_rehearsal") {
+        return { error: "Só o Ensaio Técnico aceita músicas." } as const;
+      }
+      if (chosen.bank !== "external") {
+        return { error: "O Ensaio Técnico aceita apenas músicas externas." } as const;
+      }
+    }
     const existingRows = await getSetlistRows(tx, parsed.data.eventId);
+    if (
+      eventMeta?.meetingType === "technical_rehearsal" &&
+      existingRows.filter((row) => row.songBank === "external").length >= 2
+    ) {
+      return { error: "O Ensaio Técnico aceita no máximo 2 músicas externas." } as const;
+    }
     if (
       isDuplicateSetlistSong(existingRows, {
         songId: chosen.songId,
@@ -495,6 +1001,14 @@ export async function addEventSongAction(
   });
 
   if ("error" in outcome) return { error: outcome.error };
+  await recordAudit({
+    actorUserId: currentUser.id,
+    action: "event_song.add",
+    entityType: "event",
+    entityId: parsed.data.eventId,
+    metadata: { songId: parsed.data.songId, category: parsed.data.category },
+  });
+  await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
   revalidateEventViews(parsed.data.eventId);
   return { success: "Música adicionada ao setlist." };
 }
@@ -515,11 +1029,33 @@ export async function addNewExternalEventSongAction(
   const externalBpm = parseBpm(parsed.data.bpm);
   let createdSongId = "";
   const outcome = await db.transaction(async (tx) => {
-    if (!(await lockEvent(tx, parsed.data.eventId))) {
+    if (!(await lockEvent(
+      tx,
+      parsed.data.eventId,
+      currentUser.organizationId,
+      currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+    ))) {
       return { error: "Evento não encontrado." } as const;
     }
 
+    const [eventMeta] = await tx
+      .select({ eventType: event.eventType, meetingType: event.meetingType })
+      .from(event)
+      .where(eq(event.id, parsed.data.eventId))
+      .limit(1);
+    if (
+      eventMeta?.eventType === "meeting" &&
+      eventMeta.meetingType !== "technical_rehearsal"
+    ) {
+      return { error: "Só o Ensaio Técnico aceita músicas." } as const;
+    }
     const existingRows = await getSetlistRows(tx, parsed.data.eventId);
+    if (
+      eventMeta?.meetingType === "technical_rehearsal" &&
+      existingRows.filter((row) => row.songBank === "external").length >= 2
+    ) {
+      return { error: "O Ensaio Técnico aceita no máximo 2 músicas externas." } as const;
+    }
     if (
       isDuplicateSetlistSong(existingRows, {
         title: parsed.data.title.trim(),
@@ -539,6 +1075,7 @@ export async function addNewExternalEventSongAction(
     const [createdSong] = await tx
       .insert(song)
       .values({
+        organizationId: currentUser.organizationId,
         bank: "external",
         title: parsed.data.title.trim(),
         mainArtist: parsed.data.mainArtist.trim(),
@@ -609,7 +1146,18 @@ export async function addNewExternalEventSongAction(
   });
 
   if ("error" in outcome) return { error: outcome.error };
+  await recordAudit({
+    actorUserId: currentUser.id,
+    action: "event_song.add_external",
+    entityType: "event",
+    entityId: parsed.data.eventId,
+    metadata: {
+      songId: createdSongId,
+      category: parsed.data.category,
+    },
+  });
   invalidateExternalSongsCache(createdSongId);
+  await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
   revalidatePath("/repertorio");
   revalidateEventViews(parsed.data.eventId);
   return { success: "Música externa criada e adicionada ao setlist." };
@@ -630,7 +1178,12 @@ export async function deleteEventSongAction(input: {
 
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
-    if (!(await lockEvent(tx, parsed.data.eventId))) {
+    if (!(await lockEvent(
+      tx,
+      parsed.data.eventId,
+      currentUser.organizationId,
+      currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+    ))) {
       return { error: "Evento não encontrado." } as const;
     }
     const [item] = await tx
@@ -663,6 +1216,14 @@ export async function deleteEventSongAction(input: {
   });
 
   if ("error" in outcome) return { error: outcome.error };
+  await recordAudit({
+    actorUserId: currentUser.id,
+    action: "event_song.remove",
+    entityType: "event",
+    entityId: parsed.data.eventId,
+    metadata: { eventSongId: parsed.data.eventSongId },
+  });
+  await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
   revalidateEventViews(parsed.data.eventId);
   return { success: "Música removida do setlist." };
 }
@@ -683,7 +1244,12 @@ export async function moveEventSongAction(input: {
 
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
-    if (!(await lockEvent(tx, parsed.data.eventId))) {
+    if (!(await lockEvent(
+      tx,
+      parsed.data.eventId,
+      currentUser.organizationId,
+      currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+    ))) {
       return { error: "Evento não encontrado." } as const;
     }
     const numbered = await tx
@@ -714,6 +1280,14 @@ export async function moveEventSongAction(input: {
   });
 
   if ("error" in outcome) return { error: outcome.error };
+  await recordAudit({
+    actorUserId: currentUser.id,
+    action: "event_song.reorder",
+    entityType: "event",
+    entityId: parsed.data.eventId,
+    metadata: { eventSongId: parsed.data.eventSongId },
+  });
+  await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
   revalidateEventViews(parsed.data.eventId);
   return { success: "Ordem atualizada." };
 }
@@ -733,7 +1307,12 @@ export async function reorderEventSongsAction(input: {
 
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
-    if (!(await lockEvent(tx, parsed.data.eventId))) {
+    if (!(await lockEvent(
+      tx,
+      parsed.data.eventId,
+      currentUser.organizationId,
+      currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+    ))) {
       return { error: "Evento não encontrado." } as const;
     }
     const numbered = await tx
@@ -762,6 +1341,14 @@ export async function reorderEventSongsAction(input: {
   });
 
   if ("error" in outcome) return { error: outcome.error };
+  await recordAudit({
+    actorUserId: currentUser.id,
+    action: "event_song.reorder",
+    entityType: "event",
+    entityId: parsed.data.eventId,
+    metadata: { count: parsed.data.orderedIds.length },
+  });
+  await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
   revalidateEventViews(parsed.data.eventId);
   return { success: "Ordem atualizada." };
 }
@@ -785,11 +1372,31 @@ export async function updateEventSongKeyAction(
   if (!(await canManageEventSetlist(item.eventId, currentUser))) {
     return { error: "Sem permissão para editar o setlist deste evento." };
   }
+  const [eventInOrganization] = await db
+    .select({ id: event.id })
+    .from(event)
+    .where(
+      and(
+        eq(event.id, item.eventId),
+        eq(event.organizationId, currentUser.organizationId),
+        eventScopeCondition(currentUser),
+      ),
+    )
+    .limit(1);
+  if (!eventInOrganization) return { error: "Evento não encontrado." };
 
   await db
     .update(eventSong)
     .set({ musicalKey: parsed.data.musicalKey || null })
     .where(eq(eventSong.id, parsed.data.eventSongId));
+  await recordAudit({
+    actorUserId: currentUser.id,
+    action: "event_song.update_key",
+    entityType: "event",
+    entityId: item.eventId,
+    metadata: { eventSongId: parsed.data.eventSongId },
+  });
+  await syncEventNotifications(item.eventId, { notifyUpdate: true });
   revalidateEventViews(item.eventId);
   return { success: "Tom atualizado." };
 }

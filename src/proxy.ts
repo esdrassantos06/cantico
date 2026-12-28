@@ -14,13 +14,13 @@ function rateLimitRuleFor(pathname: string) {
   return RATE_LIMIT_RULES.serverAction;
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const mutating = request.method !== "GET" && request.method !== "HEAD";
   if (mutating && !pathname.startsWith("/api/auth")) {
     const ip = getClientIp(request.headers);
-    const result = checkRateLimit(
+    const result = await checkRateLimit(
       `proxy:${request.method}:${pathname}:${ip}`,
       rateLimitRuleFor(pathname),
     );
@@ -46,6 +46,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons/|.*\\.svg$|.*\\.png$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw\\.js|sw-precache\\.js|manifest.webmanifest|icons/|.*\\.svg$|.*\\.png$).*)",
   ],
 };

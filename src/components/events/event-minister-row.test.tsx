@@ -10,6 +10,7 @@ const minister: EventMinisterDto = {
   email: "ana@example.com",
   assignment: "Violão e vocal",
   isMinister: true,
+  isGuest: false,
 };
 
 describe("EventMinisterRow", () => {
@@ -26,7 +27,7 @@ describe("EventMinisterRow", () => {
     expect(html).toContain("Violão e vocal");
     expect(html).toContain("Ministro");
     expect(html).toContain('aria-label="Editar Ana Silva"');
-    expect(html).toContain('aria-label="Remover Ana Silva da equipe"');
+    expect(html).toContain('aria-label="Remover Ana Silva da equipa"');
   });
 
   it("não mostra ações de edição sem permissão", () => {
@@ -39,6 +40,6 @@ describe("EventMinisterRow", () => {
     );
 
     expect(html).not.toContain('aria-label="Editar Ana Silva"');
-    expect(html).not.toContain('aria-label="Remover Ana Silva da equipe"');
+    expect(html).not.toContain('aria-label="Remover Ana Silva da equipa"');
   });
 });

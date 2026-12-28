@@ -26,7 +26,13 @@ export async function canManageEventSetlist(
   eventId: string,
   user: CurrentUser,
 ): Promise<boolean> {
-  if (user.role === "admin") return true;
+  if (
+    user.role === "master" ||
+    user.role === "admin" ||
+    user.role === "leader"
+  ) {
+    return true;
+  }
   return isEventMinister(eventId, user.id);
 }
 
@@ -34,5 +40,10 @@ export function canViewEventStatus(
   status: EventStatus,
   role: CurrentUser["role"],
 ): boolean {
-  return role === "admin" || status === "finalized";
+  return (
+    role === "master" ||
+    role === "admin" ||
+    role === "leader" ||
+    status === "finalized"
+  );
 }

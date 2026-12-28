@@ -1,10 +1,11 @@
 "use client";
 
-import { useTransition, type  SubmitEvent } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { deleteMemberAction } from "@/app/admin/membros/actions";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 interface MemberDeleteFormProps {
   userId: string;
@@ -16,44 +17,48 @@ export function MemberDeleteForm({
   memberName,
 }: MemberDeleteFormProps) {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  function handleSubmit(event:  SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function handleConfirm() {
     if (pending) return;
-    if (
-      !window.confirm(
-        `Apagar definitivamente ${memberName}? Esta ação não pode ser anulada.`,
-      )
-    ) {
-      return;
-    }
-
-    const form = event.currentTarget;
-    const data = new FormData(form);
     startTransition(async () => {
+      const data = new FormData();
+      data.set("userId", userId);
       const result = await deleteMemberAction(data);
       if (result.error) {
         toast.error(result.error);
         return;
       }
+      setOpen(false);
       toast.success(`${memberName} foi apagado.`);
       router.refresh();
     });
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex items-center gap-2">
-      <input type="hidden" name="userId" value={userId} />
+    <>
       <button
-        type="submit"
+        type="button"
+        onClick={() => setOpen(true)}
         disabled={pending}
-        aria-label={`Apagar ${memberName}`}
+        aria-label={`Apagar membro ${memberName}`}
         className="btn btn-danger btn-sm"
       >
         <Trash2 className="size-3.5" aria-hidden="true" />
         {pending ? "Apagando..." : "Apagar membro"}
       </button>
-    </form>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={`Apagar ${memberName}?`}
+        description="Esta ação remove o membro definitivamente e não pode ser anulada. O histórico de eventos e a auditoria mantêm apenas referências sem dados pessoais."
+        confirmLabel="Apagar membro"
+        pendingLabel="Apagando..."
+        onConfirm={handleConfirm}
+        pending={pending}
+        icon={<Trash2 className="size-4.5" aria-hidden="true" />}
+      />
+    </>
   );
 }

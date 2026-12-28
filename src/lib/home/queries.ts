@@ -1,0 +1,77 @@
+import { count, desc, eq } from "drizzle-orm";
+import { getDb } from "@/lib/db";
+import { songSuggestion, user } from "@/lib/db/schema";
+import { getRehearsals } from "@/lib/rehearsals/queries";
+import {
+  filterVisibleGivingOptions,
+  getHomeSettings,
+} from "@/lib/home/settings";
+
+export async function getHomeCommunityData(
+  organizationId: string,
+  suborganizationId: string | null,
+  includeRehearsals: boolean,
+) {
+  const [settings, rehearsals, suggestions, suggestionCount] = await Promise.all([
+    getHomeSettings(organizationId),
+    includeRehearsals
+      ? getRehearsals(organizationId, suborganizationId)
+      : Promise.resolve({ fixed: [], extraordinary: [] }),
+    getDb()
+      .select({
+        id: songSuggestion.id,
+        title: songSuggestion.title,
+        artist: songSuggestion.artist,
+        link: songSuggestion.link,
+        note: songSuggestion.note,
+        createdAt: songSuggestion.createdAt,
+        userName: user.name,
+      })
+      .from(songSuggestion)
+      .innerJoin(user, eq(user.id, songSuggestion.userId))
+      .where(eq(songSuggestion.organizationId, organizationId))
+      .orderBy(desc(songSuggestion.createdAt))
+      .limit(50),
+    getDb()
+      .select({ value: count() })
+      .from(songSuggestion)
+      .where(eq(songSuggestion.organizationId, organizationId)),
+  ]);
+  return {
+    notice: settings.notice,
+    givingOptions: filterVisibleGivingOptions(settings.givingOptions),
+    rehearsals,
+    suggestions: suggestions.map((item) => ({
+      ...item,
+      createdAt: item.createdAt.toISOString(),
+    })),
+    suggestionsTotal: suggestionCount[0]?.value ?? 0,
+  };
+}
+
+export async function getOnlineOrganizationMembers(
+  organizationId: string,
+  includeNames: boolean,
+) {
+  const { and, eq, gt } = await import("drizzle-orm");
+  const { organizationMember, userPresence } = await import("@/lib/db/schema");
+  const cutoff = new Date(Date.now() - 2 * 60 * 1000);
+  const rows = await getDb()
+    .select({ id: user.id, name: user.name })
+    .from(userPresence)
+    .innerJoin(user, eq(user.id, userPresence.userId))
+    .innerJoin(
+      organizationMember,
+      eq(organizationMember.userId, userPresence.userId),
+    )
+    .where(
+      and(
+        eq(organizationMember.organizationId, organizationId),
+        gt(userPresence.lastSeenAt, cutoff),
+      ),
+    );
+  return {
+    count: rows.length,
+    members: includeNames ? rows : [],
+  };
+}

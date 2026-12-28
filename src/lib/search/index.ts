@@ -50,8 +50,9 @@ export function createSongsSearchIndex(songs: SongWithVersions[]) {
     title: string;
     mainArtist: string;
     versionText: string;
+    tagsText: string;
   }>({
-    fields: ["title", "mainArtist", "versionText"],
+    fields: ["title", "mainArtist", "versionText", "tagsText"],
     storeFields: ["id"],
     tokenize: normalizeText,
     searchOptions: {
@@ -73,6 +74,7 @@ export function createSongsSearchIndex(songs: SongWithVersions[]) {
             `${version.label ?? ""} ${version.performer ?? ""}`.trim(),
         )
         .join(" "),
+      tagsText: (song.tags ?? []).map((tag) => tag.name).join(" "),
     })),
   );
   return index;

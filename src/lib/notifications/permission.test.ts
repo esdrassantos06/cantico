@@ -56,10 +56,10 @@ describe("shouldHideReminderBanner", () => {
 });
 
 describe("getReminderBannerCopy", () => {
-  it("pede para instalar o app no celular", () => {
+  it("pede para instalar o app no telemóvel", () => {
     expect(getReminderBannerCopy("ios")).toEqual({
-      ariaLabel: "Lembretes no celular",
-      title: "Lembretes no celular",
+      ariaLabel: "Lembretes no telemóvel",
+      title: "Lembretes no telemóvel",
       description: "Instale o app e ative avisos 24h antes da escala.",
     });
     expect(getReminderBannerCopy("android")).toEqual(

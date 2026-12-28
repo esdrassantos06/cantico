@@ -18,9 +18,9 @@ concurrency:
 
 jobs:
   quality:
-    name: Typecheck, Lint, Tests & Build
+    name: Typecheck, Lint, Tests, Build & E2E
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
 
     services:
       postgres:
@@ -57,6 +57,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level=high
+
       - name: Typecheck
         run: pnpm typecheck
 
@@ -69,6 +72,17 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
+      - name: Coverage thresholds
+        run: pnpm test:coverage
+
+      - name: Drizzle history check
+        run: pnpm exec drizzle-kit check
+
+      - name: Drizzle drift check
+        run: |
+          pnpm exec drizzle-kit generate --name ci-drift
+          test -z "$(git status --porcelain -- drizzle)"
+
       - name: Migrations
         run: pnpm db:migrate
 
@@ -78,7 +92,25 @@ jobs:
       - name: Build Next.js
         run: pnpm build
         env:
-          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3100
           NEXT_PUBLIC_APP_NAME: Cântico
           BETTER_AUTH_SECRET: ci-only-build-secret-not-used-in-production-32chars
-          BETTER_AUTH_URL: http://localhost:3000
+          BETTER_AUTH_URL: http://127.0.0.1:3100
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: End-to-end and accessibility tests
+        run: pnpm test:e2e
+        env:
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3100
+          BETTER_AUTH_SECRET: e2e-only-secret-not-used-in-production-32chars
+          BETTER_AUTH_URL: http://127.0.0.1:3100
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

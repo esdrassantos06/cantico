@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { EventSchedule } from "./event-schedule";
 
 describe("EventSchedule", () => {
-  it("mostra equipe, atribuições e setlist com tom, bpm e link", () => {
+  it("mostra equipa, atribuições e setlist com tom, bpm e link", () => {
     const html = renderToStaticMarkup(
       <EventSchedule
         ministers={[
@@ -19,7 +19,7 @@ describe("EventSchedule", () => {
             mainArtist: "Artista",
             versionLabel: "Ao vivo",
             versionPerformer: "Banda",
-            versionUrl: "https://example.com/video",
+            versionUrl: "https://youtu.be/dQw4w9WgXcQ",
             musicalKey: "G",
             bpm: 120,
           },
@@ -39,13 +39,15 @@ describe("EventSchedule", () => {
       />,
     );
 
-    expect(html).toContain("Equipe e atribuições");
+    expect(html).toContain("Equipa e atribuições");
     expect(html).toContain("Ana");
     expect(html).toContain("Ministro");
     expect(html).toContain("Programação");
     expect(html).toContain("Grande é o Senhor");
     expect(html).toContain('data-song-bpm="120"');
-    expect(html).toContain("https://example.com/video");
+    expect(html).toContain("https://youtu.be/dQw4w9WgXcQ");
+    expect(html).toContain('aria-label="Ouvir aqui Grande é o Senhor"');
+    expect(html).toContain("https://example.com/oferta");
   });
 
   it("mostra estado vazio quando não há músicas", () => {
@@ -53,7 +55,7 @@ describe("EventSchedule", () => {
       <EventSchedule ministers={[]} songs={[]} />,
     );
 
-    expect(html).not.toContain("Equipe e atribuições");
+    expect(html).not.toContain("Equipa e atribuições");
     expect(html).toContain("Sem músicas definidas.");
   });
 });

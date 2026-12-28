@@ -37,8 +37,17 @@ describe("notifications policy", () => {
     expect(notificationJobKey("event_published", "ev", "u")).toBe(
       "event_published:ev:u",
     );
+    expect(notificationJobKey("event_cancelled", "ev", "u")).toBe(
+      "event_cancelled:ev:u",
+    );
     expect(notificationJobKey("reminder_24h", "ev", "u", 1)).not.toBe(
       notificationJobKey("reminder_24h", "ev", "u", 2),
+    );
+    expect(notificationJobKey("event_updated", "ev", "u", 1)).toBe(
+      "event_updated:ev:u:1",
+    );
+    expect(notificationJobKey("event_updated", "ev", "u", 2)).not.toBe(
+      notificationJobKey("event_updated", "ev", "u", 1),
     );
   });
 

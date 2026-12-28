@@ -5,6 +5,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { addVersionAction } from "@/app/repertorio/actions";
+import { VersionMediaFields } from "@/components/repertoire/version-media-fields";
+import { RhfSelect } from "@/components/ui/form-select";
+import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
 import { FormField } from "@/components/ui/form-field";
 import {
   createVersionSchema,
@@ -20,12 +23,23 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
   const {
     register,
     handleSubmit,
+    control,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<CreateVersionInput>({
     mode: "onTouched",
     resolver: zodResolver(createVersionSchema),
-    defaultValues: { songId, label: "", performer: "", url: "" },
+    defaultValues: {
+      songId,
+      label: "",
+      performer: "",
+      youtubeUrl: "",
+      youtubeMusicUrl: "",
+      spotifyUrl: "",
+      musicalKey: "",
+      chordsUrl: "",
+      chordsVerified: false,
+    },
   });
 
   async function onSubmit(values: CreateVersionInput) {
@@ -38,7 +52,17 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
     if (response?.success) {
       toast.success(response.success);
       setJustAdded(true);
-      reset({ songId, label: "", performer: "", url: "" });
+      reset({
+        songId,
+        label: "",
+        performer: "",
+        youtubeUrl: "",
+        youtubeMusicUrl: "",
+        spotifyUrl: "",
+        musicalKey: "",
+        chordsUrl: "",
+        chordsVerified: false,
+      });
     }
   }
 
@@ -56,7 +80,8 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
       <div className="grid gap-5 sm:grid-cols-2">
         <FormField
           id="label"
-          label="Nome da versão (opcional)"
+          label="Nome da versão"
+          required
           maxLength={160}
           placeholder="Ao vivo, acústico..."
           error={errors.label?.message}
@@ -72,16 +97,33 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
         />
       </div>
 
-      <FormField
-        id="url"
-        label="Link (http ou https)"
-        type="url"
-        required
-        maxLength={2048}
-        placeholder="https://..."
-        suppressInvalid={justAdded}
-        error={errors.url?.message}
-        {...register("url")}
+      <VersionMediaFields
+        idPrefix="new-version"
+        registerYoutube={register("youtubeUrl")}
+        registerYoutubeMusic={register("youtubeMusicUrl")}
+        registerSpotify={register("spotifyUrl")}
+        keySelect={
+          <RhfSelect
+            id="new-version-key"
+            control={control}
+            name="musicalKey"
+            ariaLabel="Tom desta versão"
+            placeholder="Sem tom definido"
+            options={[
+              { value: "", label: "Sem tom definido" },
+              ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+            ]}
+          />
+        }
+        registerChords={register("chordsUrl")}
+        registerChordsVerified={register("chordsVerified")}
+        errors={{
+          youtubeUrl: errors.youtubeUrl?.message,
+          youtubeMusicUrl: errors.youtubeMusicUrl?.message,
+          spotifyUrl: errors.spotifyUrl?.message,
+          musicalKey: errors.musicalKey?.message,
+          chordsUrl: errors.chordsUrl?.message,
+        }}
       />
 
       <button

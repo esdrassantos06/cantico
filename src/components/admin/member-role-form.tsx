@@ -1,27 +1,46 @@
 "use client";
 
-import { useState, useTransition, type  SubmitEvent } from "react";
+import { useState, useTransition, type SubmitEvent } from "react";
 import { ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { setUserRoleAction } from "@/app/admin/membros/actions";
+import { SelectMenu } from "@/components/ui/select-menu";
 
-type Role = "admin" | "user";
+type Role = "master" | "admin" | "leader" | "minister" | "member";
+
+const ROLE_LABELS: Record<Role, string> = {
+  master: "Admin master",
+  admin: "Administrador",
+  leader: "Líder",
+  minister: "Ministro",
+  member: "Membro",
+};
+
+const ROLE_OPTIONS: { value: Role; label: string }[] = [
+  { value: "member", label: "Membro" },
+  { value: "minister", label: "Ministro" },
+  { value: "leader", label: "Líder" },
+  { value: "admin", label: "Administrador" },
+  { value: "master", label: "Admin master" },
+];
 
 interface MemberRoleFormProps {
   userId: string;
   memberName: string;
   role: Role;
+  canAssignMaster?: boolean;
 }
 
 export function MemberRoleForm({
   userId,
   memberName,
   role,
+  canAssignMaster = false,
 }: MemberRoleFormProps) {
   const [selectedRole, setSelectedRole] = useState<Role>(role);
   const [pending, startTransition] = useTransition();
 
-  function handleSubmit(event:  SubmitEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     if (selectedRole === role) return;
@@ -42,29 +61,32 @@ export function MemberRoleForm({
     });
   }
 
+  const options = ROLE_OPTIONS.filter(
+    (option) =>
+      option.value !== "master" || canAssignMaster || role === "master",
+  );
+
   return (
     <form
       onSubmit={handleSubmit}
       className="flex w-full items-center gap-2 sm:w-auto"
     >
-      <select
-        name="role"
+      <input type="hidden" name="role" value={selectedRole} />
+      <SelectMenu
         value={selectedRole}
-        onChange={(event) => setSelectedRole(event.target.value as Role)}
+        onValueChange={(value) => setSelectedRole(value as Role)}
+        options={options}
+        ariaLabel={`${ROLE_LABELS[selectedRole]} · papel de ${memberName}`}
         disabled={pending}
-        aria-label={`Papel de ${memberName}`}
-        className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background pl-3 text-xs disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
-      >
-        <option value="user">Membro</option>
-        <option value="admin">Administrador</option>
-      </select>
+        className="w-full sm:w-40"
+      />
       <button
         type="submit"
         disabled={pending || selectedRole === role}
-        className="btn btn-secondary btn-sm"
+        className="btn btn-secondary btn-sm shrink-0"
       >
         <ShieldCheck className="size-3.5" aria-hidden="true" />
-        {pending ? "Salvando..." : "Guardar"}
+        {pending ? "A guardar..." : "Guardar"}
       </button>
     </form>
   );

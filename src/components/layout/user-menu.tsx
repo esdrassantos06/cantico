@@ -6,12 +6,32 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import {
+  Bell,
+  BarChart3,
+  Building2,
   ChevronUp,
+  Crown,
   LogOut,
   Mail,
   Settings,
+  Settings2,
+  ShieldCheck,
   Users,
 } from "lucide-react";
+import {
+  OrganizationSwitcher,
+  type OrganizationSwitcherData,
+} from "@/components/layout/organization-switcher";
+import {
+  mobileNavItemClass,
+  mobileNavLabelClass,
+  mobileNavPillClass,
+} from "@/components/layout/nav-styles";
+import {
+  MENU_ITEM_CLASS,
+  MENU_POPUP_CLASS,
+  MENU_SECTION_LABEL_CLASS,
+} from "@/components/ui/menu-styles";
 import { authClient } from "@/lib/auth/client";
 import { signOutAndRedirect } from "@/lib/auth/sign-out-client";
 import { TRANSITION_BASE, TRANSITION_FAST } from "@/lib/motion";
@@ -19,6 +39,7 @@ import { cn } from "@/lib/utils";
 
 interface UserMenuProps {
   variant: "sidebar" | "mobile";
+  organizationData?: OrganizationSwitcherData;
 }
 
 function getInitials(name: string) {
@@ -29,7 +50,7 @@ function getInitials(name: string) {
   return `${first}${last}`.toUpperCase();
 }
 
-export function UserMenu({ variant }: UserMenuProps) {
+export function UserMenu({ variant, organizationData }: UserMenuProps) {
   const { data } = authClient.useSession();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -40,7 +61,16 @@ export function UserMenu({ variant }: UserMenuProps) {
   const displayName = data?.user?.name ?? "Conta";
   const email = data?.user?.email;
   const role = (data?.user as { role?: string } | undefined)?.role;
-  const isAdmin = role === "admin";
+  const isMaster = organizationData?.role === "master";
+  const isAdmin =
+    role === "admin" ||
+    organizationData?.role === "admin" ||
+    isMaster;
+  const showSwitcher = Boolean(
+    organizationData &&
+      (organizationData.organizations.length > 1 ||
+        organizationData.role === "master"),
+  );
   const initials = getInitials(displayName);
 
   useEffect(() => {
@@ -122,11 +152,11 @@ export function UserMenu({ variant }: UserMenuProps) {
   }
 
   const itemClassName = cn(
-    "menu-item flex items-center px-3 text-sm transition-colors",
-    variant === "mobile"
-      ? "min-h-12 gap-3 rounded-xl active:bg-secondary hover:bg-secondary"
-      : "min-h-11 gap-2.5 rounded-lg hover:bg-secondary",
+    MENU_ITEM_CLASS,
+    "justify-start text-foreground transition-colors",
+    variant === "mobile" ? "min-h-12 gap-3 px-3" : "min-h-11 gap-2.5",
   );
+  const sectionLabelClassName = `${MENU_SECTION_LABEL_CLASS.replace("pt-2.5 ", "")} mt-2`;
 
   const menuContent = (
     <AnimatePresence>
@@ -160,16 +190,17 @@ export function UserMenu({ variant }: UserMenuProps) {
           }}
           transition={TRANSITION_BASE}
           className={cn(
-            "z-50 border border-border bg-popover text-popover-foreground shadow-lg",
+            MENU_POPUP_CLASS,
+            "z-50 max-w-none min-w-0",
             variant === "sidebar"
-              ? "absolute left-3 right-3 bottom-full mb-2 origin-bottom rounded-xl p-1.5"
-              : "fixed inset-x-3 bottom-[calc(4rem_+_env(safe-area-inset-bottom)_+_0.5rem)] origin-bottom rounded-2xl p-2 shadow-xl",
+              ? "absolute left-3 right-3 bottom-full mb-2 max-h-[min(80dvh,calc(100dvh-2rem))] origin-bottom"
+              : "fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] max-h-[calc(100dvh-5rem)] origin-bottom rounded-2xl p-2",
           )}
         >
           {variant === "mobile" ? (
             <div className="mb-1.5 flex items-center gap-3 border-b border-border px-3 pt-2 pb-3">
               <span
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary"
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
                 aria-hidden="true"
               >
                 {initials}
@@ -184,6 +215,39 @@ export function UserMenu({ variant }: UserMenuProps) {
               </div>
             </div>
           ) : null}
+
+          {showSwitcher || isAdmin ? (
+            <>
+              <p className={cn(sectionLabelClassName, "pt-2")}>
+                Organização
+              </p>
+              {showSwitcher ? (
+                <OrganizationSwitcher
+                  className="mx-1 mb-1.5"
+                  initialData={organizationData}
+                />
+              ) : null}
+              {isAdmin && !isMaster ? (
+                <Link
+                  href="/admin/organizacoes"
+                  prefetch
+                  role="menuitem"
+                  onClick={() => setOpen(false)}
+                  className={itemClassName}
+                >
+                  <Building2
+                    className="size-4 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  Organização e módulos
+                </Link>
+              ) : null}
+            </>
+          ) : null}
+
+          <p className={cn(sectionLabelClassName, "pt-2")}>
+            Conta
+          </p>
           <Link
             href="/perfil"
             prefetch
@@ -195,11 +259,25 @@ export function UserMenu({ variant }: UserMenuProps) {
               className="size-4 text-muted-foreground"
               aria-hidden="true"
             />
-            Configurações
+            Perfil e preferências
           </Link>
+          <Link
+            href="/notificacoes"
+            prefetch
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className={itemClassName}
+          >
+            <Bell
+              className="size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            Notificações e dispositivos
+          </Link>
+
           {isAdmin ? (
             <>
-              <p className="px-3 pt-2.5 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+              <p className={sectionLabelClassName}>
                 Administração
               </p>
               <Link
@@ -213,7 +291,7 @@ export function UserMenu({ variant }: UserMenuProps) {
                   className="size-4 text-muted-foreground"
                   aria-hidden="true"
                 />
-                Membros
+                Membros e suborganizações
               </Link>
               <Link
                 href="/admin/convites"
@@ -226,21 +304,96 @@ export function UserMenu({ variant }: UserMenuProps) {
                   className="size-4 text-muted-foreground"
                   aria-hidden="true"
                 />
-                Convites
+                Convites e adesões
+              </Link>
+              <Link
+                href="/admin/estatisticas"
+                prefetch
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <BarChart3
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Estatísticas da organização
+              </Link>
+              <Link
+                href="/admin/configuracoes"
+                prefetch
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <Settings2
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Configurações da organização
+              </Link>
+              <Link
+                href="/admin/auditoria"
+                prefetch
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <ShieldCheck
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Registo de auditoria
               </Link>
             </>
           ) : null}
-          <div className="my-1 border-t border-border" />
+
+          {isMaster ? (
+            <>
+              <p className={sectionLabelClassName}>
+                Admin master
+              </p>
+              <Link
+                href="/admin/master"
+                prefetch
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <Crown
+                  className="size-4 text-primary"
+                  aria-hidden="true"
+                />
+                Painel do admin master
+              </Link>
+              <Link
+                href="/admin/organizacoes"
+                prefetch
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <Building2
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Gerir todas as organizações
+              </Link>
+            </>
+          ) : null}
+
+          <p className={sectionLabelClassName}>
+            Sessão
+          </p>
           <button
             type="button"
             role="menuitem"
             onClick={() => void handleSignOut()}
             disabled={pending}
             className={cn(
-              "menu-item flex w-full items-center px-3 text-sm text-destructive transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-              variant === "mobile"
-                ? "min-h-12 gap-3 rounded-xl active:bg-destructive/15 hover:bg-destructive/10"
-                : "min-h-11 gap-2.5 rounded-lg hover:bg-destructive/10",
+              MENU_ITEM_CLASS,
+              "w-full justify-start text-destructive hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50",
+              variant === "mobile" ? "min-h-12 gap-3 px-3" : "min-h-11 gap-2.5",
             )}
           >
             <LogOut className="size-4" aria-hidden="true" />
@@ -270,10 +423,10 @@ export function UserMenu({ variant }: UserMenuProps) {
           aria-haspopup="menu"
           aria-expanded={open}
           aria-controls={open ? menuId : undefined}
-          className="w-full flex min-h-12 items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-sidebar-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-sidebar-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
             aria-hidden="true"
           >
             {initials}
@@ -314,32 +467,34 @@ export function UserMenu({ variant }: UserMenuProps) {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         aria-label={`Conta de ${displayName}`}
-        className={cn(
-          "flex h-full w-full items-center justify-center text-[10px] transition-colors active:scale-95",
-          open
-            ? "font-semibold text-foreground"
-            : "text-muted-foreground hover:text-foreground",
-        )}
+        className={mobileNavItemClass}
       >
         <span
           className={cn(
-            "flex h-12 w-[calc(100%-0.5rem)] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-[background-color,color,box-shadow] duration-200",
+            mobileNavPillClass,
             open
               ? "bg-accent text-accent-foreground shadow-sm"
-              : "bg-transparent",
+              : "bg-transparent text-muted-foreground group-hover:bg-secondary/70 group-hover:text-foreground group-active:scale-95",
           )}
         >
           <span
             className={cn(
-              "inline-flex size-6 items-center justify-center rounded-full text-[9px] font-semibold transition-colors duration-200",
-              open ? "bg-primary/15 text-primary" : "bg-secondary",
+              "inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[8px] font-semibold leading-none transition-colors duration-200",
+              open
+                ? "bg-primary text-primary-foreground"
+                : "bg-secondary text-secondary-foreground",
             )}
             aria-hidden="true"
           >
             {initials}
           </span>
-          <span className="max-w-full truncate leading-none">
-            {displayName}
+          <span
+            className={cn(
+              mobileNavLabelClass,
+              open ? "font-semibold" : "font-medium",
+            )}
+          >
+            Menu
           </span>
         </span>
       </button>

@@ -1,32 +1,42 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.4.0
-- **Fase atual**: Fase 8 concluída; rate limiting local, documentação de contribuição, endurecimento do CI, acessibilidade e performance aplicados
+- **Versão atual**: 1.33.0
+- **Fase atual**: Blocos A-M concluídos (presença online adicionada)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
 ## Funcionalidades Concluídas
+- Menu e painel `/admin/master` exclusivos do admin master, com resumo global, pesquisa de organizações, totais de membros com suborganizações, ligação direta às configurações, troca de contexto e identificação do admin atual; página `/admin/membros` com seletor customizado de organização, filtros por suborganização e tags visíveis.
+- Página inicial com presença online (`user_presence`, heartbeat a cada 45 s), sugestões de louvores com adição pré-preenchida ao repertório, apagar individual/apagar todas e gestão de dízimos/ofertas obrigatoriamente completos.
+- Temas completos para claro e escuro (Verde-água, Azul, Violeta, Rosa, Âmbar, Ardósia e OLED/Off-white), guardados localmente e aplicados a toda a aplicação antes do primeiro render.
+- Bloco D: tags de músicas com filtro e pesquisa, última vez cantada, preview inline de YouTube/Spotify, configuração inicial e definições por organização em `/admin/configuracoes`, exportação/importação CSV com rate limit, rota imprimível do repertório e estatísticas administrativas em cache curto.
+- Bloco C: service worker versionado com precache, cache-first/network-first, IndexedDB por utilizador, snapshots de eventos e repertório, ecrãs offline, modo de leitura sem mutações, limpeza no logout e botão de limpeza manual.
+- Bloco G: organizações principais e suborganizações, papéis admin/leader/minister/member, organização ativa com switcher no menu, isolamento por `organization_id`, gestão de membros por organização, convites multi-organização e E2E com base temporária.
+- Bloco B: QR code local e link copiável apenas na criação, impressão da página pública e do evento, endpoint ICS RFC 5545 com `Europe/Lisbon`, estado `cancelled`, notificações `event_updated`/`event_cancelled`/`member_unavailable`/`member_available`, agrupamento de alterações e validação no worker.
+- Bloco A: rate limit partilhado em Redis com TLS estrito, Lua atómico, fallback em memória e integração no Better Auth; CSP estática e HSTS; tokens de partilha guardados apenas como hash em duas fases de migração; `audit_log` com página `/admin/auditoria`; retenção de notificações e auditoria no worker; `/privacidade`, exportação pessoal em JSON e anonimização administrativa; CI com audit, cobertura, drift Drizzle, Playwright e axe.
 - Checkbox "Cifra verificada" nos formulários de criação de música e na pré-visualização de importação de músicas/playlists, aplicada individualmente a cada música importada.
 - Toasts do shadcn (Sonner) para feedback de ações em todo o app, incluindo administração de ministérios, eventos, repertório, aceitação de convite e perfil, com `Toaster` no layout raiz.
-- Banner de lembretes da home com texto próprio para computador (ativar notificações no navegador) e celular (instalar app).
+- Banner de lembretes da home com texto próprio para computador (ativar notificações no navegador) e telemóvel (instalar app).
 - Troca de rotas sem animações de entrada bloqueantes e com prefetch em todos os links internos, apoiada no cache privado e no Partial Prefetching.
-- Recuperação de senha iniciada apenas por administradores em `/admin/membros`, com página pública `/redefinir`, token de 1 hora, cooldown de envio, revogação de sessões e endpoint público de pedido desativado.
+- App instalada no telemóvel restaura a última aba principal ativa ao abrir e sincroniza a navegação ativa ao retomar a página.
+- Recuperação de palavra-passe iniciada apenas por administradores em `/admin/membros`, com página pública `/redefinir`, token de 1 hora, cooldown de envio, revogação de sessões e endpoint público de pedido desativado.
 - Fase 1: fundação Next.js 16, Tailwind, shadcn/ui, Impeccable, ambiente, Drizzle + PostgreSQL, cache, PWA base, health check, worker, CI e Vitest.
-- Fase 2: Better Auth, papéis `admin`/`user`, convites via Brevo, login email/senha e Google, proteção de rotas e `/admin/convites`.
+- Fase 2: Better Auth, papéis `admin`/`user`, convites via Brevo, login email/palavra-passe e Google, proteção de rotas e `/admin/convites`.
 - Fase 3: repertório Oficial e Externas com versões por link, busca MiniSearch, CRUD administrativo, cache por tags e tom preferido.
-- Fase 4: eventos, duplicação sem data, equipe e permissões contextuais, setlist com limites, drag tátil, snapshots, histórico e perfil real.
+- Fase 4: eventos, duplicação sem data, equipa e permissões contextuais, setlist com limites, drag tátil, snapshots, histórico e perfil real.
 - Fase 5: PWA push, inscrições por dispositivo, tutorial Android/iPhone/Desktop, agendamentos persistentes e worker independente.
 - Fase 6: links públicos de eventos finalizados com tokens seguros/revogáveis e páginas públicas de músicas.
 - Fase 7: 43 testes unitários, verificação de segredos no CI, cabeçalhos de segurança, auditoria de dependências e documentação de deploy/backups/monitorização.
 - Fase 8: membros/ministérios, agenda mensal, substituições, importação em lote de músicas únicas ou playlists do YouTube/Spotify com verificação, tom original e cifras CifraClub.
 - Homepage ligada a dados reais (próxima escala, setlist e próximos eventos) e selects com estilo global espaçado.
-- UI: tema claro/escuro/automático com `next-themes`, tom obrigatório no setlist e melhorias de seleção/drag em mobile.
+- UI: tema claro/escuro/automático com `next-themes` e esquemas completos de cores para cada modo, tom obrigatório no setlist e melhorias de seleção/drag em mobile.
 - Revisão visual Impeccable em todas as páginas (mobile-first e desktop): PageHeader, superfícies, tabs >=44px, erros inline junto ao label sem layout shift, skeletons com shimmer, foco visível e `prefers-reduced-motion`.
 - Identidade visual: logo SVG (`Logo`/`LogoMark` e variantes em `public/brand/`), favicon, ícones PWA (normal, maskable, apple-touch e badge) e selo de marca nas páginas de autenticação e públicas.
-- Emails transacionais customizados (convite e redefinição de senha) com layout de marca, tema claro/escuro, CTA, fallback textual e escape de HTML.
-- Cache privado por sessão nas telas internas (`use cache: private`) com prefetch das rotas dinâmicas, navegação sem skeleton repetido e invalidação alargada após mutações.
+- Emails transacionais customizados (convite e redefinição de palavra-passe) com layout de marca, tema claro/escuro, CTA, fallback textual e escape de HTML.
+- Cache privado por sessão nas ecrãs internas (`use cache: private`) com prefetch das rotas dinâmicas, navegação sem skeleton repetido e invalidação alargada após mutações.
 - Estado de permissão de notificações reativo em `/notificacoes`, atualizado após autorização e por eventos do navegador (Permissions API, foco e visibilidade). Quando a permissão é revogada no dispositivo, a inscrição push é removida do navegador e revogada no servidor.
 - Metadados Next.js consistentes em todas as páginas (título, descrição, Open Graph e Twitter), com `generateMetadata` nas páginas públicas dinâmicas.
+- Overdrive (Fluxo vivo): home principal com lançador de suborganizações animado, ações rápidas por módulos, presença com pulso e View Transitions; home de suborganizações com palco principal partilhado e entrada em spring; perfil com navegação por secções, guardar nome otimista, tags táteis e mudança de tema com View Transitions.
 - Polimento mobile: campos com fonte mínima de `16px` para evitar zoom no iOS, navegação inferior com um único fundo ativo por item e menu de conta em bottom sheet acessível.
 - Calendário da Agenda sem caixas por dia, com destaque do dia atual, pontos de eventos e `+N` para dias com mais de três eventos.
 - `ThemeToggle` sem divergência de hidratação: ícones alternados apenas por CSS e label estável; campo de novo ministério mantém `h-11` no mobile com `sm:flex-1`.
@@ -39,7 +49,10 @@
 - Revisão de acessibilidade e performance em todo o app: tabs acessíveis por teclado, labels específicos, erros associados aos campos, regiões dinâmicas, calendário legível por leitores de ecrã, contraste AA ajustado, `lang="pt-BR"`, pesquisa MiniSearch diferida e carregamento diferido de blocos pesados do evento.
 - Histórico de eventos separado por mês com cabeçalhos mensais e contagem de eventos; cada snapshot abre o detalhe em `/historico/[id]` no mesmo formato de leitura do link público.
 - Agenda com dias e eventos passados visualmente distintos, próximos eventos primeiro e secção "Próximas escalas" quando o mês já passou ou não tem eventos futuros.
-- Tour de instalação do PWA na tela inicial do celular (fora do modo instalado): bottom sheet em passos com ilustrações animadas, adaptado a Safari, Chrome, Samsung Internet e outros navegadores no iPhone. Desktop inalterado; `/notificacoes` reutiliza o mesmo guia.
+- Tour de instalação do PWA na ecrã inicial do telemóvel (fora do modo instalado): bottom sheet em passos com ilustrações animadas, adaptado a Safari, Chrome, Samsung Internet e outros navegadores no iPhone. Desktop inalterado; `/notificacoes` reutiliza o mesmo guia.
+
+## Plano de Evolução
+O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, convidados, temas por utilizador e melhorias da home, está registado em `docs/EVOLUTION-PLAN.md`.
 
 ## Funcionalidades em Desenvolvimento
 - Fase 7 concluída em código/automação; faltam verificações manuais em dispositivos reais, deploy, backups automáticos e alertas operacionais.
@@ -59,13 +72,29 @@
 - `drizzle/0006_magical_james_howlett.sql` (`event_share`)
 - `drizzle/0007_wise_runaways.sql` (`song.original_key`, `song.chords_url`, `song.chords_verified`, `ministry`, `user_ministry`)
 - `drizzle/0008_round_sinister_six.sql` (`song.bpm`, `event_song.bpm`)
+- `drizzle/0009_share_token_hash.sql` (`event_share.token_hash` preenchido e único)
+- `drizzle/0010_share_token_cleanup.sql` (`event_share.token` nullable e limpo)
+- `drizzle/0011_audit_log_and_retention_indexes.sql` (`audit_log` e índices de retenção)
+- `drizzle/0012_event_calendar_sequence.sql` (`event.calendar_sequence`)
+- `drizzle/0013_organizations_multitenancy.sql` (`organization`, `organization_member`, `organization_id`, suborganizações)
+- `drizzle/0014_` a `drizzle/0016_`: evoluções de organizações, convites e eventos por suborganização
+- `drizzle/0017_repertoire_tags_and_indexes.sql` (`song_tag`, `song_tag_link`, índices de eventos e setlist)
+- `drizzle/0018_installation_settings_per_organization.sql` (unicidade por organização em `installation_setting`)
+- `drizzle/0019_member_unavailability.sql` (`member_unavailability.substituted_at` e `notification_job.subject_user_id`)
+- `drizzle/0020_rehearsals.sql` (`rehearsal`, `rehearsal_participant`, `rehearsal_id` nas notificações e módulo `rehearsals`)
+- `drizzle/0021_meetings_and_guests.sql` (`event.event_type`, `event.meeting_type`, `event_minister.is_guest` e `user_id` opcional)
+- `drizzle/0022_version_media_links.sql` (links de mídia, tom e cifra por versão)
+- `drizzle/0023_member_invite_links.sql` (`invite_link`, `pending_member`)
+- `drizzle/0024_home_community.sql` (`song_suggestion`)
+- `drizzle/0025_organization_brand.sql` (`organization.logo_url`, `organization.favicon_url`)
+- `drizzle/0026_user_presence.sql` (`user_presence`)
 
 ## Últimas Decisões Arquiteturais
-- Links públicos usam token aleatório com revogação imediata e verificação por pedido sem cache partilhado.
+- Links públicos usam token aleatório guardado apenas como hash SHA-256, com revogação imediata e verificação por pedido sem cache partilhado; o token em claro só aparece na criação.
 - Apenas eventos finalizados são acessíveis publicamente.
 - Páginas públicas usam DTOs sanitizados sem emails nem dados privados.
-- Telas autenticadas usam cache privado no navegador (`use cache: private` com `cacheLife("minutes")`), nunca cache partilhado no servidor; mutações limpam a cache de cliente com `revalidatePath`/`revalidateEventViews` e dados de outras sessões refrescam na navegação após a janela de stale.
-- Rate limiting local em memória (`src/lib/security/rate-limit.ts`) no proxy para mutações e no Better Auth para autenticação; adequado a abuso simples, sem garantia distribuída em serverless.
+- Ecrãs autenticadas usam cache privado no navegador (`use cache: private` com `cacheLife("minutes")`), nunca cache partilhado no servidor; mutações limpam a cache de cliente com `revalidatePath`/`revalidateEventViews` e dados de outras sessões refrescam na navegação após a janela de stale.
+- Rate limiting partilhado em Redis com TLS estrito e script Lua atómico no proxy e no Better Auth, com fallback em memória quando o Redis falha ou excede o timeout.
 
 ## Instruções para Retomar o Desenvolvimento
 1. Entrar em `/Volumes/Z Code/programming/louvor-app`.

@@ -4,17 +4,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { updateSongAction } from "@/app/repertorio/actions";
+import { FieldLabelRow, FormField } from "@/components/ui/form-field";
+import { Checkbox, FormNumberField } from "@/components/ui/form-controls";
+import { RhfSelect } from "@/components/ui/form-select";
 import {
-  FieldLabelRow,
-  FormField,
-  fieldClassName,
-} from "@/components/ui/form-field";
-import {
+  BPM_MAX,
+  BPM_MIN,
   MUSICAL_KEYS,
   songDetailsSchema,
   type SongDetailsInput,
 } from "@/lib/repertoire/policy";
-import { cn } from "@/lib/utils";
 
 interface SongEditFormProps {
   id: string;
@@ -39,6 +38,7 @@ export function SongEditForm({
 }: SongEditFormProps) {
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<SongDetailsInput>({
@@ -95,29 +95,26 @@ export function SongEditForm({
             label="Tom original (opcional)"
             error={errors.originalKey?.message}
           />
-          <select
+          <RhfSelect
             id="originalKey"
-            aria-invalid={errors.originalKey ? true : undefined}
-            aria-describedby={
-              errors.originalKey ? "originalKey-error" : undefined
-            }
-            className={cn(fieldClassName)}
-            {...register("originalKey")}
-          >
-            <option value="">Sem tom definido</option>
-            {MUSICAL_KEYS.map((key) => (
-              <option key={key} value={key}>
-                {key}
-              </option>
-            ))}
-          </select>
+            control={control}
+            name="originalKey"
+            ariaLabel="Tom original"
+            placeholder="Sem tom definido"
+            options={[
+              { value: "", label: "Sem tom definido" },
+              ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+            ]}
+            error={errors.originalKey?.message}
+          />
         </div>
 
-        <FormField
+        <FormNumberField
           id="bpm"
           label="BPM (opcional)"
-          inputMode="numeric"
-          maxLength={3}
+          min={BPM_MIN}
+          max={BPM_MAX}
+          step={1}
           placeholder="Ex.: 120"
           error={errors.bpm?.message}
           {...register("bpm")}
@@ -129,16 +126,17 @@ export function SongEditForm({
             label="Banco"
             error={errors.bank?.message}
           />
-          <select
+          <RhfSelect
             id="bank"
-            aria-invalid={errors.bank ? true : undefined}
-            aria-describedby={errors.bank ? "bank-error" : undefined}
-            className={cn(fieldClassName)}
-            {...register("bank")}
-          >
-            <option value="official">Oficial</option>
-            <option value="external">Externas</option>
-          </select>
+            control={control}
+            name="bank"
+            ariaLabel="Banco"
+            options={[
+              { value: "official", label: "Oficial" },
+              { value: "external", label: "Externas" },
+            ]}
+            error={errors.bank?.message}
+          />
         </div>
       </div>
 
@@ -153,12 +151,7 @@ export function SongEditForm({
       />
 
       <div className="flex min-h-11 items-center gap-2.5">
-        <input
-          id="chordsVerified"
-          type="checkbox"
-          className="size-4 rounded border-input accent-primary"
-          {...register("chordsVerified")}
-        />
+        <Checkbox id="chordsVerified" {...register("chordsVerified")} />
         <label htmlFor="chordsVerified" className="cursor-pointer text-sm">
           Cifra verificada
         </label>
@@ -170,7 +163,7 @@ export function SongEditForm({
           disabled={isSubmitting}
           className="btn btn-primary w-full sm:w-auto"
         >
-          {isSubmitting ? "Salvando..." : "Salvar alterações"}
+          {isSubmitting ? "A guardar..." : "Guardar alterações"}
         </button>
       </div>
     </form>

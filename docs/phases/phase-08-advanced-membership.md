@@ -23,7 +23,7 @@ Adicionar gestão avançada de membros e ministérios, agenda mensal, substitui�
 - Homepage com próxima escala/evento real, setlist real e próximos eventos do utilizador.
 - Estilo global de selects com seta espaçada da borda e espaçamento direito consistente.
 
-## 3. Arquivos Criados e Responsabilidades
+## 3. Ficheiros Criados e Responsabilidades
 - `src/app/admin/membros/page.tsx`, `actions.ts`, `src/lib/admin/members.ts`: gestão de membros e ministérios.
 - `src/app/agenda/page.tsx`, `getAgendaEventsForRange` em `src/lib/events/queries.ts`: calendário/agenda.
 - `src/lib/repertoire/import.ts` e teste: parsing de URLs, API YouTube/Spotify, análise de problemas/duplicados.
@@ -32,7 +32,7 @@ Adicionar gestão avançada de membros e ministérios, agenda mensal, substitui�
 - `src/app/eventos/[id]/page.tsx` e `src/app/eventos/actions.ts`: substituição de membro.
 - `src/lib/db/schema.ts`, `drizzle/0007_wise_runaways.sql`.
 
-## 4. Arquivos Alterados
+## 4. Ficheiros Alterados
 - `src/lib/repertoire/policy.ts`, `types.ts`, `queries.ts`, `import.ts`.
 - `src/app/perfil/page.tsx`, `src/components/profile/profile-client.tsx`, `src/components/layout/app-shell.tsx`, `src/components/layout/user-menu.tsx`.
 - `src/lib/env.ts`, `.env.example`, docs e versões 0.8.0.

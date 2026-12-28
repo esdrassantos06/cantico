@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { CalendarX2, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { AssignmentField } from "@/components/events/assignment-field";
 import { MinisterBadge } from "@/components/events/assignment-badges";
 import {
   removeEventMinisterAction,
@@ -15,12 +16,14 @@ interface EventMinisterRowProps {
   eventId: string;
   minister: EventMinisterDto;
   canEdit: boolean;
+  unavailable?: boolean;
 }
 
 export function EventMinisterRow({
   eventId,
   minister,
   canEdit,
+  unavailable = false,
 }: EventMinisterRowProps) {
   const [editing, setEditing] = useState(false);
   const [assignment, setAssignment] = useState(minister.assignment);
@@ -31,7 +34,8 @@ export function EventMinisterRow({
     setPending(true);
     const result = await upsertEventMinisterAction({
       eventId,
-      userId: minister.userId,
+      userId: minister.userId ?? "",
+      isGuest: minister.isGuest,
       assignment,
       isMinister,
     });
@@ -40,7 +44,7 @@ export function EventMinisterRow({
       toast.error(result.error);
       return;
     }
-    toast.success("Equipe atualizada.");
+    toast.success("Equipa atualizada.");
     setEditing(false);
   }
 
@@ -56,7 +60,7 @@ export function EventMinisterRow({
       toast.error(result.error);
       return;
     }
-    toast.success(result?.success ?? "Membro removido da equipe.");
+    toast.success(result?.success ?? "Membro removido da equipa.");
   }
 
   function cancel() {
@@ -75,7 +79,21 @@ export function EventMinisterRow({
               {minister.assignment}
             </p>
             {minister.isMinister ? <MinisterBadge /> : null}
+            {unavailable ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold text-destructive">
+                <CalendarX2 className="size-3" aria-hidden="true" />
+                Indisponível
+              </span>
+            ) : null}
           </div>
+          {unavailable && canEdit && !editing ? (
+            <a
+              href="#substituir-membro"
+              className="mt-1 inline-flex text-[11px] font-medium text-primary underline underline-offset-4"
+            >
+              Substituir membro
+            </a>
+          ) : null}
         </div>
         {canEdit && !editing ? (
           <div className="flex shrink-0 items-center gap-0.5">
@@ -89,11 +107,14 @@ export function EventMinisterRow({
             </button>
             <form onSubmit={remove}>
               <input type="hidden" name="eventId" value={eventId} />
-              <input type="hidden" name="userId" value={minister.userId} />
+              <input type="hidden" name="ministerId" value={minister.id} />
+              {minister.userId ? (
+                <input type="hidden" name="userId" value={minister.userId} />
+              ) : null}
               <button
                 type="submit"
                 disabled={pending}
-                aria-label={`Remover ${minister.name} da equipe`}
+                aria-label={`Remover ${minister.name} da equipa`}
                 className="inline-flex size-11 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Trash2 className="size-4" aria-hidden="true" />
@@ -113,22 +134,14 @@ export function EventMinisterRow({
           className="mt-2 space-y-2"
         >
           <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
-            <div className="space-y-1">
-              <label
-                htmlFor={`assignment-${minister.id}`}
-                className="text-xs font-medium text-muted-foreground"
-              >
-                Função
-              </label>
-              <input
+            <div className="min-w-0">
+              <AssignmentField
                 id={`assignment-${minister.id}`}
+                label="Instrumentos e funções"
                 value={assignment}
-                onChange={(event) => setAssignment(event.target.value)}
-                maxLength={80}
-                required
+                onChangeValue={setAssignment}
                 disabled={pending}
-                placeholder="Ex.: Violão e vocal"
-                className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-50"
+                required
               />
             </div>
             <button
@@ -150,7 +163,7 @@ export function EventMinisterRow({
                   className={cn(
                     "inline-block size-4 rounded-full bg-background shadow-sm transition-transform",
                     isMinister
-                      ? "translate-x-[18px]"
+                      ? "translate-x-4.5"
                       : "translate-x-0.5",
                   )}
                 />
@@ -163,7 +176,7 @@ export function EventMinisterRow({
                 disabled={pending || assignment.trim().length === 0}
                 className="btn btn-primary btn-sm"
               >
-                {pending ? "Salvando..." : "Salvar"}
+                {pending ? "A guardar..." : "Guardar"}
               </button>
               <button
                 type="button"

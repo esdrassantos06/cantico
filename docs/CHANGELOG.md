@@ -1,49 +1,348 @@
 # Changelog
 
-## [Não lançado]
+## [1.33.0] - 2026-12-28
 
-## [1.4.0] - 2026-12-28
+### Adicionado
+- Overdrive na home principal, home de suborganizações e perfil: entrada com spring, ações rápidas por módulos, presença online com pulso animado, transições de vista ao mudar de tema e de contexto, estado de abertura por suborganização e transição partilhada do palco principal.
+- Perfil com navegação rápida por secções, guardar nome otimista com estado `Guardado`, contagem de instrumentos selecionados e animação tátil nas tags; seletor de tema com View Transitions e cartões com spring.
+- Versão `1.33.0` em `package.json` e `worker/package.json`.
 
-### Alterado (cobertura completa de toasts)
-- Toasts de sucesso e erro nas ações restantes de administração de ministérios e atribuições, eventos (duplicar, finalizar ou guardar rascunho, substituir e remover membros, excluir), repertório (criar e excluir músicas e versões), aceitação de convite, tom preferido e instrumentos do perfil.
-- Ações de servidor passam a devolver resultados em vez de redirecionar diretamente, permitindo mostrar o toast antes da navegação no cliente.
-- Testes das ações de ministérios, eventos, repertório e aceitação de convite em `src/app/admin/membros/actions.test.ts`, `src/app/eventos/actions.test.ts`, `src/app/repertorio/actions.test.ts` e `src/app/convite/[token]/actions.test.ts`.
-- Versões de `package.json` e `worker/package.json` atualizadas para 1.4.0.
 
-## [1.3.0] - 2026-12-28
+### Documentação
+- README atualizado com multiorganização, funcionalidades atuais, Garage S3, Redis, worker, temas e política de privacidade.
+- Política de privacidade em `/privacidade` atualizada com presença online, sugestões de louvores, identidade da organização, armazenamento S3-compatible, dados locais/offline e exportação pessoal alargada a sugestões e última presença.
+- Documentos de regras de negócio, segurança, arquitetura, infraestrutura, deploy, ambiente, base de dados e estado do projeto alinhados com a implementação atual.
+- Versão `1.32.1` em `package.json` e `worker/package.json`.
+
+
+### Adicionado
+- Novo esquema de cores `OLED / Off-white`: modo escuro com fundo preto absoluto (`#000000`) e tinta branco suave, modo claro com fundo off-white quente; incluído no seletor de temas com pré-visualização dos dois modos. Versão `1.32.0`.
+
+
+### Adicionado
+- Painel de admin master melhorado: resumo no cabeçalho, lista de organizações com pesquisa quando existem mais de quatro, total de membros incluindo suborganizações, nomes das suborganizações, módulos ativos, indicação do contexto atual, atalho para configurações e botão para abrir o contexto de outra organização.
+- Ligação direta `/admin/organizacoes?organizacao=<id>` abre automaticamente as configurações da organização escolhida; administradores globais identificados com chip `Você`; criação de nova organização movida para o fim do painel com atalho no cabeçalho.
+- Versão `1.31.0` em `package.json` e `worker/package.json`.
+
+
+### Corrigido
+- Seletor de esquema de cores unificado: escolher um tema aplica-se imediatamente ao modo claro e ao modo escuro, com pré-visualização dos dois modos em cada cartão; deixa de ser necessário escolher separadamente em cada modo. Versão `1.30.4`.
+
+
+### Corrigido
+- Dízimos e ofertas exigem método e dados em cada opção; opções incompletas não são guardadas nem aparecem na página inicial. O formulário desativa o guardar e explica o que falta preencher. Versão `1.30.3`.
+
+
+### Corrigido
+- Metadados das sugestões separados: "Sugerida por" fica numa linha e "Ouvir ligação" noutra no telemóvel, com maior espaçamento e ícone de ligação externa no desktop. Versão `1.30.2`.
+
+
+### Alterado
+- Sugestões de louvores polidas e clarificadas: estado vazio explícito, títulos e artistas sem truncagem, data semântica, contagem clara das mais recentes, ações de administração com verbos consistentes (`Apagar sugestão`/`Apagar todas`) e confirmações que explicam a consequência para toda a organização.
+- Formulário de nova música a partir de sugestão explica que os dados foram pré-preenchidos e pede confirmação do artista, banco e link de mídia; botões de BPM com cursor e foco consistentes.
+- Versão `1.30.1` em `package.json` e `worker/package.json`.
+
+
+### Adicionado
+- Gestão de sugestões para líderes/admins: apagar uma sugestão com confirmação, limpar todas as sugestões da organização e lista com contagem total, limite de 50 recentes e scroll interno para não estender a home.
+- O botão de adicionar sugestão ao repertório deteta automaticamente links do YouTube, YouTube Music e Spotify e pré-preenche o campo de mídia correspondente; outros domínios são ignorados e o campo fica para preencher manualmente.
+- Versão `1.30.0` em `package.json` e `worker/package.json`.
+
+
+### Corrigido
+- Campo de BPM com controlo de incremento/decremento integrado no próprio campo, com separador visual, área de toque de 44px e estados de hover, foco e erro alinhados com os restantes inputs. Versão `1.29.2`.
+
+
+### Corrigido
+- O menu da conta mantém as secções de administração e admin master, em paralelo com as ligações na navegação da organização. Versão `1.29.1`.
+
+
+### Adicionado
+- Sugestões de louvores passam a ter o botão `Adicionar ao repertório` para líderes/admins, que abre o formulário de nova música pré-preenchido com título, artista e link de mídia (YouTube, YouTube Music ou Spotify), com o banco externo selecionado por defeito.
+- Versão `1.29.0` em `package.json` e `worker/package.json`.
+
+
+### Adicionado
+- Esquemas completos de tema para modo claro e modo escuro: Verde-água, Azul, Violeta, Rosa, Âmbar e Ardósia, com paleta completa (fundo, cartões, superfícies, texto, bordas, sidebar e cores semânticas) aplicada antes do primeiro render e guardada localmente; as cores antigas são migradas para o esquema mais próximo.
+- Validação das dimensões da logo e do favicon no upload: logo entre 32 e 2000 px e proporção até 4:1; favicon quadrado entre 16 e 1024 px; limite de 1 MB alinhado com o texto do formulário.
+- Ligações de administração adicionadas também à navegação da organização para admins e master, visíveis apenas fora de suborganizações, mantendo-se no menu da conta em todos os contextos.
+- Versão `1.28.0` em `package.json` e `worker/package.json`.
+
+
+### Alterado
+- Campos de data, hora, número, cor, ficheiro e checkbox passam a usar componentes padronizados (`FormDateField`/`DateField`, `FormTimeField`/`TimeField`, `FormNumberField`/`NumberField`, `ColorField`, `FileField`, `Checkbox`) com altura de toque de 44px, ícones consistentes, `inputMode` numérico e botões de incremento/decremento no BPM.
+- Textareas de formulários passam a partilhar `textareaClassName` com o mesmo estilo dos restantes campos.
+- Versão `1.27.0` em `package.json` e `worker/package.json`.
+
+
+### Adicionado
+- Presença online (`user_presence` + heartbeat): todos os membros veem a contagem de membros online da organização; líderes/admins veem também os nomes. Heartbeat a cada 45 segundos enquanto a página está visível.
+- Bloco M marcado como concluído: Garage S3 configurado no Coolify com subdomínios próprios, credenciais na Vercel e Redis TLS do Coolify testado com CA configurado também para PostgreSQL.
+- Versão `1.26.0` em `package.json` e `worker/package.json`.
+
+
+### Alterado
+- Upload de logo/favicon limitado a 1 MB e remoção do objeto antigo no R2 ao substituir ou remover, para manter o armazenamento previsível. Versão `1.25.1`.
+
+
+### Adicionado (Bloco M: identidade da organização, temas e favicon)
+- Identidade da organização: `organization.logo_url` e `organization.favicon_url`, nome da organização a substituir o `Cântico` na navegação, cabeçalho público, rodapé, metadados e templates de email; favicon aplicado dinamicamente no contexto ativo.
+- Upload de logo/favicon em `/admin/configuracoes` para armazenamento S3-compatible (Garage no Coolify, com suporte genérico a R2/MinIO via `S3_*`), servido por `/api/media/[...key]` com cache; validação de tipo/tamanho, remoção do objeto antigo, auditoria e mensagem clara quando não configurado.
+- SEO dinâmico por organização nos links públicos de eventos e músicas: nome, descrição, logo, favicon, Open Graph e Twitter da organização do link; locale PT-PT e Open Graph `pt_PT`.
+- Temas por utilizador: presets e cor principal personalizável para modo claro e escuro, guardada localmente (`localStorage`), aplicada antes do primeiro render e reativa às mudanças de tema.
+- Templates de email atualizados para usar nome/logo da organização; assunto/palavras e conteúdo em PT-PT.
+- Documentação de R2 e Redis (`rediss://`/`REDIS_TLS_CA`) em `.env.example` e `docs/ENVIRONMENT.md`.
+- Versão `1.25.0` em `package.json` e `worker/package.json`.
+
+
+### Alterado
+- Textos unificados em português europeu (PT-PT): `palavra-passe`, `guardar`, `eliminar`, `equipa`, `telemóvel`, `registar`, `ecrã`, `aceder`, `partilhar` e `ficheiro` substituem formas PT-BR em interface, emails, notificações, erros, testes e documentação.
+- Documentação de internacionalização adicionada em `docs/I18N.md` e referenciada no README, com plano para inglês futuro via `next-intl`.
+- Versão `1.24.0` em `package.json` e `worker/package.json`.
+
+
+### Adicionado (Bloco L: página inicial e sugestões)
+- Aviso configurável por líderes/admins diretamente na página inicial, visível a toda a organização e guardado em `installation_setting`.
+- Dízimos e ofertas configuráveis pelo admin em `/admin/configuracoes`: três opções padrão (PIX, Transferência bancária, Oferta presencial), edição de método/detalhes e até 10 opções.
+- Sugestões de louvores submetidas por membros na home (título, artista, link e nota), listadas recentemente com autor e data.
+- Ensaios fixos e extraordinários mostrados na página inicial com estado de substituição e ligação ao quadro de ensaios.
+- Tabela `song_suggestion` e migração `0024_home_community.sql`.
+- Planeamento do Bloco M atualizado com object storage para logo/favicon e configuração de Redis no Coolify/Vercel.
+- Versão `1.23.0` em `package.json` e `worker/package.json`.
+
+
+### Alterado
+- Nomes do menu da conta clarificados: `Organização e módulos`, `Convites e adesões`, `Estatísticas da organização`, `Configurações da organização`, `Painel do admin master` e `Gerir todas as organizações`. Versão `1.22.1`.
+- Link de convite deixa de ser mostrado após revogação, expiração ou remoção da lista de links ativos. Versão `1.22.2`.
+
+
+### Adicionado (Bloco K: convite de membros por link)
+- Tabelas `invite_link` (token guardado apenas como hash SHA-256, expiração de 1 hora e revogação) e `pending_member` (registo pendente com nome, email e hash da palavra-passe).
+- `/admin/convites` com secção “Convidar por link”: criar link reutilizável e ilimitado, copiar uma única vez, listar links ativos e revogar com confirmação; pedidos pendentes com aprovar/rejeitar.
+- Rota pública `/convite/link/[token]`: registo com nome, email e palavra-passe cria conta pendente, sem acesso até aprovação de admin; aprovação cria utilizador, conta credencial e membro com papel `member`.
+- Convites por email mantêm entrada imediata.
+- Rate limit na criação e no registo por link; auditoria de criação/revogação/aprovação/rejeição.
+- Bloco M atualizado no plano com identidade da organização (nome/logo), substituição de `Cântico` e SEO/Open Graph dinâmico por organização em links públicos.
+- Versão `1.22.0` em `package.json` e `worker/package.json`.
+
+
+### Alterado
+- Rota `/repertorio/importar` polida e clarificada: seletor de banco com explicação do destino, painel de ajuda do modo `Colar lista` com ordem dos campos, exemplo copiável, texto monoespaçado, contador visual e botão para limpar lista.
+- Tabs segmentados ajustados para ecrãs pequenos (padding responsivo) e alvos de toque mantidos.
+- Versão `1.21.0` em `package.json` e `worker/package.json`.
+
+
+### Alterado
+- Nav bar polida: sidebar desktop com contexto da organização em chip, itens com ícone em contentor próprio, foco visível e transições; cabeçalho móvel com contexto ativo; bottom nav com pill, labels truncadas e alvo de toque consistente com o menu da conta (agora com label `Menu` e iniciais).
+- Versão `1.20.0` em `package.json` e `worker/package.json`.
+
+
+### Alterado
+- Todos os selects nativos do repertório, eventos, ensaios, administração, convites e importação foram substituídos pelo `SelectMenu` customizado, com integração em formulários (React Hook Form e FormData), estados de erro e acessibilidade.
+- Menus padronizados com estilos partilhados (`MENU_POPUP_CLASS`, `MENU_ITEM_CLASS`, `MENU_SECTION_LABEL_CLASS`) no menu da conta, switcher de organização e selects; bottom sheet mobile mantém altura de toque e legibilidade.
+- Versão `1.19.0` em `package.json` e `worker/package.json`.
+- Corrigido alinhamento dos itens do menu da conta: ícones e texto voltam a ficar alinhados à esquerda. Versão `1.19.1`.
+- Botão `Sair` do menu da conta igualado ao tamanho dos restantes itens. Versão `1.19.2`.
+- Adicionado espaçamento antes dos títulos de secção do menu da conta, incluindo `Admin master`. Versão `1.19.3`.
+
+
+### Adicionado
+- Repertório com painel de filtros expansível: tags, tom, última vez cantada (nunca, 30 dias, 90 dias, último ano) e ordenação por título ou última utilização, com contagem de filtros ativos e limpeza.
+- Versão `1.18.0` em `package.json` e `worker/package.json`.
+- Nome da versão passa a ser obrigatório ao adicionar novas versões (incluindo versões extra na criação) e ao editar versões que não são a original. Versão `1.18.1`.
+- Selects do repertório (filtros, ordenação e tom preferido) passam a usar o `SelectMenu` customizado. Versão `1.18.2`.
+
+
+### Adicionado (Bloco J: repertório, versões e mídia)
+- Cada versão de música tem campos próprios de links de mídia (`youtube_url`, `youtube_music_url`, `spotify_url`), tom (`musical_key`), cifra (`chords_url`) e `chords_verified`, com pelo menos um link YouTube, YouTube Music ou Spotify obrigatório.
+- Formulários de criar música, adicionar versão e editar versão atualizados com os novos campos e texto a separar cifra de links de mídia.
+- Criação de música permite adicionar versões extra opcionais, cada clique revelando mais um formulário de versão; todas são guardadas com os seus próprios dados.
+- Links antigos migrados automaticamente para o campo de mídia correspondente (YouTube/YouTube Music/Spotify).
+- Versões no repertório e na página pública mostram o tom e a cifra próprios.
+- Bloco L atualizado no plano para incluir a mostra de ensaios na home.
+- Versões `package.json`/`worker/package.json` atualizadas para `1.17.0`.
+
+
+### Adicionado (Bloco I: reuniões, convidados, músicas e tons)
+- Novo tipo de evento `Reunião` (`event_type=meeting`) com subtipos Reunião Extraordinária, Reunião Mensal e Ensaio Técnico, selecionável no formulário de evento.
+- Ensaio Técnico aceita apenas músicas externas, com máximo de 2; as outras reuniões não aceitam setlist.
+- Participante fixo `Convidado(a)` na equipa (`event_minister.is_guest`, `user_id` opcional), sem conta nem nome, podendo existir escala só de convidados.
+- 4 posições numeradas mostradas por defeito no setlist vazio do evento, com adição até 10 pelo painel existente.
+- Tons menores adicionados à lista de tons disponíveis, depois dos maiores.
+- Botão `Limpar convites` em `/admin/convites` com confirmação e registo de auditoria.
+- Migração `drizzle/0021_meetings_and_guests.sql`, versão `1.16.0` em `package.json` e `worker/package.json`.
+- Ensaios extraordinários voltam a permitir selecionar membros a notificar; se ficar vazio, notifica todos os membros da organização. Lembretes e notificações de ensaios fixos vão apenas para membros escalados em eventos no dia correspondente (próximas 8 ocorrências), com fallback para todos se não houver escala. Versão `1.16.3`.
+- Notificações de ensaio completas: além de substituição, alteração e cancelamento, foi adicionado `rehearsal_reminder_24h` um dia antes para ensaios extraordinários e para as próximas 8 ocorrências de ensaios fixos; o extraordinário notifica ao ser criado/alterado e remove o lembrete do fixo substituído nessa data. Validação no worker mantém a pertença à organização. Versão `1.16.2`.
+- Ensaios simplificados: removida a escolha manual de participantes; os ensaios são definidos por dia/hora e os extraordinários podem substituir fixos, com edição e cancelamento. Notificações de ensaio vão para os membros da organização, validadas no worker. Versão `1.16.1`.
+
+
+### Adicionado (Bloco H: ensaios)
+- Novo módulo `rehearsals` (`Ensaios`) no menu e nas configurações de módulos por organização; migração ativa-o nas organizações existentes.
+- Tabelas `rehearsal` e `rehearsal_participant`: ensaios fixos semanais (`weekday`, `start_time`) e extraordinários com data (`date`), descrição, participantes e ligação opcional `replaces_rehearsal_id`.
+- Página `/ensaios` com quadro de ensaios fixos, próximos extraordinários, participantes, edição inline e cancelamento com dialog de confirmação.
+- Ensaios fixos só criados/editados por líderes e administradores; extraordinários também por ministros.
+- Ensaio fixo substituído por um extraordinário futuro aparece riscado com o nome, descrição, data e hora do extraordinário até essa data passar.
+- Notificações push `rehearsal_replaced`, `rehearsal_updated` e `rehearsal_cancelled` para participantes dos ensaios afetados (incluindo participantes do fixo substituído), com validação no worker e deep link `/ensaios`.
+- `notification_job` e `notification_log` passam a suportar `rehearsal_id` com `event_id` opcional.
+- Testes de payload de ensaios no worker.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.15.0.
+
+
+### Adicionado (Bloco F: polish do repertório)
+- Repertório reorganizado em dois blocos expansíveis, `Repertório Oficial` e `Músicas Externas`, cada um com ícone, contagem e descrição do papel do banco.
+- Pesquisa e filtro por tags aplicados aos dois bancos em simultâneo, com contagem filtrada visível em cada cabeçalho e botão `Limpar filtros`.
+- Paginação independente por banco, estados vazios próprios (sem músicas ou sem resultados) e ações de adicionar/editar.
+- Versões do repertório sem link externo duplicado quando há preview inline, mantendo fallback para links não suportados.
+- Teste de renderização dos blocos expansíveis.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.14.0.
+
+
+### Adicionado
+- Instrumentos e funções da equipa aceitam seleção múltipla das tags (`Bateria`, `Baixo`, `Teclado`, `Guitarra`, `Violão`, `Vocal`, `Backing vocal`) com `Outro instrumento` para texto personalizado, guardando combinações como `Violão e Vocal`. Valores antigos são interpretados automaticamente nas tags correspondentes.
+- Bloco de equipa e atribuições clarificado: lista com instruções, formulário de membro com pré-preenchimento ao escolher alguém já escalado, botão dinâmico adicionar/atualizar e formulário de substituição com campos rotulados e explicação do que é preservado.
+- Prop do diálogo do tour de instalação renomeada para `onCloseAction` para ser aceite como Server Action pelo verificador de tipos do Next.js.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.13.2.
+
+
+### Adicionado
+- Campo de instrumento na equipa do evento com seleção entre as tags de instrumentos/habilidades (`Bateria`, `Baixo`, `Teclado`, `Guitarra`, `Violão`, `Vocal`, `Backing vocal`) ou `Outro instrumento`; ao escolher outro aparece um campo de texto para indicar qual instrumento vai tocar. Valores antigos personalizados abrem automaticamente em `Outro instrumento`.
+- Seletor de membro da equipa esconde a pesquisa e mostra apenas o membro selecionado; clicar nele desseleciona e volta a mostrar a pesquisa.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.12.0.
+
+
+### Adicionado
+- Preview inline de YouTube e Spotify nos itens do setlist do detalhe do evento, nas páginas públicas de eventos e de músicas e no histórico, com o mesmo botão de ouvir/fechar e fallback para o link original quando o serviço não é suportado.
+- Preview de mídia partilhado com altura maior no Spotify (352px), YouTube em proporção 16:9 e sem indentação lateral nos eventos para ocupar a largura disponível.
+- Corrigida a altura do preview YouTube com contentor `aspect-video` e iframe a preencher o contentor, evitando a faixa fina de 150px.
+- Preview YouTube passa a usar contentor com `padding-bottom: 56.25%` e iframe absoluto, garantindo 16:9 mesmo com iframes substituídos pelo navegador.
+- Texto do formulário de substituição esclarece que só o membro é substituído e a função/ministro se mantêm.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.11.4.
+
+
+### Adicionado (Bloco E: indisponibilidade por evento)
+- Tabela `member_unavailability` com indisponibilidade por evento e utilizador (`event_id`, `user_id`, `substituted_at`), sem intervalos que afetem outros eventos.
+- Qualquer membro escalado, ministro ou não, pode marcar indisponibilidade em eventos publicados futuros apenas se estiver na equipa; só pode voltar a marcar disponibilidade enquanto não tiver sido substituído.
+- Painel de disponibilidade no detalhe do evento: estado disponível, indisponível ou substituído, com diálogo de confirmação ao marcar indisponibilidade.
+- No detalhe do evento, administradores veem a tag "Indisponível" na equipa, o link para substituir e o formulário de substituição prioriza membros indisponíveis e bloqueia escolher um membro indisponível como substituto.
+- Ao substituir um membro indisponível, a indisponibilidade fica marcada como substituída e o membro substituído perde a possibilidade de voltar a marcar disponibilidade para esse evento.
+- Notificações push `member_unavailable` e `member_available` para administradores, líderes e admins master da organização, com `notification_job.subject_user_id`, payload por evento sem motivo clínico e validação no worker por papel na organização ou admin master.
+- Cancelamento de jobs pendentes de disponibilidade quando o evento é cancelado; remoção de um membro da equipa resolve a indisponibilidade pendente.
+- Migração `drizzle/0019_member_unavailability.sql`, testes de ações, testes de integração e testes de payload do worker.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.10.0.
+
+
+### Alterado
+- A configuração inicial em `/admin/configuracoes` conclui-se automaticamente quando os 5 passos estão cumpridos, com animação de colapso na primeira abertura (também quando já estava concluída sem animação registada) e faixa compacta “Configuração inicial concluída”. A ação de conclusão só é enviada depois do fecho para não interromper a animação; reabrir manualmente desativa a conclusão automática até nova conclusão.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.9.1.
+
+
+### Adicionado (Bloco D: repertório, administração e operações)
+- Tags de músicas por organização (`song_tag`, `song_tag_link`), gestão em `/admin/configuracoes`, atribuição na edição da música, filtro no repertório e pesquisa MiniSearch por tags.
+- Última vez cantada por música calculada a partir de eventos finalizados anteriores à data atual, com data visível no repertório.
+- Preview inline de YouTube (domínio `youtube-nocookie.com`) e Spotify apenas ao clicar, com URLs validadas e iframe sujeito à CSP existente.
+- `/admin/configuracoes` com configuração inicial guiada para o admin, definições operacionais por organização (horário padrão de novos eventos) e resumo não secreto do ambiente.
+- `installation_setting` passa a ter unicidade por `(organization_id, key)`, permitindo configurações independentes por organização.
+- Exportação do repertório em CSV com rate limit (`/repertorio/exportar`), importação de CSV no ecrã de importação com validação, rate limit e avisos por linha, e descarregamento como modelo.
+- Rota imprimível `/repertorio/imprimir` para imprimir ou guardar em PDF, com o repertório oficial e externo e rate limit por utilizador.
+- `/admin/estatisticas` com membros por papel, músicas por banco, eventos por estado, próximos eventos publicados e músicas mais usadas, em cache curto.
+- Novos índices em `event(status, event_date)` e `event_song(song_id)`.
+- Página `/admin/membros` com seletor customizado de organização, filtros por suborganização, tags visíveis em cada membro e textos mais claros para estados vazios e ações de associação.
+- Menu da conta separa a secção Administração da secção Admin master, exclusiva para quem tem acesso global, com ligação ao novo `/admin/master` (nova organização principal, lista de organizações e administradores globais).
+- Testes unitários de CSV e preview de mídia e ajustes E2E.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.9.0.
+
+
+### Adicionado (Bloco C: PWA offline com IndexedDB)
+- Service worker versionado com manifesto de precache gerado no build (`scripts/generate-sw-precache.ts`), cache-first para assets estáticos, network-first para navegação com fallback para ecrãs offline e limpeza de caches antigas no `activate`.
+- Service worker deixa de intercetar `/api/*`, páginas de partilha, pedidos RSC/POST e mantém os handlers de push e `notificationclick`.
+- Armazenamento IndexedDB por utilizador com stores para eventos, detalhes, setlists, repertório e metadados de sincronização (`lastSyncedAt`).
+- Sincronização de snapshots ao abrir, ao recuperar rede, ao focar a janela e ao voltar a ficar visível; dados antigos mostram aviso de desatualização com data e hora.
+- Ecrãs `/offline`, `/offline/eventos` e `/offline/repertorio`; navegação offline para eventos e repertório usa o último snapshot e redireciona para aviso quando não existe.
+- Modo offline sem mutações: banner de leitura, submissão de formulários bloqueada e ações indisponíveis com mensagem clara.
+- Botão “Limpar dados offline” em `/perfil` e `/offline`; logout limpa IndexedDB e o identificador local.
+- Testes unitários do adaptador IndexedDB com `fake-indexeddb`, E2E offline com `context.setOffline(true)`, limpeza no logout e remoção de cache antiga.
+- Correções de clareza em administração: indicador da organização em gestão, separação de membros/suborganizações/admin master, remoção de módulos da organização principal, botão de apagar organização com dialog de confirmação e correção do fecho ao abrir uma suborganização.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.8.0.
+
+
+### Adicionado (Bloco G: multitenancy, organizações e papéis)
+- Tabelas `organization` (com hierarquia pai/filho) e `organization_member` com papéis `admin`, `leader`, `minister` e `member`; admin existe apenas na organização principal e as suborganizações agrupam membros e podem representar Louvor, Diaconia, Kids ou outras áreas.
+- Papel global `admin master` (`user.is_master_admin`): vê e gere todas as organizações principais e suborganizações, alterna entre todas no menu e pode atribuir o papel a outros membros. Admins existentes e o bootstrap local foram promovidos a master. O master vê sempre o switcher no menu e pode criar novas organizações principais em `/admin/membros`.
+- Isolamento por `organization_id` em eventos, músicas, convites, auditoria e configurações; dados existentes migrados para a organização principal inicial e ministérios existentes convertidos em suborganizações.
+- Contexto de organização ativa por cookie, switcher de organização no menu quando o utilizador pertence a mais de uma e gestão de membros por organização.
+- Permissões separadas: líderes e admins gerem eventos, repertório e partilha; membros e ministros mantêm acesso contextual ao setlist; administração de membros, papéis, convites e auditoria continua exclusiva de admins.
+- Convites para contas existentes adicionam o utilizador à organização ativa sem criar nova conta.
+- Suborganizações acessíveis no perfil e na administração de membros; interface passa a falar em suborganizações.
+- E2E passa a criar uma base de dados temporária por execução, aplicar migrações e seed nela e apagá-la no fim, sem tocar na base de desenvolvimento.
+- Módulos ativos por organização e suborganização (`home`, `repertoire`, `events`, `agenda`, `history`, `notifications`), com navegação filtrada no menu e guardas de rota; uma suborganização como Diaconia ou Kids pode ficar sem Repertório.
+- Switcher passa a listar também suborganizações acessíveis, e `/organizacoes` mostra todos os contextos com o papel em cada um; admins herdam as suborganizações da sua igreja e admin master vê todas.
+- Página `/admin/organizacoes` para configurar nome, tipo e módulos ativos de organizações e suborganizações, com criação de novas organizações principais pelo admin master.
+- Plano de evolução centralizado em `docs/EVOLUTION-PLAN.md`, incluindo temas por utilizador/favicon e melhorias da home.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.7.0.
+
+### Adicionado (Bloco B: partilha pública e notificações)
+- QR code local em SVG no momento da criação do link público, com texto alternativo, nome do evento e link copiável, gerado a partir de `NEXT_PUBLIC_APP_URL`.
+- Botões de impressão na página pública e na vista administrativa do evento, com folha de estilos de impressão sem menus, botões ou controlos.
+- Endpoint `/partilhar/eventos/[token]/calendario.ics` conforme RFC 5545: CRLF, dobra a 75 octetos, texto escapado, `UID` estável, `DTSTAMP` em UTC, `TZID=Europe/Lisbon` com `VTIMEZONE`, `SEQUENCE` incrementado e `METHOD:PUBLISH`; eventos sem hora saem como dia inteiro.
+- Estado `cancelled` para eventos, com cancelamento confirmado por dialog, remoção da partilha pública, cancelamento de jobs pendentes e notificação `event_cancelled`.
+- Notificações `event_updated` (agrupadas numa janela de 2 minutos por evento e utilizador), `event_cancelled`, `member_unavailable` e `member_available`; o worker revalida estado do evento, escalação e administrador ativo antes do envio.
+- Testes de ICS (mudança de hora, dia inteiro, caracteres especiais, linhas longas), QR, chaves de notificação, worker, integração de agrupamento/cancelamento e E2E do ICS e do QR.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.6.0.
+
+### Adicionado (Bloco A: infraestrutura, segurança e CI)
+- Rate limit partilhado em Redis: cliente TLS estrito em `src/lib/security/redis.ts`, script Lua atómico com `INCR`, `PEXPIRE` e `PTTL`, chaves com prefixo e hash SHA-256, fallback em memória em erro ou timeout, prioridade a `x-vercel-forwarded-for` e integração no Better Auth via `rateLimit.customStorage.consume`.
+- CSP estática sem nonce compatível com `cacheComponents` e PPR, HSTS em produção, `Cache-Control: no-store` e `Referrer-Policy: no-referrer` nas páginas de partilha.
+- Tokens de partilha guardados apenas como hash SHA-256 em duas fases de migração; o token em claro só é devolvido na criação e a interface permite revogar ou gerar novo link.
+- Auditoria com `audit_log`, helper `recordAudit` com sanitização de metadados e página `/admin/auditoria` com filtros por ação, entidade e datas.
+- Retenção no worker para jobs terminais, `notification_log` e `audit_log`; página pública `/privacidade`, exportação dos dados pessoais em JSON em `/perfil` e anonimização administrativa com confirmação explícita.
+- CI com `pnpm audit --prod --audit-level=high`, cobertura V8 com thresholds, verificação de histórico e drift do Drizzle, Playwright com Chromium e axe WCAG 2.0/2.1/2.2 A/AA, incluindo servidor local de email para recuperação de palavra-passe.
+- Testes de rate limit/Lua/fallback, sanitização de auditoria, hash de tokens, anonimização, validação de ambiente, retenção do worker e E2E/axe.
+- Transições de estado do evento com View Transitions (finalizar, guardar rascunho, criar e revogar link público), expansão fluida de eventos na Agenda e contadores animados reutilizáveis, com fallback para movimento reduzido e navegadores sem suporte.
+- Ajustes de contraste em toasts, avatar do menu, ecrã de estado e shell de autenticação detetados pelo axe.
+- `/privacidade` indica categorias de subcontratantes em vez de fornecedores concretos, para não ficar desatualizada quando a infraestrutura mudar.
+- Confirmações de apagar membro, anonimizar dados e revogar convite usam um dialog modal acessível (`ConfirmDialog`) em vez de `window.confirm`, com foco no cancelar, fecho por Escape, bloqueio de scroll e proteção durante o processamento.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.5.0.
 
 ### Adicionado
 - Checkbox "Cifra verificada" ao criar músicas em `/repertorio/nova` e em cada item da pré-visualização de importação em `/repertorio/importar`, incluindo o estado `chordsVerified` nos schemas, ações de servidor e testes.
-- Versões de `package.json` e `worker/package.json` atualizadas para 1.3.0.
+
+### Alterado (cobertura completa de toasts)
+- Toasts de sucesso e erro nas ações restantes de administração de ministérios e atribuições, eventos (duplicar, finalizar ou guardar rascunho, substituir e remover membros, eliminar), repertório (criar e eliminar músicas e versões), aceitação de convite, tom preferido e instrumentos do perfil.
+- Ações de servidor passam a devolver resultados em vez de redirecionar diretamente, permitindo mostrar o toast antes da navegação no cliente.
+- Testes das ações de ministérios, eventos, repertório e aceitação de convite em `src/app/admin/membros/actions.test.ts`, `src/app/eventos/actions.test.ts`, `src/app/repertorio/actions.test.ts` e `src/app/convite/[token]/actions.test.ts`.
+
+### Corrigido
+- No telemóvel, ao abrir a app instalada, a última aba principal ativa é restaurada em vez de voltar sempre ao Início, e o estado ativo da navegação sincroniza com o URL ao retomar a página.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.4.0.
 
 ## [1.2.0] - 2026-12-28
 
 ### Adicionado (toasts, navegação instantânea e avisos no computador)
 - Sistema de toasts do shadcn (Sonner) em todo o app (`src/components/ui/sonner.tsx`, `Toaster` no layout raiz), usado para sucesso, erro, aviso e informação em autenticação, perfil, notificações, repertório, eventos, administração e tour PWA.
-- Banner de lembretes da home adapta o texto à plataforma: no computador pede para ativar notificações no navegador; no celular mantém a instrução de instalação do app.
+- Banner de lembretes da home adapta o texto à plataforma: no computador pede para ativar notificações no navegador; no telemóvel mantém a instrução de instalação do app.
 - Navegação mais rápida: remoção das animações de entrada que atrasavam a troca de rota (`PageTransition` sem opacidade/deslocamento e fim do `stagger-enter`) e prefetch em todos os links internos de navegação.
 - Testes da cópia do banner por plataforma em `src/lib/notifications/permission.test.ts`.
 - Versões de `package.json` e `worker/package.json` atualizadas para 1.2.0.
 
-### Adicionado (recuperação de senha)
-- Recuperação de senha gerida por administradores em `/admin/membros`: botão "Recuperar senha" envia o link por email via Better Auth e Brevo, com cooldown de 1 minuto por membro.
-- Página pública `/redefinir` para definir nova senha com token de uso único válido por 1 hora e confirmação de senha.
-- Endpoint público `/api/auth/request-password-reset` desativado e sessões revogadas ao redefinir a senha (`revokeSessionsOnPasswordReset`).
+### Adicionado (recuperação de palavra-passe)
+- Recuperação de palavra-passe gerida por administradores em `/admin/membros`: botão "Recuperar palavra-passe" envia o link por email via Better Auth e Brevo, com cooldown de 1 minuto por membro.
+- Página pública `/redefinir` para definir nova palavra-passe com token de uso único válido por 1 hora e confirmação de palavra-passe.
+- Endpoint público `/api/auth/request-password-reset` desativado e sessões revogadas ao redefinir a palavra-passe (`revokeSessionsOnPasswordReset`).
 - Testes de política de reset, envio para administradores e cooldown em `src/lib/auth/policy.test.ts` e `src/app/admin/membros/actions.test.ts`.
 ### Adicionado
 - Revisão transversal de acessibilidade e performance: tabs segmentados reutilizáveis (`src/components/ui/segmented-tabs.tsx`) com `aria-controls`, painel `tabpanel`, roving tabindex e setas/Home/End; rótulos específicos por música em tom/remoção do setlist e por dispositivo nas notificações; associações `aria-describedby`/`aria-invalid` nos formulários; regiões `aria-live` nas pesquisas e na reordenação do setlist; dias do calendário da Agenda descritos com datas e eventos para leitores de ecrã; títulos `h1`/`h3` em estados vazios, histórico e membros; `lang="pt-BR"` na raiz e no erro global; link para saltar ao conteúdo nas páginas públicas; foco de `StatusScreen` preservado como landmark principal.
 - Desempenho: índices MiniSearch criados só quando há pesquisa no repertório e nos seletores, carregamento diferido do setlist editável e do formulário de adicionar música no detalhe do evento, e memoização da filtragem do histórico.
 - Testes de `SegmentedTabs` (`src/components/ui/segmented-tabs.test.tsx`) e de `EmptyState` (`src/components/ui/empty-state.test.tsx`).
 - Importação em `/repertorio/importar` aceita músicas únicas além de playlists do YouTube e Spotify: links `youtube.com/watch?v=...`, `youtu.be/...`, `open.spotify.com/track/...` e `open.spotify.com/intl-xx/...`; Shorts do YouTube continuam fora do âmbito. Textos da rota e documentação atualizados.
-- Detalhe de snapshots em `/historico/[id]`, com vista de leitura do evento finalizado (equipe, atribuições e programação) partilhada com o link público; os cartões do histórico passam a ser clicáveis.
+- Detalhe de snapshots em `/historico/[id]`, com vista de leitura do evento finalizado (equipa, atribuições e programação) partilhada com o link público; os cartões do histórico passam a ser clicáveis.
 - Agenda com destaque visual para dias e eventos passados, ordenação dos próximos eventos antes dos passados e secção "Próximas escalas" quando o mês já passou ou não tem eventos futuros, com atalho para o mês atual.
-- Tour de instalação do PWA na tela inicial: bottom sheet em passos, com ilustrações vetoriais animadas e gesto de toque, exibido ao abrir o app no celular enquanto não estiver instalado. No computador o fluxo permanece normal.
+- Tour de instalação do PWA na ecrã inicial: bottom sheet em passos, com ilustrações vetoriais animadas e gesto de toque, exibido ao abrir o app no telemóvel enquanto não estiver instalado. No computador o fluxo permanece normal.
 - Tutorial de instalação reutilizado em `/notificacoes`, com passos próprios para Safari (iPhone/iPad), Chrome e Samsung Internet (Android), incluindo copiar o endereço quando o iPhone está noutro navegador.
 - Testes de deteção de plataforma/navegador, regras de exibição e passos do tour (`src/lib/pwa/install-tutorial.test.ts`) e do diálogo acessível (`src/components/pwa/install-tour-dialog.test.tsx`).
 
 ### Corrigido
 - Contraste AA em tema claro para `--warning`, `--success` e placeholders de formulários; animação da barra de progresso da importação desativada com `prefers-reduced-motion`.
-- Logout passa a fazer navegação completa para `/login` em vez de navegação de cliente, evitando que a tela autenticada em cache continue visível no mobile até carregar em Sair outra vez.
+- Logout passa a fazer navegação completa para `/login` em vez de navegação de cliente, evitando que a ecrã autenticada em cache continue visível no mobile até carregar em Sair outra vez.
 
 ### Alterado
 - Título de Ministro com a cor de destaque da app (`MinisterBadge`) na home, agenda, eventos, equipa do evento e link público.
@@ -51,12 +350,12 @@
 
 ### Alterado
 - BPM apresentado em badge em todas as vistas onde o tom aparece (setlist numerado e categorias especiais, home, histórico, repertório, perfil e páginas públicas), deixando de ficar escondido no fim da linha de metadados truncada.
-- Equipe do evento editável linha a linha para administradores: alterar a função, alternar o estado de ministro e guardar sem sair da página.
-- Na pesquisa de membros da equipe, clicar novamente no membro selecionado desmarca a seleção.
+- Equipa do evento editável linha a linha para administradores: alterar a função, alternar o estado de ministro e guardar sem sair da página.
+- Na pesquisa de membros da equipa, clicar novamente no membro selecionado desmarca a seleção.
 
 ### Segurança (rate limit e repositório)
 - Rate limiting local em memória para Server Actions e rotas da aplicação (`src/proxy.ts`, `src/lib/security/rate-limit.ts`), com limites mais apertados no aceite de convite e na página de redefinição.
-- Rate limiting do Better Auth ativado com regras específicas para login, login social, redefinição de senha e logout.
+- Rate limiting do Better Auth ativado com regras específicas para login, login social, redefinição de palavra-passe e logout.
 - Documentação de contribuição para repositório público: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `AGENTS.md` reescrito para qualquer contribuidor, templates de issue e Pull Request em `.github/`.
 - Workflow de CI com permissões mínimas (`contents: read`), concorrência por ref e timeout.
 - Testes de rate limit e do proxy em `src/lib/security/rate-limit.test.ts` e `src/proxy.test.ts`.
@@ -64,7 +363,7 @@
 ## [1.0.0] - BPM, Escalas Publicadas, Histórico Mensal e Estados de Erro
 
 ### Adicionado
-- Estados de erro e 404 (`src/app/not-found.tsx`, `src/app/error.tsx`, `src/app/global-error.tsx`) com `StatusScreen` compartilhado, recuperação por `reset` e referência de erro em monoespaçado.
+- Estados de erro e 404 (`src/app/not-found.tsx`, `src/app/error.tsx`, `src/app/global-error.tsx`) com `StatusScreen` partilhado, recuperação por `reset` e referência de erro em monoespaçado.
 - Campo BPM opcional nas músicas do repertório (`song.bpm`) e snapshot no setlist (`event_song.bpm`, migration `0008_round_sinister_six.sql`), visível no repertório, na setlist do evento, nas páginas públicas, no histórico e na home.
 - Indicador de múltiplas versões na pesquisa de músicas do evento (badge com a contagem quando a música tem mais de uma versão).
 - Metadados Next.js por página (`buildPageMetadata`), Open Graph/Twitter, `metadataBase` e `generateMetadata` nas páginas públicas de evento e música.
@@ -89,7 +388,7 @@
 ## [0.9.0] - Navegação com Cache Privado e Permissões Reativas
 
 ### Adicionado
-- Cache privado por sessão (`use cache: private` com `cacheLife("minutes")`) nas telas internas, incluindo utilizador atual, para a navegação reaproveitar o conteúdo sem mostrar skeleton em cada troca de página.
+- Cache privado por sessão (`use cache: private` com `cacheLife("minutes")`) nas ecrãs internas, incluindo utilizador atual, para a navegação reaproveitar o conteúdo sem mostrar skeleton em cada troca de página.
 - Prefetch de rotas dependentes de URL (`/agenda`, `/eventos/[id]`, `/repertorio/[id]`, edição de evento e música) para resolver os dados antes do clique.
 - Testes unitários da apresentação do estado de permissão de notificações (`src/lib/notifications/permission.test.ts`).
 
@@ -107,14 +406,14 @@
 - Logo SVG do Cântico (`public/brand/*.svg`, `Logo`/`LogoMark`) e variantes clara/escura, monocromática e ícone.
 - Favicon SVG (`src/app/icon.svg`) e ícones PWA atualizados (`icon-maskable-512x512.png`, `apple-touch-icon.png`, `badge-72x72.png`, `icon-192x192.png`, `icon-512x512.png`).
 - Componentes `PageHeader`, `EmptyState`, `AuthShell` e `PublicShell` reutilizados em páginas autenticadas, de autenticação e públicas.
-- Templates de email em `src/lib/email/templates.ts` para convite e redefinição de senha, com marca, tema claro/escuro, CTA e fallback textual.
+- Templates de email em `src/lib/email/templates.ts` para convite e redefinição de palavra-passe, com marca, tema claro/escuro, CTA e fallback textual.
 - Testes dos templates de email (escape de HTML, URL, imagem de marca e conteúdo).
 
 ### Alterado
 - Revisão visual de todas as páginas e formulários: superfícies `rounded-2xl` com sombra subtil, hierarquia tipográfica, tabs com alvos >=44px, foco visível e alinhamento mobile-first.
 - Erros de formulário passaram para a linha do label (`FormField`/`FieldLabelRow`, `role="alert"`), removendo espaços reservados e deslocamentos; `FormMessage` em caixa tingida.
 - Selects com estilo global consistente (seta e padding) e remoção de `appearance-none pr-9` redundantes.
-- Skeletons com shimmer e `aria-busy`, textos "Carregando ..." em português.
+- Skeletons com shimmer e `aria-busy`, textos "A carregar ..." em português.
 - `scroll-smooth` desativado em `prefers-reduced-motion`.
 - Limpeza de assets padrão não usados (`file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg`, `favicon.ico`).
 
@@ -160,7 +459,7 @@
 
 ### Adicionado
 - Tabelas `event`, `event_minister`, `event_song` e `user_instrument_tag` (migration `0004_quiet_gabe_jones.sql`).
-- CRUD de eventos, duplicação sem data, estados rascunho/finalizado, equipe e atribuições, permissão contextual de ministro.
+- CRUD de eventos, duplicação sem data, estados rascunho/finalizado, equipa e atribuições, permissão contextual de ministro.
 - Setlist numerado e categorias especiais com limites de externas validados no servidor, bloqueio de músicas repetidas, versões específicas, tom por evento e snapshots.
 - Perfil real com edição de nome, tags de instrumentos e tons preferidos; pesquisa MiniSearch com debounce.
 - Página `/historico` com eventos finalizados e snapshots; skeletons nas novas páginas.
@@ -177,7 +476,7 @@
 
 ### Adicionado
 - Better Auth com Drizzle ORM e tabelas `user`, `session`, `account`, `verification` e `invitation` (migration `0001_soft_lifeguard.sql`).
-- Login por email/senha e Google, convites via Brevo (plano gratuito, sem domínio próprio), papéis `admin`/`user`, sessões de 90 dias com renovação a cada 30 dias.
+- Login por email/palavra-passe e Google, convites via Brevo (plano gratuito, sem domínio próprio), papéis `admin`/`user`, sessões de 90 dias com renovação a cada 30 dias.
 - Páginas `/login`, `/convite/[token]` e `/admin/convites`, proteção de rotas em `src/proxy.ts` e DAL em `src/lib/auth/session.ts`.
 - Script `pnpm auth:create-admin` para o primeiro administrador.
 

@@ -5,16 +5,16 @@
 - Cliente em `src/lib/auth/client.ts`.
 
 ## Login
-- Email e senha: `disableSignUp = true`; só entram contas criadas por convite ou bootstrap.
+- Email e palavra-passe: `disableSignUp = true`; só entram contas criadas por convite ou bootstrap.
 - Google OAuth: opcional, ativo quando `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` existem.
 - Criar primeiro administrador: `ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm auth:create-admin`.
 
-## Recuperação de senha
-- Apenas administradores podem enviar o email de recuperação, em `/admin/membros` (botão "Recuperar senha").
-- O link expira em 1 hora e abre `/redefinir?token=...`, onde o utilizador define a nova senha.
+## Recuperação de palavra-passe
+- Apenas administradores podem enviar o email de recuperação, em `/admin/membros` (botão "Recuperar palavra-passe").
+- O link expira em 1 hora e abre `/redefinir?token=...`, onde o utilizador define a nova palavra-passe.
 - Token e envio geridos pelo Better Auth (`requestPasswordReset`); email enviado via Brevo.
 - O endpoint público `/api/auth/request-password-reset` está desativado (`disabledPaths`); só a Server Action de administrador o invoca.
-- Ao redefinir a senha, todas as sessões existentes do utilizador são revogadas.
+- Ao redefinir a palavra-passe, todas as sessões existentes do utilizador são revogadas.
 - O envio tem cooldown de 1 minuto por membro, guardado em memória por instância.
 
 ## Sessões
@@ -43,8 +43,14 @@
 
 ## Rate limiting
 - `src/proxy.ts` limita mutações por IP em memória: 60/min por rota, 20/10 min no aceite de convite e 30/min em `/redefinir`.
-- O Better Auth limita login (`/sign-in/email`, 5 pedidos/10 s), login social, reset de senha e logout; `/api/auth/*` não passa pelo limite do proxy.
+- O Better Auth limita login (`/sign-in/email`, 5 pedidos/10 s), login social, reset de palavra-passe e logout; `/api/auth/*` não passa pelo limite do proxy.
 - O limite é local por instância. Em serverless cada instância tem contadores próprios, por isso reduz abuso simples mas não é distribuído.
 
 ## Variáveis de ambiente
 - `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BREVO_API_KEY`, `EMAIL_FROM`.
+
+## Convites por link (Bloco K)
+
+- O admin cria em `/admin/convites` um link reutilizável válido por 1 hora; a base guarda apenas o hash SHA-256 do token.
+- O registo em `/convite/link/[token]` cria um pedido em `pending_member` com a palavra-passe já em hash; o utilizador só é criado em `user`/`account` e adicionado a `organization_member` como `member` depois de aprovação de um admin.
+- Um link revogado ou expirado devolve página de link inválido; criação e registo estão sujeitos a rate limit.

@@ -240,7 +240,7 @@ function ShareIllustration() {
         fontWeight={600}
         fill="var(--background)"
       >
-        Compartilhar
+        Partilhar
       </text>
     </DrawFrame>
   );
@@ -326,7 +326,7 @@ function AddToHomeIllustration() {
         fontWeight={600}
         fill="var(--accent-foreground)"
       >
-        Adicionar à Tela de Início
+        Adicionar à Ecrã de Início
       </text>
       <PulseRing
         cx={272}
@@ -369,7 +369,7 @@ function ConfirmAddIllustration() {
         fontWeight={600}
         fill="var(--foreground)"
       >
-        Adicionar à Tela de Início
+        Adicionar à Ecrã de Início
       </text>
       <rect
         x={72}
@@ -767,7 +767,7 @@ function InstallMenuIllustration({ variant }: { variant: "chrome" | "samsung" })
   const reduced = Boolean(useReducedMotion());
   const label =
     variant === "samsung"
-      ? "Adicionar página à tela inicial"
+      ? "Adicionar página à ecrã inicial"
       : "Instalar aplicativo";
   return (
     <DrawFrame reduced={reduced}>
@@ -914,7 +914,7 @@ function ConfirmInstallIllustration() {
         fontSize={9}
         fill="var(--muted-foreground)"
       >
-        Abre como app neste celular
+        Abre como app neste telemóvel
       </text>
       <rect
         x={48}

@@ -8,7 +8,24 @@
 
 ## Schema Atual (Fases 1 a 8)
 
-### `ministry`, `user_ministry`
+### `rehearsal`, `rehearsal_participant` (Bloco H)
+
+- `rehearsal`: ensaio da organização (`kind` `fixed` ou `extraordinary`), `weekday` para fixos, `date` para extraordinários, `start_time`, `description`, `replaces_rehearsal_id` opcional, `cancelled_at` para cancelamento lógico e auditoria básica.
+- `rehearsal_participant`: participantes por ensaio (PK composta, FKs cascade).
+- `organization.enabled_modules` inclui `rehearsals` por omissão; a migração `0020` adiciona-o às organizações existentes.
+- `notification_job` e `notification_log` aceitam `rehearsal_id` e `event_id` opcional para notificações de ensaios.
+
+### `organization`, `organization_member` (multitenancy)
+
+- `organization.logo_url` e `organization.favicon_url`: URLs públicas no object storage para identidade visual da organização.
+
+- `user.is_master_admin`: papel global de admin master, com acesso a todas as organizações principais e suborganizações.
+
+- `organization`: tenant principal (`parent_id` nulo) ou suborganização (`parent_id` da organização principal). `kind`: `church`, `band`, `other` ou `suborganization`. `enabled_modules` define os módulos visíveis (`home`, `repertoire`, `events`, `agenda`, `history`, `notifications`). As suborganizações não têm admin próprio.
+- `organization_member`: associação utilizador/organização com papel (`admin`, `leader`, `minister`, `member`). O papel efetivo é o da organização principal; associações a suborganizações usam `member`.
+- `event`, `song`, `invitation`, `installation_setting` e `audit_log` têm `organization_id` obrigatório.
+
+### `ministry`, `user_ministry` (legado)
 
 - `ministry`: ministérios da instalação (`id`, `name` único, `created_at`).
 - `user_ministry`: associação membro/ministério (PK composta, FKs cascade).
@@ -21,21 +38,48 @@
 - `bpm`: andamento opcional em batidas por minuto (inteiro entre 20 e 400).
 
 
+### `member_unavailability`
+
+Indisponibilidade por evento: `event_id` (cascade), `user_id` (cascade), `created_at`, `updated_at` e `substituted_at` (preenchido quando o admin substitui o membro). Único por `(event_id, user_id)`, com índices em `event_id` e `user_id`. Não existem intervalos de datas nem motivos clínicos.
+
+`notification_job.subject_user_id` (opcional, FK `user.id` set null) identifica o membro a que se refere uma notificação de disponibilidade.
+
+### `user_presence` (Bloco G/L)
+
+- `user_id` (PK, FK `user.id` cascade) e `last_seen_at`; usado para contagem de membros online e lista para líderes/admins (janela de 2 minutos).
+
+### `song_suggestion` (Bloco L)
+
+Sugestões de louvores por organização: `organization_id`, `user_id`, `title`, `artist`, `link`, `note`, `created_at`.
+
+### `invite_link`, `pending_member` (Bloco K)
+
+- `invite_link`: link reutilizável por organização com `token_hash` único (SHA-256), `expires_at` (1 hora), `revoked_at` e `created_by`.
+- `pending_member`: pedido de adesão criado pelo link com `organization_id`, `name`, `email`, `password_hash` e `created_at`; único por `(organization_id, email)`.
+
 ### `event_share`
 
-Link público de evento: `event_id` (cascade), `token` único, `created_by` (set null), `created_at`, `revoked_at`.
+Link público de evento: `event_id` (cascade), `token` nullable e vazio (coluna legada), `token_hash` único e obrigatório (SHA-256 do token), `created_by` (set null), `created_at`, `revoked_at`. A aplicação guarda e procura apenas `token_hash`.
+
+### `audit_log`
+
+Registo de ações sensíveis: `actor_user_id` (FK `user.id`, set null), `action`, `entity_type`, `entity_id`, `metadata` jsonb sanitizado, `ip`, `created_at`. Índices por `created_at` e por `(entity_type, entity_id)`. A retenção é limpa pelo worker conforme `AUDIT_RETENTION_DAYS`.
 
 
 ### `push_subscription`, `notification_job`, `notification_log`
 
 - `push_subscription`: inscrição por dispositivo (`endpoint` único, `p256dh`, `auth`, `device_label`, `user_agent`, `revoked_at`).
-- `notification_job`: agendamento (`event_id`, `user_id`, `notification_type`, `scheduled_at`, `status`, `idempotency_key` único, `attempts`, `next_attempt_at`, `locked_at`, `sent_at`, `error_message`).
-- `notification_log`: histórico de envio por subscrição (`status`, `sent_at`, `error_message`).
+- `notification_job`: agendamento (`event_id`, `user_id`, `notification_type`, `scheduled_at`, `status`, `idempotency_key` único, `attempts`, `next_attempt_at`, `locked_at`, `sent_at`, `error_message`). Tipos: `event_published`, `reminder_24h`, `reminder_day`, `event_updated`, `event_cancelled`, `member_unavailable`, `member_available`.
+- `notification_log`: histórico de envio por subscrição (`status`, `sent_at`, `error_message`), com índice em `created_at` para retenção.
+- `notification_job`: índice composto em `(updated_at, status)` para a limpeza de jobs terminais.
 
 
 ### `event`, `event_minister`, `event_song`
 
-- `event`: nome, `event_date` obrigatória, `start_time` opcional, responsável, estado (`draft`/`finalized`) e auditoria.
+- `event.event_type` (`service`/`meeting`) e `event.meeting_type` (`extraordinary_meeting`/`monthly_meeting`/`technical_rehearsal`).
+- `event_minister.is_guest` identifica o participante fixo `Convidado(a)`, com `user_id` opcional.
+
+- `event`: nome, `event_date` obrigatória, `start_time` opcional, responsável, estado (`draft`/`finalized`/`cancelled`), `calendar_sequence` (incrementado quando o evento finalizado muda, para `SEQUENCE` do ICS) e auditoria.
 - `event_minister`: membro escalado por evento (`assignment`, `is_minister`), único por `(event_id, user_id)`.
 - `event_song`: snapshot imutável do item de setlist (`slot` único por evento, categoria, posição, música/versão de origem opcionais, título, artista, versão, intérprete, URL, tom, BPM e banco).
 
@@ -45,13 +89,20 @@ Tags pessoais de instrumentos e habilidades (PK composta `user_id` + `tag`).
 
 ### `song`, `song_version`, `user_song_preference`
 
+- `song_version`: `youtube_url`, `youtube_music_url`, `spotify_url`, `musical_key`, `chords_url` e `chords_verified` (pelo menos um link de mídia por versão). `url` continua como link principal para compatibilidade e previews.
+
+- `song_tag`: tags de músicas por organização (`organization_id`, `name`, `color`), únicas por `(organization_id, name)`.
+- `song_tag_link`: associação música/tag (PK composta, FKs cascade).
+- `installation_setting`: única por `(organization_id, key)`; guarda definições operacionais por organização, como `default_event_time` e `onboarding_completed_at`.
+- Índices adicionais: `event(status, event_date)` para listagens e estatísticas e `event_song(song_id)` para contagens de uso.
+
 - `song`: música com `bank` (`official`/`external`), `title`, `main_artist` e `created_by`.
 - `song_version`: versão/gravação ligada a `song` (`url` obrigatório; `label` e `performer` opcionais).
 - `user_song_preference`: tom preferido por utilizador e música (PK composta `user_id` + `song_id`, `preferred_key`).
 
 ### `user`, `session`, `account`, `verification`
 
-Tabelas do Better Auth. `user` inclui `role` (`admin`/`user`, predefinido `user`) e tem email único.
+Tabelas do Better Auth. `user` inclui `role` (`admin`/`user`, predefinido `user`), `is_master_admin` para o admin master global e email único.
 
 ### `invitation`
 
@@ -70,7 +121,7 @@ Convites de acesso criados por administradores.
 
 ### `installation_setting`
 
-Armazena configurações globais desta instalação independente (sem multi-tenancy).
+Armazena configurações por organização (avisos, dízimos/ofertas, horário padrão e onboarding), únicas por `(organization_id, key)`.
 
 | Coluna | Tipo | Restrições | Descrição |
 |---|---|---|---|
@@ -92,6 +143,13 @@ Armazena configurações globais desta instalação independente (sem multi-tena
 - `drizzle/0006_magical_james_howlett.sql`: Cria `event_share`.
 - `drizzle/0007_wise_runaways.sql`: Campos de tom/cifra em `song` e tabelas `ministry`/`user_ministry`.
 - `drizzle/0008_round_sinister_six.sql`: Adiciona `song.bpm` e `event_song.bpm` (ambas nullable).
+- `drizzle/0009_share_token_hash.sql`: Fase 1 da partilha, adiciona `event_share.token_hash`, preenche com SHA-256 dos tokens existentes e cria restrição única.
+- `drizzle/0010_share_token_cleanup.sql`: Fase 2 da partilha, remove `NOT NULL` de `event_share.token` e limpa os tokens em claro.
+- `drizzle/0011_audit_log_and_retention_indexes.sql`: Cria `audit_log` e índices de retenção em `notification_job` e `notification_log`.
+- `drizzle/0012_event_calendar_sequence.sql`: Adiciona `event.calendar_sequence` para o `SEQUENCE` do calendário ICS.
+- `drizzle/0013_organizations_multitenancy.sql`: Cria `organization` e `organization_member`, cria a organização principal inicial, preenche `organization_id` nos dados existentes, converte ministérios em suborganizações e migra membros e `user_ministry` para `organization_member`.
+- `drizzle/0014_master_admin_role.sql`: Adiciona `user.is_master_admin` e promove os admins existentes a admin master.
+- `drizzle/0015_organization_modules.sql`: Adiciona `organization.enabled_modules` com todos os módulos por omissão.
 
 ### Como aplicar
 

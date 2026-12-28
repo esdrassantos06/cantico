@@ -5,19 +5,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { addNewExternalEventSongAction } from "@/app/eventos/actions";
-import {
-  FieldLabelRow,
-  FormField,
-  fieldClassName,
-} from "@/components/ui/form-field";
+import { FieldLabelRow, FormField } from "@/components/ui/form-field";
+import { FormNumberField } from "@/components/ui/form-controls";
+import { RhfSelect } from "@/components/ui/form-select";
 import {
   addNewExternalEventSongSchema,
   SETLIST_CATEGORIES,
   SETLIST_CATEGORY_LABELS,
   type AddNewExternalEventSongInput,
 } from "@/lib/events/policy";
-import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
-import { cn } from "@/lib/utils";
+import { BPM_MAX, BPM_MIN, MUSICAL_KEYS } from "@/lib/repertoire/policy";
 
 interface AddNewExternalSongFormProps {
   eventId: string;
@@ -29,6 +26,7 @@ export function AddNewExternalSongForm({
   const [justAdded, setJustAdded] = useState(false);
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
@@ -118,21 +116,17 @@ export function AddNewExternalSongForm({
             label="Categoria"
             error={errors.category?.message}
           />
-          <select
+          <RhfSelect
             id="external-category"
-            aria-invalid={errors.category ? true : undefined}
-            aria-describedby={
-              errors.category ? "external-category-error" : undefined
-            }
-            className={cn(fieldClassName)}
-            {...register("category")}
-          >
-            {SETLIST_CATEGORIES.map((category) => (
-              <option key={category} value={category}>
-                {SETLIST_CATEGORY_LABELS[category]}
-              </option>
-            ))}
-          </select>
+            control={control}
+            name="category"
+            ariaLabel="Categoria"
+            options={SETLIST_CATEGORIES.map((category) => ({
+              value: category,
+              label: SETLIST_CATEGORY_LABELS[category],
+            }))}
+            error={errors.category?.message}
+          />
         </div>
         <div className="space-y-1.5">
           <FieldLabelRow
@@ -140,31 +134,26 @@ export function AddNewExternalSongForm({
             label="Tom"
             error={errors.musicalKey?.message}
           />
-          <select
+          <RhfSelect
             id="external-key"
-            required
-            aria-invalid={errors.musicalKey ? true : undefined}
-            aria-describedby={
-              errors.musicalKey ? "external-key-error" : undefined
-            }
-            className={cn(fieldClassName)}
-            {...register("musicalKey")}
-          >
-            <option value="">Selecione o tom</option>
-            {MUSICAL_KEYS.map((key) => (
-              <option key={key} value={key}>
-                {key}
-              </option>
-            ))}
-          </select>
+            control={control}
+            name="musicalKey"
+            ariaLabel="Tom"
+            placeholder="Selecione o tom"
+            options={[
+              { value: "", label: "Selecione o tom" },
+              ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+            ]}
+            error={errors.musicalKey?.message}
+          />
         </div>
-        <FormField
+        <FormNumberField
           id="external-bpm"
           label="BPM (opcional)"
-          inputMode="numeric"
-          maxLength={3}
+          min={BPM_MIN}
+          max={BPM_MAX}
+          step={1}
           placeholder="Ex.: 120"
-          suppressInvalid={justAdded}
           error={errors.bpm?.message}
           {...register("bpm")}
         />

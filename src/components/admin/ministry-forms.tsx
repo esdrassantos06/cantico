@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useTransition, type SubmitEvent } from "react";
+import { useRef, useState, useTransition, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import {
   removeMinistryAssignmentAction,
 } from "@/app/admin/membros/actions";
 import { fieldClassName } from "@/components/ui/form-field";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { cn } from "@/lib/utils";
 
 export function MinistryCreateForm() {
@@ -28,7 +29,7 @@ export function MinistryCreateForm() {
         toast.error(result.error);
         return;
       }
-      toast.success("Ministério criado.");
+      toast.success("Suborganização criada.");
       formRef.current?.reset();
       router.refresh();
     });
@@ -44,8 +45,8 @@ export function MinistryCreateForm() {
         name="name"
         required
         maxLength={80}
-        placeholder="Nome do ministério"
-        aria-label="Nome do novo ministério"
+        placeholder="Nome da suborganização"
+        aria-label="Nome da nova suborganização"
         disabled={pending}
         className={cn(fieldClassName, "sm:flex-1")}
       />
@@ -83,7 +84,7 @@ export function MinistryDeleteForm({
         toast.error(result.error);
         return;
       }
-      toast.success("Ministério removido.");
+      toast.success("Suborganização removida.");
       router.refresh();
     });
   }
@@ -94,10 +95,10 @@ export function MinistryDeleteForm({
       <button
         type="submit"
         disabled={pending}
-        aria-label={`Remover ministério ${name}`}
+        aria-label={`Remover suborganização ${name}`}
         className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-secondary px-3.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {name}
+        Remover suborganização
         <Trash2 className="size-3.5" aria-hidden="true" />
       </button>
     </form>
@@ -130,7 +131,7 @@ export function MinistryUnassignForm({
         toast.error(result.error);
         return;
       }
-      toast.success("Ministério removido do membro.");
+      toast.success("Suborganização removida do membro.");
       router.refresh();
     });
   }
@@ -166,22 +167,29 @@ export function MinistryAssignForm({
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, startTransition] = useTransition();
+  const [ministryId, setMinistryId] = useState(availableMinistries[0]?.id ?? "");
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || !ministryId) return;
     const data = new FormData(event.currentTarget);
+    data.set("ministryId", ministryId);
     startTransition(async () => {
       const result = await assignMinistryAction(data);
       if (result.error) {
         toast.error(result.error);
         return;
       }
-      toast.success("Ministério atribuído.");
+      toast.success("Suborganização atribuída.");
       formRef.current?.reset();
       router.refresh();
     });
   }
+
+  const single = availableMinistries.length === 1;
+  const targetName = single
+    ? availableMinistries[0]?.name
+    : "a suborganização";
 
   return (
     <form
@@ -190,26 +198,32 @@ export function MinistryAssignForm({
       className="flex w-full items-center gap-2 sm:w-auto"
     >
       <input type="hidden" name="userId" value={userId} />
-      <select
-        name="ministryId"
-        required
-        disabled={pending}
-        aria-label={`Ministério para ${memberName}`}
-        className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background pl-3 text-xs sm:flex-none"
-      >
-        <option value="">Adicionar ministério</option>
-        {availableMinistries.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.name}
-          </option>
-        ))}
-      </select>
+      <input type="hidden" name="ministryId" value={ministryId} />
+      {single ? null : (
+        <SelectMenu
+          value={ministryId}
+          onValueChange={setMinistryId}
+          ariaLabel={`${availableMinistries.find((item) => item.id === ministryId)?.name ?? "Suborganização"} · suborganização para ${memberName}`}
+          placeholder="Escolher suborganização"
+          disabled={pending}
+          options={availableMinistries.map((item) => ({
+            value: item.id,
+            label: item.name,
+          }))}
+          className="w-full sm:w-48"
+        />
+      )}
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || !ministryId}
+        aria-label={`Adicionar ${memberName} a ${targetName}`}
         className="btn btn-outline btn-sm shrink-0"
       >
-        Adicionar
+        {pending
+          ? "Adicionando..."
+          : single
+            ? `Adicionar a ${targetName}`
+            : "Adicionar"}
       </button>
     </form>
   );

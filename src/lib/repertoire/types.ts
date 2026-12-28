@@ -5,7 +5,15 @@ export type SongVersionDto = {
   label: string | null;
   performer: string | null;
   url: string;
+  youtubeUrl?: string | null;
+  youtubeMusicUrl?: string | null;
+  spotifyUrl?: string | null;
+  musicalKey?: string | null;
+  chordsUrl?: string | null;
+  chordsVerified?: boolean;
 };
+
+export type SongTagDto = { id: string; name: string; color: string | null };
 
 export type SongWithVersions = {
   id: string;
@@ -17,4 +25,6 @@ export type SongWithVersions = {
   chordsUrl: string | null;
   chordsVerified: boolean;
   versions: SongVersionDto[];
+  tags?: SongTagDto[];
+  lastSung?: { date: string; eventId: string } | null;
 };

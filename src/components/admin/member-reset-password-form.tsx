@@ -37,11 +37,11 @@ export function MemberResetPasswordForm({
       <button
         type="submit"
         disabled={pending}
-        aria-label={`Enviar recuperação de senha para ${memberName}`}
+        aria-label={`Recuperar palavra-passe de ${memberName}`}
         className="btn btn-outline btn-sm"
       >
         <KeyRound className="size-3.5" aria-hidden="true" />
-        {pending ? "Enviando..." : "Recuperar senha"}
+        {pending ? "Enviando..." : "Recuperar palavra-passe"}
       </button>
     </form>
   );

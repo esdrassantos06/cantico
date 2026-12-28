@@ -14,27 +14,32 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import {
+  EventCancelForm,
   EventDeleteForm,
   EventDuplicateForm,
   EventStatusForm,
   EventSubstituteForm,
 } from "@/components/events/event-admin-forms";
+import {
+  EventAvailabilityPanel,
+  type AvailabilityState,
+} from "@/components/events/event-availability-panel";
 import { EventMinisterForm } from "@/components/events/event-minister-form";
 import { EventMinisterRow } from "@/components/events/event-minister-row";
 import { EventSongRow } from "@/components/events/event-song-row";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventDetailPageSkeleton } from "@/components/ui/skeletons";
-import {
-  createEventShareFormAction,
-  revokeEventShareFormAction,
-} from "@/app/eventos/share-actions";
+import { EventShareControls } from "@/components/events/event-share-controls";
 import { requireUser } from "@/lib/auth/session";
-import { parsePublicEnv } from "@/lib/env";
+import { PrintButton } from "@/components/sharing/print-button";
 import {
   canManageEventSetlist,
   canViewEventStatus,
 } from "@/lib/events/access";
 import {
+  EVENT_STATUS_LABELS,
+  EVENT_TYPE_LABELS,
+  MEETING_TYPE_LABELS,
   formatEventDate,
   SETLIST_CATEGORY_LABELS,
   SPECIAL_CATEGORIES,
@@ -45,8 +50,8 @@ import {
   getUserPreferredKeys,
 } from "@/lib/repertoire/queries";
 import { getActiveEventShare } from "@/lib/sharing/queries";
-import { publicEventPath } from "@/lib/sharing/policy";
 import { buildPageMetadata } from "@/lib/metadata";
+import { parseServerEnv } from "@/lib/env";
 
 const SortableSetlist = dynamic(
   () =>
@@ -58,7 +63,7 @@ const SortableSetlist = dynamic(
       <div
         role="status"
         aria-busy="true"
-        aria-label="Carregando setlist editável"
+        aria-label="A carregar setlist editável"
         className="space-y-3 py-3"
       >
         <div aria-hidden="true" className="skeleton-shimmer h-14 rounded-lg" />
@@ -78,7 +83,7 @@ const AddSongPanel = dynamic(
       <div
         role="status"
         aria-busy="true"
-        aria-label="Carregando formulário de adicionar música"
+        aria-label="A carregar formulário de adicionar música"
         className="space-y-4"
       >
         <div aria-hidden="true" className="skeleton-shimmer h-11 rounded-xl" />
@@ -91,7 +96,7 @@ const AddSongPanel = dynamic(
 
 export const metadata: Metadata = buildPageMetadata(
   "Evento",
-  "Detalhes do evento, setlist, equipe e escala de ministros.",
+  "Detalhes do evento, setlist, equipa e escala de ministros.",
 );
 
 export const instant = false;
@@ -110,21 +115,73 @@ async function EventDetailView({ id }: { id: string }) {
   cacheLife("minutes");
 
   const currentUser = await requireUser();
-  const event = await getEventDetail(id);
+  const event = await getEventDetail(
+    id,
+    currentUser.organizationId,
+    currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+  );
   if (!event || !canViewEventStatus(event.status, currentUser.role)) notFound();
 
-  const isAdmin = currentUser.role === "admin";
+  const isAdmin =
+    currentUser.role === "master" || currentUser.role === "admin" || currentUser.role === "leader";
   const canEditSetlist = await canManageEventSetlist(event.id, currentUser);
   const [officialSongs, externalSongs, users, preferredKeys, activeShare] =
     await Promise.all([
-      canEditSetlist ? getSongsByBank("official") : Promise.resolve([]),
-      canEditSetlist ? getSongsByBank("external") : Promise.resolve([]),
-      isAdmin ? getUsersList() : Promise.resolve([]),
+      canEditSetlist
+        ? getSongsByBank("official", currentUser.organizationId)
+        : Promise.resolve([]),
+      canEditSetlist
+        ? getSongsByBank("external", currentUser.organizationId)
+        : Promise.resolve([]),
+      isAdmin
+        ? getUsersList(currentUser.organizationId)
+        : Promise.resolve([]),
       getUserPreferredKeys(currentUser.id),
       isAdmin ? getActiveEventShare(event.id) : Promise.resolve(null),
     ]);
-  const appUrl = parsePublicEnv().NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   const allSongs = [...officialSongs, ...externalSongs];
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: parseServerEnv().APP_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const myUnavailability =
+    event.unavailabilities.find(
+      (item) => item.userId === currentUser.id,
+    ) ?? null;
+  const isScheduled = event.ministers.some(
+    (minister) => minister.userId === currentUser.id,
+  );
+  const isMeeting = event.eventType === "meeting";
+  const isTechnicalRehearsal = event.meetingType === "technical_rehearsal";
+  const availabilityState: AvailabilityState | null =
+    event.status === "finalized" && event.eventDate >= today
+      ? myUnavailability?.substitutedAt
+        ? "substituted"
+        : myUnavailability
+          ? "unavailable"
+          : isScheduled
+            ? "available"
+            : null
+      : null;
+  const unavailableByUser = new Map(
+    event.unavailabilities
+      .filter((item) => !item.substitutedAt)
+      .map((item) => [item.userId, item]),
+  );
+  const substitutableMinisters = event.ministers
+    .filter(
+      (minister): minister is typeof minister & { userId: string } =>
+        !minister.isGuest && Boolean(minister.userId),
+    )
+    .map((minister) => ({
+      ...minister,
+      userId: minister.userId,
+      unavailable:
+        Boolean(minister.userId) &&
+        unavailableByUser.has(minister.userId as string),
+    }));
   const numbered = event.songs.filter((item) => item.category === "numbered");
   const special = (category: (typeof SPECIAL_CATEGORIES)[number]) =>
     event.songs.find((item) => item.category === category) ?? null;
@@ -138,15 +195,20 @@ async function EventDetailView({ id }: { id: string }) {
             className={
               event.status === "finalized"
                 ? "chip bg-accent text-accent-foreground"
-                : "chip"
+                : event.status === "cancelled"
+                  ? "chip bg-destructive/10 text-destructive"
+                  : "chip"
             }
           >
-            {event.status === "finalized" ? "Publicado" : "Rascunho"}
+            {EVENT_STATUS_LABELS[event.status]}
           </span>
         }
         title={event.name}
         meta={
           <p className="font-mono text-sm text-muted-foreground tabular-nums">
+            {event.eventType === "meeting" && event.meetingType
+              ? `${EVENT_TYPE_LABELS.meeting} · ${MEETING_TYPE_LABELS[event.meetingType]} · `
+              : ""}
             {formatEventDate(event.eventDate)}
             {event.startTime ? ` · ${event.startTime}` : ""}
             {event.responsibleName ? ` · Resp. ${event.responsibleName}` : ""}
@@ -155,20 +217,42 @@ async function EventDetailView({ id }: { id: string }) {
         actions={
           isAdmin ? (
             <>
-              <Link
-                href={`/eventos/${event.id}/editar`}
-                prefetch
-                className="btn btn-outline btn-sm"
-              >
-                <Pencil className="size-3.5" aria-hidden="true" />
-                Editar dados
-              </Link>
-              <EventDuplicateForm eventId={event.id} />
-              <EventStatusForm eventId={event.id} status={event.status} />
+              {event.status !== "cancelled" ? (
+                <>
+                  <Link
+                    href={`/eventos/${event.id}/editar`}
+                    prefetch
+                    className="btn btn-outline btn-sm"
+                  >
+                    <Pencil className="size-3.5" aria-hidden="true" />
+                    Editar dados
+                  </Link>
+                  <EventDuplicateForm eventId={event.id} />
+                  <EventStatusForm eventId={event.id} status={event.status} />
+                  {event.status === "finalized" ? (
+                    <EventCancelForm
+                      eventId={event.id}
+                      eventName={event.name}
+                    />
+                  ) : null}
+                </>
+              ) : null}
+              <PrintButton label="Imprimir evento" />
             </>
-          ) : undefined
+          ) : (
+            <PrintButton label="Imprimir evento" />
+          )
         }
       />
+
+      {availabilityState ? (
+        <EventAvailabilityPanel
+          eventId={event.id}
+          eventName={event.name}
+          eventDate={event.eventDate}
+          state={availabilityState}
+        />
+      ) : null}
 
       {isAdmin ? (
         <section aria-label="Link público" className="surface space-y-3 p-5">
@@ -183,59 +267,37 @@ async function EventDetailView({ id }: { id: string }) {
               </span>
             ) : null}
           </div>
-          {event.status !== "finalized" ? (
+          {event.status === "cancelled" ? (
+            <p className="text-sm text-muted-foreground">
+              Evento cancelado. O link público não está disponível.
+            </p>
+          ) : event.status !== "finalized" ? (
             <p className="text-sm text-muted-foreground">
               Finalize a escala para criar o link público.
             </p>
-          ) : activeShare ? (
-            <div className="space-y-3">
-              <input
-                readOnly
-                aria-label="Link público do evento"
-                value={`${appUrl}${publicEventPath(activeShare.token)}`}
-                className="h-11 w-full rounded-lg border border-input bg-background px-3.5 font-mono text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-              <div className="flex flex-wrap items-center gap-2">
-                <Link
-                  href={publicEventPath(activeShare.token)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-secondary btn-sm"
-                >
-                  Abrir link público
-                </Link>
-                <form action={createEventShareFormAction}>
-                  <input type="hidden" name="eventId" value={event.id} />
-                  <button type="submit" className="btn btn-outline btn-sm">
-                    Gerar novo link
-                  </button>
-                </form>
-                <form action={revokeEventShareFormAction}>
-                  <input type="hidden" name="eventId" value={event.id} />
-                  <button type="submit" className="btn btn-danger btn-sm">
-                    Revogar link
-                  </button>
-                </form>
-              </div>
-            </div>
           ) : (
-            <form action={createEventShareFormAction}>
-              <input type="hidden" name="eventId" value={event.id} />
-              <button type="submit" className="btn btn-primary btn-sm">
-                Criar link público
-              </button>
-            </form>
+            <EventShareControls
+              eventId={event.id}
+              eventName={event.name}
+              hasActiveShare={Boolean(activeShare)}
+            />
           )}
         </section>
       ) : null}
 
-      <section aria-label="Equipe escalada" className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="section-title flex items-center gap-2">
-            <Users className="size-4 text-primary" aria-hidden="true" />
-            Equipe e atribuições
-          </h2>
-          <span className="chip font-mono tabular-nums">
+      <section aria-label="Equipa escalada" className="space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h2 className="section-title flex items-center gap-2">
+              <Users className="size-4 text-primary" aria-hidden="true" />
+              Equipa e atribuições
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Membros escalados para este evento, com os respetivos instrumentos
+              ou funções. Para editar ou remover, use os ícones de cada linha.
+            </p>
+          </div>
+          <span className="chip shrink-0 font-mono tabular-nums">
             {event.ministers.length}
           </span>
         </div>
@@ -252,6 +314,10 @@ async function EventDetailView({ id }: { id: string }) {
                   eventId={event.id}
                   minister={minister}
                   canEdit={isAdmin}
+                  unavailable={
+                    Boolean(minister.userId) &&
+                    unavailableByUser.has(minister.userId as string)
+                  }
                 />
               ))}
             </div>
@@ -259,7 +325,22 @@ async function EventDetailView({ id }: { id: string }) {
 
           {isAdmin ? (
             <div className="space-y-4 border-t border-border pt-4">
-              <EventMinisterForm eventId={event.id} users={users} />
+              <EventMinisterForm
+                eventId={event.id}
+                users={users}
+                existingMinisters={event.ministers
+                  .filter(
+                    (
+                      minister,
+                    ): minister is typeof minister & { userId: string } =>
+                      !minister.isGuest && Boolean(minister.userId),
+                  )
+                  .map((minister) => ({
+                    userId: minister.userId,
+                    assignment: minister.assignment,
+                    isMinister: minister.isMinister,
+                  }))}
+              />
               {event.ministers.length > 0 &&
               users.some(
                 (userOption) =>
@@ -269,7 +350,7 @@ async function EventDetailView({ id }: { id: string }) {
               ) ? (
                 <EventSubstituteForm
                   eventId={event.id}
-                  ministers={event.ministers}
+                  ministers={substitutableMinisters}
                   users={users.filter(
                     (userOption) =>
                       !event.ministers.some(
@@ -283,6 +364,8 @@ async function EventDetailView({ id }: { id: string }) {
         </div>
       </section>
 
+      {!isMeeting || isTechnicalRehearsal ? (
+      <>
       <section aria-label="Setlist numerado" className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="section-title flex items-center gap-2">
@@ -294,10 +377,17 @@ async function EventDetailView({ id }: { id: string }) {
           </span>
         </div>
         {numbered.length === 0 ? (
-          <div className="surface px-4 py-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              Nenhuma música numerada adicionada.
-            </p>
+          <div className="surface divide-y divide-border px-4 sm:px-5">
+            {[1, 2, 3, 4].map((position) => (
+              <div key={position} className="flex min-h-14 items-center gap-3 py-3.5">
+                <span className="w-5 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                  {position}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  Posição disponível por defeito. Adicione uma música abaixo até 10.
+                </span>
+              </div>
+            ))}
           </div>
         ) : canEditSetlist ? (
           <div className="surface px-4 sm:px-5">
@@ -350,8 +440,10 @@ async function EventDetailView({ id }: { id: string }) {
           })}
         </div>
       </section>
+      </>
+      ) : null}
 
-      {canEditSetlist ? (
+      {canEditSetlist && (!isMeeting || isTechnicalRehearsal) ? (
         <section
           aria-label="Adicionar músicas ao setlist"
           className="space-y-3"
@@ -374,10 +466,10 @@ async function EventDetailView({ id }: { id: string }) {
         >
           <h2 className="flex items-center gap-2 text-sm font-semibold text-destructive">
             <AlertTriangle className="size-4" aria-hidden="true" />
-            Excluir evento
+            Eliminar evento
           </h2>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Remove o evento, a equipe e o setlist associados.
+            Remove o evento, a equipa e o setlist associados.
           </p>
           <EventDeleteForm eventId={event.id} />
         </section>

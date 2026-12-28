@@ -24,8 +24,8 @@ async function ProfileContent() {
   const user = await requireUser();
   const [tags, preferredSongs, ministries] = await Promise.all([
     getUserInstrumentTags(user.id),
-    getUserPreferredSongs(user.id),
-    getUserMinistries(user.id),
+    getUserPreferredSongs(user.id, user.organizationId),
+    getUserMinistries(user.id, user.organizationId),
   ]);
 
   return (
@@ -37,6 +37,8 @@ async function ProfileContent() {
     />
   );
 }
+
+export const instant = false;
 
 export default function ProfilePage() {
   return (

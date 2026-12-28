@@ -1,8 +1,8 @@
 # Regras de Negócio
 
 ## Repertório
-- Dois bancos independentes: Oficial e Externas (`song.bank`).
-- Cada música tem várias versões/gravações; a versão pode ter nome e intérprete opcionais, link obrigatório `http(s)` e máxima de 2048 caracteres.
+- Dois bancos independentes: Oficial e Externas (`song.bank`), apresentados no repertório em blocos expansíveis com descrição do papel de cada banco, pesquisa e filtros de tags aplicados a ambos.
+- Cada música tem várias versões/gravações; cada versão pode ter nome e intérprete opcionais, tom e cifra próprios e links de mídia YouTube, YouTube Music e Spotify (pelo menos um obrigatório), com URLs http(s) até 2048 caracteres. A cifra é um link separado para tocar.
 - A primeira versão é criada apenas com o link e recebe o nome predefinido `Original`.
 - O mesmo link não pode repetir-se na mesma música.
 - Cada utilizador escolhe o seu tom preferido por música; a preferência é individual e privada.
@@ -10,14 +10,26 @@
 - Cifra do CifraClub é opcional e pode ser marcada como verificada manualmente ao criar, editar ou importar músicas; cada item da importação tem a sua própria opção.
 - BPM (batidas por minuto) é opcional, inteiro entre 20 e 400; é guardado na música e copiado como snapshot para o setlist. Músicas externas criadas diretamente no evento também aceitam BPM opcional.
 - Tons aceites: `C`, `C#`, `Db`, `D`, `Eb`, `E`, `F`, `F#`, `Gb`, `G`, `Ab`, `A`, `Bb`, `B`.
+- O repertório permite filtrar por tags, tom (preferido, original ou da versão), última vez cantada e ordenar por título ou última utilização.
+- Tags de músicas pertencem à organização principal, são geridas por administradores em `/admin/configuracoes` e associadas às músicas por líderes ou administradores. O repertório filtra por uma ou várias tags e a pesquisa inclui o nome das tags.
+- A última vez cantada de uma música é derivada de eventos finalizados com data até hoje, usando o snapshot do setlist; nunca é guardada na música.
+- O preview de mídia no repertório, no setlist dos eventos, no histórico e nas páginas públicas de eventos e músicas só carrega YouTube ou Spotify depois de o utilizador clicar, usando URLs validadas e iframes permitidos pela CSP; links não suportados continuam a abrir diretamente.
+- Novo evento usa o horário predefinido da organização (configurável em `/admin/configuracoes`) quando não duplica outro evento.
+- A configuração inicial do admin é um guia com passos derivados dos dados reais, conclui-se automaticamente quando todos os passos estão cumpridos e pode ser reaberta; depois de reaberta manualmente, não volta a fechar sozinha até ser concluída de novo.
+- A exportação CSV do repertório inclui uma linha por música, tags e dados da primeira versão; a importação CSV aceita `titulo`, `artista` e `versao_url` e campos opcionais de tom, cifra e cifra verificada. Exportação, importação CSV e impressão têm rate limit por utilizador.
 
 ## Eventos
+- Eventos podem ser do tipo `service` ou `meeting`; reuniões têm subtipo Reunião Extraordinária, Reunião Mensal ou Ensaio Técnico (apenas admins/líderes criam).
+- Ensaio Técnico aceita apenas músicas externas até 2; as restantes reuniões não têm setlist.
+- A equipa aceita o participante fixo `Convidado(a)` sem conta, podendo existir uma escala só com convidados.
+- Tons disponíveis incluem maiores e menores; nas listas os menores aparecem abaixo dos maiores.
+- Convites recentes podem ser limpos por admin com registo de auditoria.
 - Nome obrigatório, data obrigatória (`AAAA-MM-DD`), hora opcional (`HH:MM`), responsável opcional, estado `draft` ou `finalized`.
-- Apenas administradores criam/editem dados administrativos, equipe, estado e duplicação.
+- Apenas administradores criam/editem dados administrativos, equipa, estado e duplicação.
 - Duplicar copia nome, responsável, membros, atribuições e setlist, mas nunca a data; exige nova data e avisa se já existir evento nessa data.
 
 ## Escalas e permissões contextuais
-- O administrador escala membros e define a atribuição real de cada um no evento.
+- O administrador escala membros e define os instrumentos/funções reais de cada um no evento, podendo selecionar várias tags de instrumentos e habilidades e acrescentar `Outro instrumento` com texto livre.
 - Escalas publicadas (`finalized`) são visíveis para todos os utilizadores autenticados na Agenda, Home, Eventos e detalhe do evento, mesmo sem estarem escalados; a atribuição pessoal fica em destaque. Rascunhos (`draft`) ficam restritos a administradores.
 - `isMinister` é uma permissão contextual por evento, não um papel global.
 - Administradores e ministros autorizados podem adicionar/remover músicas, escolher tons e reordenar o setlist desse evento.
@@ -35,12 +47,62 @@
 - O tom é obrigatório ao adicionar uma música ao setlist do evento, tanto em músicas existentes como em novas externas.
 - Não é permitida a mesma música repetida no setlist do evento (por música de origem, URL da versão ou título + artista).
 
+## Indisponibilidade por evento (Bloco E)
+- A indisponibilidade é sempre registada para um evento específico (`member_unavailability`), sem intervalos que afetem outros eventos.
+- Pode marcar indisponibilidade qualquer membro escalado no evento, ministro ou não, desde que o evento esteja publicado e não tenha passado.
+- O membro pode desmarcar e voltar a estar disponível enquanto não tiver sido substituído. Depois de o admin o substituir, a indisponibilidade fica marcada como substituída e o membro já não pode voltar a marcar disponibilidade nem indisponibilidade para esse evento.
+- O admin vê o aviso de indisponível na equipa, pode substituir por outro membro que não esteja indisponível, e a substituição envia `member_available` aos administradores e `event_updated` à nova equipa.
+- Ao marcar indisponibilidade num evento publicado futuro, os administradores, líderes e admins master recebem `member_unavailable` com push; ao desmarcar ou substituir recebem `member_available`. O payload não inclui motivo clínico nem detalhe pessoal.
+- Cancelar o evento cancela jobs pendentes de disponibilidade. Remover o membro da equipa limpa a indisponibilidade e resolve o aviso pendente.
+
 ## Snapshots históricos
 - Cada item do setlist guarda snapshot de título, artista principal, nome e intérprete da versão, link, tom, banco de origem, posição e categoria.
 - Alterações ou exclusões futuras no repertório não alteram eventos já realizados.
 - O setlist guarda também o BPM no snapshot, visível no repertório, no evento, no histórico, na home e nas páginas públicas.
 - `/historico` mostra eventos finalizados com os snapshots, agrupados por mês e com contagem de eventos por grupo.
-- Clicar num snapshot abre `/historico/[id]`, uma vista de leitura do evento finalizado com equipe, atribuições e setlist, equivalente ao link público. Rascunhos não ficam acessíveis por esta rota.
+- Clicar num snapshot abre `/historico/[id]`, uma vista de leitura do evento finalizado com equipa, atribuições e setlist, equivalente ao link público. Rascunhos não ficam acessíveis por esta rota.
 - Na Agenda, eventos com data anterior ao dia atual aparecem marcados como passados e ficam depois dos próximos eventos no mês. Quando o mês já passou ou não tem eventos futuros, é mostrada a secção "Próximas escalas" (ou "Próximos eventos" para administradores) com os eventos a partir do dia atual.
 - Rascunhos nunca contam como eventos passados, mesmo que a data já tenha passado.
 - Em `/eventos`, eventos passados aparecem depois dos próximos, com chip "Passado", e o clique abre o detalhe do histórico (`/historico/[id]`). Eventos de hoje, futuros e rascunhos continuam a abrir `/eventos/[id]`.
+
+## Página inicial e sugestões (Bloco L)
+- Líderes/admins podem publicar um aviso na página inicial da organização; todos os membros o veem.
+- O admin define até 10 opções de dízimos e ofertas (nome do método e dados/descrição), com três opções padrão. Cada opção exige método e dados; opções incompletas não são guardadas nem aparecem na página inicial.
+- Qualquer membro pode sugerir louvores com título, artista, link e nota; as sugestões recentes ficam visíveis para a organização, até 50 mais recentes com scroll interno e contagem total.
+- Líderes e admins podem adicionar uma sugestão ao repertório com o formulário de nova música pré-preenchido; links do YouTube, YouTube Music e Spotify são detetados automaticamente para o campo de mídia correspondente.
+- Líderes e admins podem apagar uma sugestão ou apagar todas as sugestões da organização, com confirmação e registo de auditoria.
+- A página inicial mostra os ensaios fixos e extraordinários, incluindo o estado de substituição dos fixos.
+- Presença online: o heartbeat atualiza `user_presence.last_seen_at` a cada 45 segundos enquanto a página está visível; a contagem dos últimos 2 minutos é visível para todos e os nomes apenas para líderes e admins.
+- Temas por utilizador são guardados apenas no dispositivo (`localStorage`), não na base de dados, e incluem esquemas completos para claro e escuro: Verde-água, Azul, Violeta, Rosa, Âmbar, Ardósia e OLED/Off-white.
+
+## Convites por link (Bloco K)
+- Administradores podem criar um link de convite reutilizável e ilimitado, válido por 1 hora e revogável a qualquer momento; o token só é mostrado na criação e a base guarda apenas o hash SHA-256.
+- Quem se registar pelo link escolhe nome, email e palavra-passe e fica em `pending_member`; não consegue entrar até um admin aprovar. A aprovação cria a conta e adiciona como `member`; a rejeição remove o pedido.
+- Convites por email continuam a criar acesso imediato.
+- Criação e utilização do link têm rate limit e auditoria (`invite_link.create/revoke`, `member.approve/reject`).
+
+## Organizações e papéis (Bloco G)
+- A organização principal é o tenant (igreja, banda ou projeto). Suborganizações agrupam áreas como Louvor, Diaconia ou Kids e não têm admin próprio.
+- Cada organização/suborganização tem módulos ativos; a navegação e o acesso às rotas respeitam esses módulos. Início está sempre ativo.
+- Papéis na organização principal: `admin`, `leader`, `minister` e `member`. Admin master é global, vê e gere todas as organizações e suborganizações e pode atribuir esse papel.
+- Admin gere membros, papéis, convites, auditoria e configurações. Líder e admin gerem eventos, repertório oficial, partilha e importação. Ministro mantém permissão contextual no setlist. Membro comum só consulta o que está publicado.
+- Um utilizador pode pertencer a várias organizações principais; a organização ativa é escolhida no menu.
+- Os dados existentes pertencem à organização principal inicial criada na migração.
+
+## Ensaios (Bloco H)
+- Ensaios fixos são semanais (`weekday` + hora) e só líderes/admins os criam, editam ou cancelam.
+- Ensaios extraordinários têm data e hora e podem ser criados por ministros, líderes e admins; podem substituir temporariamente um ensaio fixo.
+- Um ensaio fixo substituído por um extraordinário com data futura aparece riscado com a descrição e data do extraordinário até essa data passar.
+- Ensaios fixos são definidos por dia/hora e os lembretes vão apenas para membros escalados em eventos desse dia; ensaios extraordinários podem selecionar membros a notificar, notificando todos os membros da organização quando a seleção fica vazia. Notificações de substituição, alteração e cancelamento seguem as mesmas regras, validadas no worker.
+
+## Partilha pública e privacidade
+- O link público só pode ser criado para eventos finalizados e é revogável de imediato.
+- O token em claro é mostrado apenas uma vez na criação. A base de dados guarda apenas o respetivo hash SHA-256; ao recarregar a página o administrador só pode revogar ou gerar um novo link.
+- O QR code é gerado localmente a partir de `NEXT_PUBLIC_APP_URL` e só aparece no momento da criação do link.
+- O endpoint `/partilhar/eventos/[token]/calendario.ics` devolve 404 para token inválido, evento não finalizado, cancelado ou partilha revogada. Eventos sem hora são exportados como dia inteiro e o fuso é `Europe/Lisbon`.
+- Um evento finalizado pode ser cancelado, mas não reaberto. O cancelamento remove-o da partilha pública, cancela lembretes e alterações pendentes e notifica os membros atualmente escalados.
+- Ações administrativas sensíveis ficam registadas em `audit_log`, sem tokens, palavras-passe, chaves, corpos de email ou dados de push. A retenção por omissão é de 365 dias.
+- Os registos de notificações e jobs em estados terminais são apagados após 90 dias por omissão; jobs pendentes ou em processamento nunca são apagados.
+- As sugestões de louvores ficam guardadas até serem apagadas por líderes ou administradores.
+- Cada membro pode exportar os seus dados pessoais em JSON em `/perfil`, incluindo perfil, tags, ministérios, preferências musicais, participações em eventos, inscrições push, sugestões e última presença. A anonimização administrativa exige confirmação explícita e mantém apenas o ID para integridade do histórico e da auditoria.
+- A página pública `/privacidade` descreve finalidades, dados tratados, presença online, sugestões, dados locais/offline, armazenamento de imagens, subcontratantes, prazos e contacto do responsável.

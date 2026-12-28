@@ -6,13 +6,14 @@ import {
   invalidateExternalSongsCache,
   invalidateOfficialSongsCache,
 } from "@/lib/cache";
-import { requireAdmin, requireUser } from "@/lib/auth/session";
+import { requireLeader, requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { song, songVersion, userSongPreference } from "@/lib/db/schema";
 import {
   createSongSchema,
   createVersionSchema,
   parseBpm,
+  primaryVersionUrl,
   setPreferenceSchema,
   songDetailsSchema,
   updateVersionSchema,
@@ -41,7 +42,7 @@ export type SongFormState = {
 export async function createSongAction(
   input: unknown,
 ): Promise<SongFormState> {
-  const admin = await requireAdmin();
+  const admin = await requireLeader();
   const parsed = createSongSchema.safeParse(input);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
@@ -53,6 +54,7 @@ export async function createSongAction(
     const [created] = await tx
       .insert(song)
       .values({
+        organizationId: admin.organizationId,
         bank: parsed.data.bank,
         title: parsed.data.title.trim(),
         mainArtist: parsed.data.mainArtist.trim(),
@@ -64,11 +66,45 @@ export async function createSongAction(
       })
       .returning({ id: song.id });
     songId = created.id;
+    const first = parsed.data.version;
+    const firstUrl = primaryVersionUrl({
+      youtubeUrl: first?.youtubeUrl,
+      youtubeMusicUrl: first?.youtubeMusicUrl,
+      spotifyUrl: first?.spotifyUrl,
+      url: parsed.data.versionUrl,
+    });
     await tx.insert(songVersion).values({
       songId: created.id,
-      label: "Original",
-      url: parsed.data.versionUrl.trim(),
+      label: first?.label?.trim() || "Original",
+      performer: first?.performer?.trim() || null,
+      url: firstUrl,
+      youtubeUrl: first?.youtubeUrl?.trim() || null,
+      youtubeMusicUrl: first?.youtubeMusicUrl?.trim() || null,
+      spotifyUrl: first?.spotifyUrl?.trim() || null,
+      musicalKey: first?.musicalKey?.trim() || null,
+      chordsUrl: first?.chordsUrl?.trim() || null,
+      chordsVerified: first?.chordsVerified ?? false,
     });
+    if (parsed.data.extraVersions && parsed.data.extraVersions.length > 0) {
+      await tx.insert(songVersion).values(
+        parsed.data.extraVersions.map((extra) => ({
+          songId: created.id,
+          label: extra.label?.trim() || null,
+          performer: extra.performer?.trim() || null,
+          url: primaryVersionUrl({
+            youtubeUrl: extra.youtubeUrl,
+            youtubeMusicUrl: extra.youtubeMusicUrl,
+            spotifyUrl: extra.spotifyUrl,
+          }),
+          youtubeUrl: extra.youtubeUrl?.trim() || null,
+          youtubeMusicUrl: extra.youtubeMusicUrl?.trim() || null,
+          spotifyUrl: extra.spotifyUrl?.trim() || null,
+          musicalKey: extra.musicalKey?.trim() || null,
+          chordsUrl: extra.chordsUrl?.trim() || null,
+          chordsVerified: extra.chordsVerified ?? false,
+        })),
+      );
+    }
   });
 
   invalidateBankCache(parsed.data.bank, songId);
@@ -79,7 +115,7 @@ export async function createSongAction(
 export async function updateSongAction(
   input: unknown,
 ): Promise<SongFormState> {
-  await requireAdmin();
+  const admin = await requireLeader();
   const parsed = songDetailsSchema.safeParse(input);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
@@ -89,7 +125,12 @@ export async function updateSongAction(
   const [existing] = await db
     .select({ id: song.id, bank: song.bank })
     .from(song)
-    .where(eq(song.id, parsed.data.id))
+    .where(
+      and(
+        eq(song.id, parsed.data.id),
+        eq(song.organizationId, admin.organizationId),
+      ),
+    )
     .limit(1);
   if (!existing) return { error: "Música não encontrada." };
 
@@ -104,7 +145,12 @@ export async function updateSongAction(
       chordsUrl: parsed.data.chordsUrl?.trim() || null,
       chordsVerified: parsed.data.chordsVerified ?? false,
     })
-    .where(eq(song.id, parsed.data.id));
+    .where(
+      and(
+        eq(song.id, parsed.data.id),
+        eq(song.organizationId, admin.organizationId),
+      ),
+    );
 
   invalidateBankCache(existing.bank, parsed.data.id);
   if (existing.bank !== parsed.data.bank) {
@@ -118,7 +164,7 @@ export async function updateSongAction(
 export async function addVersionAction(
   input: unknown,
 ): Promise<SongFormState> {
-  await requireAdmin();
+  const admin = await requireLeader();
   const parsed = createVersionSchema.safeParse(input);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
@@ -128,29 +174,45 @@ export async function addVersionAction(
   const [existing] = await db
     .select({ id: song.id, bank: song.bank })
     .from(song)
-    .where(eq(song.id, parsed.data.songId))
+    .where(
+      and(
+        eq(song.id, parsed.data.songId),
+        eq(song.organizationId, admin.organizationId),
+      ),
+    )
     .limit(1);
   if (!existing) return { error: "Música não encontrada." };
 
+  const url = primaryVersionUrl({
+    youtubeUrl: parsed.data.youtubeUrl,
+    youtubeMusicUrl: parsed.data.youtubeMusicUrl,
+    spotifyUrl: parsed.data.spotifyUrl,
+  });
   const [duplicateVersion] = await db
     .select({ id: songVersion.id })
     .from(songVersion)
     .where(
       and(
         eq(songVersion.songId, parsed.data.songId),
-        eq(songVersion.url, parsed.data.url.trim()),
+        eq(songVersion.url, url),
       ),
     )
     .limit(1);
   if (duplicateVersion) {
-    return { error: "Esta versão já está cadastrada para esta música." };
+    return { error: "Esta versão já está registada para esta música." };
   }
 
   await db.insert(songVersion).values({
     songId: parsed.data.songId,
     label: parsed.data.label?.trim() || null,
     performer: parsed.data.performer?.trim() || null,
-    url: parsed.data.url.trim(),
+    url,
+    youtubeUrl: parsed.data.youtubeUrl?.trim() || null,
+    youtubeMusicUrl: parsed.data.youtubeMusicUrl?.trim() || null,
+    spotifyUrl: parsed.data.spotifyUrl?.trim() || null,
+    musicalKey: parsed.data.musicalKey?.trim() || null,
+    chordsUrl: parsed.data.chordsUrl?.trim() || null,
+    chordsVerified: parsed.data.chordsVerified ?? false,
   });
 
   invalidateBankCache(existing.bank, parsed.data.songId);
@@ -162,7 +224,7 @@ export async function addVersionAction(
 export async function updateVersionAction(
   input: unknown,
 ): Promise<SongFormState> {
-  await requireAdmin();
+  const admin = await requireLeader();
   const parsed = updateVersionSchema.safeParse(input);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
@@ -172,7 +234,12 @@ export async function updateVersionAction(
   const [existingSong] = await db
     .select({ id: song.id, bank: song.bank })
     .from(song)
-    .where(eq(song.id, parsed.data.songId))
+    .where(
+      and(
+        eq(song.id, parsed.data.songId),
+        eq(song.organizationId, admin.organizationId),
+      ),
+    )
     .limit(1);
   if (!existingSong) return { error: "Música não encontrada." };
 
@@ -188,7 +255,11 @@ export async function updateVersionAction(
     .limit(1);
   if (!existingVersion) return { error: "Versão não encontrada." };
 
-  const url = parsed.data.url.trim();
+  const url = primaryVersionUrl({
+    youtubeUrl: parsed.data.youtubeUrl,
+    youtubeMusicUrl: parsed.data.youtubeMusicUrl,
+    spotifyUrl: parsed.data.spotifyUrl,
+  });
   const [duplicateVersion] = await db
     .select({ id: songVersion.id })
     .from(songVersion)
@@ -201,7 +272,7 @@ export async function updateVersionAction(
     )
     .limit(1);
   if (duplicateVersion) {
-    return { error: "Esta versão já está cadastrada para esta música." };
+    return { error: "Esta versão já está registada para esta música." };
   }
 
   await db
@@ -210,6 +281,12 @@ export async function updateVersionAction(
       label: parsed.data.label?.trim() || null,
       performer: parsed.data.performer?.trim() || null,
       url,
+      youtubeUrl: parsed.data.youtubeUrl?.trim() || null,
+      youtubeMusicUrl: parsed.data.youtubeMusicUrl?.trim() || null,
+      spotifyUrl: parsed.data.spotifyUrl?.trim() || null,
+      musicalKey: parsed.data.musicalKey?.trim() || null,
+      chordsUrl: parsed.data.chordsUrl?.trim() || null,
+      chordsVerified: parsed.data.chordsVerified ?? false,
     })
     .where(
       and(
@@ -227,7 +304,7 @@ export async function updateVersionAction(
 export async function deleteVersionAction(
   formData: FormData,
 ): Promise<SongFormState> {
-  await requireAdmin();
+  const admin = await requireLeader();
   const songId = textField(formData, "songId");
   const versionId = textField(formData, "versionId");
   if (!songId || !versionId) return { error: "Dados inválidos." };
@@ -236,7 +313,12 @@ export async function deleteVersionAction(
   const [existing] = await db
     .select({ id: song.id, bank: song.bank })
     .from(song)
-    .where(eq(song.id, songId))
+    .where(
+      and(
+        eq(song.id, songId),
+        eq(song.organizationId, admin.organizationId),
+      ),
+    )
     .limit(1);
   if (!existing) return { error: "Música não encontrada." };
 
@@ -255,7 +337,7 @@ export async function deleteVersionAction(
 export async function deleteSongAction(
   formData: FormData,
 ): Promise<SongFormState> {
-  await requireAdmin();
+  const admin = await requireLeader();
   const songId = textField(formData, "songId");
   if (!songId) return { error: "Dados inválidos." };
 
@@ -263,14 +345,24 @@ export async function deleteSongAction(
   const [existing] = await db
     .select({ id: song.id, bank: song.bank })
     .from(song)
-    .where(eq(song.id, songId))
+    .where(
+      and(
+        eq(song.id, songId),
+        eq(song.organizationId, admin.organizationId),
+      ),
+    )
     .limit(1);
   if (!existing) return { error: "Música não encontrada." };
 
-  await db.delete(song).where(eq(song.id, songId));
+  await db.delete(song).where(
+      and(
+        eq(song.id, songId),
+        eq(song.organizationId, admin.organizationId),
+      ),
+    );
   invalidateBankCache(existing.bank, songId);
   revalidatePath("/repertorio");
-  return { success: "Música excluída." };
+  return { success: "Música eliminada." };
 }
 
 export async function setPreferredKeyAction(input: {
@@ -287,7 +379,12 @@ export async function setPreferredKeyAction(input: {
   const [existing] = await db
     .select({ id: song.id })
     .from(song)
-    .where(eq(song.id, parsed.data.songId))
+    .where(
+      and(
+        eq(song.id, parsed.data.songId),
+        eq(song.organizationId, user.organizationId),
+      ),
+    )
     .limit(1);
   if (!existing) return { error: "Música não encontrada." };
 

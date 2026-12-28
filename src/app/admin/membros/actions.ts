@@ -7,8 +7,18 @@ import { getAuth } from "@/lib/auth/server";
 import { requireAdmin } from "@/lib/auth/session";
 import { revalidateEventViews } from "@/lib/cache";
 import { getDb } from "@/lib/db";
-import { ministry, user, userMinistry } from "@/lib/db/schema";
+import {
+  account,
+  organization,
+  organizationMember,
+  pushSubscription,
+  session,
+  user,
+  userInstrumentTag,
+  userSongPreference,
+} from "@/lib/db/schema";
 import { parseServerEnv } from "@/lib/env";
+import { recordAudit } from "@/lib/security/audit";
 import {
   RATE_LIMIT_RULES,
   checkRateLimit,
@@ -20,47 +30,51 @@ function field(formData: FormData, name: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export type MinistryActionResult = {
-  ok?: true;
-  error?: string;
-};
-
 export async function createMinistryAction(
   formData: FormData,
-): Promise<MinistryActionResult> {
-  await requireAdmin();
+): Promise<{ ok?: true; error?: string }> {
+  const admin = await requireAdmin();
   const parsed = z
     .string()
     .min(2, "Nome muito curto.")
     .max(80, "Nome muito longo.")
     .safeParse(field(formData, "name"));
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Nome inválido." };
+    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }
-  const [created] = await getDb()
-    .insert(ministry)
-    .values({ name: parsed.data })
-    .onConflictDoNothing()
-    .returning({ id: ministry.id });
-  if (!created) return { error: "Já existe um ministério com esse nome." };
+  await getDb().insert(organization).values({
+    name: parsed.data,
+    kind: "suborganization",
+    parentId: admin.organizationId,
+    createdBy: admin.id,
+  });
   revalidatePath("/admin/membros");
   return { ok: true };
 }
 
 export async function deleteMinistryAction(
   formData: FormData,
-): Promise<MinistryActionResult> {
-  await requireAdmin();
+): Promise<{ ok?: true; error?: string }> {
+  const admin = await requireAdmin();
   const parsed = z.uuid().safeParse(field(formData, "ministryId"));
   if (!parsed.success) return { error: "Ministério inválido." };
-  await getDb().delete(ministry).where(eq(ministry.id, parsed.data));
+  const [deleted] = await getDb()
+    .delete(organization)
+    .where(
+      and(
+        eq(organization.id, parsed.data),
+        eq(organization.parentId, admin.organizationId),
+      ),
+    )
+    .returning({ id: organization.id });
+  if (!deleted) return { error: "Ministério não encontrado." };
   revalidatePath("/admin/membros");
   return { ok: true };
 }
 
 export type SetUserRoleResult = {
   ok?: true;
-  role?: "admin" | "user";
+  role?: "master" | "admin" | "leader" | "minister" | "member";
   error?: string;
 };
 
@@ -69,7 +83,10 @@ export async function setUserRoleAction(
 ): Promise<SetUserRoleResult> {
   const admin = await requireAdmin();
   const parsed = z
-    .object({ userId: z.string().min(1), role: z.enum(["admin", "user"]) })
+    .object({
+      userId: z.string().min(1),
+      role: z.enum(["master", "admin", "leader", "minister", "member"]),
+    })
     .safeParse({
       userId: field(formData, "userId"),
       role: field(formData, "role"),
@@ -77,36 +94,74 @@ export async function setUserRoleAction(
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }
-  if (parsed.data.userId === admin.id && parsed.data.role !== "admin") {
+  if (parsed.data.role === "master" && admin.role !== "master") {
     return {
-      error:
-        "Não é possível remover o seu próprio acesso de administrador.",
+      error: "Só um admin master pode atribuir o papel de admin master.",
+    };
+  }
+  if (
+    parsed.data.userId === admin.id &&
+    parsed.data.role !== "admin" &&
+    parsed.data.role !== "master"
+  ) {
+    return {
+      error: "Não é possível remover o seu próprio acesso de administrador.",
     };
   }
 
   const db = getDb();
-  if (parsed.data.role !== "admin") {
+  if (parsed.data.role !== "admin" && parsed.data.role !== "master" && admin.role !== "master") {
     const otherAdmins = await db
-      .select({ id: user.id })
-      .from(user)
-      .where(and(eq(user.role, "admin"), ne(user.id, parsed.data.userId)));
+      .select({ userId: organizationMember.userId })
+      .from(organizationMember)
+      .where(
+        and(
+          eq(organizationMember.organizationId, admin.organizationId),
+          eq(organizationMember.role, "admin"),
+          ne(organizationMember.userId, parsed.data.userId),
+        ),
+      );
     if (otherAdmins.length === 0) {
       return { error: "É necessário manter pelo menos um administrador." };
     }
   }
 
   const [updated] = await db
-    .update(user)
-    .set({ role: parsed.data.role })
-    .where(eq(user.id, parsed.data.userId))
-    .returning({ role: user.role });
+    .update(organizationMember)
+    .set({
+      role: parsed.data.role === "master" ? "admin" : parsed.data.role,
+    })
+    .where(
+      and(
+        eq(organizationMember.organizationId, admin.organizationId),
+        eq(organizationMember.userId, parsed.data.userId),
+      ),
+    )
+    .returning({ role: organizationMember.role });
   if (!updated) {
     return { error: "Membro não encontrado." };
   }
+  await db
+    .update(user)
+    .set({
+      role:
+        parsed.data.role === "admin" || parsed.data.role === "master"
+          ? "admin"
+          : "user",
+      isMasterAdmin: parsed.data.role === "master",
+    })
+    .where(eq(user.id, parsed.data.userId));
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "member.role_change",
+    entityType: "user",
+    entityId: parsed.data.userId,
+    metadata: { role: parsed.data.role },
+  });
   revalidatePath("/admin/membros");
   return {
     ok: true,
-    role: updated.role === "admin" ? "admin" : "user",
+    role: parsed.data.role,
   };
 }
 
@@ -126,17 +181,107 @@ export async function deleteMemberAction(
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }
   if (parsed.data.userId === admin.id) {
-    return { error: "Não é possível apagar a sua própria conta." };
+    return { error: "Não é possível remover a sua própria conta." };
   }
 
   const [deleted] = await getDb()
-    .delete(user)
-    .where(eq(user.id, parsed.data.userId))
-    .returning({ id: user.id });
+    .delete(organizationMember)
+    .where(
+      and(
+        eq(organizationMember.organizationId, admin.organizationId),
+        eq(organizationMember.userId, parsed.data.userId),
+      ),
+    )
+    .returning({ userId: organizationMember.userId });
   if (!deleted) {
     return { error: "Membro não encontrado." };
   }
 
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "member.remove",
+    entityType: "user",
+    entityId: deleted.userId,
+  });
+  revalidatePath("/admin/membros");
+  revalidatePath("/admin/convites");
+  revalidateEventViews();
+  return { ok: true };
+}
+
+export async function anonymizeMemberAction(
+  formData: FormData,
+): Promise<DeleteMemberResult> {
+  const admin = await requireAdmin();
+  const parsed = z
+    .object({
+      userId: z.string().min(1),
+      confirmation: z.literal("ANONIMIZAR"),
+    })
+    .safeParse({
+      userId: field(formData, "userId"),
+      confirmation: field(formData, "confirmation"),
+    });
+  if (!parsed.success) {
+    return {
+      error: "Confirme a anonimização escrevendo ANONIMIZAR.",
+    };
+  }
+  if (parsed.data.userId === admin.id) {
+    return { error: "Não é possível anonimizar a sua própria conta." };
+  }
+
+  const db = getDb();
+  const [member] = await db
+    .select({ id: user.id, name: user.name })
+    .from(user)
+    .innerJoin(
+      organizationMember,
+      eq(organizationMember.userId, user.id),
+    )
+    .where(
+      and(
+        eq(user.id, parsed.data.userId),
+        eq(organizationMember.organizationId, admin.organizationId),
+      ),
+    )
+    .limit(1);
+  if (!member) return { error: "Membro não encontrado." };
+
+  await db.transaction(async (tx) => {
+    await tx.delete(session).where(eq(session.userId, member.id));
+    await tx.delete(account).where(eq(account.userId, member.id));
+    await tx
+      .delete(pushSubscription)
+      .where(eq(pushSubscription.userId, member.id));
+    await tx
+      .delete(userSongPreference)
+      .where(eq(userSongPreference.userId, member.id));
+    await tx
+      .delete(userInstrumentTag)
+      .where(eq(userInstrumentTag.userId, member.id));
+    await tx
+      .delete(organizationMember)
+      .where(eq(organizationMember.userId, member.id));
+    await tx
+      .update(user)
+      .set({
+        name: "Membro anonimizado",
+        email: `anonimizado-${member.id}@invalid.local`,
+        emailVerified: false,
+        image: null,
+        role: "user",
+        isMasterAdmin: false,
+      })
+      .where(eq(user.id, member.id));
+  });
+
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "member.anonymize",
+    entityType: "user",
+    entityId: member.id,
+  });
   revalidatePath("/admin/membros");
   revalidatePath("/admin/convites");
   revalidateEventViews();
@@ -151,7 +296,7 @@ export type SendPasswordResetResult = {
 export async function sendPasswordResetAction(
   formData: FormData,
 ): Promise<SendPasswordResetResult> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const parsed = z
     .object({ userId: z.string().min(1) })
     .safeParse({ userId: field(formData, "userId") });
@@ -162,13 +307,22 @@ export async function sendPasswordResetAction(
   const [member] = await getDb()
     .select({ email: user.email })
     .from(user)
-    .where(eq(user.id, parsed.data.userId))
+    .innerJoin(
+      organizationMember,
+      eq(organizationMember.userId, user.id),
+    )
+    .where(
+      and(
+        eq(user.id, parsed.data.userId),
+        eq(organizationMember.organizationId, admin.organizationId),
+      ),
+    )
     .limit(1);
   if (!member) {
     return { error: "Membro não encontrado." };
   }
 
-  const rateLimit = checkRateLimit(
+  const rateLimit = await checkRateLimit(
     `password-reset:${member.email}`,
     RATE_LIMIT_RULES.passwordResetEmail,
   );
@@ -186,7 +340,7 @@ export async function sendPasswordResetAction(
     });
   } catch {
     return {
-      error: "Não foi possível enviar o email de recuperação de senha.",
+      error: "Não foi possível enviar o email de recuperação de palavra-passe.",
     };
   }
 
@@ -195,8 +349,8 @@ export async function sendPasswordResetAction(
 
 export async function assignMinistryAction(
   formData: FormData,
-): Promise<MinistryActionResult> {
-  await requireAdmin();
+): Promise<{ ok?: true; error?: string }> {
+  const admin = await requireAdmin();
   const parsed = z
     .object({ userId: z.string().min(1), ministryId: z.uuid() })
     .safeParse({
@@ -204,9 +358,36 @@ export async function assignMinistryAction(
       ministryId: field(formData, "ministryId"),
     });
   if (!parsed.success) return { error: "Dados inválidos." };
-  await getDb()
-    .insert(userMinistry)
-    .values(parsed.data)
+  const db = getDb();
+  const [suborganization] = await db
+    .select({ id: organization.id })
+    .from(organization)
+    .where(
+      and(
+        eq(organization.id, parsed.data.ministryId),
+        eq(organization.parentId, admin.organizationId),
+      ),
+    )
+    .limit(1);
+  if (!suborganization) return { error: "Ministério não encontrado." };
+  const [member] = await db
+    .select({ userId: organizationMember.userId })
+    .from(organizationMember)
+    .where(
+      and(
+        eq(organizationMember.organizationId, admin.organizationId),
+        eq(organizationMember.userId, parsed.data.userId),
+      ),
+    )
+    .limit(1);
+  if (!member) return { error: "Membro não encontrado." };
+  await db
+    .insert(organizationMember)
+    .values({
+      organizationId: parsed.data.ministryId,
+      userId: parsed.data.userId,
+      role: "member",
+    })
     .onConflictDoNothing();
   revalidatePath("/admin/membros");
   return { ok: true };
@@ -214,8 +395,8 @@ export async function assignMinistryAction(
 
 export async function removeMinistryAssignmentAction(
   formData: FormData,
-): Promise<MinistryActionResult> {
-  await requireAdmin();
+): Promise<{ ok?: true; error?: string }> {
+  const admin = await requireAdmin();
   const parsed = z
     .object({ userId: z.string().min(1), ministryId: z.uuid() })
     .safeParse({
@@ -223,12 +404,23 @@ export async function removeMinistryAssignmentAction(
       ministryId: field(formData, "ministryId"),
     });
   if (!parsed.success) return { error: "Dados inválidos." };
-  await getDb()
-    .delete(userMinistry)
+  const [suborganization] = await getDb()
+    .select({ id: organization.id })
+    .from(organization)
     .where(
       and(
-        eq(userMinistry.userId, parsed.data.userId),
-        eq(userMinistry.ministryId, parsed.data.ministryId),
+        eq(organization.id, parsed.data.ministryId),
+        eq(organization.parentId, admin.organizationId),
+      ),
+    )
+    .limit(1);
+  if (!suborganization) return { error: "Ministério não encontrado." };
+  await getDb()
+    .delete(organizationMember)
+    .where(
+      and(
+        eq(organizationMember.organizationId, parsed.data.ministryId),
+        eq(organizationMember.userId, parsed.data.userId),
       ),
     );
   revalidatePath("/admin/membros");

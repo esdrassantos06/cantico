@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import {
   Check,
+  Download,
   Drum,
   Guitar,
   KeyRound,
@@ -19,6 +21,7 @@ import {
   UserRound,
 } from "lucide-react";
 import {
+  exportPersonalDataAction,
   updateInstrumentTagsAction,
   updateProfileNameAction,
 } from "@/app/perfil/actions";
@@ -29,6 +32,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { updateNameSchema, type UpdateNameInput } from "@/lib/auth/policy";
 import { INSTRUMENT_TAGS } from "@/lib/events/policy";
 import { cn } from "@/lib/utils";
+import { ClearOfflineDataButton } from "@/components/offline/clear-offline-data-button";
+import { ThemeSchemeSettings } from "@/components/profile/theme-scheme-settings";
 import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
 
 const TAG_ICONS: Record<string, typeof Drum> = {
@@ -45,7 +50,7 @@ interface ProfileClientProps {
   user: {
     name: string;
     email: string;
-    role: "admin" | "user";
+    role: "master" | "admin" | "leader" | "minister" | "member";
   };
   initialTags: string[];
   preferredSongs: {
@@ -66,6 +71,8 @@ export function ProfileClient({
 }: ProfileClientProps) {
   const [selectedTags, setSelectedTags] = useState<string[]>(initialTags);
   const [displayName, setDisplayName] = useState(user.name);
+  const [nameSaved, setNameSaved] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const {
     register,
     handleSubmit,
@@ -82,13 +89,45 @@ export function ProfileClient({
     trimmedName.length >= 2 && trimmedName !== displayName.trim();
 
   async function onSubmitName(values: UpdateNameInput) {
+    const previousName = displayName;
+    const nextName = values.name.trim();
+    setNameSaved(false);
+    setDisplayName(nextName);
     const result = await updateProfileNameAction(values);
     if (result?.error) {
+      setDisplayName(previousName);
       toast.error(result.error);
       return;
     }
+    setNameSaved(true);
     toast.success(result?.success ?? "Nome atualizado.");
-    if (result?.success) setDisplayName(values.name.trim());
+  }
+
+  async function handleExportData() {
+    setExporting(true);
+    try {
+      const result = await exportPersonalDataAction();
+      if ("error" in result) {
+        toast.error(result.error);
+        return;
+      }
+      const blob = new Blob([JSON.stringify(result.data, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = result.filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      toast.success("Dados pessoais exportados.");
+    } catch {
+      toast.error("Não foi possível exportar os dados pessoais.");
+    } finally {
+      setExporting(false);
+    }
   }
 
   async function toggleTag(tag: string) {
@@ -107,10 +146,25 @@ export function ProfileClient({
   }
 
   return (
-    <div className="space-y-8">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+      className="space-y-8"
+    >
       <PageHeader
         title={displayName}
-        description={`${user.email} · ${user.role === "admin" ? "Administrador" : "Membro"}`}
+        description={`${user.email} · ${
+          user.role === "master"
+            ? "Admin master"
+            : user.role === "admin"
+            ? "Administrador"
+            : user.role === "leader"
+              ? "Líder"
+              : user.role === "minister"
+                ? "Ministro"
+                : "Membro"
+        }`}
         badge={
           ministries.length > 0 ? (
             <span className="chip bg-accent text-accent-foreground">
@@ -128,6 +182,27 @@ export function ProfileClient({
         }
       />
 
+      <nav
+        aria-label="Secções do perfil"
+        className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1"
+      >
+        {[
+          { id: "dados", label: "Dados" },
+          { id: "instrumentos", label: "Instrumentos" },
+          { id: "tons", label: "Tons" },
+          { id: "tema", label: "Tema" },
+          { id: "privacidade", label: "Privacidade" },
+        ].map((item) => (
+          <a
+            key={item.id}
+            href={`#${item.id}`}
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
       {ministries.length > 0 ? (
         <section aria-label="Ministérios" className="space-y-2">
           <h2 className="meta-label">Ministérios</h2>
@@ -144,7 +219,11 @@ export function ProfileClient({
         </section>
       ) : null}
 
-      <section aria-label="Dados pessoais" className="surface space-y-4 p-5 sm:p-6">
+      <section
+        id="dados"
+        aria-label="Dados pessoais"
+        className="surface scroll-mt-24 space-y-4 p-5 sm:p-6"
+      >
         <div className="space-y-1">
           <h2 className="section-title flex items-center gap-2">
             <UserRound className="size-4 text-primary" aria-hidden="true" />
@@ -174,24 +253,39 @@ export function ProfileClient({
             disabled={isSubmitting || !canSaveName}
             className="btn btn-primary w-full disabled:cursor-not-allowed sm:w-auto"
           >
-            {isSubmitting ? "Salvando..." : "Salvar nome"}
+            {isSubmitting ? (
+              "A guardar..."
+            ) : nameSaved && !canSaveName ? (
+              <>
+                <Check className="size-3.5" aria-hidden="true" />
+                Guardado
+              </>
+            ) : (
+              "Guardar nome"
+            )}
           </button>
         </form>
       </section>
 
       <section
+        id="instrumentos"
         aria-label="Instrumentos e habilidades"
-        className="surface space-y-4 p-5 sm:p-6"
+        className="surface scroll-mt-24 space-y-4 p-5 sm:p-6"
       >
-        <div className="space-y-1">
-          <h2 className="section-title flex items-center gap-2">
-            <SlidersHorizontal className="size-4 text-primary" aria-hidden="true" />
-            Instrumentos e habilidades
-          </h2>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Suas tags indicam preferências; a escala real e a permissão de
-            ministro são definidas pelo administrador.
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="space-y-1">
+            <h2 className="section-title flex items-center gap-2">
+              <SlidersHorizontal className="size-4 text-primary" aria-hidden="true" />
+              Instrumentos e habilidades
+            </h2>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Suas tags indicam preferências; a escala real e a permissão de
+              ministro são definidas pelo administrador.
+            </p>
+          </div>
+          <span className="chip shrink-0 tabular-nums">
+            {selectedTags.length} selecionados
+          </span>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -199,11 +293,12 @@ export function ProfileClient({
             const Icon = TAG_ICONS[tag] ?? Music2;
             const active = selectedTags.includes(tag);
             return (
-              <button
+              <motion.button
                 key={tag}
                 type="button"
                 onClick={() => void toggleTag(tag)}
                 aria-pressed={active}
+                whileTap={{ scale: 0.94 }}
                 className={cn(
                   "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors",
                   active
@@ -217,7 +312,7 @@ export function ProfileClient({
                   <Icon className="size-3.5 text-muted-foreground" aria-hidden="true" />
                 )}
                 {tag}
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -225,8 +320,9 @@ export function ProfileClient({
       </section>
 
       <section
+        id="tons"
         aria-label="Meus tons preferidos"
-        className="surface space-y-4 p-5 sm:p-6"
+        className="surface scroll-mt-24 space-y-4 p-5 sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="section-title flex items-center gap-2">
@@ -267,6 +363,40 @@ export function ProfileClient({
           </div>
         )}
       </section>
-    </div>
+
+      <ThemeSchemeSettings />
+
+      <section
+        id="privacidade"
+        aria-label="Privacidade e dados pessoais"
+        className="surface scroll-mt-24 space-y-4 p-5 sm:p-6"
+      >
+        <div className="space-y-1">
+          <h2 className="section-title flex items-center gap-2">
+            <Download className="size-4 text-primary" aria-hidden="true" />
+            Privacidade e dados pessoais
+          </h2>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Exporte uma cópia dos seus dados pessoais em JSON ou consulte como
+            esta instalação trata os dados.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => void handleExportData()}
+            disabled={exporting}
+            className="btn btn-secondary btn-sm disabled:cursor-not-allowed"
+          >
+            <Download className="size-3.5" aria-hidden="true" />
+            {exporting ? "A exportar..." : "Exportar os meus dados"}
+          </button>
+          <ClearOfflineDataButton className="btn btn-secondary btn-sm" />
+          <Link href="/privacidade" className="btn btn-outline btn-sm">
+            Política de privacidade
+          </Link>
+        </div>
+      </section>
+    </motion.div>
   );
 }

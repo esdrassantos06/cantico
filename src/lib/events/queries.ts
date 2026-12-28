@@ -3,7 +3,9 @@ import { getDb } from "@/lib/db";
 import {
   event,
   eventMinister,
+  memberUnavailability,
   eventSong,
+  organizationMember,
   song,
   songVersion,
   user,
@@ -28,6 +30,8 @@ export async function getAgendaEventsForRange(
   isAdmin: boolean,
   startDate: string,
   endDate: string,
+  organizationId: string,
+  suborganizationId?: string | null,
 ): Promise<AgendaItem[]> {
   const rows = await getDb()
     .select({
@@ -51,13 +55,15 @@ export async function getAgendaEventsForRange(
       ),
     )
     .where(
-      isAdmin
-        ? and(gte(event.eventDate, startDate), lte(event.eventDate, endDate))
-        : and(
-            gte(event.eventDate, startDate),
-            lte(event.eventDate, endDate),
-            eq(event.status, "finalized"),
-          ),
+      and(
+        eq(event.organizationId, organizationId),
+        gte(event.eventDate, startDate),
+        lte(event.eventDate, endDate),
+        ...(suborganizationId
+          ? [eq(event.suborganizationId, suborganizationId)]
+          : []),
+        ...(isAdmin ? [] : [eq(event.status, "finalized")]),
+      ),
     )
     .orderBy(asc(event.eventDate), asc(event.startTime));
   return rows;
@@ -67,6 +73,8 @@ export async function getUpcomingAgendaEvents(
   userId: string,
   isAdmin: boolean,
   fromDate: string,
+  organizationId: string,
+  suborganizationId?: string | null,
   limit = 6,
 ): Promise<AgendaItem[]> {
   const rows = await getDb()
@@ -91,19 +99,23 @@ export async function getUpcomingAgendaEvents(
       ),
     )
     .where(
-      isAdmin
-        ? gte(event.eventDate, fromDate)
-        : and(
-            gte(event.eventDate, fromDate),
-            eq(event.status, "finalized"),
-          ),
+      and(
+        eq(event.organizationId, organizationId),
+        gte(event.eventDate, fromDate),
+        ...(suborganizationId
+          ? [eq(event.suborganizationId, suborganizationId)]
+          : []),
+        ...(isAdmin ? [] : [eq(event.status, "finalized")]),
+      ),
     )
     .orderBy(asc(event.eventDate), asc(event.startTime))
     .limit(limit);
   return rows;
 }
 
-export async function getEventsList(options?: {
+export async function getEventsList(options: {
+  organizationId: string;
+  suborganizationId?: string | null;
   publishedOnly?: boolean;
   userId?: string;
 }): Promise<AgendaItem[]> {
@@ -125,10 +137,18 @@ export async function getEventsList(options?: {
       eventMinister,
       and(
         eq(eventMinister.eventId, event.id),
-        eq(eventMinister.userId, options?.userId ?? ""),
+        eq(eventMinister.userId, options.userId ?? ""),
       ),
     )
-    .where(options?.publishedOnly ? eq(event.status, "finalized") : undefined)
+    .where(
+      and(
+        eq(event.organizationId, options.organizationId),
+        ...(options.suborganizationId
+          ? [eq(event.suborganizationId, options.suborganizationId)]
+          : []),
+        ...(options.publishedOnly ? [eq(event.status, "finalized")] : []),
+      ),
+    )
     .orderBy(asc(event.eventDate), asc(event.startTime));
 
   return rows;
@@ -136,6 +156,8 @@ export async function getEventsList(options?: {
 
 export async function getEventDetail(
   eventId: string,
+  organizationId: string,
+  suborganizationId?: string | null,
 ): Promise<EventDetail | null> {
   const db = getDb();
   const [found] = await db
@@ -145,27 +167,38 @@ export async function getEventDetail(
       eventDate: event.eventDate,
       startTime: event.startTime,
       status: event.status,
+      eventType: event.eventType,
+      meetingType: event.meetingType,
       responsibleId: event.responsibleId,
       responsibleName: user.name,
     })
     .from(event)
     .leftJoin(user, eq(user.id, event.responsibleId))
-    .where(eq(event.id, eventId))
+    .where(
+      and(
+        eq(event.id, eventId),
+        eq(event.organizationId, organizationId),
+        ...(suborganizationId
+          ? [eq(event.suborganizationId, suborganizationId)]
+          : []),
+      ),
+    )
     .limit(1);
   if (!found) return null;
 
-  const [ministers, songs] = await Promise.all([
+  const [ministers, songs, unavailabilities] = await Promise.all([
     db
       .select({
         id: eventMinister.id,
         userId: eventMinister.userId,
-        name: user.name,
-        email: user.email,
+        userName: user.name,
+        userEmail: user.email,
         assignment: eventMinister.assignment,
         isMinister: eventMinister.isMinister,
+        isGuest: eventMinister.isGuest,
       })
       .from(eventMinister)
-      .innerJoin(user, eq(user.id, eventMinister.userId))
+      .leftJoin(user, eq(user.id, eventMinister.userId))
       .where(eq(eventMinister.eventId, eventId))
       .orderBy(asc(user.name)),
     db
@@ -188,6 +221,17 @@ export async function getEventDetail(
       })
       .from(eventSong)
       .where(eq(eventSong.eventId, eventId)),
+    db
+      .select({
+        userId: memberUnavailability.userId,
+        name: user.name,
+        email: user.email,
+        substitutedAt: memberUnavailability.substitutedAt,
+      })
+      .from(memberUnavailability)
+      .innerJoin(user, eq(user.id, memberUnavailability.userId))
+      .where(eq(memberUnavailability.eventId, eventId))
+      .orderBy(asc(user.name)),
   ]);
 
   const categoryOrder: Record<string, number> = {
@@ -203,20 +247,51 @@ export async function getEventDetail(
     return (left.position ?? 0) - (right.position ?? 0);
   });
 
-  return { ...found, ministers, songs };
+  return {
+    ...found,
+    ministers: ministers.map((row) => ({
+      id: row.id,
+      userId: row.userId,
+      name: row.userName ?? "Convidado(a)",
+      email: row.userEmail ?? "",
+      assignment: row.assignment,
+      isMinister: row.isMinister,
+      isGuest: row.isGuest,
+    })),
+    songs,
+    unavailabilities: unavailabilities.map((row) => ({
+      ...row,
+      substitutedAt: row.substitutedAt ? row.substitutedAt.toISOString() : null,
+    })),
+  };
 }
 
-export async function getUsersList(): Promise<UserOption[]> {
+export async function getUsersList(
+  organizationId: string,
+): Promise<UserOption[]> {
   return getDb()
     .select({ id: user.id, name: user.name, email: user.email })
-    .from(user)
+    .from(organizationMember)
+    .innerJoin(user, eq(user.id, organizationMember.userId))
+    .where(eq(organizationMember.organizationId, organizationId))
     .orderBy(asc(user.name));
 }
 
-export async function getEventDates(): Promise<string[]> {
+export async function getEventDates(
+  organizationId: string,
+  suborganizationId?: string | null,
+): Promise<string[]> {
   const rows = await getDb()
     .select({ eventDate: event.eventDate })
-    .from(event);
+    .from(event)
+    .where(
+      and(
+        eq(event.organizationId, organizationId),
+        ...(suborganizationId
+          ? [eq(event.suborganizationId, suborganizationId)]
+          : []),
+      ),
+    );
   return rows.map((row) => row.eventDate);
 }
 
@@ -228,7 +303,10 @@ export async function getUserInstrumentTags(userId: string): Promise<string[]> {
   return rows.map((row) => row.tag);
 }
 
-export async function getUserPreferredSongs(userId: string) {
+export async function getUserPreferredSongs(
+  userId: string,
+  organizationId: string,
+) {
   return getDb()
     .select({
       songId: userSongPreference.songId,
@@ -239,13 +317,19 @@ export async function getUserPreferredSongs(userId: string) {
     })
     .from(userSongPreference)
     .innerJoin(song, eq(song.id, userSongPreference.songId))
-    .where(eq(userSongPreference.userId, userId))
+    .where(
+      and(
+        eq(userSongPreference.userId, userId),
+        eq(song.organizationId, organizationId),
+      ),
+    )
     .orderBy(asc(song.title));
 }
 
 export async function getSongWithVersionForEvent(
   songId: string,
   versionId: string,
+  organizationId: string,
 ) {
   const [row] = await getDb()
     .select({
@@ -261,7 +345,13 @@ export async function getSongWithVersionForEvent(
     })
     .from(song)
     .innerJoin(songVersion, eq(songVersion.songId, song.id))
-    .where(and(eq(song.id, songId), eq(songVersion.id, versionId)))
+    .where(
+      and(
+        eq(song.id, songId),
+        eq(songVersion.id, versionId),
+        eq(song.organizationId, organizationId),
+      ),
+    )
     .limit(1);
 
   return row ?? null;

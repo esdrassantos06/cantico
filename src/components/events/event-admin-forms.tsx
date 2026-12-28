@@ -1,15 +1,20 @@
 "use client";
 
-import { useTransition, type SubmitEvent } from "react";
+import { useState, useTransition, type SubmitEvent } from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Copy, Trash2 } from "lucide-react";
+import { Ban, Copy, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
+  cancelEventAction,
   deleteEventAction,
   duplicateEventAction,
   setEventStatusAction,
   substituteEventMinisterAction,
 } from "@/app/eventos/actions";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { FormSelect } from "@/components/ui/form-select";
+import { runViewTransition } from "@/lib/motion/view-transition";
 
 export function EventDuplicateForm({ eventId }: { eventId: string }) {
   const router = useRouter();
@@ -53,7 +58,14 @@ interface EventStatusFormProps {
 export function EventStatusForm({ eventId, status }: EventStatusFormProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const nextStatus = status === "finalized" ? "draft" : "finalized";
+  const [currentStatus, setCurrentStatus] = useState(status);
+  const [lastStatus, setLastStatus] = useState(status);
+  const nextStatus = currentStatus === "finalized" ? "draft" : "finalized";
+
+  if (status !== lastStatus) {
+    setLastStatus(status);
+    setCurrentStatus(status);
+  }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,28 +79,86 @@ export function EventStatusForm({ eventId, status }: EventStatusFormProps) {
         toast.error(result.error);
         return;
       }
+      await runViewTransition(() => {
+        flushSync(() => setCurrentStatus(nextStatus));
+        router.refresh();
+      });
       toast.success(
         result.success ??
           (nextStatus === "finalized"
             ? "Escala finalizada."
             : "Evento guardado como rascunho."),
       );
-      router.refresh();
     });
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form
+      onSubmit={handleSubmit}
+      style={{ viewTransitionName: "event-status-control" }}
+    >
       <button
         type="submit"
         disabled={pending}
         className="btn btn-primary btn-sm"
       >
-        {status === "finalized"
+        {currentStatus === "finalized"
           ? "Guardar como rascunho"
           : "Finalizar escala"}
       </button>
     </form>
+  );
+}
+
+export function EventCancelForm({
+  eventId,
+  eventName,
+}: {
+  eventId: string;
+  eventName: string;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  function handleConfirm() {
+    if (pending) return;
+    startTransition(async () => {
+      const result = await cancelEventAction({ eventId });
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      setOpen(false);
+      toast.success(result.success ?? "Evento cancelado.");
+      router.refresh();
+    });
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        disabled={pending}
+        className="btn btn-danger btn-sm"
+      >
+        <Ban className="size-3.5" aria-hidden="true" />
+        {pending ? "Cancelando..." : "Cancelar evento"}
+      </button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={`Cancelar ${eventName}?`}
+        description="O evento deixa de aparecer na partilha pública e na agenda dos membros. Os membros escalados recebem uma notificação de cancelamento e os lembretes pendentes são cancelados. Esta ação não pode ser anulada."
+        confirmLabel="Cancelar evento"
+        pendingLabel="Cancelando..."
+        cancelLabel="Manter evento"
+        onConfirm={handleConfirm}
+        pending={pending}
+        icon={<Ban className="size-4.5" aria-hidden="true" />}
+      />
+    </>
   );
 }
 
@@ -106,7 +176,7 @@ export function EventDeleteForm({ eventId }: { eventId: string }) {
         toast.error(result.error);
         return;
       }
-      toast.success(result.success ?? "Evento excluído.");
+      toast.success(result.success ?? "Evento eliminado.");
       router.push("/eventos");
       router.refresh();
     });
@@ -121,7 +191,7 @@ export function EventDeleteForm({ eventId }: { eventId: string }) {
         className="btn btn-danger btn-sm"
       >
         <Trash2 className="size-3.5" aria-hidden="true" />
-        Excluir evento
+        Eliminar evento
       </button>
     </form>
   );
@@ -129,7 +199,12 @@ export function EventDeleteForm({ eventId }: { eventId: string }) {
 
 interface EventSubstituteFormProps {
   eventId: string;
-  ministers: { userId: string; name: string; assignment: string }[];
+  ministers: {
+    userId: string;
+    name: string;
+    assignment: string;
+    unavailable?: boolean;
+  }[];
   users: { id: string; name: string }[];
 }
 
@@ -156,43 +231,70 @@ export function EventSubstituteForm({
     });
   }
 
+  const orderedMinisters = [...ministers].sort(
+    (left, right) =>
+      Number(Boolean(right.unavailable)) - Number(Boolean(left.unavailable)),
+  );
+  const preferredFrom =
+    orderedMinisters.find((minister) => minister.unavailable)?.userId ??
+    orderedMinisters[0]?.userId ??
+    "";
+
   return (
     <form
+      id="substituir-membro"
       onSubmit={handleSubmit}
-      className="space-y-3 border-t border-border pt-4"
+      className="scroll-mt-24 space-y-3 border-t border-border pt-4"
     >
       <input type="hidden" name="eventId" value={eventId} />
-      <p className="meta-label">Substituir membro</p>
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] sm:items-center">
-        <select
-          name="fromUserId"
-          required
-          disabled={pending}
-          aria-label="Membro a substituir"
-          className="h-11 w-full rounded-lg border border-input bg-background pl-3 text-xs"
-        >
-          {ministers.map((minister) => (
-            <option key={minister.userId} value={minister.userId}>
-              {minister.name} · {minister.assignment}
-            </option>
-          ))}
-        </select>
-        <span className="hidden text-xs text-muted-foreground sm:block">
-          por
-        </span>
-        <select
-          name="toUserId"
-          required
-          disabled={pending}
-          aria-label="Novo membro"
-          className="h-11 w-full rounded-lg border border-input bg-background pl-3 text-xs"
-        >
-          {users.map((userOption) => (
-            <option key={userOption.id} value={userOption.id}>
-              {userOption.name}
-            </option>
-          ))}
-        </select>
+      <div className="space-y-1">
+        <h3 className="text-sm font-semibold">Substituir membro da equipa</h3>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Troca o membro escalado mantendo o instrumento/funções e a condição
+          de ministro. Use quando alguém não pode comparecer. Membros
+          indisponíveis aparecem primeiro e ficam marcados como substituídos,
+          sem poderem voltar a marcar disponibilidade.
+        </p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+        <div className="space-y-1.5">
+          <label
+            htmlFor="substitute-from"
+            className="text-xs font-medium text-muted-foreground"
+          >
+            Membro a substituir
+          </label>
+          <FormSelect
+            id="substitute-from"
+            name="fromUserId"
+            defaultValue={preferredFrom}
+            disabled={pending}
+            ariaLabel="Membro a substituir"
+            options={orderedMinisters.map((minister) => ({
+              value: minister.userId,
+              label: `${minister.name} · ${minister.assignment}${minister.unavailable ? " · indisponível" : ""}`,
+            }))}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label
+            htmlFor="substitute-to"
+            className="text-xs font-medium text-muted-foreground"
+          >
+            Novo membro
+          </label>
+          <FormSelect
+            id="substitute-to"
+            name="toUserId"
+            defaultValue={users[0]?.id ?? ""}
+            disabled={pending}
+            ariaLabel="Novo membro"
+            options={users.map((userOption) => ({
+              value: userOption.id,
+              label: userOption.name,
+            }))}
+          />
+        </div>
         <button type="submit" disabled={pending} className="btn btn-secondary btn-sm">
           Substituir
         </button>

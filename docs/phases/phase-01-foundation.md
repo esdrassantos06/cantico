@@ -15,7 +15,7 @@ Estabelecer a base técnica, de segurança, visual, de base de dados, PWA, worke
 - Worker independente (`worker/package.json`, `worker/tsconfig.json`, `worker/Dockerfile`, `worker/src/index.ts`, `worker/src/logger.ts`).
 - CI no GitHub Actions (`.github/workflows/ci.yml`) e testes unitários Vitest.
 
-## 3. Arquivos Criados / Alterados Principais
+## 3. Ficheiros Criados / Alterados Principais
 - `PRODUCT.md`, `DESIGN.md`: Verdade de produto e sistema visual Impeccable.
 - `.env.example`, `src/lib/env.ts`: Contrato e validação de segredos/configuração.
 - `drizzle.config.ts`, `src/lib/db/schema.ts`, `src/lib/db/index.ts`, `drizzle/0000_demonic_baron_strucker.sql`: Persistência e migration inicial.
@@ -34,7 +34,7 @@ Estabelecer a base técnica, de segurança, visual, de base de dados, PWA, worke
 - `DATABASE_SSL=true` aplica `rejectUnauthorized: true`.
 - `worker/Dockerfile` usa utilizador não-root e não expõe portas.
 - `worker/src/logger.ts` redige automaticamente campos sensíveis.
-- `NON_CACHEABLE_DOMAINS` documenta e protege dados privados contra cache compartilhado.
+- `NON_CACHEABLE_DOMAINS` documenta e protege dados privados contra cache partilhado.
 
 ## 6. Dependências Adicionadas
 - Produção: `drizzle-orm`, `pg`, `zod`, `lucide-react`, `clsx`, `tailwind-merge`, `class-variance-authority`, `shadcn` (CLI init).
@@ -56,4 +56,4 @@ Executados com:
 - O worker atual executa apenas verificação de conectividade (`SELECT 1`), aguardando o schema de `notification_job` na Fase 5.
 
 ## 10. Próxima Fase
-- **Fase 2 (Autenticação e Permissões)**:  Better Auth, convites via Brevo, login email/senha e Google, papéis `admin`/`user`, sessões 90d/30d e proteção de rotas/ações.
+- **Fase 2 (Autenticação e Permissões)**:  Better Auth, convites via Brevo, login email/palavra-passe e Google, papéis `admin`/`user`, sessões 90d/30d e proteção de rotas/ações.

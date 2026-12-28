@@ -88,7 +88,7 @@ describe("detectInstallContext", () => {
 });
 
 describe("shouldShowInstallTour", () => {
-  it("mostra só no celular e fora do modo instalado", () => {
+  it("mostra só no telemóvel e fora do modo instalado", () => {
     expect(shouldShowInstallTour(detectInstallContext(IPHONE_SAFARI))).toBe(true);
     expect(shouldShowInstallTour(detectInstallContext(ANDROID_CHROME))).toBe(true);
     expect(shouldShowInstallTour(detectInstallContext(DESKTOP_CHROME))).toBe(false);
@@ -115,8 +115,8 @@ describe("getInstallTourSteps", () => {
       "ios-confirm-add",
       "ios-open-app",
     ]);
-    expect(steps[0]?.title).toBe("Toque em Compartilhar");
-    expect(steps[1]?.title).toBe("Escolha Adicionar à Tela de Início");
+    expect(steps[0]?.title).toBe("Toque em Partilhar");
+    expect(steps[1]?.title).toBe("Escolha Adicionar à Ecrã de Início");
     expect(steps[3]?.title).toBe("Abra o Cântico pelo ícone");
   });
 
@@ -146,7 +146,7 @@ describe("getInstallTourSteps", () => {
       "android-open-app",
     ]);
     expect(samsungSteps[1]?.title).toBe(
-      "Escolha Adicionar página à tela inicial",
+      "Escolha Adicionar página à ecrã inicial",
     );
   });
 

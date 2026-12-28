@@ -5,7 +5,7 @@ import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata(
   "Entrar",
-  "Entre na sua conta do Cântico com email e senha ou Google.",
+  "Entre na sua conta do Cântico com email e palavra-passe ou Google.",
 );
 
 export default function LoginPage() {
@@ -16,7 +16,7 @@ export default function LoginPage() {
           Entrar
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Use o email e a senha definidos ao aceitar o seu convite.
+          Use o email e a palavra-passe definidos ao aceitar o seu convite.
         </p>
       </div>
       <div className="surface p-5 sm:p-6">

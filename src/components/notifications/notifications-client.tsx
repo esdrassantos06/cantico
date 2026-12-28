@@ -439,14 +439,14 @@ export function NotificationsClient({
           <InstallStepsGuide steps={steps} />
         ) : (
           <>
-            <h2 className="section-title">Instalar app no celular</h2>
+            <h2 className="section-title">Instalar app no telemóvel</h2>
             {device.standalone ? (
               <p className="text-sm leading-relaxed text-muted-foreground">
                 O Cântico já está instalado neste dispositivo. Ative as notificações abaixo para receber os lembretes das escalas.
               </p>
             ) : (
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Para receber lembretes no celular, instale o app: abra o Cântico no Safari (iPhone) ou no Chrome (Android) e adicione-o à tela inicial. No computador, o app funciona direto no navegador.
+                Para receber lembretes no telemóvel, instale o app: abra o Cântico no Safari (iPhone) ou no Chrome (Android) e adicione-o à ecrã inicial. No computador, o app funciona direto no navegador.
               </p>
             )}
           </>

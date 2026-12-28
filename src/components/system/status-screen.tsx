@@ -53,7 +53,7 @@ export function StatusScreen({
             <h1 className="text-3xl leading-[1.08] font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
               {title}
             </h1>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-foreground/80">
               {description}
             </p>
             {reference ? (

@@ -86,7 +86,7 @@ describe("Brevo email sender", () => {
     const body = JSON.parse(
       String((fetchMock.mock.calls[0] as [string, RequestInit])[1].body),
     );
-    expect(body.subject).toBe("Redefinir senha do Cântico");
+    expect(body.subject).toBe("Redefinir palavra-passe · Cântico");
     expect(body.textContent).toContain(
       "https://app.vercel.app/redefinir?token=abc",
     );
@@ -97,7 +97,26 @@ describe("Brevo email sender", () => {
     expect(body.htmlContent).toContain(
       "https://app.vercel.app/icons/icon-192x192.png",
     );
-    expect(body.htmlContent).toContain("Se você não solicitou");
+    expect(body.htmlContent).toContain("Se não solicitou");
+  });
+
+  it("permite URL de teste do Brevo fora de produção", async () => {
+    vi.stubEnv("NODE_ENV", "test");
+    vi.stubEnv("BREVO_API_URL", "http://127.0.0.1:4010/v3/smtp/email");
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response("{}", { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await sendPasswordResetEmail({
+      to: "ana@igreja.org",
+      name: "Ana",
+      url: "https://app.example/redefinir?token=abc",
+    });
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      "http://127.0.0.1:4010/v3/smtp/email",
+    );
   });
 
   it("lança erro com a mensagem devolvida pelo Brevo", async () => {

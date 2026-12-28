@@ -36,12 +36,12 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       toast.error(
         /token|invalid|expired/i.test(message)
           ? "Link inválido ou expirado. Peça um novo email a um administrador."
-          : "Não foi possível redefinir a senha. Tente novamente.",
+          : "Não foi possível redefinir a palavra-passe. Tente novamente.",
       );
       return;
     }
 
-    toast.success("Senha redefinida. Já pode entrar com a nova senha.");
+    toast.success("Palavra-passe redefinida. Já pode entrar com a nova palavra-passe.");
     setDone(true);
   }
 
@@ -50,7 +50,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       <div className="space-y-4">
         <FormMessage
           tone="success"
-          message="Senha redefinida. Já pode entrar com a nova senha."
+          message="Palavra-passe redefinida. Já pode entrar com a nova palavra-passe."
         />
         <Link href="/login" prefetch className="btn btn-primary w-full">
           Ir para o login
@@ -65,7 +65,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
       <FormField
         id="newPassword"
-        label="Nova senha"
+        label="Nova palavra-passe"
         type="password"
         autoComplete="new-password"
         required
@@ -78,7 +78,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
       <FormField
         id="confirmPassword"
-        label="Confirmar senha"
+        label="Confirmar palavra-passe"
         type="password"
         autoComplete="new-password"
         required
@@ -92,7 +92,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         disabled={isSubmitting}
         className="btn btn-primary w-full"
       >
-        {isSubmitting ? "Redefinindo..." : "Redefinir senha"}
+        {isSubmitting ? "Redefinindo..." : "Redefinir palavra-passe"}
       </button>
     </form>
   );

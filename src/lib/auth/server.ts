@@ -6,12 +6,16 @@ import { getDb } from "@/lib/db";
 import {
   account,
   invitation,
+  organization,
+  organizationMember,
   session,
   user as userTable,
   verification,
 } from "@/lib/db/schema";
+import { legacyRoleToOrganizationRole } from "./policy";
 import { parseServerEnv } from "@/lib/env";
 import { sendPasswordResetEmail } from "@/lib/email/brevo";
+import { consumeRateLimit } from "@/lib/security/rate-limit";
 import {
   AUTH_SESSION_EXPIRES_IN_SECONDS,
   AUTH_SESSION_UPDATE_AGE_SECONDS,
@@ -51,7 +55,22 @@ function createAuth() {
       resetPasswordTokenExpiresIn: PASSWORD_RESET_TTL_SECONDS,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
-        await sendPasswordResetEmail({ to: user.email, name: user.name, url });
+        const [org] = await db
+          .select({ name: organization.name, logoUrl: organization.logoUrl })
+          .from(organizationMember)
+          .innerJoin(
+            organization,
+            eq(organization.id, organizationMember.organizationId),
+          )
+          .where(eq(organizationMember.userId, user.id))
+          .limit(1);
+        await sendPasswordResetEmail({
+          to: user.email,
+          name: user.name,
+          url,
+          brandName: org?.name,
+          brandLogoUrl: org?.logoUrl ?? null,
+        });
       },
     },
     socialProviders,
@@ -99,10 +118,31 @@ function createAuth() {
       expiresIn: AUTH_SESSION_EXPIRES_IN_SECONDS,
       updateAge: AUTH_SESSION_UPDATE_AGE_SECONDS,
     },
+    advanced: {
+      ipAddress: {
+        ipAddressHeaders: [
+          "x-vercel-forwarded-for",
+          "x-forwarded-for",
+          "x-real-ip",
+        ],
+      },
+    },
     rateLimit: {
       enabled: true,
       window: 60,
       max: 120,
+      customStorage: {
+        consume: async (key, rule) => {
+          const result = await consumeRateLimit(key, {
+            windowMs: rule.window * 1000,
+            max: rule.max,
+          });
+          return {
+            allowed: result.allowed,
+            retryAfter: result.retryAfterSeconds,
+          };
+        },
+      },
       customRules: {
         "/sign-in/email": { window: 10, max: 5 },
         "/sign-in/social": { window: 60, max: 10 },
@@ -138,6 +178,31 @@ function createAuth() {
           },
           after: async (createdUser) => {
             const email = normalizeEmail(createdUser.email);
+            const [pending] = await db
+              .select({
+                id: invitation.id,
+                organizationId: invitation.organizationId,
+                role: invitation.role,
+              })
+              .from(invitation)
+              .where(
+                and(
+                  eq(invitation.email, email),
+                  isNull(invitation.acceptedAt),
+                  gt(invitation.expiresAt, new Date()),
+                ),
+              )
+              .limit(1);
+            if (pending) {
+              await db
+                .insert(organizationMember)
+                .values({
+                  organizationId: pending.organizationId,
+                  userId: createdUser.id,
+                  role: legacyRoleToOrganizationRole(pending.role),
+                })
+                .onConflictDoNothing();
+            }
             await db
               .update(invitation)
               .set({ acceptedAt: new Date() })

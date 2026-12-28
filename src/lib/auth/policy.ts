@@ -3,8 +3,15 @@ import { z } from "zod";
 export const AUTH_SESSION_EXPIRES_IN_SECONDS = 60 * 60 * 24 * 90;
 export const AUTH_SESSION_UPDATE_AGE_SECONDS = 60 * 60 * 24 * 30;
 export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+export const INVITE_LINK_TTL_MS = 60 * 60 * 1000;
 export const PASSWORD_RESET_TTL_SECONDS = 60 * 60;
-export const USER_ROLES = ["admin", "user"] as const;
+export const USER_ROLES = [
+  "master",
+  "admin",
+  "leader",
+  "minister",
+  "member",
+] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
 
@@ -13,7 +20,22 @@ export function normalizeEmail(email: string): string {
 }
 
 export function isUserRole(value: unknown): value is UserRole {
-  return value === "admin" || value === "user";
+  return (
+    value === "master" ||
+    value === "admin" ||
+    value === "leader" ||
+    value === "minister" ||
+    value === "member"
+  );
+}
+
+export function legacyRoleToOrganizationRole(
+  value: unknown,
+): Exclude<UserRole, "master"> {
+  if (isUserRole(value)) {
+    return value === "master" ? "admin" : value;
+  }
+  return value === "admin" ? "admin" : "member";
 }
 
 export function isInviteUsable(
@@ -29,6 +51,8 @@ export function isPublicPath(pathname: string): boolean {
   if (pathname.startsWith("/convite/")) return true;
   if (pathname === "/redefinir") return true;
   if (pathname.startsWith("/partilhar/")) return true;
+  if (pathname === "/privacidade") return true;
+  if (pathname === "/offline" || pathname.startsWith("/offline/")) return true;
   if (pathname.startsWith("/api/auth")) return true;
   if (pathname === "/api/health") return true;
   if (pathname === "/manifest.webmanifest") return true;
@@ -39,8 +63,8 @@ export const loginSchema = z.object({
   email: z.email("Email inválido.").max(254, "Email muito longo."),
   password: z
     .string()
-    .min(1, "Informe a senha.")
-    .max(128, "Senha muito longa."),
+    .min(1, "Informe a palavra-passe.")
+    .max(128, "Palavra-passe muito longa."),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 
@@ -49,25 +73,39 @@ export const acceptInviteSchema = z.object({
   name: z
     .string()
     .max(120, "Nome muito longo.")
-    .refine((value) => value.trim().length >= 2, "Informe seu nome completo."),
+    .refine((value) => value.trim().length >= 2, "Informe o seu nome completo."),
   password: z
     .string()
-    .min(8, "A senha precisa ter ao menos 8 caracteres.")
+    .min(8, "A palavra-passe precisa de ter pelo menos 8 caracteres.")
     .max(128),
 });
 export type AcceptInviteInput = z.infer<typeof acceptInviteSchema>;
+
+export const acceptInviteLinkSchema = z.object({
+  token: z.string().min(1).max(256),
+  name: z
+    .string()
+    .max(120, "Nome muito longo.")
+    .refine((value) => value.trim().length >= 2, "Informe o seu nome completo."),
+  email: z.email("Email inválido.").max(254, "Email muito longo."),
+  password: z
+    .string()
+    .min(8, "A palavra-passe precisa de ter pelo menos 8 caracteres.")
+    .max(128),
+});
+export type AcceptInviteLinkInput = z.infer<typeof acceptInviteLinkSchema>;
 
 export const resetPasswordSchema = z
   .object({
     token: z.string().min(1).max(256),
     newPassword: z
       .string()
-      .min(8, "A senha precisa ter ao menos 8 caracteres.")
-      .max(128, "Senha muito longa."),
-    confirmPassword: z.string().min(1, "Confirme a senha."),
+      .min(8, "A palavra-passe precisa de ter pelo menos 8 caracteres.")
+      .max(128, "Palavra-passe muito longa."),
+    confirmPassword: z.string().min(1, "Confirme a palavra-passe."),
   })
   .refine((value) => value.newPassword === value.confirmPassword, {
-    message: "As senhas não coincidem.",
+    message: "As palavras-passe não coincidem.",
     path: ["confirmPassword"],
   });
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
@@ -82,6 +120,6 @@ export const updateNameSchema = z.object({
   name: z
     .string()
     .max(120, "Nome muito longo.")
-    .refine((value) => value.trim().length >= 2, "Informe seu nome completo."),
+    .refine((value) => value.trim().length >= 2, "Informe o seu nome completo."),
 });
 export type UpdateNameInput = z.infer<typeof updateNameSchema>;

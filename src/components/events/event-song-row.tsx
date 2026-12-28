@@ -1,9 +1,13 @@
-import type { ReactNode } from "react";
-import { ExternalLink } from "lucide-react";
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { ExternalLink, Play, X } from "lucide-react";
 import { EventSongActions } from "@/components/events/event-song-actions";
 import { EventSongKeySelect } from "@/components/events/event-song-key-select";
 import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
 import type { EventSongDto } from "@/lib/events/types";
+import { MediaFrame } from "@/components/media/media-frame";
+import { parseMediaUrl } from "@/lib/repertoire/media";
 import { cn } from "@/lib/utils";
 
 interface EventSongRowProps {
@@ -22,9 +26,12 @@ export function EventSongRow({
   dragHandle,
 }: EventSongRowProps) {
   const isNumbered = /^\d+$/.test(label);
+  const preview = parseMediaUrl(item.versionUrl);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   return (
-    <div className="flex min-h-16 items-center justify-between gap-2 py-3">
+    <div className="py-3">
+      <div className="flex min-h-10 items-center justify-between gap-2">
       <div className="flex min-w-0 flex-1 items-center gap-2">
         {dragHandle}
         <span
@@ -51,6 +58,25 @@ export function EventSongRow({
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-0.5">
+        {preview ? (
+          <button
+            type="button"
+            onClick={() => setPreviewOpen((open) => !open)}
+            aria-expanded={previewOpen}
+            aria-label={
+              previewOpen
+                ? `Fechar preview de ${item.title}`
+                : `Ouvir aqui ${item.title}`
+            }
+            className="inline-flex size-11 items-center justify-center rounded-full text-primary transition-colors hover:bg-secondary"
+          >
+            {previewOpen ? (
+              <X className="size-4" aria-hidden="true" />
+            ) : (
+              <Play className="size-4" aria-hidden="true" />
+            )}
+          </button>
+        ) : null}
         <a
           href={item.versionUrl}
           target="_blank"
@@ -82,6 +108,12 @@ export function EventSongRow({
           </>
         )}
       </div>
+      </div>
+      {previewOpen && preview ? (
+        <div className="mt-3">
+          <MediaFrame url={item.versionUrl} title={item.title} />
+        </div>
+      ) : null}
     </div>
   );
 }

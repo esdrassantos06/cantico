@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
+  requireLeader: vi.fn(),
   requireUser: vi.fn(),
   getDb: vi.fn(),
   revalidatePath: vi.fn(),
@@ -13,6 +14,7 @@ vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/lib/auth/session", () => ({
   requireAdmin: mocks.requireAdmin,
+  requireLeader: mocks.requireLeader,
   requireUser: mocks.requireUser,
 }));
 vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
@@ -38,7 +40,7 @@ function versionInput(overrides: Record<string, unknown> = {}) {
     versionId,
     label: "  Ao vivo  ",
     performer: "  Banda  ",
-    url: "  https://youtu.be/new  ",
+    youtubeUrl: "  https://youtu.be/new  ",
     ...overrides,
   };
 }
@@ -90,7 +92,8 @@ function mockCreateDb() {
 describe("createSongAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireLeader.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
   });
 
   it("guarda a cifra verificada e devolve o identificador da música", async () => {
@@ -133,7 +136,8 @@ describe("createSongAction", () => {
 describe("updateVersionAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireLeader.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
   });
 
   it("mostra erro quando a versão não existe", async () => {
@@ -152,7 +156,7 @@ describe("updateVersionAction", () => {
     const result = await updateVersionAction(versionInput());
 
     expect(result).toEqual({
-      error: "Esta versão já está cadastrada para esta música.",
+      error: "Esta versão já está registada para esta música.",
     });
     expect(db.update).not.toHaveBeenCalled();
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
@@ -164,11 +168,14 @@ describe("updateVersionAction", () => {
     const result = await updateVersionAction(versionInput());
 
     expect(result).toEqual({ success: "Versão atualizada." });
-    expect(db.updateSet).toHaveBeenCalledWith({
-      label: "Ao vivo",
-      performer: "Banda",
-      url: "https://youtu.be/new",
-    });
+    expect(db.updateSet).toHaveBeenCalledWith(
+      expect.objectContaining({
+        label: "Ao vivo",
+        performer: "Banda",
+        url: "https://youtu.be/new",
+        youtubeUrl: "https://youtu.be/new",
+      }),
+    );
     expect(db.updateWhere).toHaveBeenCalled();
     expect(mocks.invalidateOfficialSongsCache).toHaveBeenCalledWith(songId);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/repertorio");
@@ -184,11 +191,13 @@ describe("updateVersionAction", () => {
       versionInput({ label: "   ", performer: "" }),
     );
 
-    expect(db.updateSet).toHaveBeenCalledWith({
-      label: null,
-      performer: null,
-      url: "https://youtu.be/new",
-    });
+    expect(db.updateSet).toHaveBeenCalledWith(
+      expect.objectContaining({
+        label: null,
+        performer: null,
+        url: "https://youtu.be/new",
+      }),
+    );
   });
 });
 
@@ -223,7 +232,8 @@ function mockDeleteDb({
 describe("deleteVersionAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireLeader.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
   });
 
   function form() {
@@ -261,7 +271,8 @@ describe("deleteVersionAction", () => {
 describe("deleteSongAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireLeader.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
   });
 
   it("remove a música e devolve sucesso", async () => {
@@ -271,7 +282,7 @@ describe("deleteSongAction", () => {
 
     const result = await deleteSongAction(data);
 
-    expect(result).toEqual({ success: "Música excluída." });
+    expect(result).toEqual({ success: "Música eliminada." });
     expect(db.del).toHaveBeenCalled();
     expect(mocks.invalidateOfficialSongsCache).toHaveBeenCalledWith(songId);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/repertorio");

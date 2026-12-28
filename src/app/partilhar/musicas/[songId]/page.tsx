@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ExternalLink, Layers, Music2 } from "lucide-react";
+import { MediaPreviewButton } from "@/components/repertoire/media-preview-button";
+import { parseMediaUrl } from "@/lib/repertoire/media";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { PublicPageSkeleton } from "@/components/ui/skeletons";
@@ -29,6 +31,11 @@ export async function generateMetadata({
   return buildPageMetadata(
     song.title,
     `${song.mainArtist} · ${bank}${key}${bpm ? ` · ${bpm}` : ""}. Versões disponíveis e link para a cifra.`,
+    {
+      brandName: song.organizationName,
+      brandLogoUrl: song.organizationLogoUrl,
+      faviconUrl: song.organizationFaviconUrl,
+    },
   );
 }
 
@@ -54,7 +61,10 @@ async function PublicSongContent({
   }
 
   return (
-    <PublicShell>
+    <PublicShell
+      brandName={song.organizationName}
+      brandLogoUrl={song.organizationLogoUrl}
+    >
       <div className="space-y-8">
         <PageHeader
           badge={
@@ -98,34 +108,52 @@ async function PublicSongContent({
           {song.versions.length === 0 ? (
             <div className="surface px-4 py-6 text-center">
               <p className="text-sm text-muted-foreground">
-                Sem versões cadastradas.
+                Sem versões registadas.
               </p>
             </div>
           ) : (
             <div className="surface divide-y divide-border px-4 sm:px-5">
               {song.versions.map((version, index) => (
-                <div
-                  key={version.id}
-                  className="flex min-h-16 items-center justify-between gap-3 py-3.5"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {version.label ??
-                        (index === 0 ? "Original" : "Versão")}
-                    </p>
-                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                      {version.performer ?? song.mainArtist}
-                    </p>
+                <div key={version.id} className="space-y-1 py-3.5">
+                  <div className="flex min-h-10 items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">
+                        {version.label ??
+                          (index === 0 ? "Original" : "Versão")}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                        {version.performer ?? song.mainArtist}
+                        {version.musicalKey ? ` · Tom ${version.musicalKey}` : ""}
+                      </p>
+                      {version.chordsUrl ? (
+                        <a
+                          href={version.chordsUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
+                        >
+                          Cifra{version.chordsVerified ? " · verificada" : ""}
+                        </a>
+                      ) : null}
+                    </div>
+                    {parseMediaUrl(version.url) ? null : (
+                      <a
+                        href={version.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-secondary btn-sm shrink-0"
+                      >
+                        Ouvir
+                        <ExternalLink className="size-3.5" aria-hidden="true" />
+                      </a>
+                    )}
                   </div>
-                  <a
-                    href={version.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-secondary btn-sm shrink-0"
-                  >
-                    Ouvir
-                    <ExternalLink className="size-3.5" aria-hidden="true" />
-                  </a>
+                  {parseMediaUrl(version.url) ? (
+                    <MediaPreviewButton
+                      url={version.url}
+                      title={`${song.title} · ${version.label ?? "Original"}`}
+                    />
+                  ) : null}
                 </div>
               ))}
             </div>

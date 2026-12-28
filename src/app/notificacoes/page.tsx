@@ -5,7 +5,7 @@ import { buildPageMetadata } from "@/lib/metadata";
 import { AppShell } from "@/components/layout/app-shell";
 import { NotificationsClient } from "@/components/notifications/notifications-client";
 import { ProfilePageSkeleton } from "@/components/ui/skeletons";
-import { requireUser } from "@/lib/auth/session";
+import { requireModule } from "@/lib/auth/session";
 import { getUserPushSubscriptions } from "@/lib/notifications/queries";
 
 export const metadata: Metadata = buildPageMetadata(
@@ -17,7 +17,7 @@ async function NotificationsContent() {
   "use cache: private";
   cacheLife("minutes");
 
-  const currentUser = await requireUser();
+  const currentUser = await requireModule("notifications");
   const subscriptions = await getUserPushSubscriptions(currentUser.id);
   return (
     <NotificationsClient
@@ -31,6 +31,8 @@ async function NotificationsContent() {
     />
   );
 }
+
+export const instant = false;
 
 export default function NotificationsPage() {
   return (

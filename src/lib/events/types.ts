@@ -1,4 +1,9 @@
-import type { EventStatus, SetlistCategory } from "./policy";
+import type {
+  EventStatus,
+  EventType,
+  MeetingType,
+  SetlistCategory,
+} from "./policy";
 
 export type EventListItem = {
   id: string;
@@ -12,11 +17,12 @@ export type EventListItem = {
 
 export type EventMinisterDto = {
   id: string;
-  userId: string;
+  userId: string | null;
   name: string;
   email: string;
   assignment: string;
   isMinister: boolean;
+  isGuest: boolean;
 };
 
 export type EventSongDto = {
@@ -37,9 +43,19 @@ export type EventSongDto = {
   bpm: number | null;
 };
 
+export type EventUnavailabilityDto = {
+  userId: string;
+  name: string;
+  email: string;
+  substitutedAt: string | null;
+};
+
 export type EventDetail = EventListItem & {
+  eventType: EventType;
+  meetingType: MeetingType | null;
   ministers: EventMinisterDto[];
   songs: EventSongDto[];
+  unavailabilities: EventUnavailabilityDto[];
 };
 
 export type UserOption = {

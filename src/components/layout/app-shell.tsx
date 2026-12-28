@@ -1,192 +1,31 @@
-"use client";
+import { requireUser } from "@/lib/auth/session";
+import { AppShellClient } from "./app-shell-client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import {
-  Bell,
-  CalendarDays,
-  CalendarRange,
-  History,
-  ListMusic,
-  Music2,
-} from "lucide-react";
-import { Logo } from "@/components/brand/logo";
-import { PageTransition } from "@/components/motion/page-transition";
-import { PwaInstallTour } from "@/components/pwa/pwa-install-tour";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { UserMenu } from "@/components/layout/user-menu";
-import { cn } from "@/lib/utils";
-
-const NAV_ITEMS = [
-  { href: "/", label: "Início", icon: CalendarDays },
-  { href: "/repertorio", label: "Repertório", icon: Music2 },
-  { href: "/eventos", label: "Eventos", icon: ListMusic },
-  { href: "/agenda", label: "Agenda", icon: CalendarRange },
-  { href: "/historico", label: "Histórico", icon: History },
-] as const;
-
-const SIDEBAR_ITEMS = [
-  ...NAV_ITEMS,
-  { href: "/notificacoes", label: "Notificações", icon: Bell },
-] as const;
-
-function isRouteActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-interface AppShellProps {
-  children: React.ReactNode;
-}
-
-export function AppShell({ children }: AppShellProps) {
-  const pathname = usePathname();
-
+export async function AppShell({ children }: { children: React.ReactNode }) {
+  const user = await requireUser();
   return (
-    <div className="min-h-dvh flex flex-col md:flex-row bg-background text-foreground">
-      <a
-        href="#conteudo"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background"
-      >
-        Saltar para o conteúdo
-      </a>
-
-      <aside className="hidden md:flex md:fixed md:inset-y-0 md:w-64 md:flex-col border-r border-sidebar-border bg-sidebar">
-        <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-4">
-          <Link
-            href="/"
-            prefetch
-            className="rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Logo size={30} wordmarkClassName="text-lg" />
-          </Link>
-          <ThemeToggle />
-        </div>
-
-        <nav
-          className="flex-1 overflow-y-auto px-3 py-4"
-          aria-label="Navegação principal"
-        >
-          <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-            Navegação
-          </p>
-          <div className="space-y-0.5">
-            {SIDEBAR_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const isActive = isRouteActive(pathname, item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  prefetch
-                  aria-current={isActive ? "page" : undefined}
-                  className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
-                    isActive
-                      ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
-                      : "font-normal text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
-                  )}
-                >
-                  <Icon
-                    className={cn(
-                      "size-4.5 shrink-0",
-                      isActive && "text-primary",
-                    )}
-                    aria-hidden="true"
-                  />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
-
-        <UserMenu variant="sidebar" />
-      </aside>
-
-      <div className="flex-1 flex flex-col md:pl-64 pb-20 md:pb-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 px-5 backdrop-blur-md md:hidden">
-          <Link
-            href="/"
-            prefetch
-            className="rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Logo size={28} wordmarkClassName="text-base" />
-          </Link>
-          <div className="flex items-center gap-1">
-            <Link
-              href="/notificacoes"
-              prefetch
-              aria-label="Notificações e instalação do aplicativo"
-              aria-current={pathname === "/notificacoes" ? "page" : undefined}
-              className={cn(
-                "inline-flex size-11 items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 active:scale-95",
-                pathname === "/notificacoes"
-                  ? "bg-accent text-accent-foreground"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground",
-              )}
-            >
-              <Bell className="size-5" aria-hidden="true" />
-            </Link>
-            <ThemeToggle />
-          </div>
-        </header>
-
-        <main
-          id="conteudo"
-          className="mx-auto w-full max-w-3xl flex-1 px-5 py-5 pb-8 md:px-10 md:py-10"
-        >
-          <PageTransition transitionKey={pathname}>{children}</PageTransition>
-        </main>
-      </div>
-
-      <nav
-        className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-md md:hidden"
-        aria-label="Navegação móvel"
-      >
-        <div className="grid h-16 grid-cols-6">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = isRouteActive(pathname, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                prefetch
-                aria-current={isActive ? "page" : undefined}
-                className={cn(
-                  "group flex flex-col items-center justify-center gap-1 text-[10px] transition-colors",
-                  isActive
-                    ? "font-semibold text-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <span
-                  className={cn(
-                    "flex h-12 w-[calc(100%-0.5rem)] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-[background-color,color,transform,box-shadow] duration-200 group-active:scale-95",
-                    isActive
-                      ? "bg-accent text-accent-foreground shadow-sm"
-                      : "bg-transparent group-hover:bg-secondary/70",
-                  )}
-                >
-                  <Icon
-                    className={cn(
-                      "size-5 transition-transform duration-200 group-hover:scale-105",
-                      isActive && "scale-105",
-                    )}
-                    aria-hidden="true"
-                  />
-                  <span className="whitespace-nowrap leading-none">
-                    {item.label}
-                  </span>
-                </span>
-              </Link>
-            );
-          })}
-          <UserMenu variant="mobile" />
-        </div>
-      </nav>
-      <PwaInstallTour active={pathname === "/"} />
-    </div>
+    <AppShellClient
+      context={{
+        userId: user.id,
+        activeOrganizationId: user.activeOrganizationId,
+        activeOrganizationName: user.organizationName,
+        brandName: user.brandName,
+        brandLogoUrl: user.brandLogoUrl,
+        brandFaviconUrl: user.brandFaviconUrl,
+        isSuborganization: user.isSuborganization,
+        enabledModules: user.enabledModules,
+        role: user.role,
+        organizations: user.organizations.map((organization) => ({
+          id: organization.id,
+          name: organization.name,
+          kind: organization.kind,
+          parentId: organization.parentId,
+          role: organization.role,
+          inherited: organization.inherited,
+        })),
+      }}
+    >
+      {children}
+    </AppShellClient>
   );
 }

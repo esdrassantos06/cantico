@@ -9,10 +9,11 @@ import { DeleteSongForm } from "@/components/repertoire/delete-song-form";
 import { SongEditForm } from "@/components/repertoire/song-edit-form";
 import { VersionAddForm } from "@/components/repertoire/version-add-form";
 import { VersionEditRow } from "@/components/repertoire/version-edit-row";
+import { SongTagsForm } from "@/components/repertoire/song-tags-form";
 import { PageHeader } from "@/components/ui/page-header";
 import { EditSongPageSkeleton } from "@/components/ui/skeletons";
-import { requireAdmin } from "@/lib/auth/session";
-import { getSongById } from "@/lib/repertoire/queries";
+import { requireLeader, requireModule } from "@/lib/auth/session";
+import { getSongById, getSongTags } from "@/lib/repertoire/queries";
 import { publicSongPath } from "@/lib/sharing/policy";
 import { buildPageMetadata } from "@/lib/metadata";
 
@@ -36,9 +37,11 @@ async function EditSongView({ id }: { id: string }) {
   "use cache: private";
   cacheLife("minutes");
 
-  await requireAdmin();
-  const song = await getSongById(id);
+  await requireModule("repertoire");
+  const admin = await requireLeader();
+  const song = await getSongById(id, admin.organizationId);
   if (!song) notFound();
+  const tags = await getSongTags(admin.organizationId);
 
   return (
     <div className="space-y-8">
@@ -81,6 +84,15 @@ async function EditSongView({ id }: { id: string }) {
         />
       </section>
 
+      <section aria-label="Tags" className="surface space-y-3 p-5 sm:p-6">
+        <h2 className="section-title">Tags</h2>
+        <SongTagsForm
+          songId={song.id}
+          tags={tags}
+          initialTagIds={song.tags.map((tag) => tag.id)}
+        />
+      </section>
+
       <section aria-label="Versões" className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="section-title flex items-center gap-2">
@@ -94,7 +106,7 @@ async function EditSongView({ id }: { id: string }) {
         <div className="surface px-4 sm:px-5">
           {song.versions.length === 0 ? (
             <p className="py-5 text-center text-sm text-muted-foreground">
-              Nenhuma versão cadastrada ainda.
+              Nenhuma versão registada ainda.
             </p>
           ) : (
             <div className="divide-y divide-border">
@@ -123,7 +135,7 @@ async function EditSongView({ id }: { id: string }) {
       >
         <h2 className="flex items-center gap-2 text-sm font-semibold text-destructive">
           <AlertTriangle className="size-4" aria-hidden="true" />
-          Excluir música
+          Eliminar música
         </h2>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Remove a música, todas as versões e preferências de tom associadas.

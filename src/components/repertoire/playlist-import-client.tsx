@@ -4,16 +4,32 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
-import { ClipboardPaste, ListMusic, LoaderCircle, Trash2, Upload } from "lucide-react";
+import {
+  ClipboardPaste,
+  FileSpreadsheet,
+  Info,
+  ListMusic,
+  LoaderCircle,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import {
   importSongsAction,
+  previewCsvAction,
   previewImportAction,
   verifyImportItemsAction,
   type PreviewImportItem,
 } from "@/app/repertorio/import-actions";
-import { fieldClassName } from "@/components/ui/form-field";
+import { Checkbox, FileField } from "@/components/ui/form-controls";
+import { fieldClassName, textareaClassName } from "@/components/ui/form-field";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { FormSelect } from "@/components/ui/form-select";
 import { TRANSITION_BASE } from "@/lib/motion";
+import {
+  MANUAL_IMPORT_EXAMPLE,
+  MANUAL_IMPORT_FIELDS,
+  parseManualLines,
+} from "@/components/repertoire/manual-import-format";
 import { MUSICAL_KEYS, SONG_BANKS } from "@/lib/repertoire/policy";
 import { cn } from "@/lib/utils";
 
@@ -27,25 +43,8 @@ function formatImportedCount(count: number) {
   return count === 1 ? "1 música importada" : `${count} músicas importadas`;
 }
 
-function parseManualLines(text: string) {
-  return text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const parts = line.split("|").map((part) => part.trim());
-      return {
-        title: parts[0] ?? "",
-        mainArtist: parts[1] ?? "",
-        versionUrl: parts[2] ?? "",
-        originalKey: parts[3] ?? "",
-        chordsUrl: parts[4] ?? "",
-      };
-    });
-}
-
 export function PlaylistImportClient() {
-  const [mode, setMode] = useState<"link" | "manual">("link");
+  const [mode, setMode] = useState<"link" | "manual" | "csv">("link");
   const [bank, setBank] = useState<"official" | "external">("official");
   const [url, setUrl] = useState("");
   const [manualText, setManualText] = useState("");
@@ -72,6 +71,26 @@ export function PlaylistImportClient() {
         setItems(result.items);
         setVisibleCount(20);
       }
+    } finally {
+      setAction(null);
+    }
+  }
+
+  async function analyzeCsvFile(file: File) {
+    setAction("verifying");
+    try {
+      const csv = await file.text();
+      const result = await previewCsvAction({ csv });
+      if ("error" in result) {
+        toast.error(result.error);
+        setItems([]);
+        return;
+      }
+      if (result.warnings.length > 0) {
+        toast.warning(result.warnings[0] ?? "Algumas linhas do CSV têm avisos.");
+      }
+      setItems(result.items);
+      setVisibleCount(20);
     } finally {
       setAction(null);
     }
@@ -171,25 +190,28 @@ export function PlaylistImportClient() {
   return (
     <div className="space-y-6">
       <div className="surface space-y-5 p-4 sm:p-5">
-        <div className="space-y-1.5 sm:max-w-xs">
-          <label htmlFor="import-bank" className="text-sm font-medium text-foreground">
-            Banco de destino
-          </label>
-          <select
-            id="import-bank"
-            value={bank}
-            onChange={(event) =>
-              setBank(event.target.value as "official" | "external")
-            }
-            disabled={loading}
-            className={cn(fieldClassName)}
-          >
-            {SONG_BANKS.map((option) => (
-              <option key={option} value={option}>
-                {option === "official" ? "Oficial" : "Externas"}
-              </option>
-            ))}
-          </select>
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] sm:items-end">
+          <div className="space-y-1.5">
+            <label htmlFor="import-bank" className="text-sm font-medium text-foreground">
+              Banco de destino
+            </label>
+            <FormSelect
+              id="import-bank"
+              value={bank}
+              onValueChange={(value) => setBank(value as "official" | "external")}
+              disabled={loading}
+              ariaLabel="Banco de destino"
+              options={SONG_BANKS.map((option) => ({
+                value: option,
+                label: option === "official" ? "Oficial" : "Externas",
+              }))}
+            />
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {bank === "official"
+              ? "Oficial: músicas aprovadas para a organização e usadas nas escalas."
+              : "Externas: músicas fora do repertório oficial, usadas pontualmente em eventos."}
+          </p>
         </div>
 
         <SegmentedTabs
@@ -198,7 +220,7 @@ export function PlaylistImportClient() {
           layoutId="import-mode-pill"
           value={mode}
           onValueChange={(nextMode) =>
-            setMode(nextMode as "link" | "manual")
+            setMode(nextMode as "link" | "manual" | "csv")
           }
           items={[
             {
@@ -213,8 +235,14 @@ export function PlaylistImportClient() {
               icon: <ClipboardPaste className="size-3.5" />,
               disabled: loading,
             },
+            {
+              value: "csv",
+              label: "CSV",
+              icon: <FileSpreadsheet className="size-3.5" />,
+              disabled: loading,
+            },
           ]}
-          className="grid w-full grid-cols-2 gap-1 rounded-xl bg-secondary p-1 sm:inline-grid sm:w-auto"
+          className="grid w-full grid-cols-3 gap-1 rounded-xl bg-secondary p-1 sm:inline-grid sm:w-auto"
         />
 
         <div
@@ -261,43 +289,119 @@ export function PlaylistImportClient() {
               )}
             </button>
           </div>
+        ) : mode === "csv" ? (
+          <div key="csv" className="tab-panel-enter space-y-3">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="import-csv"
+                className="text-sm font-medium text-foreground"
+              >
+                Ficheiro CSV
+              </label>
+              <FileField
+                id="import-csv"
+                accept=".csv,text/csv"
+                disabled={loading}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) void analyzeCsvFile(file);
+                  event.target.value = "";
+                }}
+                className="text-sm"
+              />
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Use as colunas titulo, artista e versao_url. As colunas
+                tom_original, cifra_url e cifra_verificada são opcionais. Pode
+                exportar o repertório atual em CSV como modelo na página do
+                Repertório.
+              </p>
+            </div>
+            {action === "verifying" ? (
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                <LoaderCircle
+                  className="size-4 animate-spin motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
+                A validar CSV...
+              </p>
+            ) : null}
+          </div>
         ) : (
-          <div key="manual" className="tab-panel-enter space-y-3">
+          <div key="manual" className="tab-panel-enter space-y-4">
+            <div className="rounded-xl border border-border bg-secondary/30 p-3.5 text-xs leading-relaxed text-muted-foreground">
+              <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                <Info className="size-4 text-primary" aria-hidden="true" />
+                Como preencher a lista
+              </p>
+              <p className="mt-1.5">
+                Escreva <span className="font-medium text-foreground">uma música por linha</span>,
+                separando os campos com <span className="font-mono">|</span>.
+                Os três primeiros campos são obrigatórios: título, artista e URL
+                da gravação. Tom e cifra são opcionais.
+              </p>
+              <div className="mt-3 overflow-x-auto rounded-lg border border-border bg-background p-3 font-mono text-[11px] text-foreground">
+                {MANUAL_IMPORT_EXAMPLE}
+              </div>
+            </div>
             <div className="space-y-1.5">
               <label htmlFor="manual-list" className="text-sm font-medium text-foreground">
-                Linhas: Título | Artista | URL | Tom original (opcional) | Cifra (opcional)
+                Músicas (uma por linha)
               </label>
               <textarea
                 id="manual-list"
                 value={manualText}
                 onChange={(event) => setManualText(event.target.value)}
                 disabled={loading}
-                rows={6}
+                rows={7}
                 maxLength={20000}
-                placeholder={
-                  "A Casa É Sua | Casa Worship | https://youtu.be/... | G (opcional) | https://www.cifraclub.com.br/..."
-                }
-                className="w-full rounded-lg border border-input bg-background px-3.5 py-3 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                aria-describedby="manual-list-help"
+                placeholder={MANUAL_IMPORT_EXAMPLE}
+                className={cn(textareaClassName, "py-3 font-mono text-xs leading-relaxed")}
               />
+              <p id="manual-list-help" className="text-xs leading-relaxed text-muted-foreground">
+                Ordem dos campos:{" "}
+                {MANUAL_IMPORT_FIELDS.map((field, index) => (
+                  <span key={field.key}>
+                    {index > 0 ? " | " : ""}
+                    <span className={field.required ? "font-medium text-foreground" : ""}>
+                      {field.label}
+                      {field.required ? " (obrigatório)" : " (opcional)"}
+                    </span>
+                  </span>
+                ))}
+                .
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={() => void verifyManual()}
-              disabled={loading || !manualText.trim()}
-              className="btn btn-primary w-full sm:w-auto"
-            >
-              {action === "verifying" ? (
-                <>
-                  <LoaderCircle
-                    className="size-4 animate-spin motion-reduce:animate-none"
-                    aria-hidden="true"
-                  />
-                  A validar lista...
-                </>
-              ) : (
-                "Validar lista"
-              )}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void verifyManual()}
+                disabled={loading || !manualText.trim()}
+                className="btn btn-primary w-full sm:w-auto"
+              >
+                {action === "verifying" ? (
+                  <>
+                    <LoaderCircle
+                      className="size-4 animate-spin motion-reduce:animate-none"
+                      aria-hidden="true"
+                    />
+                    A validar lista...
+                  </>
+                ) : (
+                  "Validar lista"
+                )}
+              </button>
+              {manualText.trim() ? (
+                <button
+                  type="button"
+                  onClick={() => setManualText("")}
+                  disabled={loading}
+                  className="btn btn-outline w-full sm:w-auto"
+                >
+                  Limpar lista
+                </button>
+              ) : null}
+            </div>
           </div>
         )}
         </div>
@@ -381,22 +485,17 @@ export function PlaylistImportClient() {
                     maxLength={2048}
                     className={cn(fieldClassName, "text-sm sm:col-span-2")}
                   />
-                  <select
-                    aria-label={`Tom original da música ${index + 1}`}
+                  <FormSelect
+                    ariaLabel={`Tom original da música ${index + 1}`}
                     value={item.originalKey}
-                    onChange={(event) =>
-                      updateItem(index, "originalKey", event.target.value)
-                    }
+                    onValueChange={(value) => updateItem(index, "originalKey", value)}
                     disabled={loading}
-                    className={cn(fieldClassName, "text-sm")}
-                  >
-                    <option value="">Tom original (opcional)</option>
-                    {MUSICAL_KEYS.map((key) => (
-                      <option key={key} value={key}>
-                        {key}
-                      </option>
-                    ))}
-                  </select>
+                    placeholder="Tom original (opcional)"
+                    options={[
+                      { value: "", label: "Tom original (opcional)" },
+                      ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+                    ]}
+                  />
                   <input
                     aria-label={`URL da cifra da música ${index + 1} (opcional)`}
                     value={item.chordsUrl}
@@ -410,15 +509,13 @@ export function PlaylistImportClient() {
                   />
                 </div>
                 <div className="flex min-h-11 items-center gap-2.5">
-                  <input
+                  <Checkbox
                     id={`import-chords-verified-${index}`}
-                    type="checkbox"
                     checked={item.chordsVerified}
                     onChange={(event) =>
                       updateItem(index, "chordsVerified", event.target.checked)
                     }
                     disabled={loading}
-                    className="size-4 rounded border-input accent-primary disabled:cursor-not-allowed disabled:opacity-50"
                   />
                   <label
                     htmlFor={`import-chords-verified-${index}`}

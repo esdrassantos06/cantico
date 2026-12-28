@@ -12,9 +12,17 @@ import {
 } from "@/lib/auth/policy";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { invitation, user } from "@/lib/db/schema";
+import {
+  invitation,
+  organizationMember,
+  user,
+} from "@/lib/db/schema";
+import {
+  legacyRoleToOrganizationRole,
+} from "@/lib/auth/policy";
 import { sendInviteEmail } from "@/lib/email/brevo";
 import { parsePublicEnv } from "@/lib/env";
+import { recordAudit } from "@/lib/security/audit";
 
 export type InviteActionState = { error?: string; success?: string };
 
@@ -36,7 +44,39 @@ export async function createInvitationAction(
     .where(eq(user.email, email))
     .limit(1);
   if (existingUser) {
-    return { error: "Já existe uma conta com este email." };
+    const [membership] = await db
+      .select({ userId: organizationMember.userId })
+      .from(organizationMember)
+      .where(
+        and(
+          eq(organizationMember.organizationId, admin.organizationId),
+          eq(organizationMember.userId, existingUser.id),
+        ),
+      )
+      .limit(1);
+    if (membership) {
+      return { error: "Este utilizador já é membro da organização." };
+    }
+    const role = legacyRoleToOrganizationRole(parsed.data.role);
+    await db.insert(organizationMember).values({
+      organizationId: admin.organizationId,
+      userId: existingUser.id,
+      role,
+    });
+    await db
+      .update(user)
+      .set({ role: role === "admin" ? "admin" : "user" })
+      .where(eq(user.id, existingUser.id));
+    await recordAudit({
+      actorUserId: admin.id,
+      action: "member.add",
+      entityType: "user",
+      entityId: existingUser.id,
+      metadata: { role },
+    });
+    revalidatePath("/admin/membros");
+    revalidatePath("/admin/convites");
+    return { success: "Membro adicionado à organização." };
   }
 
   const [existingInvite] = await db
@@ -44,6 +84,7 @@ export async function createInvitationAction(
     .from(invitation)
     .where(
       and(
+        eq(invitation.organizationId, admin.organizationId),
         eq(invitation.email, email),
         isNull(invitation.acceptedAt),
         gt(invitation.expiresAt, new Date()),
@@ -58,6 +99,7 @@ export async function createInvitationAction(
   const [created] = await db
     .insert(invitation)
     .values({
+      organizationId: admin.organizationId,
       email,
       role: parsed.data.role,
       token,
@@ -73,6 +115,8 @@ export async function createInvitationAction(
       inviteUrl: `${appUrl}/convite/${token}`,
       role: parsed.data.role,
       invitedByName: admin.name,
+      brandName: admin.brandName,
+      brandLogoUrl: admin.brandLogoUrl,
     });
   } catch {
     await db.delete(invitation).where(eq(invitation.id, created.id));
@@ -82,6 +126,13 @@ export async function createInvitationAction(
     };
   }
 
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "invitation.create",
+    entityType: "invitation",
+    entityId: created.id,
+    metadata: { email, role: parsed.data.role },
+  });
   revalidatePath("/admin/convites");
   return { success: `Convite enviado para ${email}.` };
 }
@@ -89,7 +140,7 @@ export async function createInvitationAction(
 export async function revokeInvitationAction(
   formData: FormData,
 ): Promise<{ ok?: true; error?: string }> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const id = formData.get("invitationId");
   const parsed = z.uuid().safeParse(
     typeof id === "string" ? id.trim() : "",
@@ -99,13 +150,45 @@ export async function revokeInvitationAction(
   const [deleted] = await getDb()
     .delete(invitation)
     .where(
-      and(eq(invitation.id, parsed.data), isNull(invitation.acceptedAt)),
+      and(
+        eq(invitation.id, parsed.data),
+        eq(invitation.organizationId, admin.organizationId),
+        isNull(invitation.acceptedAt),
+      ),
     )
     .returning({ id: invitation.id });
   if (!deleted) {
     return { error: "Convite não encontrado ou já aceito." };
   }
 
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "invitation.revoke",
+    entityType: "invitation",
+    entityId: deleted.id,
+  });
   revalidatePath("/admin/convites");
   return { ok: true };
+}
+
+export async function clearRecentInvitationsAction(): Promise<{
+  ok?: true;
+  count?: number;
+  error?: string;
+}> {
+  const admin = await requireAdmin();
+  const deleted = await getDb()
+    .delete(invitation)
+    .where(eq(invitation.organizationId, admin.organizationId))
+    .returning({ id: invitation.id });
+  await recordAudit({
+    actorUserId: admin.id,
+    organizationId: admin.organizationId,
+    action: "invitation.clear",
+    entityType: "invitation",
+    entityId: null,
+    metadata: { count: deleted.length },
+  });
+  revalidatePath("/admin/convites");
+  return { ok: true, count: deleted.length };
 }
