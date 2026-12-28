@@ -102,7 +102,7 @@ Tags pessoais de instrumentos e habilidades (PK composta `user_id` + `tag`).
 
 ### `user`, `session`, `account`, `verification`
 
-Tabelas do Better Auth. `user` inclui `role` (`admin`/`user`, predefinido `user`) e tem email único.
+Tabelas do Better Auth. `user` inclui `role` (`admin`/`user`, predefinido `user`), `is_master_admin` para o admin master global e email único.
 
 ### `invitation`
 
@@ -121,7 +121,7 @@ Convites de acesso criados por administradores.
 
 ### `installation_setting`
 
-Armazena configurações globais desta instalação independente (sem multi-tenancy).
+Armazena configurações por organização (avisos, dízimos/ofertas, horário padrão e onboarding), únicas por `(organization_id, key)`.
 
 | Coluna | Tipo | Restrições | Descrição |
 |---|---|---|---|

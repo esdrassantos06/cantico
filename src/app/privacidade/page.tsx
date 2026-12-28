@@ -37,9 +37,10 @@ export default function PrivacyPage() {
               Finalidade
             </h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Os dados são usados para gerir o repertório, os eventos, as
-              escalas e as notificações do ministério de louvor. O acesso é
-              apenas por convite enviado por um administrador.
+              Os dados são usados para gerir organizações e suborganizações,
+              repertório, eventos, ensaios, escalas, sugestões de louvores,
+              avisos, dízimos e ofertas e notificações do ministério de louvor.
+              O acesso é apenas por convite ou aprovação de um administrador.
             </p>
           </section>
 
@@ -48,18 +49,47 @@ export default function PrivacyPage() {
               Dados tratados
             </h2>
             <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground">
-              <li>Nome, email, papel na instalação e preferências de perfil.</li>
               <li>
-                Participações em eventos e escalas, incluindo atribuições e
-                disponibilidade indicada pelo próprio membro.
+                Nome, email, papel na organização e organizações ou
+                suborganizações a que pertence.
+              </li>
+              <li>
+                Preferências de perfil, tags de instrumentos, tons preferidos e
+                preferências de tema guardadas localmente no dispositivo.
+              </li>
+              <li>
+                Participações em eventos e escalas, incluindo atribuições,
+                disponibilidade ou indisponibilidade indicada pelo próprio
+                membro.
+              </li>
+              <li>
+                Presença online: a última atividade é atualizada enquanto a
+                aplicação está visível. A contagem é visível para os membros e
+                os nomes apenas para líderes e administradores.
+              </li>
+              <li>
+                Sugestões de louvores: título, artista, link, nota, autor e
+                data, visíveis para a organização e apagáveis por líderes ou
+                administradores.
               </li>
               <li>
                 Inscrições push do dispositivo, limitadas ao identificador
-                técnico necessário para entregar notificações.
+                técnico necessário para entregar notificações, e registos de
+                envio.
+              </li>
+              <li>
+                Logo e favicon da organização enviados por administradores e
+                guardados em armazenamento de imagens S3-compatible.
               </li>
               <li>
                 Registos de auditoria de ações administrativas, sem tokens,
                 palavras-passe, chaves ou corpos de email.
+              </li>
+              <li>
+                Dados locais de navegação: cookie de sessão, cookie da
+                organização ativa, tema, última aba e cópias offline de eventos
+                e repertório no IndexedDB. Os dados offline são limpos no
+                logout ou pelo botão próprio em /perfil.
               </li>
             </ul>
           </section>
@@ -81,6 +111,7 @@ export default function PrivacyPage() {
                 Alojamento da base de dados, do worker de notificações e do
                 Redis de rate limiting.
               </li>
+              <li>Armazenamento de imagens S3-compatible.</li>
               <li>Envio de emails de convite e recuperação de palavra-passe.</li>
             </ul>
           </section>
@@ -94,7 +125,10 @@ export default function PrivacyPage() {
               terminais são apagados após {env.NOTIFICATION_RETENTION_DAYS}{" "}
               dias. Os registos de auditoria são apagados após{" "}
               {env.AUDIT_RETENTION_DAYS} dias. O Redis guarda apenas contadores
-              temporários de rate limiting, sem persistência.
+              temporários de rate limiting, sem persistência. As sugestões de
+              louvores ficam guardadas até serem apagadas por um líder ou
+              administrador. O registo de presença é atualizado enquanto a
+              sessão está ativa e eliminado com a conta.
             </p>
           </section>
 
@@ -107,10 +141,12 @@ export default function PrivacyPage() {
               <Link href="/perfil" className="underline underline-offset-4">
                 /perfil
               </Link>{" "}
-              pode exportar os seus dados pessoais em JSON. A eliminação ou
-              anonimização de dados é feita por um administrador, mantendo
-              apenas o identificador necessário para a integridade do histórico
-              e da auditoria.
+              pode exportar os seus dados pessoais em JSON, incluindo perfil,
+              tags, ministérios, preferências musicais, participações em
+              eventos, inscrições push, sugestões e última presença. A
+              eliminação ou anonimização de outros dados é feita por um
+              administrador, mantendo apenas o identificador necessário para a
+              integridade do histórico e da auditoria.
             </p>
           </section>
 

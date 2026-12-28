@@ -67,9 +67,13 @@
 
 ## Página inicial e sugestões (Bloco L)
 - Líderes/admins podem publicar um aviso na página inicial da organização; todos os membros o veem.
-- O admin define até 10 opções de dízimos e ofertas (nome do método e detalhes), com três opções padrão.
-- Qualquer membro pode sugerir louvores com título, artista, link e nota; as sugestões recentes ficam visíveis para a organização.
+- O admin define até 10 opções de dízimos e ofertas (nome do método e dados/descrição), com três opções padrão. Cada opção exige método e dados; opções incompletas não são guardadas nem aparecem na página inicial.
+- Qualquer membro pode sugerir louvores com título, artista, link e nota; as sugestões recentes ficam visíveis para a organização, até 50 mais recentes com scroll interno e contagem total.
+- Líderes e admins podem adicionar uma sugestão ao repertório com o formulário de nova música pré-preenchido; links do YouTube, YouTube Music e Spotify são detetados automaticamente para o campo de mídia correspondente.
+- Líderes e admins podem apagar uma sugestão ou apagar todas as sugestões da organização, com confirmação e registo de auditoria.
 - A página inicial mostra os ensaios fixos e extraordinários, incluindo o estado de substituição dos fixos.
+- Presença online: o heartbeat atualiza `user_presence.last_seen_at` a cada 45 segundos enquanto a página está visível; a contagem dos últimos 2 minutos é visível para todos e os nomes apenas para líderes e admins.
+- Temas por utilizador são guardados apenas no dispositivo (`localStorage`), não na base de dados, e incluem esquemas completos para claro e escuro: Verde-água, Azul, Violeta, Rosa, Âmbar, Ardósia e OLED/Off-white.
 
 ## Convites por link (Bloco K)
 - Administradores podem criar um link de convite reutilizável e ilimitado, válido por 1 hora e revogável a qualquer momento; o token só é mostrado na criação e a base guarda apenas o hash SHA-256.
@@ -99,5 +103,6 @@
 - Um evento finalizado pode ser cancelado, mas não reaberto. O cancelamento remove-o da partilha pública, cancela lembretes e alterações pendentes e notifica os membros atualmente escalados.
 - Ações administrativas sensíveis ficam registadas em `audit_log`, sem tokens, palavras-passe, chaves, corpos de email ou dados de push. A retenção por omissão é de 365 dias.
 - Os registos de notificações e jobs em estados terminais são apagados após 90 dias por omissão; jobs pendentes ou em processamento nunca são apagados.
-- Cada membro pode exportar os seus dados pessoais em JSON em `/perfil`. A anonimização administrativa exige confirmação explícita e mantém apenas o ID para integridade do histórico e da auditoria.
-- A página pública `/privacidade` descreve finalidades, dados tratados, subcontratantes, prazos e contacto do responsável.
+- As sugestões de louvores ficam guardadas até serem apagadas por líderes ou administradores.
+- Cada membro pode exportar os seus dados pessoais em JSON em `/perfil`, incluindo perfil, tags, ministérios, preferências musicais, participações em eventos, inscrições push, sugestões e última presença. A anonimização administrativa exige confirmação explícita e mantém apenas o ID para integridade do histórico e da auditoria.
+- A página pública `/privacidade` descreve finalidades, dados tratados, presença online, sugestões, dados locais/offline, armazenamento de imagens, subcontratantes, prazos e contacto do responsável.

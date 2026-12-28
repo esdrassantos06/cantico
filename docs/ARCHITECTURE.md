@@ -2,11 +2,12 @@
 
 ## Visão Geral
 
-A solução separa claramente três componentes:
+A solução separa claramente quatro componentes:
 
-1. **Aplicação Web (`src/`)**: Next.js App Router (frontend, Server Actions, Route Handlers e lógica de negócio), hospedada na Vercel.
+1. **Aplicação Web (`src/`)**: Next.js App Router (frontend, Server Actions, Route Handlers e lógica de negócio), hospedada na Vercel. As imagens de identidade são servidas por `/api/media/[...key]` a partir do armazenamento de objetos.
 2. **Base de Dados (`drizzle/`, `src/lib/db/`)**: PostgreSQL gerido pelo Coolify na VPS, sem exposição pública da porta `5432`.
 3. **Worker de Notificações (`worker/`)**: Processo Node.js independente em container separado no Coolify, sem porta pública exposta, acionado periodicamente (a cada minuto) via Cron Job do Coolify.
+4. **Armazenamento de Objetos e Redis (`Coolify`)**: Garage S3-compatible para logo/favicon e Redis com TLS para rate limiting partilhado, ambos externos à Vercel e configurados por variáveis de ambiente.
 
 ## Organização de Pastas
 
@@ -52,7 +53,9 @@ Sessões, permissões, preferências individuais, eventos em edição, escalas e
 
 O Bloco C adiciona suporte offline real: o service worker em `public/sw.js` usa um manifesto de precache gerado no build (`public/sw-precache.js`), lê snapshots do IndexedDB por utilizador em `/offline/eventos` e `/offline/repertorio` e bloqueia mutações quando não há ligação. O IndexedDB é limpo no logout e pelo botão “Limpar dados offline”.
 
-O repertório suporta tags por organização, última vez cantada derivada de eventos finalizados, preview inline de YouTube/Spotify sujeito à CSP e exportação CSV ou impressão em `/repertorio/imprimir`. O admin master dispõe de `/admin/master` para criar organizações principais e consultar organizações e administradores globais; o menu da conta separa os itens de administração normal dos itens exclusivos de master. A administração inclui `/admin/configuracoes` (configuração inicial, definições por organização, tags e estado não secreto do ambiente) e `/admin/estatisticas` com dados agregados em cache curto.
+O repertório suporta tags por organização, última vez cantada derivada de eventos finalizados, preview inline de YouTube/Spotify sujeito à CSP e exportação CSV ou impressão em `/repertorio/imprimir`. O admin master dispõe de `/admin/master` com resumo global, pesquisa de organizações, totais de membros com suborganizações, atalhos para configurações e troca de contexto; o painel liga diretamente `/admin/organizacoes?organizacao=<id>`. O menu da conta mantém os itens de administração e o mesmo conjunto aparece na navegação da organização para admins/master fora de suborganizações. A administração inclui `/admin/configuracoes` (configuração inicial, definições por organização, identidade, tags e estado não secreto do ambiente) e `/admin/estatisticas` com dados agregados em cache curto.
+
+A página inicial agrega avisos, dízimos e ofertas, sugestões de louvores (com pré-preenchimento do repertório e gestão por líderes/admins), ensaios e presença online (`user_presence`, heartbeat a cada 45 segundos). Os esquemas de tema completos (Verde-água, Azul, Violeta, Rosa, Âmbar, Ardósia e OLED/Off-white) aplicam-se por atributos `data-theme-light`/`data-theme-dark` no `<html>`, com script precoce e preferência guardada em `localStorage`.
 
 A aplicação é multi-tenant por `organization_id`, com organização principal e suborganizações; o contexto ativo é resolvido em `src/lib/organizations/context.ts` e o switcher no menu usa uma server action em `src/app/organizacoes/actions.ts`.
 

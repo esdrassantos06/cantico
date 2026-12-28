@@ -12,8 +12,10 @@ import {
   organizationMember,
   pushSubscription,
   song,
+  songSuggestion,
   user,
   userInstrumentTag,
+  userPresence,
   userSongPreference,
 } from "@/lib/db/schema";
 import { instrumentTagsSchema } from "@/lib/events/policy";
@@ -52,6 +54,15 @@ export type PersonalDataExport = {
     lastUsedAt: string | null;
     revokedAt: string | null;
   }[];
+  songSuggestions: {
+    id: string;
+    title: string;
+    artist: string | null;
+    link: string | null;
+    note: string | null;
+    createdAt: string;
+  }[];
+  presence: { lastSeenAt: string } | null;
 };
 
 export async function exportPersonalDataAction(): Promise<
@@ -73,8 +84,15 @@ export async function exportPersonalDataAction(): Promise<
     .limit(1);
   if (!profile) return { error: "Perfil não encontrado." };
 
-  const [tags, ministries, preferences, participations, subscriptions] =
-    await Promise.all([
+  const [
+    tags,
+    ministries,
+    preferences,
+    participations,
+    subscriptions,
+    suggestions,
+    presenceRows,
+  ] = await Promise.all([
       db
         .select({ tag: userInstrumentTag.tag })
         .from(userInstrumentTag)
@@ -130,6 +148,23 @@ export async function exportPersonalDataAction(): Promise<
         .from(pushSubscription)
         .where(eq(pushSubscription.userId, currentUser.id))
         .orderBy(asc(pushSubscription.createdAt)),
+      db
+        .select({
+          id: songSuggestion.id,
+          title: songSuggestion.title,
+          artist: songSuggestion.artist,
+          link: songSuggestion.link,
+          note: songSuggestion.note,
+          createdAt: songSuggestion.createdAt,
+        })
+        .from(songSuggestion)
+        .where(eq(songSuggestion.userId, currentUser.id))
+        .orderBy(asc(songSuggestion.createdAt)),
+      db
+        .select({ lastSeenAt: userPresence.lastSeenAt })
+        .from(userPresence)
+        .where(eq(userPresence.userId, currentUser.id))
+        .limit(1),
     ]);
 
   const data: PersonalDataExport = {
@@ -152,6 +187,13 @@ export async function exportPersonalDataAction(): Promise<
       lastUsedAt: item.lastUsedAt?.toISOString() ?? null,
       revokedAt: item.revokedAt?.toISOString() ?? null,
     })),
+    songSuggestions: suggestions.map((item) => ({
+      ...item,
+      createdAt: item.createdAt.toISOString(),
+    })),
+    presence: presenceRows[0]
+      ? { lastSeenAt: presenceRows[0].lastSeenAt.toISOString() }
+      : null,
   };
 
   return {

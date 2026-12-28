@@ -1,12 +1,14 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.32.0
+- **Versão atual**: 1.32.1
 - **Fase atual**: Blocos A-M concluídos (presença online adicionada)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
 ## Funcionalidades Concluídas
-- Menu e painel `/admin/master` exclusivos do admin master; página `/admin/membros` com seletor customizado de organização, filtros por suborganização e tags visíveis.
+- Menu e painel `/admin/master` exclusivos do admin master, com resumo global, pesquisa de organizações, totais de membros com suborganizações, ligação direta às configurações, troca de contexto e identificação do admin atual; página `/admin/membros` com seletor customizado de organização, filtros por suborganização e tags visíveis.
+- Página inicial com presença online (`user_presence`, heartbeat a cada 45 s), sugestões de louvores com adição pré-preenchida ao repertório, apagar individual/apagar todas e gestão de dízimos/ofertas obrigatoriamente completos.
+- Temas completos para claro e escuro (Verde-água, Azul, Violeta, Rosa, Âmbar, Ardósia e OLED/Off-white), guardados localmente e aplicados a toda a aplicação antes do primeiro render.
 - Bloco D: tags de músicas com filtro e pesquisa, última vez cantada, preview inline de YouTube/Spotify, configuração inicial e definições por organização em `/admin/configuracoes`, exportação/importação CSV com rate limit, rota imprimível do repertório e estatísticas administrativas em cache curto.
 - Bloco C: service worker versionado com precache, cache-first/network-first, IndexedDB por utilizador, snapshots de eventos e repertório, ecrãs offline, modo de leitura sem mutações, limpeza no logout e botão de limpeza manual.
 - Bloco G: organizações principais e suborganizações, papéis admin/leader/minister/member, organização ativa com switcher no menu, isolamento por `organization_id`, gestão de membros por organização, convites multi-organização e E2E com base temporária.

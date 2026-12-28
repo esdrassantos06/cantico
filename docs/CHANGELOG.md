@@ -2,6 +2,13 @@
 
 ## [Não lançado]
 
+### Documentação
+- README atualizado com multiorganização, funcionalidades atuais, Garage S3, Redis, worker, temas e política de privacidade.
+- Política de privacidade em `/privacidade` atualizada com presença online, sugestões de louvores, identidade da organização, armazenamento S3-compatible, dados locais/offline e exportação pessoal alargada a sugestões e última presença.
+- Documentos de regras de negócio, segurança, arquitetura, infraestrutura, deploy, ambiente, base de dados e estado do projeto alinhados com a implementação atual.
+- Versão `1.32.1` em `package.json` e `worker/package.json`.
+
+
 ### Adicionado
 - Novo esquema de cores `OLED / Off-white`: modo escuro com fundo preto absoluto (`#000000`) e tinta branco suave, modo claro com fundo off-white quente; incluído no seletor de temas com pré-visualização dos dois modos. Versão `1.32.0`.
 
