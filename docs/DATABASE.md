@@ -8,7 +8,15 @@
 
 ## Schema Atual (Fases 1 a 8)
 
-### `ministry`, `user_ministry`
+### `organization`, `organization_member` (multitenancy)
+
+- `user.is_master_admin`: papel global de admin master, com acesso a todas as organizações principais e suborganizações.
+
+- `organization`: tenant principal (`parent_id` nulo) ou suborganização (`parent_id` da organização principal). `kind`: `church`, `band`, `other` ou `suborganization`. `enabled_modules` define os módulos visíveis (`home`, `repertoire`, `events`, `agenda`, `history`, `notifications`). As suborganizações não têm admin próprio.
+- `organization_member`: associação utilizador/organização com papel (`admin`, `leader`, `minister`, `member`). O papel efetivo é o da organização principal; associações a suborganizações usam `member`.
+- `event`, `song`, `invitation`, `installation_setting` e `audit_log` têm `organization_id` obrigatório.
+
+### `ministry`, `user_ministry` (legado)
 
 - `ministry`: ministérios da instalação (`id`, `name` único, `created_at`).
 - `user_ministry`: associação membro/ministério (PK composta, FKs cascade).
@@ -101,6 +109,9 @@ Armazena configurações globais desta instalação independente (sem multi-tena
 - `drizzle/0010_share_token_cleanup.sql`: Fase 2 da partilha, remove `NOT NULL` de `event_share.token` e limpa os tokens em claro.
 - `drizzle/0011_audit_log_and_retention_indexes.sql`: Cria `audit_log` e índices de retenção em `notification_job` e `notification_log`.
 - `drizzle/0012_event_calendar_sequence.sql`: Adiciona `event.calendar_sequence` para o `SEQUENCE` do calendário ICS.
+- `drizzle/0013_organizations_multitenancy.sql`: Cria `organization` e `organization_member`, cria a organização principal inicial, preenche `organization_id` nos dados existentes, converte ministérios em suborganizações e migra membros e `user_ministry` para `organization_member`.
+- `drizzle/0014_master_admin_role.sql`: Adiciona `user.is_master_admin` e promove os admins existentes a admin master.
+- `drizzle/0015_organization_modules.sql`: Adiciona `organization.enabled_modules` com todos os módulos por omissão.
 
 ### Como aplicar
 

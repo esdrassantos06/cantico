@@ -45,6 +45,14 @@
 - Rascunhos nunca contam como eventos passados, mesmo que a data já tenha passado.
 - Em `/eventos`, eventos passados aparecem depois dos próximos, com chip "Passado", e o clique abre o detalhe do histórico (`/historico/[id]`). Eventos de hoje, futuros e rascunhos continuam a abrir `/eventos/[id]`.
 
+## Organizações e papéis (Bloco G)
+- A organização principal é o tenant (igreja, banda ou projeto). Suborganizações agrupam áreas como Louvor, Diaconia ou Kids e não têm admin próprio.
+- Cada organização/suborganização tem módulos ativos; a navegação e o acesso às rotas respeitam esses módulos. Início está sempre ativo.
+- Papéis na organização principal: `admin`, `leader`, `minister` e `member`. Admin master é global, vê e gere todas as organizações e suborganizações e pode atribuir esse papel.
+- Admin gere membros, papéis, convites, auditoria e configurações. Líder e admin gerem eventos, repertório oficial, partilha e importação. Ministro mantém permissão contextual no setlist. Membro comum só consulta o que está publicado.
+- Um utilizador pode pertencer a várias organizações principais; a organização ativa é escolhida no menu.
+- Os dados existentes pertencem à organização principal inicial criada na migração.
+
 ## Partilha pública e privacidade
 - O link público só pode ser criado para eventos finalizados e é revogável de imediato.
 - O token em claro é mostrado apenas uma vez na criação. A base de dados guarda apenas o respetivo hash SHA-256; ao recarregar a página o administrador só pode revogar ou gerar um novo link.

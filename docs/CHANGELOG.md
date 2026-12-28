@@ -2,6 +2,21 @@
 
 ## [Não lançado]
 
+### Adicionado (Bloco G: multitenancy, organizações e papéis)
+- Tabelas `organization` (com hierarquia pai/filho) e `organization_member` com papéis `admin`, `leader`, `minister` e `member`; admin existe apenas na organização principal e as suborganizações agrupam membros e podem representar Louvor, Diaconia, Kids ou outras áreas.
+- Papel global `admin master` (`user.is_master_admin`): vê e gere todas as organizações principais e suborganizações, alterna entre todas no menu e pode atribuir o papel a outros membros. Admins existentes e o bootstrap local foram promovidos a master. O master vê sempre o switcher no menu e pode criar novas organizações principais em `/admin/membros`.
+- Isolamento por `organization_id` em eventos, músicas, convites, auditoria e configurações; dados existentes migrados para a organização principal inicial e ministérios existentes convertidos em suborganizações.
+- Contexto de organização ativa por cookie, switcher de organização no menu quando o utilizador pertence a mais de uma e gestão de membros por organização.
+- Permissões separadas: líderes e admins gerem eventos, repertório e partilha; membros e ministros mantêm acesso contextual ao setlist; administração de membros, papéis, convites e auditoria continua exclusiva de admins.
+- Convites para contas existentes adicionam o utilizador à organização ativa sem criar nova conta.
+- Suborganizações acessíveis no perfil e na administração de membros; interface passa a falar em suborganizações.
+- E2E passa a criar uma base de dados temporária por execução, aplicar migrações e seed nela e apagá-la no fim, sem tocar na base de desenvolvimento.
+- Módulos ativos por organização e suborganização (`home`, `repertoire`, `events`, `agenda`, `history`, `notifications`), com navegação filtrada no menu e guardas de rota; uma suborganização como Diaconia ou Kids pode ficar sem Repertório.
+- Switcher passa a listar também suborganizações acessíveis, e `/organizacoes` mostra todos os contextos com o papel em cada um; admins herdam as suborganizações da sua igreja e admin master vê todas.
+- Página `/admin/organizacoes` para configurar nome, tipo e módulos ativos de organizações e suborganizações, com criação de novas organizações principais pelo admin master.
+- Plano de evolução centralizado em `docs/EVOLUTION-PLAN.md`, incluindo temas por utilizador/favicon e melhorias da home.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.7.0.
+
 ### Adicionado (Bloco B: partilha pública e notificações)
 - QR code local em SVG no momento da criação do link público, com texto alternativo, nome do evento e link copiável, gerado a partir de `NEXT_PUBLIC_APP_URL`.
 - Botões de impressão na página pública e na vista administrativa do evento, com folha de estilos de impressão sem menus, botões ou controlos.
