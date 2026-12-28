@@ -151,7 +151,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
     "justify-start text-foreground transition-colors",
     variant === "mobile" ? "min-h-12 gap-3 px-3" : "min-h-11 gap-2.5",
   );
-  const sectionLabelClassName = MENU_SECTION_LABEL_CLASS.replace("pt-2.5 ", "");
+  const sectionLabelClassName = `${MENU_SECTION_LABEL_CLASS.replace("pt-2.5 ", "")} mt-2`;
 
   const menuContent = (
     <AnimatePresence>

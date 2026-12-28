@@ -8,6 +8,7 @@
 - Versão `1.19.0` em `package.json` e `worker/package.json`.
 - Corrigido alinhamento dos itens do menu da conta: ícones e texto voltam a ficar alinhados à esquerda. Versão `1.19.1`.
 - Botão `Sair` do menu da conta igualado ao tamanho dos restantes itens. Versão `1.19.2`.
+- Adicionado espaçamento antes dos títulos de secção do menu da conta, incluindo `Admin master`. Versão `1.19.3`.
 
 
 ### Adicionado
