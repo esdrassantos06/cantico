@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   CalendarClock,
   ChevronRight,
+  ExternalLink,
   HandCoins,
   Megaphone,
   Music2,
@@ -246,20 +247,26 @@ export async function HomeExtras({
                       </p>
                     ) : null}
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
-                        <span>Sugerida por {item.userName}</span>
+                      <div className="flex min-w-0 flex-col items-start gap-1 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:gap-4">
+                        <span className="min-w-0 break-words">
+                          Sugerida por{" "}
+                          <span className="font-medium text-foreground/80">
+                            {item.userName}
+                          </span>
+                        </span>
                         {item.link ? (
                           <a
                             href={item.link}
                             target="_blank"
                             rel="noreferrer"
                             aria-label={`Ouvir ${item.title} numa nova janela`}
-                            className="font-medium text-primary underline underline-offset-4"
+                            className="inline-flex min-h-8 shrink-0 items-center gap-1 font-medium text-primary underline underline-offset-4"
                           >
+                            <ExternalLink className="size-3" aria-hidden="true" />
                             Ouvir ligação
                           </a>
                         ) : null}
-                      </p>
+                      </div>
                       <div className="flex items-center gap-1">
                         {canAddToRepertoire ? (
                           <Link

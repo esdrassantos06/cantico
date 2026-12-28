@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Corrigido
+- Metadados das sugestões separados: "Sugerida por" fica numa linha e "Ouvir ligação" noutra no telemóvel, com maior espaçamento e ícone de ligação externa no desktop. Versão `1.30.2`.
+
+
 ### Alterado
 - Sugestões de louvores polidas e clarificadas: estado vazio explícito, títulos e artistas sem truncagem, data semântica, contagem clara das mais recentes, ações de administração com verbos consistentes (`Apagar sugestão`/`Apagar todas`) e confirmações que explicam a consequência para toda a organização.
 - Formulário de nova música a partir de sugestão explica que os dados foram pré-preenchidos e pede confirmação do artista, banco e link de mídia; botões de BPM com cursor e foco consistentes.
