@@ -14,7 +14,10 @@
 
 ### Adicionado
 - Checkbox "Cifra verificada" ao criar músicas em `/repertorio/nova` e em cada item da pré-visualização de importação em `/repertorio/importar`, incluindo o estado `chordsVerified` nos schemas, ações de servidor e testes.
-- Versões de `package.json` e `worker/package.json` atualizadas para 1.3.0.
+
+### Corrigido
+- No celular, ao abrir a app instalada, a última aba principal ativa é restaurada em vez de voltar sempre ao Início, e o estado ativo da navegação sincroniza com o URL ao retomar a página.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.3.1.
 
 ## [1.2.0] - 2026-12-28
 

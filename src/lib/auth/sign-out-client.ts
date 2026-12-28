@@ -2,6 +2,7 @@
 
 import { removePushSubscriptionByEndpointAction } from "@/app/notificacoes/actions";
 import { authClient } from "@/lib/auth/client";
+import { clearLastTab } from "@/lib/navigation/last-tab";
 
 export async function signOutWithCleanup(): Promise<void> {
   try {
@@ -20,5 +21,6 @@ export async function signOutWithCleanup(): Promise<void> {
 
 export async function signOutAndRedirect(): Promise<void> {
   await signOutWithCleanup();
+  clearLastTab();
   window.location.replace("/login");
 }

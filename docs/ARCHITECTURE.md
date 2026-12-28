@@ -54,6 +54,8 @@ As telas autenticadas usam `"use cache: private"` com `cacheLife("minutes")`, in
 
 O feedback de ações no cliente usa toasts do shadcn (Sonner) montados no layout raiz (`Toaster` em `src/components/ui/sonner.tsx`), mantendo erros de validação de campo inline junto aos formulários. Ações de servidor que antes redirecionavam devolvem agora um resultado (`success`, `error` ou identificador) para que o cliente mostre o toast e faça a navegação (`router.push`/`router.refresh`) de forma consistente.
 
+No celular, a app instalada guarda a última aba principal em `localStorage` (`src/lib/navigation/last-tab.ts`) e a restaura quando arranca em `/`. A navegação ativa também sincroniza com o URL ao retomar a página (`pageshow`, `popstate` e `visibilitychange`), e o logout limpa a aba guardada.
+
 ## Estados de Erro e 404
 
 `src/app/error.tsx`, `src/app/global-error.tsx` e `src/app/not-found.tsx` usam o componente partilhado `StatusScreen` (`src/components/system/status-screen.tsx`) com a marca, `ThemeToggle`, recuperação e ações consistentes. O erro de rota expõe `reset` e a referência `error.digest` quando existe; o erro global renderiza `html`/`body` próprios, carrega as fontes e o `ThemeProvider`, e usa navegação completa para o início.

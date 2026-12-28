@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   CalendarDays,
@@ -15,6 +16,14 @@ import { PageTransition } from "@/components/motion/page-transition";
 import { PwaInstallTour } from "@/components/pwa/pwa-install-tour";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
+import {
+  activeTabHref,
+  isRouteActive,
+  isStandaloneApp,
+  readLastTab,
+  resolveLaunchHref,
+  saveLastTab,
+} from "@/lib/navigation/last-tab";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -30,9 +39,33 @@ const SIDEBAR_ITEMS = [
   { href: "/notificacoes", label: "Notificações", icon: Bell },
 ] as const;
 
-function isRouteActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
+let launchChecked = false;
+let restoreHrefPending: string | null = null;
+
+function useActivePathname() {
+  const routerPathname = usePathname();
+  const [trackedPathname, setTrackedPathname] = useState(routerPathname);
+  const [resumedPathname, setResumedPathname] = useState<string | null>(null);
+
+  if (trackedPathname !== routerPathname) {
+    setTrackedPathname(routerPathname);
+    setResumedPathname(null);
+  }
+
+  useEffect(() => {
+    const syncFromLocation = () => setResumedPathname(window.location.pathname);
+    syncFromLocation();
+    window.addEventListener("pageshow", syncFromLocation);
+    window.addEventListener("popstate", syncFromLocation);
+    document.addEventListener("visibilitychange", syncFromLocation);
+    return () => {
+      window.removeEventListener("pageshow", syncFromLocation);
+      window.removeEventListener("popstate", syncFromLocation);
+      document.removeEventListener("visibilitychange", syncFromLocation);
+    };
+  }, []);
+
+  return resumedPathname ?? routerPathname;
 }
 
 interface AppShellProps {
@@ -40,7 +73,30 @@ interface AppShellProps {
 }
 
 export function AppShell({ children }: AppShellProps) {
-  const pathname = usePathname();
+  const router = useRouter();
+  const pathname = useActivePathname();
+
+  useEffect(() => {
+    if (!launchChecked) {
+      launchChecked = true;
+      const restoreHref = isStandaloneApp()
+        ? resolveLaunchHref(pathname, readLastTab())
+        : null;
+      if (restoreHref) {
+        restoreHrefPending = restoreHref;
+        router.replace(restoreHref);
+        return;
+      }
+    }
+
+    if (restoreHrefPending) {
+      if (pathname === "/") return;
+      restoreHrefPending = null;
+    }
+
+    const activeTab = activeTabHref(pathname);
+    if (activeTab) saveLastTab(activeTab);
+  }, [pathname, router]);
 
   return (
     <div className="min-h-dvh flex flex-col md:flex-row bg-background text-foreground">
