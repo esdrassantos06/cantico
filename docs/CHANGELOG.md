@@ -2,6 +2,18 @@
 
 ## [Não lançado]
 
+### Adicionado (Bloco E: indisponibilidade por evento)
+- Tabela `member_unavailability` com indisponibilidade por evento e utilizador (`event_id`, `user_id`, `substituted_at`), sem intervalos que afetem outros eventos.
+- Qualquer membro escalado, ministro ou não, pode marcar indisponibilidade em eventos publicados futuros apenas se estiver na equipe; só pode voltar a marcar disponibilidade enquanto não tiver sido substituído.
+- Painel de disponibilidade no detalhe do evento: estado disponível, indisponível ou substituído, com diálogo de confirmação ao marcar indisponibilidade.
+- No detalhe do evento, administradores veem a tag "Indisponível" na equipe, o link para substituir e o formulário de substituição prioriza membros indisponíveis e bloqueia escolher um membro indisponível como substituto.
+- Ao substituir um membro indisponível, a indisponibilidade fica marcada como substituída e o membro substituído perde a possibilidade de voltar a marcar disponibilidade para esse evento.
+- Notificações push `member_unavailable` e `member_available` para administradores, líderes e admins master da organização, com `notification_job.subject_user_id`, payload por evento sem motivo clínico e validação no worker por papel na organização ou admin master.
+- Cancelamento de jobs pendentes de disponibilidade quando o evento é cancelado; remoção de um membro da equipe resolve a indisponibilidade pendente.
+- Migração `drizzle/0019_member_unavailability.sql`, testes de ações, testes de integração e testes de payload do worker.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.10.0.
+
+
 ### Alterado
 - A configuração inicial em `/admin/configuracoes` conclui-se automaticamente quando os 5 passos estão cumpridos, com animação de colapso na primeira abertura (também quando já estava concluída sem animação registada) e faixa compacta “Configuração inicial concluída”. A ação de conclusão só é enviada depois do fecho para não interromper a animação; reabrir manualmente desativa a conclusão automática até nova conclusão.
 - Versões de `package.json` e `worker/package.json` atualizadas para 1.9.1.

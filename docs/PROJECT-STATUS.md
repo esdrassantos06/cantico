@@ -1,7 +1,7 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.9.1
-- **Fase atual**: Bloco D concluído (repertório, administração e operações)
+- **Versão atual**: 1.10.0
+- **Fase atual**: Bloco E concluído (indisponibilidade por evento)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
@@ -77,6 +77,7 @@ O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, c
 - `drizzle/0014_` a `drizzle/0016_`: evoluções de organizações, convites e eventos por suborganização
 - `drizzle/0017_repertoire_tags_and_indexes.sql` (`song_tag`, `song_tag_link`, índices de eventos e setlist)
 - `drizzle/0018_installation_settings_per_organization.sql` (unicidade por organização em `installation_setting`)
+- `drizzle/0019_member_unavailability.sql` (`member_unavailability.substituted_at` e `notification_job.subject_user_id`)
 
 ## Últimas Decisões Arquiteturais
 - Links públicos usam token aleatório guardado apenas como hash SHA-256, com revogação imediata e verificação por pedido sem cache partilhado; o token em claro só aparece na criação.
