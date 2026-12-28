@@ -14,6 +14,13 @@
 - Equipe do evento editável linha a linha para administradores: alterar a função, alternar o estado de ministro e guardar sem sair da página.
 - Na pesquisa de membros da equipe, clicar novamente no membro selecionado desmarca a seleção.
 
+### Segurança (rate limit e repositório)
+- Rate limiting local em memória para Server Actions e rotas da aplicação (`src/proxy.ts`, `src/lib/security/rate-limit.ts`), com limites mais apertados no aceite de convite e na página de redefinição.
+- Rate limiting do Better Auth ativado com regras específicas para login, login social, redefinição de senha e logout.
+- Documentação de contribuição para repositório público: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `AGENTS.md` reescrito para qualquer contribuidor, templates de issue e Pull Request em `.github/`.
+- Workflow de CI com permissões mínimas (`contents: read`), concorrência por ref e timeout.
+- Testes de rate limit e do proxy em `src/lib/security/rate-limit.test.ts` e `src/proxy.test.ts`.
+
 ## [1.0.0] - BPM, Escalas Publicadas, Histórico Mensal e Estados de Erro
 
 ### Adicionado
