@@ -62,7 +62,7 @@ export function PwaInstallTour({ active }: { active: boolean }) {
   }
 
   return createPortal(
-    <InstallTourDialog context={context} onClose={handleClose} />,
+    <InstallTourDialog context={context} onCloseAction={handleClose} />,
     document.body,
   );
 }

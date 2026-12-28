@@ -5,7 +5,8 @@
 ### Adicionado
 - Instrumentos e funções da equipa aceitam seleção múltipla das tags (`Bateria`, `Baixo`, `Teclado`, `Guitarra`, `Violão`, `Vocal`, `Backing vocal`) com `Outro instrumento` para texto personalizado, guardando combinações como `Violão e Vocal`. Valores antigos são interpretados automaticamente nas tags correspondentes.
 - Bloco de equipe e atribuições clarificado: lista com instruções, formulário de membro com pré-preenchimento ao escolher alguém já escalado, botão dinâmico adicionar/atualizar e formulário de substituição com campos rotulados e explicação do que é preservado.
-- Versões de `package.json` e `worker/package.json` atualizadas para 1.13.1.
+- Prop do diálogo do tour de instalação renomeada para `onCloseAction` para ser aceite como Server Action pelo verificador de tipos do Next.js.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.13.2.
 
 
 ### Adicionado

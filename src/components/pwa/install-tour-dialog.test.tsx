@@ -7,7 +7,7 @@ describe("InstallTourDialog", () => {
     const html = renderToStaticMarkup(
       <InstallTourDialog
         context={{ platform: "ios", browser: "safari", standalone: false }}
-        onClose={() => undefined}
+        onCloseAction={() => undefined}
       />,
     );
 
@@ -23,7 +23,7 @@ describe("InstallTourDialog", () => {
     const html = renderToStaticMarkup(
       <InstallTourDialog
         context={{ platform: "ios", browser: "other", standalone: false }}
-        onClose={() => undefined}
+        onCloseAction={() => undefined}
       />,
     );
 
