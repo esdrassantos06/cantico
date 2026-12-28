@@ -95,7 +95,9 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
             maxLength={120}
             aria-invalid={errors.userId ? true : undefined}
             aria-describedby={errors.userId ? "userId-error" : undefined}
-            aria-controls="minister-results"
+            aria-controls={
+              filteredUsers.length > 0 ? "minister-results" : undefined
+            }
             enterKeyHint="search"
             autoComplete="off"
             placeholder="Buscar por nome ou email..."

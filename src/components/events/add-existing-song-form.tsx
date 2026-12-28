@@ -146,7 +146,7 @@ export function AddExistingSongForm({
             maxLength={160}
             aria-invalid={errors.songId ? true : undefined}
             aria-describedby={errors.songId ? "songId-error" : undefined}
-            aria-controls="song-results"
+            aria-controls={filtered.length > 0 ? "song-results" : undefined}
             enterKeyHint="search"
             autoComplete="off"
             placeholder="Título, artista ou intérprete..."
