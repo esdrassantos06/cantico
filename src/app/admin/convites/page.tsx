@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 import { Mail, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { MusicianAvatar } from "@/components/avatar/musician-avatar";
 import { InviteAdminForm } from "@/components/auth/invite-admin-form";
 import { InviteRevokeForm } from "@/components/auth/invite-revoke-form";
 import { ClearInvitationsButton } from "@/components/auth/clear-invitations-button";
@@ -19,7 +20,9 @@ import {
   organizationMember,
   pendingMember,
   user,
+  userAvatar,
 } from "@/lib/db/schema";
+import { parseAvatarConfig } from "@/lib/avatar/config";
 import {
   buildPaginationHref,
   paginate,
@@ -42,14 +45,6 @@ const ROLE_LABELS: Record<string, string> = {
   member: "Membro",
   user: "Membro",
 };
-
-function getInitials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  const first = parts[0]?.[0] ?? "";
-  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "";
-  return `${first}${last}`.toUpperCase();
-}
 
 async function AdminContent({
   searchParams,
@@ -86,9 +81,11 @@ async function AdminView({
         role: organizationMember.role,
         isMasterAdmin: user.isMasterAdmin,
         createdAt: organizationMember.createdAt,
+        avatarConfig: userAvatar.config,
       })
       .from(organizationMember)
       .innerJoin(user, eq(user.id, organizationMember.userId))
+      .leftJoin(userAvatar, eq(userAvatar.userId, user.id))
       .where(eq(organizationMember.organizationId, admin.organizationId))
       .orderBy(desc(organizationMember.createdAt)),
     db
@@ -153,7 +150,11 @@ async function AdminView({
     createdAt: formatDateTime(request.createdAt),
   }));
   const invitesResult = paginate(invites, invitesPage, 10);
-  const usersResult = paginate(users, page, 20);
+  const usersWithAvatars = users.map((member) => ({
+    ...member,
+    avatar: parseAvatarConfig(member.avatarConfig),
+  }));
+  const usersResult = paginate(usersWithAvatars, page, 20);
   const membersParam =
     usersResult.page > 1 ? String(usersResult.page) : undefined;
   const invitesParam =
@@ -274,10 +275,15 @@ async function AdminView({
             >
               <div className="flex min-w-0 items-center gap-3">
                 <span
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold text-muted-foreground"
+                  className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-border"
                   aria-hidden="true"
                 >
-                  {getInitials(member.name)}
+                  <MusicianAvatar
+                    config={member.avatar}
+                    size={40}
+                    decorative
+                    className="h-auto w-10 shrink-0"
+                  />
                 </span>
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{member.name}</p>

@@ -10,6 +10,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import { MusicianAvatar } from "@/components/avatar/musician-avatar";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { MinistryIcon } from "@/components/organizations/ministry-icon";
 import { MemberAnonymizeForm } from "@/components/admin/member-anonymize-form";
@@ -42,14 +43,6 @@ function roleLabel(role: string): string {
   );
 }
 
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  const first = parts[0]?.[0] ?? "";
-  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "";
-  return `${first}${last}`.toUpperCase();
-}
-
 function MemberSummary({
   member,
   highlighted = false,
@@ -61,14 +54,17 @@ function MemberSummary({
     <div className="flex min-w-0 items-start gap-3">
       <span
         className={cn(
-          "inline-flex size-10 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ring-1",
-          highlighted
-            ? "bg-primary text-primary-foreground ring-primary/20"
-            : "bg-primary/10 text-primary ring-primary/15",
+          "inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1",
+          highlighted ? "ring-primary/30" : "ring-border",
         )}
         aria-hidden="true"
       >
-        {getInitials(member.name)}
+        <MusicianAvatar
+          config={member.avatar}
+          size={44}
+          decorative
+          className="h-auto w-11 shrink-0"
+        />
       </span>
       <div className="min-w-0 space-y-1">
         <h4 className="truncate text-[15px] font-semibold tracking-[-0.01em]">

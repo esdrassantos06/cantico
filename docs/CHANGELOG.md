@@ -37,6 +37,7 @@
 - Os atalhos da organização têm respiro vertical no contentor de scroll, deixando de cortar a borda no hover.
 - Em desenvolvimento o service worker deixa de ser registado e os registos e caches `cantico-*` existentes são limpos, evitando servir CSS/JS antigos em cache e ter de fazer hard refresh para o tema escolhido aparecer. A gravação do esquema de cores no `localStorage` passa a ser imediata antes da View Transition.
 - A sugestão de louvores deixa de aparecer na página inicial quando é adicionada ao repertório: o formulário de nova música transporta o identificador da sugestão e a criação da música apaga-a na mesma transação, com registo de auditoria. O autor de uma sugestão pode apagá-la, além de líderes e admins.
+- As listas de membros em `/admin/membros` e `/admin/convites` passam a mostrar o avatar SVG de cada utilizador em vez das iniciais.
 - No telemóvel o cabeçalho deixa de repetir o nome da organização por baixo da marca quando coincide, e a barra lateral deixa de mostrar o contexto duplicado por baixo de `Navegação`; o contexto só aparece quando acrescenta informação, como numa suborganização. Os campos do formulário de nova suborganização ficam alinhados.
 - A lista de membros e as configurações de organizações usam animações de expansão, troca de contexto e cartões com ícones de ministério, mantendo a leitura simples e o respeito por movimento reduzido.
 
