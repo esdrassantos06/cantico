@@ -3,15 +3,16 @@ import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, Plus } from "lucide-react";
-import { EscaladoBadge, MinisterBadge } from "@/components/events/assignment-badges";
+import { CalendarDays, Plus } from "lucide-react";
+import { EventListRow } from "@/components/events/event-list-row";
 import { AppShell } from "@/components/layout/app-shell";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { requireUser } from "@/lib/auth/session";
-import { formatEventDate } from "@/lib/events/policy";
+import { parseServerEnv } from "@/lib/env";
+import { orderAgendaEvents } from "@/lib/events/agenda";
 import { getEventsList } from "@/lib/events/queries";
 import { buildPaginationHref, paginate, parsePageParam } from "@/lib/pagination";
 
@@ -36,11 +37,19 @@ async function EventsView({ page }: { page: number }) {
   cacheLife("minutes");
 
   const user = await requireUser();
+  const { APP_TIMEZONE } = parseServerEnv();
+  const todayKey = new Intl.DateTimeFormat("en-CA", {
+    timeZone: APP_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
   const events = await getEventsList({
     publishedOnly: user.role !== "admin",
     userId: user.id,
   });
-  const result = paginate(events, page, PAGE_SIZE);
+  const orderedEvents = orderAgendaEvents(events, todayKey);
+  const result = paginate(orderedEvents, page, PAGE_SIZE);
 
   return (
     <div className="space-y-6">
@@ -79,48 +88,12 @@ async function EventsView({ page }: { page: number }) {
         <div className="space-y-4">
           <div className="surface divide-y divide-border overflow-hidden">
             {result.items.map((item) => (
-              <Link
+              <EventListRow
                 key={item.id}
-                href={`/eventos/${item.id}`}
-                prefetch
-                className="flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50 sm:px-5"
-              >
-                <div className="min-w-0 space-y-1">
-                  <p className="truncate text-[15px] font-medium">{item.name}</p>
-                  <p className="truncate font-mono text-xs text-muted-foreground tabular-nums">
-                    {formatEventDate(item.eventDate)}
-                    {item.startTime ? ` · ${item.startTime}` : ""}
-                    {item.responsibleName ? ` · Resp. ${item.responsibleName}` : ""}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <div className="flex flex-wrap items-center justify-end gap-1.5">
-                    {item.assignment ? (
-                      <EscaladoBadge assignment={item.assignment} />
-                    ) : null}
-                    {item.assignment && item.isMinister ? (
-                      <MinisterBadge />
-                    ) : null}
-                    {!item.assignment || user.role === "admin" ? (
-                      <span
-                        className={
-                          item.status === "finalized"
-                            ? "chip bg-accent text-accent-foreground"
-                            : "chip"
-                        }
-                      >
-                        {item.status === "finalized"
-                          ? "Publicado"
-                          : "Rascunho"}
-                      </span>
-                    ) : null}
-                  </div>
-                  <ChevronRight
-                    className="size-4 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                </div>
-              </Link>
+                item={item}
+                todayKey={todayKey}
+                isAdmin={user.role === "admin"}
+              />
             ))}
           </div>
           <Pagination

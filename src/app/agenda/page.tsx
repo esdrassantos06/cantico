@@ -20,7 +20,7 @@ import { requireUser } from "@/lib/auth/session";
 import { parseServerEnv } from "@/lib/env";
 import { getMonthGrid, isValidMonth, shiftMonth } from "@/lib/events/calendar";
 import {
-  isPastEventDate,
+  isPastEvent,
   orderAgendaEvents,
   shouldShowUpcomingSection,
 } from "@/lib/events/agenda";
@@ -320,7 +320,7 @@ function AgendaEventRow({
   item: AgendaItem;
   todayKey: string;
 }) {
-  const isPast = isPastEventDate(item.eventDate, todayKey);
+  const isPast = isPastEvent(item, todayKey);
   return (
     <Link
       href={`/eventos/${item.id}`}

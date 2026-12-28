@@ -2,13 +2,20 @@ export function isPastEventDate(eventDate: string, todayKey: string): boolean {
   return eventDate < todayKey;
 }
 
-export function orderAgendaEvents<T extends { eventDate: string }>(
-  events: readonly T[],
+export function isPastEvent(
+  item: { eventDate: string; status?: string },
   todayKey: string,
-): T[] {
-  const upcoming = events.filter((item) => item.eventDate >= todayKey);
+): boolean {
+  if (item.status === "draft") return false;
+  return item.eventDate < todayKey;
+}
+
+export function orderAgendaEvents<
+  T extends { eventDate: string; status?: string },
+>(events: readonly T[], todayKey: string): T[] {
+  const upcoming = events.filter((item) => !isPastEvent(item, todayKey));
   const past = events
-    .filter((item) => item.eventDate < todayKey)
+    .filter((item) => isPastEvent(item, todayKey))
     .sort((left, right) => right.eventDate.localeCompare(left.eventDate));
   return [...upcoming, ...past];
 }
