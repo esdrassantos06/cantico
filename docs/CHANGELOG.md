@@ -3,6 +3,8 @@
 ## [Não lançado]
 
 ### Adicionado
+- Detalhe de snapshots em `/historico/[id]`, com vista de leitura do evento finalizado (equipe, atribuições e programação) partilhada com o link público; os cartões do histórico passam a ser clicáveis.
+- Agenda com destaque visual para dias e eventos passados, ordenação dos próximos eventos antes dos passados e secção "Próximas escalas" quando o mês já passou ou não tem eventos futuros, com atalho para o mês atual.
 - Tour de instalação do PWA na tela inicial: bottom sheet em passos, com ilustrações vetoriais animadas e gesto de toque, exibido ao abrir o app no celular enquanto não estiver instalado. No computador o fluxo permanece normal.
 - Tutorial de instalação reutilizado em `/notificacoes`, com passos próprios para Safari (iPhone/iPad), Chrome e Samsung Internet (Android), incluindo copiar o endereço quando o iPhone está noutro navegador.
 - Testes de deteção de plataforma/navegador, regras de exibição e passos do tour (`src/lib/pwa/install-tutorial.test.ts`) e do diálogo acessível (`src/components/pwa/install-tour-dialog.test.tsx`).

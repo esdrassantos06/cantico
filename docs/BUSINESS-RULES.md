@@ -40,3 +40,5 @@
 - Alterações ou exclusões futuras no repertório não alteram eventos já realizados.
 - O setlist guarda também o BPM no snapshot, visível no repertório, no evento, no histórico, na home e nas páginas públicas.
 - `/historico` mostra eventos finalizados com os snapshots, agrupados por mês e com contagem de eventos por grupo.
+- Clicar num snapshot abre `/historico/[id]`, uma vista de leitura do evento finalizado com equipe, atribuições e setlist, equivalente ao link público. Rascunhos não ficam acessíveis por esta rota.
+- Na Agenda, eventos com data anterior ao dia atual aparecem marcados como passados e ficam depois dos próximos eventos no mês. Quando o mês já passou ou não tem eventos futuros, é mostrada a secção "Próximas escalas" (ou "Próximos eventos" para administradores) com os eventos a partir do dia atual.
