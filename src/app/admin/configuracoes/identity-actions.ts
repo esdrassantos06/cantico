@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { organization } from "@/lib/db/schema";
 import { recordAudit } from "@/lib/security/audit";
+import { isLogoInvertTheme } from "@/lib/brand/logo-invert";
 import {
   validateIdentityImage,
   type IdentityAssetKind,
@@ -113,6 +114,34 @@ export async function uploadOrganizationIdentityAction(
           : "Não foi possível enviar a imagem.",
     };
   }
+}
+
+export async function updateOrganizationLogoInvertAction(
+  input: unknown,
+): Promise<IdentityActionState> {
+  const admin = await requireAdmin();
+  const theme =
+    input && typeof input === "object" && "theme" in input
+      ? (input as { theme?: unknown }).theme
+      : undefined;
+  if (!isLogoInvertTheme(theme)) {
+    return { error: "Escolha um tema válido para inverter a logo." };
+  }
+  await getDb()
+    .update(organization)
+    .set({ logoInvertTheme: theme, updatedAt: new Date() })
+    .where(eq(organization.id, admin.organizationId));
+  await recordAudit({
+    actorUserId: admin.id,
+    organizationId: admin.organizationId,
+    action: "organization.logo_invert.update",
+    entityType: "organization",
+    entityId: admin.organizationId,
+    metadata: { theme },
+  });
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/configuracoes");
+  return { ok: true };
 }
 
 export async function clearOrganizationIdentityAction(

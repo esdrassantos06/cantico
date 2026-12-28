@@ -10,9 +10,14 @@ import {
   deleteMinistryAction,
   removeMinistryAssignmentAction,
 } from "@/app/admin/membros/actions";
+import { MinistryIconPicker } from "@/components/admin/ministry-icon-picker";
 import { fieldClassName } from "@/components/ui/form-field";
+import { FormSelect } from "@/components/ui/form-select";
 import { SelectMenu } from "@/components/ui/select-menu";
-import { cn } from "@/lib/utils";
+import {
+  MINISTRY_TYPE_LABELS,
+  SUBORGANIZATION_MINISTRY_TYPES,
+} from "@/lib/organizations/ministry";
 
 export function MinistryCreateForm() {
   const router = useRouter();
@@ -36,27 +41,50 @@ export function MinistryCreateForm() {
   }
 
   return (
-    <form
-      ref={formRef}
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-2 sm:flex-row"
-    >
-      <input
-        name="name"
-        required
-        maxLength={80}
-        placeholder="Nome da suborganização"
-        aria-label="Nome da nova suborganização"
-        disabled={pending}
-        className={cn(fieldClassName, "sm:flex-1")}
-      />
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px]">
+        <label className="flex flex-col gap-1.5 text-xs font-medium">
+          <span>Nome da suborganização</span>
+          <input
+            name="name"
+            required
+            maxLength={80}
+            placeholder="Ex.: Louvor, Diaconia, Kids"
+            disabled={pending}
+            className={fieldClassName}
+          />
+        </label>
+        <div className="space-y-1.5">
+          <span className="block text-xs font-medium text-foreground">
+            Tipo de ministério
+          </span>
+          <FormSelect
+            name="ministryType"
+            ariaLabel="Tipo de ministério"
+            defaultValue="other"
+            disabled={pending}
+            options={SUBORGANIZATION_MINISTRY_TYPES.map((type) => ({
+              value: type,
+              label: MINISTRY_TYPE_LABELS[type],
+            }))}
+          />
+        </div>
+      </div>
+      <fieldset className="space-y-2">
+        <legend className="text-xs font-medium">Ícone</legend>
+        <MinistryIconPicker disabled={pending} />
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          O tipo Louvor ativa Ensaios e Sugestões de louvores. O ícone é apenas
+          visual e aparece na lista de suborganizações da página inicial.
+        </p>
+      </fieldset>
       <button
         type="submit"
         disabled={pending}
         className="btn btn-primary shrink-0"
       >
         <Plus className="size-4" aria-hidden="true" />
-        {pending ? "Adicionando..." : "Adicionar"}
+        {pending ? "A adicionar..." : "Adicionar"}
       </button>
     </form>
   );

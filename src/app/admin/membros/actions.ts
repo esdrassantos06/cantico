@@ -18,6 +18,8 @@ import {
   userSongPreference,
 } from "@/lib/db/schema";
 import { parseServerEnv } from "@/lib/env";
+import { isSuborganizationMinistryType } from "@/lib/organizations/ministry";
+import { isMinistryIconKey } from "@/lib/organizations/ministry-icons";
 import { recordAudit } from "@/lib/security/audit";
 import {
   RATE_LIMIT_RULES,
@@ -42,13 +44,24 @@ export async function createMinistryAction(
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }
+  const ministryType = field(formData, "ministryType");
+  const ministryIcon = field(formData, "ministryIcon");
+  if (!isSuborganizationMinistryType(ministryType)) {
+    return { error: "Escolha um tipo de ministério válido." };
+  }
+  if (!isMinistryIconKey(ministryIcon)) {
+    return { error: "Escolha um ícone válido." };
+  }
   await getDb().insert(organization).values({
     name: parsed.data,
     kind: "suborganization",
+    ministryType,
+    ministryIcon,
     parentId: admin.organizationId,
     createdBy: admin.id,
   });
   revalidatePath("/admin/membros");
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 

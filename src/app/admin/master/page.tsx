@@ -6,19 +6,21 @@ import { asc, count, eq } from "drizzle-orm";
 import { Building2, Crown, Plus, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { MasterOrganizationsList } from "@/components/admin/master-organizations-list";
-import { OrganizationCreateForm } from "@/components/admin/organization-create-form";
+import { OrganizationCreateDialog } from "@/components/admin/organization-create-dialog";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { requireMaster } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { organization, organizationMember, user } from "@/lib/db/schema";
 import { buildMasterOverview } from "@/lib/organizations/master-overview";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Admin master",
-  "Área exclusiva do admin master: organizações principais e administradores globais.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Admin master",
+    "Área exclusiva do admin master: organizações principais e administradores globais.",
+  );
+}
 
 async function MasterView() {
   "use cache: private";
@@ -63,7 +65,7 @@ async function MasterView() {
     <div className="space-y-6">
       <PageHeader
         title="Admin master"
-        description="Vê e gere todas as organizações, suborganizações e administradores globais."
+        description="Gere todas as organizações, os seus módulos e quem tem acesso global."
         badge={
           <span className="chip bg-primary text-primary-foreground">
             <Crown className="size-3.5" aria-hidden="true" />
@@ -216,7 +218,7 @@ async function MasterView() {
             repertório, eventos, membros e configurações.
           </p>
         </div>
-        <OrganizationCreateForm />
+        <OrganizationCreateDialog />
       </section>
     </div>
   );

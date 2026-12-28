@@ -12,6 +12,10 @@ import {
   user,
 } from "@/lib/db/schema";
 import {
+  parseLogoInvertTheme,
+  type LogoInvertTheme,
+} from "@/lib/brand/logo-invert";
+import {
   canViewPublicEvent,
   hashShareToken,
   isShareTokenFormat,
@@ -41,6 +45,7 @@ export type PublicEvent = {
   organizationName: string;
   organizationLogoUrl: string | null;
   organizationFaviconUrl: string | null;
+  organizationLogoInvertTheme: LogoInvertTheme;
   id: string;
   name: string;
   eventDate: string;
@@ -57,6 +62,7 @@ export type PublicSong = {
   organizationName: string;
   organizationLogoUrl: string | null;
   organizationFaviconUrl: string | null;
+  organizationLogoInvertTheme: LogoInvertTheme;
   id: string;
   title: string;
   mainArtist: string;
@@ -111,6 +117,7 @@ export async function getPublicEventByToken(
       organizationName: organization.name,
       organizationLogoUrl: organization.logoUrl,
       organizationFaviconUrl: organization.faviconUrl,
+      organizationLogoInvertTheme: organization.logoInvertTheme,
     })
     .from(eventShare)
     .innerJoin(event, eq(event.id, eventShare.eventId))
@@ -187,6 +194,9 @@ export async function getPublicEventByToken(
     organizationName: row.organizationName,
     organizationLogoUrl: row.organizationLogoUrl,
     organizationFaviconUrl: row.organizationFaviconUrl,
+    organizationLogoInvertTheme: parseLogoInvertTheme(
+      row.organizationLogoInvertTheme,
+    ),
     id: row.eventId,
     name: row.name,
     eventDate: row.eventDate,
@@ -222,6 +232,7 @@ export async function getPublicSongById(
       organizationName: organization.name,
       organizationLogoUrl: organization.logoUrl,
       organizationFaviconUrl: organization.faviconUrl,
+      organizationLogoInvertTheme: organization.logoInvertTheme,
     })
     .from(song)
     .innerJoin(organization, eq(organization.id, song.organizationId))
@@ -245,5 +256,11 @@ export async function getPublicSongById(
     .from(songVersion)
     .where(eq(songVersion.songId, songId))
     .orderBy(asc(songVersion.createdAt));
-  return { ...found, versions };
+  return {
+    ...found,
+    organizationLogoInvertTheme: parseLogoInvertTheme(
+      found.organizationLogoInvertTheme,
+    ),
+    versions,
+  };
 }

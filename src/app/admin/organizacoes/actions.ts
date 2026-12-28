@@ -7,6 +7,14 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { organization } from "@/lib/db/schema";
+import {
+  isSuborganizationMinistryType,
+  parseMinistryType,
+} from "@/lib/organizations/ministry";
+import {
+  isMinistryIconKey,
+  parseMinistryIconKey,
+} from "@/lib/organizations/ministry-icons";
 import { normalizeOrganizationModules } from "@/lib/organizations/modules";
 import { recordAudit } from "@/lib/security/audit";
 
@@ -17,6 +25,8 @@ export async function updateOrganizationAction(
   const idValue = formData.get("organizationId");
   const nameValue = formData.get("name");
   const kindValue = formData.get("kind");
+  const ministryTypeValue = formData.get("ministryType");
+  const ministryIconValue = formData.get("ministryIcon");
   const parsed = z
     .object({
       organizationId: z
@@ -45,6 +55,8 @@ export async function updateOrganizationAction(
       id: organization.id,
       parentId: organization.parentId,
       kind: organization.kind,
+      ministryType: organization.ministryType,
+      ministryIcon: organization.ministryIcon,
       enabledModules: organization.enabledModules,
     })
     .from(organization)
@@ -69,11 +81,28 @@ export async function updateOrganizationAction(
     ? normalizeOrganizationModules(formData.getAll("modules").map(String))
     : normalizeOrganizationModules(target.enabledModules);
 
+  let ministryType = parseMinistryType(target.ministryType);
+  let ministryIcon = parseMinistryIconKey(target.ministryIcon);
+  if (target.parentId) {
+    if (!isSuborganizationMinistryType(ministryTypeValue)) {
+      return { error: "Escolha um tipo de ministério válido." };
+    }
+    if (!isMinistryIconKey(ministryIconValue)) {
+      return { error: "Escolha um ícone válido." };
+    }
+    ministryType = ministryTypeValue;
+    ministryIcon = ministryIconValue;
+  } else {
+    ministryType = "none";
+  }
+
   await db
     .update(organization)
     .set({
       name: parsed.data.name,
       kind,
+      ministryType,
+      ministryIcon,
       enabledModules,
       updatedAt: new Date(),
     })
@@ -85,7 +114,13 @@ export async function updateOrganizationAction(
     action: "organization.update",
     entityType: "organization",
     entityId: target.id,
-    metadata: { name: parsed.data.name, kind, enabledModules },
+    metadata: {
+      name: parsed.data.name,
+      kind,
+      ministryType,
+      ministryIcon,
+      enabledModules,
+    },
   });
   revalidatePath("/", "layout");
   revalidatePath("/admin/organizacoes");

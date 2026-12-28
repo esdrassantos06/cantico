@@ -3,6 +3,18 @@ import { cookies } from "next/headers";
 import { getDb } from "@/lib/db";
 import { organization, organizationMember, user } from "@/lib/db/schema";
 import {
+  parseLogoInvertTheme,
+  type LogoInvertTheme,
+} from "@/lib/brand/logo-invert";
+import {
+  parseMinistryType,
+  type MinistryType,
+} from "@/lib/organizations/ministry";
+import {
+  parseMinistryIconKey,
+  type MinistryIconKey,
+} from "@/lib/organizations/ministry-icons";
+import {
   DEFAULT_ORGANIZATION_MODULES,
   normalizeOrganizationModules,
   type OrganizationModule,
@@ -25,6 +37,8 @@ export type UserOrganization = {
   id: string;
   name: string;
   kind: OrganizationKind;
+  ministryType: MinistryType;
+  ministryIcon: MinistryIconKey;
   role: OrganizationRole;
   parentId: string | null;
   rootOrganizationId: string;
@@ -37,12 +51,14 @@ export type ActiveOrganization = {
   activeOrganizationId: string;
   organizationName: string;
   organizationKind: OrganizationKind;
+  ministryType: MinistryType;
   role: OrganizationRole;
   enabledModules: OrganizationModule[];
   isSuborganization: boolean;
   brandName: string;
   brandLogoUrl: string | null;
   brandFaviconUrl: string | null;
+  brandLogoInvertTheme: LogoInvertTheme;
   organizations: UserOrganization[];
 };
 
@@ -91,6 +107,8 @@ export async function getUserOrganizations(
         id: organization.id,
         name: organization.name,
         kind: organization.kind,
+        ministryType: organization.ministryType,
+        ministryIcon: organization.ministryIcon,
         parentId: organization.parentId,
         enabledModules: organization.enabledModules,
       })
@@ -101,6 +119,8 @@ export async function getUserOrganizations(
         id: row.id,
         name: row.name,
         kind: row.kind,
+        ministryType: parseMinistryType(row.ministryType),
+        ministryIcon: parseMinistryIconKey(row.ministryIcon),
         role: "master" as const,
         parentId: row.parentId,
         rootOrganizationId: row.parentId ?? row.id,
@@ -115,6 +135,8 @@ export async function getUserOrganizations(
       id: organization.id,
       name: organization.name,
       kind: organization.kind,
+      ministryType: organization.ministryType,
+      ministryIcon: organization.ministryIcon,
       parentId: organization.parentId,
       role: organizationMember.role,
       enabledModules: organization.enabledModules,
@@ -133,6 +155,8 @@ export async function getUserOrganizations(
       id: row.id,
       name: row.name,
       kind: row.kind,
+      ministryType: parseMinistryType(row.ministryType),
+      ministryIcon: parseMinistryIconKey(row.ministryIcon),
       role: isOrganizationRole(row.role) ? row.role : "member",
       parentId: row.parentId,
       rootOrganizationId: row.parentId ?? row.id,
@@ -152,6 +176,8 @@ export async function getUserOrganizations(
         id: organization.id,
         name: organization.name,
         kind: organization.kind,
+        ministryType: organization.ministryType,
+        ministryIcon: organization.ministryIcon,
         parentId: organization.parentId,
         enabledModules: organization.enabledModules,
       })
@@ -169,6 +195,8 @@ export async function getUserOrganizations(
         id: child.id,
         name: child.name,
         kind: child.kind,
+        ministryType: parseMinistryType(child.ministryType),
+        ministryIcon: parseMinistryIconKey(child.ministryIcon),
         role: root.role,
         parentId: child.parentId,
         rootOrganizationId: root.id,
@@ -221,6 +249,7 @@ export async function getActiveOrganizationForUser(
       name: organization.name,
       logoUrl: organization.logoUrl,
       faviconUrl: organization.faviconUrl,
+      logoInvertTheme: organization.logoInvertTheme,
     })
     .from(organization)
     .where(eq(organization.id, active.rootOrganizationId))
@@ -233,7 +262,9 @@ export async function getActiveOrganizationForUser(
     brandName: brand?.name ?? active.name,
     brandLogoUrl: brand?.logoUrl ?? null,
     brandFaviconUrl: brand?.faviconUrl ?? null,
+    brandLogoInvertTheme: parseLogoInvertTheme(brand?.logoInvertTheme),
     organizationKind: active.kind,
+    ministryType: active.ministryType,
     role: active.role,
     enabledModules:
       active.enabledModules.length > 0

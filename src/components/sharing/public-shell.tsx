@@ -2,17 +2,21 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { LogoMark } from "@/components/brand/logo";
 import { PageTransition } from "@/components/motion/page-transition";
+import { logoInvertClass, type LogoInvertTheme } from "@/lib/brand/logo-invert";
+import { cn } from "@/lib/utils";
 
 export function PublicShell({
   children,
   brandName,
   brandLogoUrl,
   brandFaviconUrl,
+  brandLogoInvertTheme = "none",
 }: {
   children: ReactNode;
   brandName?: string;
   brandLogoUrl?: string | null;
   brandFaviconUrl?: string | null;
+  brandLogoInvertTheme?: LogoInvertTheme;
 }) {
   const name = brandName?.trim() || "Cântico";
   return (
@@ -36,7 +40,10 @@ export function PublicShell({
               <img
                 src={brandLogoUrl}
                 alt=""
-                className="h-10 w-auto max-w-48 object-contain sm:h-7 sm:max-w-28"
+                className={cn(
+                  "h-10 w-auto max-w-48 object-contain sm:h-7 sm:max-w-28",
+                  logoInvertClass(brandLogoInvertTheme),
+                )}
               />
             ) : brandFaviconUrl ? (
               // eslint-disable-next-line @next/next/no-img-element

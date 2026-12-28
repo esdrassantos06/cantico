@@ -9,6 +9,9 @@ import {
   type UserOrganization,
 } from "@/lib/organizations/context";
 import type { OrganizationModule } from "@/lib/organizations/modules";
+import { canUseWorshipTools } from "@/lib/organizations/ministry";
+import type { LogoInvertTheme } from "@/lib/brand/logo-invert";
+import type { MinistryType } from "@/lib/organizations/ministry";
 
 export type CurrentUser = {
   id: string;
@@ -19,11 +22,13 @@ export type CurrentUser = {
   activeOrganizationId: string;
   organizationName: string;
   organizationKind: OrganizationKind;
+  ministryType: MinistryType;
   enabledModules: OrganizationModule[];
   isSuborganization: boolean;
   brandName: string;
   brandLogoUrl: string | null;
   brandFaviconUrl: string | null;
+  brandLogoInvertTheme: LogoInvertTheme;
   organizations: UserOrganization[];
 };
 
@@ -50,11 +55,13 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     activeOrganizationId: activeOrganization.activeOrganizationId,
     organizationName: activeOrganization.organizationName,
     organizationKind: activeOrganization.organizationKind,
+    ministryType: activeOrganization.ministryType,
     enabledModules: activeOrganization.enabledModules,
     isSuborganization: activeOrganization.isSuborganization,
     brandName: activeOrganization.brandName,
     brandLogoUrl: activeOrganization.brandLogoUrl,
     brandFaviconUrl: activeOrganization.brandFaviconUrl,
+    brandLogoInvertTheme: activeOrganization.brandLogoInvertTheme,
     organizations: activeOrganization.organizations,
   };
 }
@@ -64,6 +71,14 @@ export async function requireModule(
 ): Promise<CurrentUser> {
   const user = await requireUser();
   if (!user.enabledModules.includes(module)) redirect("/");
+  return user;
+}
+
+export async function requireWorshipModule(
+  module: OrganizationModule,
+): Promise<CurrentUser> {
+  const user = await requireModule(module);
+  if (!canUseWorshipTools(user)) redirect("/");
   return user;
 }
 
