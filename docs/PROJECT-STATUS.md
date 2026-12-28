@@ -1,11 +1,13 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.8.0
-- **Fase atual**: Bloco C concluído (PWA offline com IndexedDB)
+- **Versão atual**: 1.9.0
+- **Fase atual**: Bloco D concluído (repertório, administração e operações)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
 ## Funcionalidades Concluídas
+- Menu e painel `/admin/master` exclusivos do admin master; página `/admin/membros` com seletor customizado de organização, filtros por suborganização e tags visíveis.
+- Bloco D: tags de músicas com filtro e pesquisa, última vez cantada, preview inline de YouTube/Spotify, configuração inicial e definições por organização em `/admin/configuracoes`, exportação/importação CSV com rate limit, rota imprimível do repertório e estatísticas administrativas em cache curto.
 - Bloco C: service worker versionado com precache, cache-first/network-first, IndexedDB por utilizador, snapshots de eventos e repertório, ecrãs offline, modo de leitura sem mutações, limpeza no logout e botão de limpeza manual.
 - Bloco G: organizações principais e suborganizações, papéis admin/leader/minister/member, organização ativa com switcher no menu, isolamento por `organization_id`, gestão de membros por organização, convites multi-organização e E2E com base temporária.
 - Bloco B: QR code local e link copiável apenas na criação, impressão da página pública e do evento, endpoint ICS RFC 5545 com `Europe/Lisbon`, estado `cancelled`, notificações `event_updated`/`event_cancelled`/`member_unavailable`/`member_available`, agrupamento de alterações e validação no worker.
@@ -72,6 +74,9 @@ O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, c
 - `drizzle/0011_audit_log_and_retention_indexes.sql` (`audit_log` e índices de retenção)
 - `drizzle/0012_event_calendar_sequence.sql` (`event.calendar_sequence`)
 - `drizzle/0013_organizations_multitenancy.sql` (`organization`, `organization_member`, `organization_id`, suborganizações)
+- `drizzle/0014_` a `drizzle/0016_`: evoluções de organizações, convites e eventos por suborganização
+- `drizzle/0017_repertoire_tags_and_indexes.sql` (`song_tag`, `song_tag_link`, índices de eventos e setlist)
+- `drizzle/0018_installation_settings_per_organization.sql` (unicidade por organização em `installation_setting`)
 
 ## Últimas Decisões Arquiteturais
 - Links públicos usam token aleatório guardado apenas como hash SHA-256, com revogação imediata e verificação por pedido sem cache partilhado; o token em claro só aparece na criação.

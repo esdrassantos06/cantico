@@ -7,11 +7,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import {
   Bell,
+  BarChart3,
   Building2,
   ChevronUp,
+  Crown,
   LogOut,
   Mail,
   Settings,
+  Settings2,
   ShieldCheck,
   Users,
 } from "lucide-react";
@@ -48,10 +51,11 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
   const displayName = data?.user?.name ?? "Conta";
   const email = data?.user?.email;
   const role = (data?.user as { role?: string } | undefined)?.role;
+  const isMaster = organizationData?.role === "master";
   const isAdmin =
     role === "admin" ||
     organizationData?.role === "admin" ||
-    organizationData?.role === "master";
+    isMaster;
   const showSwitcher = Boolean(
     organizationData &&
       (organizationData.organizations.length > 1 ||
@@ -212,7 +216,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
                   initialData={organizationData}
                 />
               ) : null}
-              {isAdmin ? (
+              {isAdmin && !isMaster ? (
                 <Link
                   href="/admin/organizacoes"
                   prefetch
@@ -292,6 +296,32 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
                 Convites por email
               </Link>
               <Link
+                href="/admin/estatisticas"
+                prefetch
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <BarChart3
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Estatísticas
+              </Link>
+              <Link
+                href="/admin/configuracoes"
+                prefetch
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <Settings2
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Configurações
+              </Link>
+              <Link
                 href="/admin/auditoria"
                 prefetch
                 role="menuitem"
@@ -303,6 +333,40 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
                   aria-hidden="true"
                 />
                 Registo de auditoria
+              </Link>
+            </>
+          ) : null}
+
+          {isMaster ? (
+            <>
+              <p className="px-3 pt-2.5 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+                Admin master
+              </p>
+              <Link
+                href="/admin/master"
+                prefetch
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <Crown
+                  className="size-4 text-primary"
+                  aria-hidden="true"
+                />
+                Painel master
+              </Link>
+              <Link
+                href="/admin/organizacoes"
+                prefetch
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <Building2
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Todas as organizações e módulos
               </Link>
             </>
           ) : null}

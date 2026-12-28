@@ -73,6 +73,12 @@ export async function requireAdmin(): Promise<CurrentUser> {
   return user;
 }
 
+export async function requireMaster(): Promise<CurrentUser> {
+  const user = await requireUser();
+  if (user.role !== "master") redirect("/");
+  return user;
+}
+
 export async function requireLeader(): Promise<CurrentUser> {
   const user = await requireUser();
   if (

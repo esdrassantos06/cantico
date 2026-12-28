@@ -52,6 +52,8 @@ Sessões, permissões, preferências individuais, eventos em edição, escalas e
 
 O Bloco C adiciona suporte offline real: o service worker em `public/sw.js` usa um manifesto de precache gerado no build (`public/sw-precache.js`), lê snapshots do IndexedDB por utilizador em `/offline/eventos` e `/offline/repertorio` e bloqueia mutações quando não há ligação. O IndexedDB é limpo no logout e pelo botão “Limpar dados offline”.
 
+O repertório suporta tags por organização, última vez cantada derivada de eventos finalizados, preview inline de YouTube/Spotify sujeito à CSP e exportação CSV ou impressão em `/repertorio/imprimir`. O admin master dispõe de `/admin/master` para criar organizações principais e consultar organizações e administradores globais; o menu da conta separa os itens de administração normal dos itens exclusivos de master. A administração inclui `/admin/configuracoes` (configuração inicial, definições por organização, tags e estado não secreto do ambiente) e `/admin/estatisticas` com dados agregados em cache curto.
+
 A aplicação é multi-tenant por `organization_id`, com organização principal e suborganizações; o contexto ativo é resolvido em `src/lib/organizations/context.ts` e o switcher no menu usa uma server action em `src/app/organizacoes/actions.ts`.
 
 A CSP é estática em `next.config.ts`, sem nonce, para continuar compatível com `cacheComponents` e PPR. As páginas de partilha e o futuro endpoint ICS enviam `Cache-Control: no-store` e `Referrer-Policy: no-referrer`. O rate limiting usa Redis partilhado com fallback em memória, e o proxy continua em Node.js sem exportar `runtime`.
