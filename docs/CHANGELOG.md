@@ -3,6 +3,10 @@
 ## [Não lançado]
 
 ### Adicionado
+- Novo esquema de cores `OLED / Off-white`: modo escuro com fundo preto absoluto (`#000000`) e tinta branco suave, modo claro com fundo off-white quente; incluído no seletor de temas com pré-visualização dos dois modos. Versão `1.32.0`.
+
+
+### Adicionado
 - Painel de admin master melhorado: resumo no cabeçalho, lista de organizações com pesquisa quando existem mais de quatro, total de membros incluindo suborganizações, nomes das suborganizações, módulos ativos, indicação do contexto atual, atalho para configurações e botão para abrir o contexto de outra organização.
 - Ligação direta `/admin/organizacoes?organizacao=<id>` abre automaticamente as configurações da organização escolhida; administradores globais identificados com chip `Você`; criação de nova organização movida para o fim do painel com atalho no cabeçalho.
 - Versão `1.31.0` em `package.json` e `worker/package.json`.

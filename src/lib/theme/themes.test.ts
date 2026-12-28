@@ -8,7 +8,11 @@ import {
 
 describe("themes", () => {
   it("inclui vários esquemas completos para claro e escuro", () => {
-    expect(THEME_SCHEMES.length).toBeGreaterThanOrEqual(6);
+    expect(THEME_SCHEMES.length).toBeGreaterThanOrEqual(7);
+    expect(THEME_SCHEMES.find((scheme) => scheme.id === "oled")).toMatchObject({
+      label: "OLED / Off-white",
+      preview: { dark: { background: "#000000" } },
+    });
     for (const scheme of THEME_SCHEMES) {
       for (const mode of ["light", "dark"] as const) {
         const preview = scheme.preview[mode];

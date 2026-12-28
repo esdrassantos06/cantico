@@ -138,6 +138,27 @@ export const THEME_SCHEMES = [
       },
     },
   },
+  {
+    id: "oled",
+    label: "OLED / Off-white",
+    description: "Preto absoluto no escuro e branco suave no claro.",
+    preview: {
+      light: {
+        background: "#f7f6f2",
+        card: "#fbfaf7",
+        primary: "#18181b",
+        accent: "#e7e4dc",
+        foreground: "#141414",
+      },
+      dark: {
+        background: "#000000",
+        card: "#0a0a0a",
+        primary: "#f4f3ef",
+        accent: "#1c1c1a",
+        foreground: "#f4f3ef",
+      },
+    },
+  },
 ] as const;
 
 export type ThemeSchemeId = (typeof THEME_SCHEMES)[number]["id"];
