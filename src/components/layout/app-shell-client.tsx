@@ -4,13 +4,20 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  BarChart3,
   Bell,
+  Building2,
   CalendarClock,
   CalendarDays,
   CalendarRange,
+  Crown,
   History,
   ListMusic,
+  Mail,
   Music2,
+  Settings2,
+  ShieldCheck,
+  Users,
 } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
 import { PageTransition } from "@/components/motion/page-transition";
@@ -33,6 +40,7 @@ import {
   saveLastTab,
 } from "@/lib/navigation/last-tab";
 import type { OrganizationModule } from "@/lib/organizations/modules";
+import { canShowOrganizationAdminNav } from "@/lib/navigation/organization-admin";
 import {
   mobileNavItemClass,
   mobileNavLabelClass,
@@ -64,6 +72,18 @@ const SIDEBAR_ITEMS: NavItem[] = [
     icon: Bell,
     module: "notifications",
   },
+];
+
+const ADMIN_NAV_ITEMS: {
+  href: string;
+  label: string;
+  icon: typeof CalendarDays;
+}[] = [
+  { href: "/admin/membros", label: "Membros e suborganizações", icon: Users },
+  { href: "/admin/convites", label: "Convites e adesões", icon: Mail },
+  { href: "/admin/estatisticas", label: "Estatísticas", icon: BarChart3 },
+  { href: "/admin/configuracoes", label: "Configurações", icon: Settings2 },
+  { href: "/admin/auditoria", label: "Registo de auditoria", icon: ShieldCheck },
 ];
 
 let launchChecked = false;
@@ -125,6 +145,31 @@ export function AppShellClient({ children, context }: AppShellProps) {
       modules.includes(item.module),
   );
   const notificationsEnabled = modules.includes("notifications");
+  const isOrganizationAdmin = canShowOrganizationAdminNav(
+    context.role,
+    context.isSuborganization,
+  );
+  const adminNav = isOrganizationAdmin
+    ? [
+        context.role === "master"
+          ? { href: "/admin/master", label: "Admin master", icon: Crown }
+          : {
+              href: "/admin/organizacoes",
+              label: "Organização e módulos",
+              icon: Building2,
+            },
+        ...ADMIN_NAV_ITEMS,
+        ...(context.role === "master"
+          ? [
+              {
+                href: "/admin/organizacoes",
+                label: "Organizações",
+                icon: Building2,
+              },
+            ]
+          : []),
+      ]
+    : [];
   const activeOrganization = context.organizations.find(
     (organization) => organization.id === context.activeOrganizationId,
   );
@@ -276,9 +321,52 @@ export function AppShellClient({ children, context }: AppShellProps) {
               );
             })}
           </div>
+
+          {adminNav.length > 0 ? (
+            <div className="mt-4 space-y-1 border-t border-sidebar-border pt-3">
+              <p className="px-2.5 pb-1 text-[10px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
+                Administração
+              </p>
+              {adminNav.map((item) => {
+                const Icon = item.icon;
+                const isActive = isRouteActive(pathname, item.href);
+                return (
+                  <Link
+                    key={`${item.href}-${item.label}`}
+                    href={item.href}
+                    prefetch
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "group flex min-h-11 items-center gap-3 rounded-xl px-2.5 text-sm transition-[background-color,color,transform] duration-200 active:scale-[0.99]",
+                      isActive
+                        ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
+                        : "font-normal text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
+                        isActive
+                          ? "bg-background/60 text-primary"
+                          : "text-muted-foreground group-hover:text-sidebar-accent-foreground",
+                      )}
+                      aria-hidden="true"
+                    >
+                      <Icon className="size-4.5" />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : null}
         </nav>
 
-        <UserMenu variant="sidebar" organizationData={organizationData} />
+        <UserMenu
+          variant="sidebar"
+          organizationData={organizationData}
+          isSuborganization={context.isSuborganization}
+        />
       </aside>
 
       <div className="flex-1 flex flex-col md:pl-64 pb-20 md:pb-0">
@@ -374,7 +462,11 @@ export function AppShellClient({ children, context }: AppShellProps) {
               </Link>
             );
           })}
-          <UserMenu variant="mobile" organizationData={organizationData} />
+          <UserMenu
+            variant="mobile"
+            organizationData={organizationData}
+            isSuborganization={context.isSuborganization}
+          />
         </div>
       </nav>
       <PwaInstallTour active={pathname === "/"} />

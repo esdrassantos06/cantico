@@ -40,6 +40,7 @@ import { cn } from "@/lib/utils";
 interface UserMenuProps {
   variant: "sidebar" | "mobile";
   organizationData?: OrganizationSwitcherData;
+  isSuborganization?: boolean;
 }
 
 function getInitials(name: string) {
@@ -50,7 +51,11 @@ function getInitials(name: string) {
   return `${first}${last}`.toUpperCase();
 }
 
-export function UserMenu({ variant, organizationData }: UserMenuProps) {
+export function UserMenu({
+  variant,
+  organizationData,
+  isSuborganization = false,
+}: UserMenuProps) {
   const { data } = authClient.useSession();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -71,6 +76,10 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
       (organizationData.organizations.length > 1 ||
         organizationData.role === "master"),
   );
+  const showAdminInMenu =
+    isAdmin && variant === "mobile" && !isSuborganization;
+  const showOrgSection =
+    showSwitcher || (showAdminInMenu && !isMaster);
   const initials = getInitials(displayName);
 
   useEffect(() => {
@@ -216,7 +225,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
             </div>
           ) : null}
 
-          {showSwitcher || isAdmin ? (
+          {showOrgSection ? (
             <>
               <p className={cn(sectionLabelClassName, "pt-2")}>
                 Organização
@@ -227,7 +236,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
                   initialData={organizationData}
                 />
               ) : null}
-              {isAdmin && !isMaster ? (
+              {showAdminInMenu && !isMaster ? (
                 <Link
                   href="/admin/organizacoes"
                   prefetch
@@ -275,7 +284,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
             Notificações e dispositivos
           </Link>
 
-          {isAdmin ? (
+          {showAdminInMenu ? (
             <>
               <p className={sectionLabelClassName}>
                 Administração
@@ -348,7 +357,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
             </>
           ) : null}
 
-          {isMaster ? (
+          {showAdminInMenu && isMaster ? (
             <>
               <p className={sectionLabelClassName}>
                 Admin master
