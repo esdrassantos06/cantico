@@ -273,12 +273,12 @@ export function MembersAdminClient({
         ) : (
           suborganizations.map((suborganization) => {
             const sectionId = `sub-${suborganization.id}`;
-            const assigned = rootMembers.filter((member) =>
+            const assigned = members.filter((member) =>
               member.ministries.some(
                 (item) => item.id === suborganization.id,
               ),
             );
-            const available = rootMembers.filter(
+            const available = members.filter(
               (member) =>
                 !member.ministries.some(
                   (item) => item.id === suborganization.id,
@@ -354,7 +354,7 @@ export function MembersAdminClient({
                       <div className="space-y-2 border-t border-border pt-4">
                         <h4 className="flex items-center gap-1.5 text-xs font-semibold">
                           <Plus className="size-3.5" aria-hidden="true" />
-                          Adicionar membro da organização principal
+                          Adicionar membro
                         </h4>
                         <div className="space-y-2">
                           {available.map((member) => (
