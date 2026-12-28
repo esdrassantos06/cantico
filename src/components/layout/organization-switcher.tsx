@@ -4,7 +4,13 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Select } from "@base-ui/react/select";
-import { Building2, Check, ChevronDown, LayoutGrid } from "lucide-react";
+import {
+  Building2,
+  Check,
+  ChevronDown,
+  CornerDownRight,
+  LayoutGrid,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   getOrganizationSwitcherAction,
@@ -28,6 +34,31 @@ type SwitcherData = {
     inherited: boolean;
   }[];
 };
+
+function orderOrganizations<
+  T extends { id: string; name: string; parentId: string | null },
+>(organizations: T[]): T[] {
+  const roots = organizations
+    .filter((item) => item.parentId === null)
+    .sort((left, right) => left.name.localeCompare(right.name));
+  const children = organizations.filter((item) => item.parentId !== null);
+  const ordered: T[] = [];
+  const seen = new Set<string>();
+  for (const root of roots) {
+    ordered.push(root);
+    seen.add(root.id);
+    for (const child of children
+      .filter((item) => item.parentId === root.id)
+      .sort((left, right) => left.name.localeCompare(right.name))) {
+      ordered.push(child);
+      seen.add(child.id);
+    }
+  }
+  for (const item of children) {
+    if (!seen.has(item.id)) ordered.push(item);
+  }
+  return ordered;
+}
 
 export function OrganizationSwitcher({ className }: { className?: string }) {
   const router = useRouter();
@@ -98,9 +129,7 @@ export function OrganizationSwitcher({ className }: { className?: string }) {
             aria-hidden="true"
           />
           <Select.Value className="min-w-0 flex-1 truncate">
-            {activeOrganization?.parentId
-              ? `↳ ${activeOrganization.name}`
-              : (activeOrganization?.name ?? "Organização")}
+            {activeOrganization?.name ?? "Organização"}
           </Select.Value>
           <Select.Icon className="pointer-events-none absolute right-2.5 top-1/2 flex -translate-y-1/2 text-muted-foreground">
             <ChevronDown className="size-4" aria-hidden="true" />
@@ -116,40 +145,52 @@ export function OrganizationSwitcher({ className }: { className?: string }) {
           >
             <Select.Popup className="max-h-72 min-w-[220px] max-w-[min(320px,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl outline-none">
               <Select.List className="space-y-0.5">
-                {data.organizations.map((organization) => (
-                  <Select.Item
-                    key={organization.id}
-                    value={organization.id}
-                    className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs leading-tight outline-none select-none data-[highlighted]:bg-secondary data-[selected]:font-semibold"
-                  >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <Building2
-                        className="size-3.5 shrink-0 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                      <span className="min-w-0">
-                        <span className="block truncate">
-                          {organization.parentId
-                            ? `↳ ${organization.name}`
-                            : organization.name}
-                        </span>
-                        <span className="mt-0.5 block truncate text-[10px] font-normal text-muted-foreground">
-                          {ORGANIZATION_ROLE_LABELS[
-                            organization.role as keyof typeof ORGANIZATION_ROLE_LABELS
-                          ] ?? organization.role}{" "}
-                          ·{" "}
-                          {organizationAccessLabel({
-                            role: organization.role,
-                            inherited: organization.inherited,
-                          })}
+                {orderOrganizations(data.organizations).map((organization) => {
+                  const isChild = organization.parentId !== null;
+                  return (
+                    <Select.Item
+                      key={organization.id}
+                      value={organization.id}
+                      className={cn(
+                        "flex cursor-pointer items-center justify-between gap-3 rounded-lg py-2 pr-2.5 text-xs leading-tight outline-none select-none data-[highlighted]:bg-secondary data-[selected]:font-semibold",
+                        isChild ? "pl-7" : "pl-2.5",
+                      )}
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        {isChild ? (
+                          <CornerDownRight
+                            className="size-3.5 shrink-0 text-muted-foreground"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Building2
+                            className="size-3.5 shrink-0 text-muted-foreground"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="min-w-0">
+                          <span className="block truncate">
+                            {organization.name}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[10px] font-normal text-muted-foreground">
+                            {isChild ? "Suborganização · " : ""}
+                            {ORGANIZATION_ROLE_LABELS[
+                              organization.role as keyof typeof ORGANIZATION_ROLE_LABELS
+                            ] ?? organization.role}{" "}
+                            ·{" "}
+                            {organizationAccessLabel({
+                              role: organization.role,
+                              inherited: organization.inherited,
+                            })}
+                          </span>
                         </span>
                       </span>
-                    </span>
-                    <Select.ItemIndicator className="shrink-0 text-primary">
-                      <Check className="size-3.5" aria-hidden="true" />
-                    </Select.ItemIndicator>
-                  </Select.Item>
-                ))}
+                      <Select.ItemIndicator className="shrink-0 text-primary">
+                        <Check className="size-3.5" aria-hidden="true" />
+                      </Select.ItemIndicator>
+                    </Select.Item>
+                  );
+                })}
                 <Select.Separator className="my-1 h-px bg-border" />
                 <Select.Item
                   value="__all__"
