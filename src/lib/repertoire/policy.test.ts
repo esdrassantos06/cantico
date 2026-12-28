@@ -156,7 +156,7 @@ describe("repertoire policy", () => {
         songId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
         youtubeUrl: "https://youtube.com/watch?v=3",
       }).success,
-    ).toBe(true);
+    ).toBe(false);
     expect(
       setPreferenceSchema.safeParse({
         songId: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",

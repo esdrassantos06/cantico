@@ -77,7 +77,8 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
       <div className="grid gap-5 sm:grid-cols-2">
         <FormField
           id="label"
-          label="Nome da versão (opcional)"
+          label="Nome da versão"
+          required
           maxLength={160}
           placeholder="Ao vivo, acústico..."
           error={errors.label?.message}

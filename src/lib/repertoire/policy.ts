@@ -201,6 +201,17 @@ function requireMediaLink(
   }
 }
 
+const extraVersionSchema = z
+  .object({
+    ...versionFieldsShape,
+    label: z
+      .string({ error: "Dê um nome à versão." })
+      .trim()
+      .min(1, "Dê um nome à versão.")
+      .max(160, "Nome da versão muito longo."),
+  })
+  .superRefine(requireMediaLink);
+
 export const createSongSchema = z
   .object({
     bank: z.enum(SONG_BANKS),
@@ -212,7 +223,7 @@ export const createSongSchema = z
     chordsVerified: z.boolean().optional(),
     versionUrl: httpUrlSchema.optional(),
     version: z.object(versionFieldsShape).optional(),
-    extraVersions: z.array(z.object(versionFieldsShape)).max(10).optional(),
+    extraVersions: z.array(extraVersionSchema).max(10).optional(),
   })
   .superRefine((data, ctx) => {
     if (data.version) {
@@ -241,14 +252,26 @@ export const versionFormSchema = z
   .superRefine(requireMediaLink);
 export type VersionFormInput = z.infer<typeof versionFormSchema>;
 
-export const createVersionSchema = versionFormSchema.extend({
-  songId: z.uuid(),
-});
+export const createVersionSchema = z
+  .object({
+    ...versionFieldsShape,
+    songId: z.uuid(),
+    label: z
+      .string({ error: "Dê um nome à versão." })
+      .trim()
+      .min(1, "Dê um nome à versão.")
+      .max(160, "Nome da versão muito longo."),
+  })
+  .superRefine(requireMediaLink);
 export type CreateVersionInput = z.infer<typeof createVersionSchema>;
 
-export const updateVersionSchema = createVersionSchema.extend({
-  versionId: z.uuid("Versão inválida."),
-});
+export const updateVersionSchema = z
+  .object({
+    ...versionFieldsShape,
+    songId: z.uuid(),
+    versionId: z.uuid("Versão inválida."),
+  })
+  .superRefine(requireMediaLink);
 export type UpdateVersionInput = z.infer<typeof updateVersionSchema>;
 
 export function primaryVersionUrl(input: {

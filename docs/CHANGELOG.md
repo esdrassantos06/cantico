@@ -5,6 +5,8 @@
 ### Adicionado
 - Repertório com painel de filtros expansível: tags, tom, última vez cantada (nunca, 30 dias, 90 dias, último ano) e ordenação por título ou última utilização, com contagem de filtros ativos e limpeza.
 - Versão `1.18.0` em `package.json` e `worker/package.json`.
+- Nome da versão passa a ser obrigatório ao adicionar novas versões (incluindo versões extra na criação) e ao editar versões que não são a original. Versão `1.18.1`.
+- Selects do repertório (filtros, ordenação e tom preferido) passam a usar o `SelectMenu` customizado. Versão `1.18.2`.
 
 
 ### Adicionado (Bloco J: repertório, versões e mídia)

@@ -238,7 +238,8 @@ export function SongCreateForm() {
             <div className="grid gap-3 sm:grid-cols-2">
               <FormField
                 id={`extra-${index}-label`}
-                label="Nome da versão (opcional)"
+                label="Nome da versão"
+                required
                 maxLength={160}
                 error={errors.extraVersions?.[index]?.label?.message}
                 {...register(`extraVersions.${index}.label`)}

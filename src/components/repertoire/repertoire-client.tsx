@@ -23,6 +23,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { TRANSITION_BASE } from "@/lib/motion";
 import { paginate } from "@/lib/pagination";
 import { formatBpm, MUSICAL_KEYS } from "@/lib/repertoire/policy";
@@ -256,19 +257,17 @@ function SongItem({
                 >
                   Tom preferido
                 </label>
-                <select
+                <SelectMenu
                   id={`key-${song.id}`}
                   value={preferredKey ?? ""}
-                  onChange={(event) => onKeyChange(event.target.value)}
-                  className="h-11 rounded-lg border border-input bg-background px-3 font-mono text-xs focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-                >
-                  <option value="">Sem preferência</option>
-                  {MUSICAL_KEYS.map((key) => (
-                    <option key={key} value={key}>
-                      {key}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={onKeyChange}
+                  ariaLabel={`Tom preferido: ${preferredKey || "Sem preferência"} — ${song.title}`}
+                  options={[
+                    { value: "", label: "Sem preferência" },
+                    ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+                  ]}
+                  className="w-40 font-mono"
+                />
               </div>
               {isAdmin ? (
                 <Link
@@ -753,55 +752,71 @@ export function RepertoireClient({
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <label htmlFor="repertoire-key-filter" className="text-xs font-medium">Tom</label>
-                <select
+                <SelectMenu
                   id="repertoire-key-filter"
                   value={keyFilter}
-                  onChange={(event) => {
-                    setKeyFilter(event.target.value);
+                  onValueChange={(value) => {
+                    setKeyFilter(value);
                     resetNavigation();
                   }}
-                  className="h-11 w-full rounded-lg border border-input bg-background px-3 text-xs"
-                >
-                  <option value="">Qualquer tom</option>
-                  {MUSICAL_KEYS.map((key) => (
-                    <option key={key} value={key}>{key}</option>
-                  ))}
-                </select>
+                  ariaLabel={`Filtrar por tom: ${keyFilter || "Qualquer tom"}`}
+                  options={[
+                    { value: "", label: "Qualquer tom" },
+                    ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+                  ]}
+                />
               </div>
               <div className="space-y-1.5">
                 <label htmlFor="repertoire-last-sung-filter" className="text-xs font-medium">Última vez cantada</label>
-                <select
+                <SelectMenu
                   id="repertoire-last-sung-filter"
                   value={lastSungFilter}
-                  onChange={(event) => {
-                    setLastSungFilter(event.target.value as typeof lastSungFilter);
+                  onValueChange={(value) => {
+                    setLastSungFilter(value as typeof lastSungFilter);
                     resetNavigation();
                   }}
-                  className="h-11 w-full rounded-lg border border-input bg-background px-3 text-xs"
-                >
-                  <option value="all">Qualquer data</option>
-                  <option value="never">Nunca cantada</option>
-                  <option value="30d">Últimos 30 dias</option>
-                  <option value="90d">Últimos 90 dias</option>
-                  <option value="year">Último ano</option>
-                </select>
+                  ariaLabel={`Filtrar por última vez cantada: ${
+                    {
+                      all: "Qualquer data",
+                      never: "Nunca cantada",
+                      "30d": "Últimos 30 dias",
+                      "90d": "Últimos 90 dias",
+                      year: "Último ano",
+                    }[lastSungFilter]
+                  }`}
+                  options={[
+                    { value: "all", label: "Qualquer data" },
+                    { value: "never", label: "Nunca cantada" },
+                    { value: "30d", label: "Últimos 30 dias" },
+                    { value: "90d", label: "Últimos 90 dias" },
+                    { value: "year", label: "Último ano" },
+                  ]}
+                />
               </div>
               <div className="space-y-1.5">
                 <label htmlFor="repertoire-sort" className="text-xs font-medium">Ordenar por</label>
-                <select
+                <SelectMenu
                   id="repertoire-sort"
                   value={sortBy}
-                  onChange={(event) => {
-                    setSortBy(event.target.value as typeof sortBy);
+                  onValueChange={(value) => {
+                    setSortBy(value as typeof sortBy);
                     resetNavigation();
                   }}
-                  className="h-11 w-full rounded-lg border border-input bg-background px-3 text-xs"
-                >
-                  <option value="title_asc">Título (A–Z)</option>
-                  <option value="title_desc">Título (Z–A)</option>
-                  <option value="last_sung_desc">Cantada mais recentemente</option>
-                  <option value="last_sung_asc">Cantada há mais tempo</option>
-                </select>
+                  ariaLabel={`Ordenar por: ${
+                    {
+                      title_asc: "Título (A–Z)",
+                      title_desc: "Título (Z–A)",
+                      last_sung_desc: "Cantada mais recentemente",
+                      last_sung_asc: "Cantada há mais tempo",
+                    }[sortBy]
+                  }`}
+                  options={[
+                    { value: "title_asc", label: "Título (A–Z)" },
+                    { value: "title_desc", label: "Título (Z–A)" },
+                    { value: "last_sung_desc", label: "Cantada mais recentemente" },
+                    { value: "last_sung_asc", label: "Cantada há mais tempo" },
+                  ]}
+                />
               </div>
             </div>
             {filterActive ? (
