@@ -42,7 +42,7 @@ export function MemberDeleteForm({
         type="button"
         onClick={() => setOpen(true)}
         disabled={pending}
-        aria-label={`Apagar ${memberName}`}
+        aria-label={`Apagar membro ${memberName}`}
         className="btn btn-danger btn-sm"
       >
         <Trash2 className="size-3.5" aria-hidden="true" />

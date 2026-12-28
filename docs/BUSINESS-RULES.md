@@ -23,7 +23,7 @@
 - Duplicar copia nome, responsável, membros, atribuições e setlist, mas nunca a data; exige nova data e avisa se já existir evento nessa data.
 
 ## Escalas e permissões contextuais
-- O administrador escala membros e define a atribuição real de cada um no evento.
+- O administrador escala membros e define o instrumento/atribuição real de cada um no evento, escolhendo entre as tags de instrumentos e habilidades ou `Outro instrumento` com texto livre.
 - Escalas publicadas (`finalized`) são visíveis para todos os utilizadores autenticados na Agenda, Home, Eventos e detalhe do evento, mesmo sem estarem escalados; a atribuição pessoal fica em destaque. Rascunhos (`draft`) ficam restritos a administradores.
 - `isMinister` é uma permissão contextual por evento, não um papel global.
 - Administradores e ministros autorizados podem adicionar/remover músicas, escolher tons e reordenar o setlist desse evento.

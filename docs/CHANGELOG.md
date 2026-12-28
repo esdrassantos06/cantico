@@ -3,6 +3,12 @@
 ## [Não lançado]
 
 ### Adicionado
+- Campo de instrumento na equipa do evento com seleção entre as tags de instrumentos/habilidades (`Bateria`, `Baixo`, `Teclado`, `Guitarra`, `Violão`, `Vocal`, `Backing vocal`) ou `Outro instrumento`; ao escolher outro aparece um campo de texto para indicar qual instrumento vai tocar. Valores antigos personalizados abrem automaticamente em `Outro instrumento`.
+- Seletor de membro da equipa esconde a pesquisa e mostra apenas o membro selecionado; clicar nele desseleciona e volta a mostrar a pesquisa.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.12.0.
+
+
+### Adicionado
 - Preview inline de YouTube e Spotify nos itens do setlist do detalhe do evento, nas páginas públicas de eventos e de músicas e no histórico, com o mesmo botão de ouvir/fechar e fallback para o link original quando o serviço não é suportado.
 - Preview de mídia partilhado com altura maior no Spotify (352px), YouTube em proporção 16:9 e sem indentação lateral nos eventos para ocupar a largura disponível.
 - Corrigida a altura do preview YouTube com contentor `aspect-video` e iframe a preencher o contentor, evitando a faixa fina de 150px.

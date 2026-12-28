@@ -131,10 +131,10 @@ test("páginas principais sem violações axe", async ({ page }) => {
   await page.goto("/admin/membros");
   await expectNoAxeViolations(page);
   await expect(
-    page.getByRole("button", { name: "Anonimizar Membro E2E" }),
+    page.getByRole("button", { name: "Anonimizar dados de Membro E2E" }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Anonimizar Membro E2E" })
+    .getByRole("button", { name: "Anonimizar dados de Membro E2E" })
     .click();
   await expect(page.getByRole("dialog")).toBeVisible();
   expect(
@@ -162,7 +162,7 @@ test("recuperação de senha com servidor local de email", async ({
   await page.goto("/admin/membros");
   await page
     .getByRole("button", {
-      name: "Enviar recuperação de senha para Membro E2E",
+      name: "Recuperar senha de Membro E2E",
     })
     .click();
   await expect(

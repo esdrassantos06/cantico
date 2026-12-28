@@ -203,7 +203,7 @@ export function MinistryAssignForm({
         <SelectMenu
           value={ministryId}
           onValueChange={setMinistryId}
-          ariaLabel={`Suborganização para ${memberName}`}
+          ariaLabel={`${availableMinistries.find((item) => item.id === ministryId)?.name ?? "Suborganização"} · suborganização para ${memberName}`}
           placeholder="Escolher suborganização"
           disabled={pending}
           options={availableMinistries.map((item) => ({

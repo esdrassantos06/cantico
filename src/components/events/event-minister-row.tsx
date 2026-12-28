@@ -3,6 +3,7 @@
 import { useState, type SubmitEvent } from "react";
 import { CalendarX2, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { AssignmentField } from "@/components/events/assignment-field";
 import { MinisterBadge } from "@/components/events/assignment-badges";
 import {
   removeEventMinisterAction,
@@ -129,22 +130,14 @@ export function EventMinisterRow({
           className="mt-2 space-y-2"
         >
           <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
-            <div className="space-y-1">
-              <label
-                htmlFor={`assignment-${minister.id}`}
-                className="text-xs font-medium text-muted-foreground"
-              >
-                Função
-              </label>
-              <input
+            <div className="min-w-0">
+              <AssignmentField
                 id={`assignment-${minister.id}`}
+                label="Instrumento"
                 value={assignment}
-                onChange={(event) => setAssignment(event.target.value)}
-                maxLength={80}
-                required
+                onChangeValue={setAssignment}
                 disabled={pending}
-                placeholder="Ex.: Violão e vocal"
-                className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-50"
+                required
               />
             </div>
             <button

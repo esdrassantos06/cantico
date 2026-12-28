@@ -8,6 +8,14 @@ import { SelectMenu } from "@/components/ui/select-menu";
 
 type Role = "master" | "admin" | "leader" | "minister" | "member";
 
+const ROLE_LABELS: Record<Role, string> = {
+  master: "Admin master",
+  admin: "Administrador",
+  leader: "Líder",
+  minister: "Ministro",
+  member: "Membro",
+};
+
 const ROLE_OPTIONS: { value: Role; label: string }[] = [
   { value: "member", label: "Membro" },
   { value: "minister", label: "Ministro" },
@@ -68,7 +76,7 @@ export function MemberRoleForm({
         value={selectedRole}
         onValueChange={(value) => setSelectedRole(value as Role)}
         options={options}
-        ariaLabel={`Papel de ${memberName}`}
+        ariaLabel={`${ROLE_LABELS[selectedRole]} · papel de ${memberName}`}
         disabled={pending}
         className="w-full sm:w-40"
       />

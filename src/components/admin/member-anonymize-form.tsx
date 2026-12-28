@@ -43,7 +43,7 @@ export function MemberAnonymizeForm({
         type="button"
         onClick={() => setOpen(true)}
         disabled={pending}
-        aria-label={`Anonimizar ${memberName}`}
+        aria-label={`Anonimizar dados de ${memberName}`}
         className="btn btn-outline btn-sm"
       >
         <UserX className="size-3.5" aria-hidden="true" />

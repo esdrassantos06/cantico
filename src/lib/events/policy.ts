@@ -244,7 +244,7 @@ export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export const eventMinisterSchema = z.object({
   eventId: z.uuid(),
   userId: z.string().min(1, "Selecione um membro."),
-  assignment: z.string().min(1, "Informe a atribuição.").max(80),
+  assignment: z.string().min(1, "Selecione o instrumento ou indique qual vai tocar.").max(80),
   isMinister: z.boolean(),
 });
 export type EventMinisterInput = z.infer<typeof eventMinisterSchema>;
