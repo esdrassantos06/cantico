@@ -6,6 +6,9 @@ export const NOTIFICATION_TYPES = [
   "event_cancelled",
   "member_unavailable",
   "member_available",
+  "rehearsal_replaced",
+  "rehearsal_updated",
+  "rehearsal_cancelled",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

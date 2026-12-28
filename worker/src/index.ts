@@ -8,6 +8,7 @@ import { logWorker } from "./logger.js";
 import { sendNotification, setVapidDetails } from "./push.js";
 import {
   buildNotificationPayload,
+  buildRehearsalNotificationPayload,
   computeBackoffSeconds,
   isSubscriptionGone,
   type WorkerNotificationType,
@@ -42,11 +43,24 @@ const workerEnvSchema = z.object({
 
 type JobRow = {
   id: string;
-  event_id: string;
+  event_id: string | null;
+  rehearsal_id: string | null;
   user_id: string;
   notification_type: WorkerNotificationType;
   subject_user_id: string | null;
   attempts: number;
+};
+
+type RehearsalRow = {
+  status: string;
+  name: string;
+  kind: string;
+  date: string | null;
+  weekday: number | null;
+  start_time: string;
+  cancelled_at: string | null;
+  replaces_rehearsal_id: string | null;
+  replaces_name: string | null;
 };
 
 type EventRow = {
@@ -92,7 +106,7 @@ async function claimJobs(
       `UPDATE notification_job
        SET status = 'processing', locked_at = now(), updated_at = now()
        WHERE id = ANY($1::uuid[])
-       RETURNING id, event_id, user_id, notification_type, subject_user_id, attempts`,
+       RETURNING id, event_id, rehearsal_id, user_id, notification_type, subject_user_id, attempts`,
       [ids],
     );
     await client.query("COMMIT");
@@ -169,6 +183,151 @@ async function processJob(
   maxAttempts: number,
   timeZone: string,
 ): Promise<string> {
+  const isRehearsal =
+    job.notification_type === "rehearsal_replaced" ||
+    job.notification_type === "rehearsal_updated" ||
+    job.notification_type === "rehearsal_cancelled";
+  const isAvailability =
+    job.notification_type === "member_unavailable" ||
+    job.notification_type === "member_available";
+  const isCancellation = job.notification_type === "event_cancelled";
+
+  if (isRehearsal) {
+    const detail = await pool.query<RehearsalRow>(
+      `SELECT r.cancelled_at::text AS cancelled_at,
+              r.name,
+              r.kind,
+              to_char(r.date, 'YYYY-MM-DD') AS date,
+              r.weekday,
+              r.start_time,
+              r.replaces_rehearsal_id,
+              replaced.name AS replaces_name
+       FROM rehearsal r
+       LEFT JOIN rehearsal replaced ON replaced.id = r.replaces_rehearsal_id
+       WHERE r.id = $1`,
+      [job.rehearsal_id],
+    );
+    const item = detail.rows[0];
+    const participant = item
+      ? await pool.query<{ allowed: boolean }>(
+          `SELECT (
+             EXISTS (
+               SELECT 1 FROM rehearsal_participant rp
+               WHERE rp.rehearsal_id = $1 AND rp.user_id = $2
+             )
+             OR EXISTS (
+               SELECT 1 FROM rehearsal_participant rp
+               WHERE rp.rehearsal_id = $3 AND rp.user_id = $2
+             )
+           ) AS allowed`,
+          [job.rehearsal_id, job.user_id, item.replaces_rehearsal_id],
+        )
+      : null;
+    const cancelled = Boolean(item?.cancelled_at);
+    if (
+      !item ||
+      !participant?.rows[0]?.allowed ||
+      (job.notification_type === "rehearsal_cancelled" ? !cancelled : cancelled)
+    ) {
+      await completeJob(
+        pool,
+        job,
+        "cancelled",
+        "Destinatário não autorizado ou ensaio em estado inválido",
+      );
+      return "cancelled";
+    }
+    const subscriptions = await pool.query<SubscriptionRow>(
+      `SELECT id, endpoint, p256dh, auth
+       FROM push_subscription
+       WHERE user_id = $1 AND revoked_at IS NULL`,
+      [job.user_id],
+    );
+    if (subscriptions.rows.length === 0) {
+      await completeJob(pool, job, "skipped");
+      return "skipped";
+    }
+    const payload = buildRehearsalNotificationPayload(
+      job.notification_type as
+        | "rehearsal_replaced"
+        | "rehearsal_updated"
+        | "rehearsal_cancelled",
+      {
+        id: job.rehearsal_id ?? "",
+        name: item.name,
+        kind: item.kind,
+        date: item.date,
+        weekday: item.weekday,
+        startTime: item.start_time,
+        replacesName: item.replaces_name,
+      },
+    );
+    let rehearsalSent = 0;
+    let rehearsalFailed = 0;
+    let rehearsalError = "";
+    for (const subscription of subscriptions.rows) {
+      try {
+        await sendNotification(
+          {
+            endpoint: subscription.endpoint,
+            keys: { p256dh: subscription.p256dh, auth: subscription.auth },
+          },
+          JSON.stringify(payload),
+          { TTL: 3600 },
+        );
+        rehearsalSent += 1;
+        await pool.query(
+          "UPDATE push_subscription SET last_used_at = now(), updated_at = now() WHERE id = $1",
+          [subscription.id],
+        );
+        await pool.query(
+          `INSERT INTO notification_log
+           (user_id, rehearsal_id, notification_type, subscription_id, status, sent_at)
+           VALUES ($1, $2, $3, $4, 'sent', now())`,
+          [job.user_id, job.rehearsal_id, job.notification_type, subscription.id],
+        );
+      } catch (caught) {
+        rehearsalFailed += 1;
+        const statusCode =
+          typeof caught === "object" &&
+          caught !== null &&
+          "statusCode" in caught
+            ? Number((caught as { statusCode?: unknown }).statusCode)
+            : undefined;
+        rehearsalError = `Push delivery failed (status ${statusCode ?? "unknown"})`;
+        if (isSubscriptionGone(statusCode)) {
+          await pool.query(
+            "UPDATE push_subscription SET revoked_at = now(), updated_at = now() WHERE id = $1",
+            [subscription.id],
+          );
+        }
+        await pool.query(
+          `INSERT INTO notification_log
+           (user_id, rehearsal_id, notification_type, subscription_id, status, error_message)
+           VALUES ($1, $2, $3, $4, 'failed', $5)`,
+          [
+            job.user_id,
+            job.rehearsal_id,
+            job.notification_type,
+            subscription.id,
+            rehearsalError,
+          ],
+        );
+      }
+    }
+    if (rehearsalSent > 0 || rehearsalFailed === 0) {
+      await completeJob(pool, job, "sent");
+      return "sent";
+    }
+    const status = await retryOrFailJob(
+      pool,
+      job,
+      maxAttempts,
+      rehearsalError,
+    );
+    return status;
+  }
+
   const detail = await pool.query<EventRow>(
     `SELECT e.organization_id,
             e.status,
@@ -185,10 +344,6 @@ async function processJob(
     [job.event_id, job.user_id, job.subject_user_id],
   );
   const event = detail.rows[0];
-  const isAvailability =
-    job.notification_type === "member_unavailable" ||
-    job.notification_type === "member_available";
-  const isCancellation = job.notification_type === "event_cancelled";
 
   if (isAvailability) {
     const recipient = await pool.query<{ is_admin: boolean }>(
@@ -250,7 +405,7 @@ async function processJob(
   const payload = buildNotificationPayload(
     job.notification_type,
     {
-      id: job.event_id,
+      id: job.event_id ?? "",
       name: event.name,
       eventDate: event.event_date,
     },

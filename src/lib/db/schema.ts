@@ -30,13 +30,14 @@ export const organization = pgTable(
     enabledModules: text("enabled_modules")
       .array()
       .$type<
-        ("home" | "repertoire" | "events" | "agenda" | "history" | "notifications")[]
+        ("home" | "repertoire" | "events" | "rehearsals" | "agenda" | "history" | "notifications")[]
       >()
       .notNull()
       .default([
         "home",
         "repertoire",
         "events",
+        "rehearsals",
         "agenda",
         "history",
         "notifications",
@@ -400,6 +401,62 @@ export const memberUnavailability = pgTable(
   ],
 );
 
+export const rehearsal = pgTable(
+  "rehearsal",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    suborganizationId: uuid("suborganization_id").references(
+      () => organization.id,
+      { onDelete: "set null" },
+    ),
+    name: text("name").notNull(),
+    kind: text("kind", { enum: ["fixed", "extraordinary"] }).notNull(),
+    weekday: integer("weekday"),
+    date: date("date", { mode: "string" }),
+    startTime: text("start_time").notNull(),
+    description: text("description"),
+    replacesRehearsalId: uuid("replaces_rehearsal_id").references(
+      (): AnyPgColumn => rehearsal.id,
+      { onDelete: "set null" },
+    ),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    createdBy: text("created_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    index("rehearsal_organization_id_idx").on(table.organizationId),
+    index("rehearsal_kind_idx").on(table.kind),
+    index("rehearsal_date_idx").on(table.date),
+  ],
+);
+
+export const rehearsalParticipant = pgTable(
+  "rehearsal_participant",
+  {
+    rehearsalId: uuid("rehearsal_id")
+      .notNull()
+      .references(() => rehearsal.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.rehearsalId, table.userId] }),
+    index("rehearsal_participant_user_id_idx").on(table.userId),
+  ],
+);
+
 export const eventSong = pgTable(
   "event_song",
   {
@@ -558,9 +615,13 @@ export const notificationJob = pgTable(
   "notification_job",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    eventId: uuid("event_id")
-      .notNull()
-      .references(() => event.id, { onDelete: "cascade" }),
+    eventId: uuid("event_id").references(() => event.id, {
+      onDelete: "cascade",
+    }),
+    rehearsalId: uuid("rehearsal_id").references(
+      (): AnyPgColumn => rehearsal.id,
+      { onDelete: "cascade" },
+    ),
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
@@ -573,6 +634,9 @@ export const notificationJob = pgTable(
         "event_cancelled",
         "member_unavailable",
         "member_available",
+        "rehearsal_replaced",
+        "rehearsal_updated",
+        "rehearsal_cancelled",
       ],
     }).notNull(),
     subjectUserId: text("subject_user_id").references(() => user.id, {
@@ -625,9 +689,13 @@ export const notificationLog = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    eventId: uuid("event_id")
-      .notNull()
-      .references(() => event.id, { onDelete: "cascade" }),
+    eventId: uuid("event_id").references(() => event.id, {
+      onDelete: "cascade",
+    }),
+    rehearsalId: uuid("rehearsal_id").references(
+      (): AnyPgColumn => rehearsal.id,
+      { onDelete: "cascade" },
+    ),
     notificationType: text("notification_type", {
       enum: [
         "event_published",
@@ -637,6 +705,9 @@ export const notificationLog = pgTable(
         "event_cancelled",
         "member_unavailable",
         "member_available",
+        "rehearsal_replaced",
+        "rehearsal_updated",
+        "rehearsal_cancelled",
       ],
     }).notNull(),
     subscriptionId: uuid("subscription_id").references(
@@ -706,6 +777,7 @@ export type Event = typeof event.$inferSelect;
 export type NewEvent = typeof event.$inferInsert;
 export type EventMinister = typeof eventMinister.$inferSelect;
 export type MemberUnavailability = typeof memberUnavailability.$inferSelect;
+export type Rehearsal = typeof rehearsal.$inferSelect;
 export type EventSong = typeof eventSong.$inferSelect;
 export type EventShare = typeof eventShare.$inferSelect;
 export type SongTag = typeof songTag.$inferSelect;

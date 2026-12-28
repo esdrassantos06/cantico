@@ -8,6 +8,13 @@
 
 ## Schema Atual (Fases 1 a 8)
 
+### `rehearsal`, `rehearsal_participant` (Bloco H)
+
+- `rehearsal`: ensaio da organização (`kind` `fixed` ou `extraordinary`), `weekday` para fixos, `date` para extraordinários, `start_time`, `description`, `replaces_rehearsal_id` opcional, `cancelled_at` para cancelamento lógico e auditoria básica.
+- `rehearsal_participant`: participantes por ensaio (PK composta, FKs cascade).
+- `organization.enabled_modules` inclui `rehearsals` por omissão; a migração `0020` adiciona-o às organizações existentes.
+- `notification_job` e `notification_log` aceitam `rehearsal_id` e `event_id` opcional para notificações de ensaios.
+
 ### `organization`, `organization_member` (multitenancy)
 
 - `user.is_master_admin`: papel global de admin master, com acesso a todas as organizações principais e suborganizações.

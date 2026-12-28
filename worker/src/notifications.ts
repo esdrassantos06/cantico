@@ -5,7 +5,59 @@ export type WorkerNotificationType =
   | "event_updated"
   | "event_cancelled"
   | "member_unavailable"
-  | "member_available";
+  | "member_available"
+  | "rehearsal_replaced"
+  | "rehearsal_updated"
+  | "rehearsal_cancelled";
+
+const WEEKDAYS = [
+  "Domingo",
+  "Segunda-feira",
+  "Terça-feira",
+  "Quarta-feira",
+  "Quinta-feira",
+  "Sexta-feira",
+  "Sábado",
+];
+
+export function buildRehearsalNotificationPayload(
+  type: "rehearsal_replaced" | "rehearsal_updated" | "rehearsal_cancelled",
+  rehearsal: {
+    id: string;
+    name: string;
+    kind: string;
+    date: string | null;
+    weekday: number | null;
+    startTime: string;
+    replacesName: string | null;
+  },
+) {
+  const date = rehearsal.date ? formatEventDate(rehearsal.date) : null;
+  const when = date
+    ? `${date} às ${rehearsal.startTime}`
+    : `${WEEKDAYS[rehearsal.weekday ?? 0] ?? ""} às ${rehearsal.startTime}`;
+  if (type === "rehearsal_replaced") {
+    return {
+      title: "Ensaio substituído",
+      body: rehearsal.replacesName
+        ? `O ensaio fixo ${rehearsal.replacesName} foi substituído por ${rehearsal.name}, em ${when}.`
+        : `O ensaio ${rehearsal.name} foi marcado como extraordinário em ${when}.`,
+      data: { url: "/ensaios" },
+    };
+  }
+  if (type === "rehearsal_updated") {
+    return {
+      title: "Ensaio atualizado",
+      body: `O ensaio ${rehearsal.name} foi alterado. Nova informação: ${when}.`,
+      data: { url: "/ensaios" },
+    };
+  }
+  return {
+    title: "Ensaio cancelado",
+    body: `O ensaio ${rehearsal.name}${date ? ` de ${date}` : ""} foi cancelado.`,
+    data: { url: "/ensaios" },
+  };
+}
 
 export function formatEventDate(value: string): string {
   const [year, month, day] = value.split("-");

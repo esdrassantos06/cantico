@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildNotificationPayload,
+  buildRehearsalNotificationPayload,
   computeBackoffSeconds,
   isSubscriptionGone,
 } from "./notifications";
@@ -53,5 +54,36 @@ describe("worker notifications", () => {
     expect(isSubscriptionGone(410)).toBe(true);
     expect(isSubscriptionGone(500)).toBe(false);
     expect(computeBackoffSeconds(20)).toBe(3600);
+  });
+
+  it("gera payloads de ensaio substituído, atualizado e cancelado", () => {
+    const rehearsal = {
+      id: "r-1",
+      name: "Ensaio Extraordinário",
+      kind: "extraordinary",
+      date: "2027-06-15",
+      weekday: null,
+      startTime: "20:00",
+      replacesName: "Ensaio de Quinta",
+    };
+    expect(
+      buildRehearsalNotificationPayload("rehearsal_replaced", rehearsal),
+    ).toMatchObject({
+      title: "Ensaio substituído",
+      body: "O ensaio fixo Ensaio de Quinta foi substituído por Ensaio Extraordinário, em 15/06/2027 às 20:00.",
+      data: { url: "/ensaios" },
+    });
+    expect(
+      buildRehearsalNotificationPayload("rehearsal_updated", {
+        ...rehearsal,
+        kind: "fixed",
+        date: null,
+        weekday: 4,
+      }).body,
+    ).toContain("Quinta-feira às 20:00");
+    expect(
+      buildRehearsalNotificationPayload("rehearsal_cancelled", rehearsal)
+        .title,
+    ).toBe("Ensaio cancelado");
   });
 });

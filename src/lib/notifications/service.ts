@@ -5,6 +5,8 @@ import {
   eventMinister,
   notificationJob,
   organizationMember,
+  rehearsal,
+  rehearsalParticipant,
   user,
 } from "@/lib/db/schema";
 import { parseServerEnv } from "@/lib/env";
@@ -368,6 +370,62 @@ export async function queueMemberAvailabilityNotification(input: {
           .set({ scheduledAt: item.scheduledAt, updatedAt: new Date() })
           .where(eq(notificationJob.id, found.id));
       }
+    }
+  });
+}
+
+export async function notifyRehearsal(input: {
+  rehearsalId: string;
+  type: "rehearsal_replaced" | "rehearsal_updated" | "rehearsal_cancelled";
+  now?: Date;
+}): Promise<void> {
+  const db = getDb();
+  const now = input.now ?? new Date();
+  await db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({
+        id: rehearsal.id,
+        kind: rehearsal.kind,
+        replacesRehearsalId: rehearsal.replacesRehearsalId,
+        cancelledAt: rehearsal.cancelledAt,
+      })
+      .from(rehearsal)
+      .where(eq(rehearsal.id, input.rehearsalId))
+      .limit(1);
+    if (!row) return;
+    const direct = await tx
+      .select({ userId: rehearsalParticipant.userId })
+      .from(rehearsalParticipant)
+      .where(eq(rehearsalParticipant.rehearsalId, input.rehearsalId));
+    const replaced =
+      row.kind === "extraordinary" && row.replacesRehearsalId
+        ? await tx
+            .select({ userId: rehearsalParticipant.userId })
+            .from(rehearsalParticipant)
+            .where(
+              eq(
+                rehearsalParticipant.rehearsalId,
+                row.replacesRehearsalId,
+              ),
+            )
+        : [];
+    const recipients = Array.from(
+      new Set([
+        ...direct.map((item) => item.userId),
+        ...replaced.map((item) => item.userId),
+      ]),
+    );
+    for (const userId of recipients) {
+      await tx
+        .insert(notificationJob)
+        .values({
+          rehearsalId: input.rehearsalId,
+          userId,
+          notificationType: input.type,
+          scheduledAt: now,
+          idempotencyKey: `${input.type}:${input.rehearsalId}:${userId}:${now.getTime()}`,
+        })
+        .onConflictDoNothing();
     }
   });
 }

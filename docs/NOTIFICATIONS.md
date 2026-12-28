@@ -13,7 +13,8 @@
 4. `event_updated`: após edição de um evento finalizado (nome, data, hora, músicas ou atribuições), para os membros atualmente escalados. Agrupado numa janela de 2 minutos, mantendo apenas o job mais recente por evento e utilizador.
 5. `event_cancelled`: ao cancelar um evento finalizado, para cada membro atualmente escalado, com chave idempotente por evento e utilizador.
 6. `member_unavailable`: quando um membro escalado marca indisponibilidade num evento publicado futuro, para administradores, líderes e admins master da organização (e masters globais). Título: "Membro indisponível", com o nome do membro e o evento.
-7. `member_available`: quando o membro volta a estar disponível, é substituído ou removido da equipe depois de indisponível, para os mesmos destinatários. Título: "Membro disponível novamente".
+7. `rehearsal_replaced`, `rehearsal_updated` e `rehearsal_cancelled`: para participantes dos ensaios afetados, incluindo participantes do ensaio fixo substituído, com deep link `/ensaios`.
+8. `member_available`: quando o membro volta a estar disponível, é substituído ou removido da equipe depois de indisponível, para os mesmos destinatários. Título: "Membro disponível novamente".
 
 Instantes calculados em `src/lib/notifications/policy.ts` usando `APP_TIMEZONE` e `DEFAULT_EVENT_TIME` para eventos sem hora. Todos os payloads incluem deep link para `/eventos/[id]` e evitam dados pessoais desnecessários.
 

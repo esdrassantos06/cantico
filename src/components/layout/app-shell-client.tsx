@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
+  CalendarClock,
   CalendarDays,
   CalendarRange,
   History,
@@ -44,6 +45,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Início", icon: CalendarDays, module: "home" },
   { href: "/repertorio", label: "Repertório", icon: Music2, module: "repertoire" },
   { href: "/eventos", label: "Eventos", icon: ListMusic, module: "events" },
+  { href: "/ensaios", label: "Ensaios", icon: CalendarClock, module: "rehearsals" },
   { href: "/agenda", label: "Agenda", icon: CalendarRange, module: "agenda" },
   { href: "/historico", label: "Histórico", icon: History, module: "history" },
 ];

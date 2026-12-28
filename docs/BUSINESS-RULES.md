@@ -67,6 +67,12 @@
 - Um utilizador pode pertencer a várias organizações principais; a organização ativa é escolhida no menu.
 - Os dados existentes pertencem à organização principal inicial criada na migração.
 
+## Ensaios (Bloco H)
+- Ensaios fixos são semanais (`weekday` + hora) e só líderes/admins os criam, editam ou cancelam.
+- Ensaios extraordinários têm data e hora e podem ser criados por ministros, líderes e admins; podem substituir temporariamente um ensaio fixo.
+- Um ensaio fixo substituído por um extraordinário com data futura aparece riscado com a descrição e data do extraordinário até essa data passar.
+- Os participantes dos ensaios afetados recebem push em substituição, alteração ou cancelamento; o worker valida que continuam participantes e que o ensaio está no estado adequado.
+
 ## Partilha pública e privacidade
 - O link público só pode ser criado para eventos finalizados e é revogável de imediato.
 - O token em claro é mostrado apenas uma vez na criação. A base de dados guarda apenas o respetivo hash SHA-256; ao recarregar a página o administrador só pode revogar ou gerar um novo link.
