@@ -28,7 +28,7 @@ pnpm test:watch
 - `src/app/perfil/actions.test.ts`: validação da descrição curta (limite de 100 caracteres, limpeza e invalidação das vistas).
 - `src/lib/brand/logo-invert.test.ts`: normalização e classes de inversão da logo por tema.
 - `src/lib/organization-metadata.test.ts`: título, Open Graph e ícones com o nome e a marca da organização ativa.
-- `src/app/admin/configuracoes/identity-actions.test.ts`: atualização do tema de inversão da logo, auditoria e rejeição de valores inválidos.
+- `src/app/admin/configuracoes/identity-actions.test.ts`: atualização do tema de inversão de cada logo, visibilidade do nome no cabeçalho, auditoria e rejeição de valores inválidos.
 - `src/components/admin/organization-create-dialog.test.tsx`: botão de criação e diálogo modal com o formulário.
 - `src/lib/organizations/ministry.test.ts`: tipo de ministério explícito para o contexto de Louvor, normalização de valores inválidos e ativação apenas em suborganizações.
 - `src/lib/organizations/ministry-icons.test.ts`: ícones predefinidos por tipo de ministério, validação e fallback de chaves.
@@ -49,7 +49,7 @@ pnpm test:watch
 - `src/components/layout/theme-toggle.test.tsx`: label estável e ícones do alternador de tema.
 - `src/lib/brand/favicon.test.ts`: ícones predefinidos, favicon personalizado e limpeza de links antigos.
 - `src/lib/theme/themes.test.ts`: esquemas claros/escuros, parse e migração das cores antigas e script precoce.
-- `src/lib/storage/image-validation.test.ts`: leitura de dimensões de PNG, JPEG, WEBP, ICO e SVG, limites da logo/favicon e rejeição de ficheiros inválidos.
+- `src/lib/storage/image-validation.test.ts`: leitura de dimensões de PNG, JPEG, WEBP, ICO e SVG, limites das logos pequena/grande e do favicon e rejeição de ficheiros inválidos.
 - `src/lib/navigation/organization-admin.test.ts`: administração visível apenas a admins/master fora de suborganizações.
 - `src/lib/metadata.test.ts`: metadados de página e Open Graph/Twitter.
 - `src/lib/notifications/policy.test.ts`: fusos horários, horário padrão, lembretes, chaves de idempotência e backoff.

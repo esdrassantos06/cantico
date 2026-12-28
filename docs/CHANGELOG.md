@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.37.0] - 2026-12-28
+
+### Adicionado
+
+- Duas logos por organização: a logo pequena aparece no computador (barra lateral e cabeçalho das páginas públicas) e a logo grande aparece no telemóvel (cabeçalho da aplicação e das páginas públicas), com fallback entre ambas quando só uma está definida.
+- Inversão de cores independente para a logo pequena e para a logo grande (nunca, só no tema escuro, só no tema claro ou em ambos), com pré-visualização e escolha dentro do cartão de cada logo em `/admin/configuracoes`.
+- Opção `Ocultar nome no cabeçalho` para mostrar apenas a logo no cabeçalho da aplicação e das páginas públicas, mantendo o nome nos títulos, emails e metadados.
+- Migrações `0033_organization_logo_large.sql` e `0034_organization_hide_brand_name.sql`.
+
+### Alterado
+
+- O favicon passa a ser usado apenas como favicon do separador e dos ícones de metadados, deixando de substituir a logo quando não existe imagem própria; sem logo, o cabeçalho usa o símbolo padrão do Cântico.
+- Os metadados públicos e os emails usam a logo grande quando existe, com fallback para a logo pequena.
+- Versão `1.37.0` em `package.json` e `worker/package.json`.
+
+### Documentação
+
+- Regras de negócio, arquitetura, base de dados, segurança, testes, design, estado do projeto e README atualizados para as duas logos, inversão independente e opção de ocultar o nome.
+
 ## [1.36.0] - 2026-12-28
 
 ### Adicionado
