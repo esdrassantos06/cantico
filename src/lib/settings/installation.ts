@@ -6,11 +6,13 @@ import { parseServerEnv } from "@/lib/env";
 export const INSTALLATION_SETTING_KEYS = {
   defaultEventTime: "default_event_time",
   onboardingCompletedAt: "onboarding_completed_at",
+  onboardingManual: "onboarding_manual",
 } as const;
 
 export type OrganizationSettings = {
   defaultEventTime: string;
   onboardingCompletedAt: string | null;
+  onboardingManual: boolean;
 };
 
 export async function getOrganizationSettings(
@@ -30,6 +32,8 @@ export async function getOrganizationSettings(
         : fallbackTime,
     onboardingCompletedAt:
       values.get(INSTALLATION_SETTING_KEYS.onboardingCompletedAt) ?? null,
+    onboardingManual:
+      values.get(INSTALLATION_SETTING_KEYS.onboardingManual) === "1",
   };
 }
 

@@ -14,7 +14,7 @@
 - A última vez cantada de uma música é derivada de eventos finalizados com data até hoje, usando o snapshot do setlist; nunca é guardada na música.
 - O preview de mídia no repertório só carrega YouTube ou Spotify depois de o utilizador clicar, usando URLs validadas e iframes permitidos pela CSP.
 - Novo evento usa o horário predefinido da organização (configurável em `/admin/configuracoes`) quando não duplica outro evento.
-- A configuração inicial do admin é um guia com passos derivados dos dados reais e pode ser marcada como concluída ou reaberta.
+- A configuração inicial do admin é um guia com passos derivados dos dados reais, conclui-se automaticamente quando todos os passos estão cumpridos e pode ser reaberta; depois de reaberta manualmente, não volta a fechar sozinha até ser concluída de novo.
 - A exportação CSV do repertório inclui uma linha por música, tags e dados da primeira versão; a importação CSV aceita `titulo`, `artista` e `versao_url` e campos opcionais de tom, cifra e cifra verificada. Exportação, importação CSV e impressão têm rate limit por utilizador.
 
 ## Eventos

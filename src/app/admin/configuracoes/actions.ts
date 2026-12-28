@@ -56,6 +56,10 @@ export async function completeOnboardingAction(): Promise<{
     new Date().toISOString(),
     "Data em que o admin concluiu a configuração inicial.",
   );
+  await deleteOrganizationSetting(
+    admin.organizationId,
+    INSTALLATION_SETTING_KEYS.onboardingManual,
+  );
   invalidateInstallationSettingsCache();
   revalidatePath("/admin/configuracoes");
   return { ok: true };
@@ -69,6 +73,12 @@ export async function resetOnboardingAction(): Promise<{
   await deleteOrganizationSetting(
     admin.organizationId,
     INSTALLATION_SETTING_KEYS.onboardingCompletedAt,
+  );
+  await upsertOrganizationSetting(
+    admin.organizationId,
+    INSTALLATION_SETTING_KEYS.onboardingManual,
+    "1",
+    "Impede a conclusão automática depois de reabrir a configuração inicial.",
   );
   invalidateInstallationSettingsCache();
   revalidatePath("/admin/configuracoes");

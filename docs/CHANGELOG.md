@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 
+### Alterado
+- A configuração inicial em `/admin/configuracoes` conclui-se automaticamente quando os 5 passos estão cumpridos, com animação de colapso na primeira abertura e faixa compacta “Configuração inicial concluída”. Reabrir a configuração manualmente desativa a conclusão automática até nova conclusão.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.9.1.
+
+
 ### Adicionado (Bloco D: repertório, administração e operações)
 - Tags de músicas por organização (`song_tag`, `song_tag_link`), gestão em `/admin/configuracoes`, atribuição na edição da música, filtro no repertório e pesquisa MiniSearch por tags.
 - Última vez cantada por música calculada a partir de eventos finalizados anteriores à data atual, com data visível no repertório.

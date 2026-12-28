@@ -1,13 +1,10 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { and, count, eq, isNotNull } from "drizzle-orm";
 import {
   Building2,
   CalendarPlus,
-  CheckCircle2,
-  Circle,
   Mail,
   Music2,
   Tags,
@@ -15,7 +12,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { InstallationSettingsForm } from "@/components/admin/installation-settings-form";
-import { OnboardingActions } from "@/components/admin/onboarding-actions";
+import { OnboardingPanel } from "@/components/admin/onboarding-panel";
 import { TagManager } from "@/components/repertoire/tag-manager";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
@@ -151,54 +148,18 @@ async function ConfiguracoesView() {
         description={`Definições de ${organizationName}, configuração inicial e tags do repertório.`}
       />
 
-      <section aria-label="Configuração inicial" className="surface space-y-4 p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="section-title">Configuração inicial</h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {doneSteps} de {steps.length} passos concluídos
-              {completed ? " · configuração marcada como concluída" : ""}
-            </p>
-          </div>
-          <OnboardingActions completed={completed} />
-        </div>
-        <ol className="grid gap-2 sm:grid-cols-2">
-          {steps.map((step) => {
-            const Icon = step.done ? CheckCircle2 : Circle;
-            return (
-              <li key={step.label}>
-                <Link
-                  href={step.href}
-                  prefetch
-                  className="flex items-start gap-3 rounded-xl border border-border bg-card px-3.5 py-3 transition-colors hover:bg-secondary/50"
-                >
-                  <Icon
-                    className={
-                      step.done
-                        ? "mt-0.5 size-4 shrink-0 text-primary"
-                        : "mt-0.5 size-4 shrink-0 text-muted-foreground"
-                    }
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-medium">{step.label}</p>
-                      {step.optional ? (
-                        <span className="inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                          opcional
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {step.description}
-                    </p>
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
+      <OnboardingPanel
+        organizationId={admin.organizationId}
+        organizationName={organizationName}
+        steps={steps}
+        doneSteps={doneSteps}
+        completed={completed}
+        shouldAutoComplete={
+          !completed &&
+          !settings.onboardingManual &&
+          doneSteps === steps.length
+        }
+      />
 
       <section aria-label="Definições da organização" className="surface space-y-4 p-5 sm:p-6">
         <div>
