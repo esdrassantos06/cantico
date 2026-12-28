@@ -16,6 +16,7 @@
 - Os metadados públicos e os emails usam a logo grande quando existe, com fallback para a logo pequena.
 - A pré-visualização das opções na etapa `Chapéu` volta a mostrar cada chapéu escolhido em vez de o esconder.
 - O campo `Horário padrão de novos eventos` em `/admin/configuracoes` passa a respeitar a largura do contentor no telemóvel, sem sair do ecrã.
+- O estado das notificações push em `/admin/configuracoes` passa a refletir a chave pública configurada na app, com nota de que o envio é configurado no worker, em vez de aparecer como não configurado por a chave privada viver no Coolify.
 - Versão `1.37.0` em `package.json` e `worker/package.json`.
 
 ### Documentação

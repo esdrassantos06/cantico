@@ -164,7 +164,9 @@ async function ConfiguracoesView() {
     },
     {
       label: "Notificações push",
-      value: env.VAPID_PRIVATE_KEY ? "Configuradas" : "Não configuradas",
+      value: publicEnv.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+        ? "Configuradas (envio pelo worker)"
+        : "Não configuradas",
     },
     {
       label: "Contacto de privacidade",
@@ -283,6 +285,10 @@ async function ConfiguracoesView() {
             </div>
           ))}
         </dl>
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          A subscrição push usa a chave pública na app; o envio das notificações
+          usa as chaves VAPID do worker no Coolify.
+        </p>
         <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <Building2 className="size-3.5" aria-hidden="true" />
