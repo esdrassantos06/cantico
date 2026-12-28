@@ -65,10 +65,8 @@ export function OrganizationSettingsForm({
         {isSuborganization ? (
           <div className="space-y-1.5 text-xs font-medium">
             <span>Tipo</span>
-            <div className="flex h-11 items-center truncate rounded-lg border border-border bg-secondary/60 px-3.5 text-sm text-muted-foreground">
-              {parentName
-                ? `Suborganização de ${parentName}`
-                : "Suborganização"}
+            <div className="flex h-11 items-center rounded-lg border border-border bg-secondary/60 px-3.5 text-sm text-muted-foreground">
+              Suborganização
             </div>
           </div>
         ) : (
@@ -88,6 +86,13 @@ export function OrganizationSettingsForm({
         )}
       </div>
 
+      {isSuborganization && parentName ? (
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Pertence à organização principal{" "}
+          <span className="font-medium text-foreground">{parentName}</span>.
+        </p>
+      ) : null}
+
       {isSuborganization ? (
         <fieldset className="space-y-2">
           <legend className="text-xs font-medium">Módulos ativos</legend>
@@ -97,7 +102,7 @@ export function OrganizationSettingsForm({
               return (
                 <label
                   key={module}
-                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3.5 text-xs font-medium has-[:checked]:border-primary/40 has-[:checked]:bg-accent has-[:checked]:text-accent-foreground"
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3.5 text-xs font-medium `has-checked:text-accent-foreground has-checked:bg-accent has-checked:text-accent-foreground"
                 >
                   <input
                     type="checkbox"
