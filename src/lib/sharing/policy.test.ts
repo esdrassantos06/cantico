@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canViewPublicEvent,
   generateShareToken,
+  hashShareToken,
   isShareTokenFormat,
   publicEventPath,
   publicSongPath,
@@ -15,6 +16,14 @@ describe("public sharing policy", () => {
     expect(first.length).toBeGreaterThanOrEqual(43);
     expect(isShareTokenFormat(first)).toBe(true);
     expect(isShareTokenFormat("curto")).toBe(false);
+  });
+
+  it("guarda apenas o hash SHA-256 do token", () => {
+    const hash = hashShareToken("token-de-teste");
+    expect(hash).toMatch(/^[a-f0-9]{64}$/);
+    expect(hash).not.toContain("token-de-teste");
+    expect(hashShareToken("token-de-teste")).toBe(hash);
+    expect(hashShareToken("outro-token")).not.toBe(hash);
   });
 
   it("só permite ver eventos finalizados com link ativo", () => {

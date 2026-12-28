@@ -15,6 +15,7 @@ import { getDb } from "@/lib/db";
 import { invitation, user } from "@/lib/db/schema";
 import { sendInviteEmail } from "@/lib/email/brevo";
 import { parsePublicEnv } from "@/lib/env";
+import { recordAudit } from "@/lib/security/audit";
 
 export type InviteActionState = { error?: string; success?: string };
 
@@ -82,6 +83,13 @@ export async function createInvitationAction(
     };
   }
 
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "invitation.create",
+    entityType: "invitation",
+    entityId: created.id,
+    metadata: { email, role: parsed.data.role },
+  });
   revalidatePath("/admin/convites");
   return { success: `Convite enviado para ${email}.` };
 }
@@ -89,7 +97,7 @@ export async function createInvitationAction(
 export async function revokeInvitationAction(
   formData: FormData,
 ): Promise<{ ok?: true; error?: string }> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const id = formData.get("invitationId");
   const parsed = z.uuid().safeParse(
     typeof id === "string" ? id.trim() : "",
@@ -106,6 +114,12 @@ export async function revokeInvitationAction(
     return { error: "Convite não encontrado ou já aceito." };
   }
 
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "invitation.revoke",
+    entityType: "invitation",
+    entityId: deleted.id,
+  });
   revalidatePath("/admin/convites");
   return { ok: true };
 }

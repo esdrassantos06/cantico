@@ -3,6 +3,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -345,7 +346,8 @@ export const eventShare = pgTable(
     eventId: uuid("event_id")
       .notNull()
       .references(() => event.id, { onDelete: "cascade" }),
-    token: text("token").notNull().unique(),
+    token: text("token").unique(),
+    tokenHash: text("token_hash").notNull().unique(),
     createdBy: text("created_by").references(() => user.id, {
       onDelete: "set null",
     }),
@@ -428,6 +430,10 @@ export const notificationJob = pgTable(
       table.status,
       table.scheduledAt,
     ),
+    index("notification_job_updated_status_idx").on(
+      table.updatedAt,
+      table.status,
+    ),
   ],
 );
 
@@ -458,6 +464,29 @@ export const notificationLog = pgTable(
   (table) => [
     index("notification_log_event_id_idx").on(table.eventId),
     index("notification_log_user_id_idx").on(table.userId),
+    index("notification_log_created_at_idx").on(table.createdAt),
+  ],
+);
+
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    actorUserId: text("actor_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    action: text("action").notNull(),
+    entityType: text("entity_type").notNull(),
+    entityId: text("entity_id"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>(),
+    ip: text("ip"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("audit_log_created_at_idx").on(table.createdAt),
+    index("audit_log_entity_idx").on(table.entityType, table.entityId),
   ],
 );
 
@@ -483,3 +512,5 @@ export type UserMinistry = typeof userMinistry.$inferSelect;
 export type PushSubscription = typeof pushSubscription.$inferSelect;
 export type NotificationJob = typeof notificationJob.$inferSelect;
 export type NotificationLog = typeof notificationLog.$inferSelect;
+export type AuditLog = typeof auditLog.$inferSelect;
+export type NewAuditLog = typeof auditLog.$inferInsert;

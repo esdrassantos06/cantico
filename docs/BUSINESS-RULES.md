@@ -44,3 +44,11 @@
 - Na Agenda, eventos com data anterior ao dia atual aparecem marcados como passados e ficam depois dos próximos eventos no mês. Quando o mês já passou ou não tem eventos futuros, é mostrada a secção "Próximas escalas" (ou "Próximos eventos" para administradores) com os eventos a partir do dia atual.
 - Rascunhos nunca contam como eventos passados, mesmo que a data já tenha passado.
 - Em `/eventos`, eventos passados aparecem depois dos próximos, com chip "Passado", e o clique abre o detalhe do histórico (`/historico/[id]`). Eventos de hoje, futuros e rascunhos continuam a abrir `/eventos/[id]`.
+
+## Partilha pública e privacidade
+- O link público só pode ser criado para eventos finalizados e é revogável de imediato.
+- O token em claro é mostrado apenas uma vez na criação. A base de dados guarda apenas o respetivo hash SHA-256; ao recarregar a página o administrador só pode revogar ou gerar um novo link.
+- Ações administrativas sensíveis ficam registadas em `audit_log`, sem tokens, senhas, chaves, corpos de email ou dados de push. A retenção por omissão é de 365 dias.
+- Os registos de notificações e jobs em estados terminais são apagados após 90 dias por omissão; jobs pendentes ou em processamento nunca são apagados.
+- Cada membro pode exportar os seus dados pessoais em JSON em `/perfil`. A anonimização administrativa exige confirmação explícita e mantém apenas o ID para integridade do histórico e da auditoria.
+- A página pública `/privacidade` descreve finalidades, dados tratados, subcontratantes, prazos e contacto do responsável.

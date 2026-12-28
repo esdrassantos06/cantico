@@ -12,6 +12,7 @@ import {
 } from "@/lib/db/schema";
 import { parseServerEnv } from "@/lib/env";
 import { sendPasswordResetEmail } from "@/lib/email/brevo";
+import { consumeRateLimit } from "@/lib/security/rate-limit";
 import {
   AUTH_SESSION_EXPIRES_IN_SECONDS,
   AUTH_SESSION_UPDATE_AGE_SECONDS,
@@ -99,10 +100,31 @@ function createAuth() {
       expiresIn: AUTH_SESSION_EXPIRES_IN_SECONDS,
       updateAge: AUTH_SESSION_UPDATE_AGE_SECONDS,
     },
+    advanced: {
+      ipAddress: {
+        ipAddressHeaders: [
+          "x-vercel-forwarded-for",
+          "x-forwarded-for",
+          "x-real-ip",
+        ],
+      },
+    },
     rateLimit: {
       enabled: true,
       window: 60,
       max: 120,
+      customStorage: {
+        consume: async (key, rule) => {
+          const result = await consumeRateLimit(key, {
+            windowMs: rule.window * 1000,
+            max: rule.max,
+          });
+          return {
+            allowed: result.allowed,
+            retryAfter: result.retryAfterSeconds,
+          };
+        },
+      },
       customRules: {
         "/sign-in/email": { window: 10, max: 5 },
         "/sign-in/social": { window: 60, max: 10 },

@@ -64,6 +64,27 @@
       "when": 1798169955269,
       "tag": "0008_round_sinister_six",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798471488195,
+      "tag": "0009_share_token_hash",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798471492371,
+      "tag": "0010_share_token_cleanup",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798471519738,
+      "tag": "0011_audit_log_and_retention_indexes",
+      "breakpoints": true
     }
   ]
 }

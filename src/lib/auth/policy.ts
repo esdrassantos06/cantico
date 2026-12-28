@@ -29,6 +29,8 @@ export function isPublicPath(pathname: string): boolean {
   if (pathname.startsWith("/convite/")) return true;
   if (pathname === "/redefinir") return true;
   if (pathname.startsWith("/partilhar/")) return true;
+  if (pathname === "/privacidade") return true;
+  if (pathname === "/offline") return true;
   if (pathname.startsWith("/api/auth")) return true;
   if (pathname === "/api/health") return true;
   if (pathname === "/manifest.webmanifest") return true;

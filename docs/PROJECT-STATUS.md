@@ -1,12 +1,12 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.4.0
-- **Versão atual**: 1.3.1
-- **Fase atual**: Fase 8 concluída; rate limiting local, documentação de contribuição, endurecimento do CI, acessibilidade e performance aplicados
+- **Versão atual**: 1.5.0
+- **Fase atual**: Bloco A do plano de evolução concluído; Redis, CSP/HSTS, hash de tokens de partilha, auditoria, retenção/RGPD, CI, E2E e acessibilidade aplicados
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
 ## Funcionalidades Concluídas
+- Bloco A: rate limit partilhado em Redis com TLS estrito, Lua atómico, fallback em memória e integração no Better Auth; CSP estática e HSTS; tokens de partilha guardados apenas como hash em duas fases de migração; `audit_log` com página `/admin/auditoria`; retenção de notificações e auditoria no worker; `/privacidade`, exportação pessoal em JSON e anonimização administrativa; CI com audit, cobertura, drift Drizzle, Playwright e axe.
 - Checkbox "Cifra verificada" nos formulários de criação de música e na pré-visualização de importação de músicas/playlists, aplicada individualmente a cada música importada.
 - Toasts do shadcn (Sonner) para feedback de ações em todo o app, incluindo administração de ministérios, eventos, repertório, aceitação de convite e perfil, com `Toaster` no layout raiz.
 - Banner de lembretes da home com texto próprio para computador (ativar notificações no navegador) e celular (instalar app).
@@ -61,13 +61,16 @@
 - `drizzle/0006_magical_james_howlett.sql` (`event_share`)
 - `drizzle/0007_wise_runaways.sql` (`song.original_key`, `song.chords_url`, `song.chords_verified`, `ministry`, `user_ministry`)
 - `drizzle/0008_round_sinister_six.sql` (`song.bpm`, `event_song.bpm`)
+- `drizzle/0009_share_token_hash.sql` (`event_share.token_hash` preenchido e único)
+- `drizzle/0010_share_token_cleanup.sql` (`event_share.token` nullable e limpo)
+- `drizzle/0011_audit_log_and_retention_indexes.sql` (`audit_log` e índices de retenção)
 
 ## Últimas Decisões Arquiteturais
-- Links públicos usam token aleatório com revogação imediata e verificação por pedido sem cache partilhado.
+- Links públicos usam token aleatório guardado apenas como hash SHA-256, com revogação imediata e verificação por pedido sem cache partilhado; o token em claro só aparece na criação.
 - Apenas eventos finalizados são acessíveis publicamente.
 - Páginas públicas usam DTOs sanitizados sem emails nem dados privados.
 - Telas autenticadas usam cache privado no navegador (`use cache: private` com `cacheLife("minutes")`), nunca cache partilhado no servidor; mutações limpam a cache de cliente com `revalidatePath`/`revalidateEventViews` e dados de outras sessões refrescam na navegação após a janela de stale.
-- Rate limiting local em memória (`src/lib/security/rate-limit.ts`) no proxy para mutações e no Better Auth para autenticação; adequado a abuso simples, sem garantia distribuída em serverless.
+- Rate limiting partilhado em Redis com TLS estrito e script Lua atómico no proxy e no Better Auth, com fallback em memória quando o Redis falha ou excede o timeout.
 
 ## Instruções para Retomar o Desenvolvimento
 1. Entrar em `/Volumes/Z Code/programming/louvor-app`.

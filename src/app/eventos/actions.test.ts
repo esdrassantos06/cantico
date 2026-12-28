@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   revalidateEventViews: vi.fn(),
   invalidateExternalSongsCache: vi.fn(),
   syncEventNotifications: vi.fn(),
+  recordAudit: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
@@ -22,6 +23,9 @@ vi.mock("@/lib/cache", () => ({
 }));
 vi.mock("@/lib/notifications/service", () => ({
   syncEventNotifications: mocks.syncEventNotifications,
+}));
+vi.mock("@/lib/security/audit", () => ({
+  recordAudit: mocks.recordAudit,
 }));
 
 import {
@@ -72,6 +76,7 @@ describe("event form actions", () => {
     vi.clearAllMocks();
     mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
     mocks.requireUser.mockResolvedValue({ id: "admin-1", role: "admin" });
+    mocks.recordAudit.mockResolvedValue(undefined);
     mocks.syncEventNotifications.mockResolvedValue(undefined);
   });
 
@@ -86,6 +91,9 @@ describe("event form actions", () => {
     expect(result).toEqual({ success: "Escala finalizada." });
     expect(db.set).toHaveBeenCalledWith({ status: "finalized" });
     expect(mocks.syncEventNotifications).toHaveBeenCalledWith(eventId);
+    expect(mocks.recordAudit).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "event.finalize", entityId: eventId }),
+    );
     expect(mocks.revalidateEventViews).toHaveBeenCalledWith(eventId);
   });
 
@@ -126,7 +134,9 @@ describe("event form actions", () => {
   it("prepara a duplicação devolvendo o evento de origem", async () => {
     mockSelectDb([{ id: eventId }]);
 
-    const result = await duplicateEventAction(eventForm({ eventId }));
+    const result = await duplicateEventAction(
+      eventForm({ eventId }),
+    );
 
     expect(result).toEqual({
       success: "Escolha a nova data para duplicar.",
@@ -140,12 +150,15 @@ describe("event form actions", () => {
   });
 
   it("exclui o evento e devolve o resultado para o toast", async () => {
-    const db = mockDeleteDb([{ id: eventId }]);
+    const db = mockDeleteDb([{ id: eventId, name: "Culto" }]);
 
     const result = await deleteEventAction(eventForm({ eventId }));
 
     expect(result).toEqual({ success: "Evento excluído." });
     expect(db.delete).toHaveBeenCalled();
+    expect(mocks.recordAudit).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "event.delete", entityId: eventId }),
+    );
     expect(mocks.revalidateEventViews).toHaveBeenCalledWith(eventId);
 
     mockDeleteDb([]);

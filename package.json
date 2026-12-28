@@ -1,6 +1,6 @@
 {
   "name": "cantico-app",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -10,6 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "e2e:seed": "tsx scripts/e2e-seed.ts",
     "check:secrets": "tsx scripts/verify-secrets.ts",
     "test:integration": "tsx scripts/run-integration-tests.ts",
     "auth:create-admin": "tsx --env-file=.env.local scripts/create-admin.ts",
@@ -29,6 +32,7 @@
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
     "drizzle-orm": "^0.45.4",
+    "ioredis": "5.9.2",
     "lucide-react": "^1.96.0",
     "minisearch": "^7.3.0",
     "motion": "^15.0.3",
@@ -46,6 +50,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
@@ -53,6 +59,7 @@
     "@types/react-dom": "^19",
     "@types/web-push": "^3.6.4",
     "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/coverage-v8": "5.1.2",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",

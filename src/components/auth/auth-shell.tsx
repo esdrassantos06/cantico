@@ -15,7 +15,7 @@ export function AuthShell({ children }: AuthShellProps) {
           <p className="text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-balance xl:text-4xl">
             Repertório, escalas e tons no mesmo lugar.
           </p>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <p className="text-sm leading-relaxed text-foreground/80">
             O Cântico ajuda a equipa de louvor a preparar cada culto com clareza:
             setlists com versões e tons, escalas confirmadas e lembretes no
             celular.
@@ -27,7 +27,7 @@ export function AuthShell({ children }: AuthShellProps) {
         >
           <LogoMark size={360} mono />
         </div>
-        <p className="relative z-10 text-xs text-muted-foreground">
+        <p className="relative z-10 text-xs text-foreground/80">
           Acesso apenas por convite enviado por um administrador.
         </p>
       </section>

@@ -150,7 +150,7 @@ export function EventMinisterRow({
                   className={cn(
                     "inline-block size-4 rounded-full bg-background shadow-sm transition-transform",
                     isMinister
-                      ? "translate-x-[18px]"
+                      ? "translate-x-4.5"
                       : "translate-x-0.5",
                   )}
                 />

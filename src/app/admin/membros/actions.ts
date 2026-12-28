@@ -7,8 +7,18 @@ import { getAuth } from "@/lib/auth/server";
 import { requireAdmin } from "@/lib/auth/session";
 import { revalidateEventViews } from "@/lib/cache";
 import { getDb } from "@/lib/db";
-import { ministry, user, userMinistry } from "@/lib/db/schema";
+import {
+  account,
+  ministry,
+  pushSubscription,
+  session,
+  user,
+  userInstrumentTag,
+  userMinistry,
+  userSongPreference,
+} from "@/lib/db/schema";
 import { parseServerEnv } from "@/lib/env";
+import { recordAudit } from "@/lib/security/audit";
 import {
   RATE_LIMIT_RULES,
   checkRateLimit,
@@ -103,6 +113,13 @@ export async function setUserRoleAction(
   if (!updated) {
     return { error: "Membro não encontrado." };
   }
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "member.role_change",
+    entityType: "user",
+    entityId: parsed.data.userId,
+    metadata: { role: updated.role },
+  });
   revalidatePath("/admin/membros");
   return {
     ok: true,
@@ -137,6 +154,79 @@ export async function deleteMemberAction(
     return { error: "Membro não encontrado." };
   }
 
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "member.delete",
+    entityType: "user",
+    entityId: deleted.id,
+  });
+  revalidatePath("/admin/membros");
+  revalidatePath("/admin/convites");
+  revalidateEventViews();
+  return { ok: true };
+}
+
+export async function anonymizeMemberAction(
+  formData: FormData,
+): Promise<DeleteMemberResult> {
+  const admin = await requireAdmin();
+  const parsed = z
+    .object({
+      userId: z.string().min(1),
+      confirmation: z.literal("ANONIMIZAR"),
+    })
+    .safeParse({
+      userId: field(formData, "userId"),
+      confirmation: field(formData, "confirmation"),
+    });
+  if (!parsed.success) {
+    return {
+      error: "Confirme a anonimização escrevendo ANONIMIZAR.",
+    };
+  }
+  if (parsed.data.userId === admin.id) {
+    return { error: "Não é possível anonimizar a sua própria conta." };
+  }
+
+  const db = getDb();
+  const [member] = await db
+    .select({ id: user.id, name: user.name })
+    .from(user)
+    .where(eq(user.id, parsed.data.userId))
+    .limit(1);
+  if (!member) return { error: "Membro não encontrado." };
+
+  await db.transaction(async (tx) => {
+    await tx.delete(session).where(eq(session.userId, member.id));
+    await tx.delete(account).where(eq(account.userId, member.id));
+    await tx
+      .delete(pushSubscription)
+      .where(eq(pushSubscription.userId, member.id));
+    await tx
+      .delete(userSongPreference)
+      .where(eq(userSongPreference.userId, member.id));
+    await tx
+      .delete(userInstrumentTag)
+      .where(eq(userInstrumentTag.userId, member.id));
+    await tx.delete(userMinistry).where(eq(userMinistry.userId, member.id));
+    await tx
+      .update(user)
+      .set({
+        name: "Membro anonimizado",
+        email: `anonimizado-${member.id}@invalid.local`,
+        emailVerified: false,
+        image: null,
+        role: "user",
+      })
+      .where(eq(user.id, member.id));
+  });
+
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "member.anonymize",
+    entityType: "user",
+    entityId: member.id,
+  });
   revalidatePath("/admin/membros");
   revalidatePath("/admin/convites");
   revalidateEventViews();
@@ -168,7 +258,7 @@ export async function sendPasswordResetAction(
     return { error: "Membro não encontrado." };
   }
 
-  const rateLimit = checkRateLimit(
+  const rateLimit = await checkRateLimit(
     `password-reset:${member.email}`,
     RATE_LIMIT_RULES.passwordResetEmail,
   );

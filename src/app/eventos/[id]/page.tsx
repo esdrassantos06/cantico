@@ -24,10 +24,7 @@ import { EventMinisterRow } from "@/components/events/event-minister-row";
 import { EventSongRow } from "@/components/events/event-song-row";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventDetailPageSkeleton } from "@/components/ui/skeletons";
-import {
-  createEventShareFormAction,
-  revokeEventShareFormAction,
-} from "@/app/eventos/share-actions";
+import { EventShareControls } from "@/components/events/event-share-controls";
 import { requireUser } from "@/lib/auth/session";
 import { parsePublicEnv } from "@/lib/env";
 import {
@@ -45,7 +42,6 @@ import {
   getUserPreferredKeys,
 } from "@/lib/repertoire/queries";
 import { getActiveEventShare } from "@/lib/sharing/queries";
-import { publicEventPath } from "@/lib/sharing/policy";
 import { buildPageMetadata } from "@/lib/metadata";
 
 const SortableSetlist = dynamic(
@@ -187,44 +183,12 @@ async function EventDetailView({ id }: { id: string }) {
             <p className="text-sm text-muted-foreground">
               Finalize a escala para criar o link público.
             </p>
-          ) : activeShare ? (
-            <div className="space-y-3">
-              <input
-                readOnly
-                aria-label="Link público do evento"
-                value={`${appUrl}${publicEventPath(activeShare.token)}`}
-                className="h-11 w-full rounded-lg border border-input bg-background px-3.5 font-mono text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-              <div className="flex flex-wrap items-center gap-2">
-                <Link
-                  href={publicEventPath(activeShare.token)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-secondary btn-sm"
-                >
-                  Abrir link público
-                </Link>
-                <form action={createEventShareFormAction}>
-                  <input type="hidden" name="eventId" value={event.id} />
-                  <button type="submit" className="btn btn-outline btn-sm">
-                    Gerar novo link
-                  </button>
-                </form>
-                <form action={revokeEventShareFormAction}>
-                  <input type="hidden" name="eventId" value={event.id} />
-                  <button type="submit" className="btn btn-danger btn-sm">
-                    Revogar link
-                  </button>
-                </form>
-              </div>
-            </div>
           ) : (
-            <form action={createEventShareFormAction}>
-              <input type="hidden" name="eventId" value={event.id} />
-              <button type="submit" className="btn btn-primary btn-sm">
-                Criar link público
-              </button>
-            </form>
+            <EventShareControls
+              eventId={event.id}
+              appUrl={appUrl}
+              hasActiveShare={Boolean(activeShare)}
+            />
           )}
         </section>
       ) : null}

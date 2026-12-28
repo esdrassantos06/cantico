@@ -1,6 +1,7 @@
 "use client";
 
-import { useTransition, type SubmitEvent } from "react";
+import { useState, useTransition, type SubmitEvent } from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Copy, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -10,6 +11,7 @@ import {
   setEventStatusAction,
   substituteEventMinisterAction,
 } from "@/app/eventos/actions";
+import { runViewTransition } from "@/lib/motion/view-transition";
 
 export function EventDuplicateForm({ eventId }: { eventId: string }) {
   const router = useRouter();
@@ -53,7 +55,14 @@ interface EventStatusFormProps {
 export function EventStatusForm({ eventId, status }: EventStatusFormProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const nextStatus = status === "finalized" ? "draft" : "finalized";
+  const [currentStatus, setCurrentStatus] = useState(status);
+  const [lastStatus, setLastStatus] = useState(status);
+  const nextStatus = currentStatus === "finalized" ? "draft" : "finalized";
+
+  if (status !== lastStatus) {
+    setLastStatus(status);
+    setCurrentStatus(status);
+  }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,24 +76,30 @@ export function EventStatusForm({ eventId, status }: EventStatusFormProps) {
         toast.error(result.error);
         return;
       }
+      await runViewTransition(() => {
+        flushSync(() => setCurrentStatus(nextStatus));
+        router.refresh();
+      });
       toast.success(
         result.success ??
           (nextStatus === "finalized"
             ? "Escala finalizada."
             : "Evento guardado como rascunho."),
       );
-      router.refresh();
     });
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form
+      onSubmit={handleSubmit}
+      style={{ viewTransitionName: "event-status-control" }}
+    >
       <button
         type="submit"
         disabled={pending}
         className="btn btn-primary btn-sm"
       >
-        {status === "finalized"
+        {currentStatus === "finalized"
           ? "Guardar como rascunho"
           : "Finalizar escala"}
       </button>

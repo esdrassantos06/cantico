@@ -4,15 +4,17 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
 import { Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { MemberAnonymizeForm } from "@/components/admin/member-anonymize-form";
+import { MemberDeleteForm } from "@/components/admin/member-delete-form";
+import { MemberResetPasswordForm } from "@/components/admin/member-reset-password-form";
+import { MemberRoleForm } from "@/components/admin/member-role-form";
 import {
   MinistryAssignForm,
   MinistryCreateForm,
   MinistryDeleteForm,
   MinistryUnassignForm,
 } from "@/components/admin/ministry-forms";
-import { MemberDeleteForm } from "@/components/admin/member-delete-form";
-import { MemberResetPasswordForm } from "@/components/admin/member-reset-password-form";
-import { MemberRoleForm } from "@/components/admin/member-role-form";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
@@ -79,7 +81,9 @@ async function MembersView({ page }: { page: number }) {
             <Users className="size-4 text-primary" aria-hidden="true" />
             Membros
           </h2>
-          <span className="chip font-mono tabular-nums">{members.length}</span>
+          <span className="chip font-mono">
+            <AnimatedNumber value={members.length} />
+          </span>
         </div>
         <div className="space-y-3">
           {result.items.map((member) => {
@@ -117,10 +121,16 @@ async function MembersView({ page }: { page: number }) {
                       memberName={member.name}
                     />
                     {member.id !== admin.id ? (
-                      <MemberDeleteForm
-                        userId={member.id}
-                        memberName={member.name}
-                      />
+                      <>
+                        <MemberAnonymizeForm
+                          userId={member.id}
+                          memberName={member.name}
+                        />
+                        <MemberDeleteForm
+                          userId={member.id}
+                          memberName={member.name}
+                        />
+                      </>
                     ) : null}
                   </div>
                 </div>

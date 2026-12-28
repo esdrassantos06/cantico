@@ -50,6 +50,8 @@ O Next.js 16 está configurado com `cacheComponents: true`. As tags em `src/lib/
 
 Sessões, permissões, preferências individuais, eventos em edição, escalas e inscrições push privadas estão explicitamente excluídos de cache compartilhado.
 
+A CSP é estática em `next.config.ts`, sem nonce, para continuar compatível com `cacheComponents` e PPR. As páginas de partilha e o futuro endpoint ICS enviam `Cache-Control: no-store` e `Referrer-Policy: no-referrer`. O rate limiting usa Redis partilhado com fallback em memória, e o proxy continua em Node.js sem exportar `runtime`.
+
 As telas autenticadas usam `"use cache: private"` com `cacheLife("minutes")`, incluindo `getCurrentUser` em `src/lib/auth/session.ts`. Esta cache vive apenas na memória do cliente por sessão, não é persistida no servidor entre pedidos e permite que o App Shell prefetched apresente o conteúdo na navegação sem repetir skeletons. Todos os links internos usam `prefetch` (incluindo o App Shell, navegação lateral/inferior e rotas dinâmicas), e a troca de rota não usa animações de entrada com opacidade ou atraso para o conteúdo aparecer no primeiro frame. As mutações limpam a cache de cliente das telas afetadas via `revalidatePath` e helpers como `revalidateEventViews` em `src/lib/cache/index.ts`; alterações externas refrescam na navegação após a janela de stale.
 
 O feedback de ações no cliente usa toasts do shadcn (Sonner) montados no layout raiz (`Toaster` em `src/components/ui/sonner.tsx`), mantendo erros de validação de campo inline junto aos formulários. Ações de servidor que antes redirecionavam devolvem agora um resultado (`success`, `error` ou identificador) para que o cliente mostre o toast e faça a navegação (`router.push`/`router.refresh`) de forma consistente.

@@ -11,6 +11,7 @@ import {
 import { getDb } from "@/lib/db";
 import { song, songVersion } from "@/lib/db/schema";
 import { parseServerEnv } from "@/lib/env";
+import { recordAudit } from "@/lib/security/audit";
 import {
   analyzeImportItems,
   fetchImportTracks,
@@ -187,6 +188,17 @@ export async function importSongsAction(input: {
     if (parsed.data.bank === "official") invalidateOfficialSongsCache(id);
     else invalidateExternalSongsCache(id);
   }
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "repertoire.import",
+    entityType: "song",
+    entityId: null,
+    metadata: {
+      bank: parsed.data.bank,
+      count: parsed.data.items.length,
+      songIds: createdIds,
+    },
+  });
   revalidatePath("/repertorio");
   return { success: `${parsed.data.items.length} música(s) importada(s).` };
 }

@@ -7,6 +7,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import {
   Check,
+  Download,
   Drum,
   Guitar,
   KeyRound,
@@ -19,6 +20,7 @@ import {
   UserRound,
 } from "lucide-react";
 import {
+  exportPersonalDataAction,
   updateInstrumentTagsAction,
   updateProfileNameAction,
 } from "@/app/perfil/actions";
@@ -66,6 +68,7 @@ export function ProfileClient({
 }: ProfileClientProps) {
   const [selectedTags, setSelectedTags] = useState<string[]>(initialTags);
   const [displayName, setDisplayName] = useState(user.name);
+  const [exporting, setExporting] = useState(false);
   const {
     register,
     handleSubmit,
@@ -89,6 +92,33 @@ export function ProfileClient({
     }
     toast.success(result?.success ?? "Nome atualizado.");
     if (result?.success) setDisplayName(values.name.trim());
+  }
+
+  async function handleExportData() {
+    setExporting(true);
+    try {
+      const result = await exportPersonalDataAction();
+      if ("error" in result) {
+        toast.error(result.error);
+        return;
+      }
+      const blob = new Blob([JSON.stringify(result.data, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = result.filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      toast.success("Dados pessoais exportados.");
+    } catch {
+      toast.error("Não foi possível exportar os dados pessoais.");
+    } finally {
+      setExporting(false);
+    }
   }
 
   async function toggleTag(tag: string) {
@@ -266,6 +296,36 @@ export function ProfileClient({
             ))}
           </div>
         )}
+      </section>
+
+      <section
+        aria-label="Privacidade e dados pessoais"
+        className="surface space-y-4 p-5 sm:p-6"
+      >
+        <div className="space-y-1">
+          <h2 className="section-title flex items-center gap-2">
+            <Download className="size-4 text-primary" aria-hidden="true" />
+            Privacidade e dados pessoais
+          </h2>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Exporte uma cópia dos seus dados pessoais em JSON ou consulte como
+            esta instalação trata os dados.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => void handleExportData()}
+            disabled={exporting}
+            className="btn btn-secondary btn-sm disabled:cursor-not-allowed"
+          >
+            <Download className="size-3.5" aria-hidden="true" />
+            {exporting ? "A exportar..." : "Exportar os meus dados"}
+          </button>
+          <Link href="/privacidade" className="btn btn-outline btn-sm">
+            Política de privacidade
+          </Link>
+        </div>
       </section>
     </div>
   );

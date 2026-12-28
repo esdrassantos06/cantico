@@ -19,9 +19,13 @@ vi.mock("@/lib/cache", () => ({
   revalidateEventViews: mocks.revalidateEventViews,
 }));
 vi.mock("@/lib/env", () => ({ parseServerEnv: mocks.parseServerEnv }));
+vi.mock("@/lib/security/audit", () => ({
+  recordAudit: vi.fn().mockResolvedValue(undefined),
+}));
 
 import { resetRateLimits } from "@/lib/security/rate-limit";
 import {
+  anonymizeMemberAction,
   assignMinistryAction,
   createMinistryAction,
   deleteMemberAction,
@@ -172,54 +176,72 @@ describe("deleteMemberAction", () => {
   });
 });
 
-describe("setUserRoleAction", () => {
+describe("anonymizeMemberAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
   });
 
-  it("mostra erro quando o membro não existe", async () => {
-    const db = mockDb({ updated: [] });
-
-    const result = await setUserRoleAction(
-      formData("missing-user", "admin"),
+  function mockAnonymizeDb(member: { id: string; name: string }[]) {
+    const limit = vi.fn().mockResolvedValue(member);
+    const selectWhere = vi.fn().mockReturnValue({ limit });
+    const selectFrom = vi.fn().mockReturnValue({ where: selectWhere });
+    const select = vi.fn().mockReturnValue({ from: selectFrom });
+    const deleteWhere = vi.fn().mockResolvedValue(undefined);
+    const del = vi.fn().mockReturnValue({ where: deleteWhere });
+    const updateWhere = vi.fn().mockResolvedValue(undefined);
+    const updateSet = vi.fn().mockReturnValue({ where: updateWhere });
+    const update = vi.fn().mockReturnValue({ set: updateSet });
+    const tx = { delete: del, update };
+    const transaction = vi.fn(
+      async (callback: (client: typeof tx) => Promise<void>) => {
+        await callback(tx);
+      },
     );
+    mocks.getDb.mockReturnValue({ select, transaction });
+    return { del, deleteWhere, update, updateSet, updateWhere, transaction };
+  }
 
-    expect(result).toEqual({ error: "Membro não encontrado." });
-    expect(db.update).toHaveBeenCalled();
-    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  function anonymizeForm(userId: string, confirmation = "ANONIMIZAR") {
+    const data = formData(userId, "");
+    data.set("confirmation", confirmation);
+    return data;
+  }
+
+  it("exige confirmação explícita", async () => {
+    const db = mockAnonymizeDb([]);
+    const result = await anonymizeMemberAction(
+      anonymizeForm("user-1", "sim"),
+    );
+    expect(result.error).toMatch(/ANONIMIZAR/);
+    expect(db.transaction).not.toHaveBeenCalled();
   });
 
-  it("atualiza o papel e devolve o novo papel", async () => {
-    const db = mockDb({ updated: [{ role: "admin" }] });
+  it("impede anonimizar a própria conta", async () => {
+    const db = mockAnonymizeDb([]);
+    const result = await anonymizeMemberAction(anonymizeForm("admin-1"));
+    expect(result).toEqual({
+      error: "Não é possível anonimizar a sua própria conta.",
+    });
+    expect(db.transaction).not.toHaveBeenCalled();
+  });
 
-    const result = await setUserRoleAction(formData("user-1", "admin"));
+  it("anonimiza o membro e remove sessões, contas, push e preferências", async () => {
+    const db = mockAnonymizeDb([{ id: "user-1", name: "Ana" }]);
+    const result = await anonymizeMemberAction(anonymizeForm("user-1"));
 
-    expect(result).toEqual({ ok: true, role: "admin" });
-    expect(db.update).toHaveBeenCalled();
+    expect(result).toEqual({ ok: true });
+    expect(db.del).toHaveBeenCalledTimes(6);
+    expect(db.updateSet).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "Membro anonimizado",
+        email: "anonimizado-user-1@invalid.local",
+        role: "user",
+      }),
+    );
+    expect(db.updateWhere).toHaveBeenCalled();
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/membros");
-  });
-
-  it("impede remover o próprio acesso de administrador", async () => {
-    const db = mockDb({ updated: [{ role: "user" }] });
-
-    const result = await setUserRoleAction(formData("admin-1", "user"));
-
-    expect(result).toEqual({
-      error: "Não é possível remover o seu próprio acesso de administrador.",
-    });
-    expect(db.update).not.toHaveBeenCalled();
-  });
-
-  it("impede remover o último administrador", async () => {
-    const db = mockDb({ otherAdmins: [], updated: [] });
-
-    const result = await setUserRoleAction(formData("user-1", "user"));
-
-    expect(result).toEqual({
-      error: "É necessário manter pelo menos um administrador.",
-    });
-    expect(db.update).not.toHaveBeenCalled();
+    expect(mocks.revalidateEventViews).toHaveBeenCalled();
   });
 });
 
@@ -319,5 +341,56 @@ describe("ministry actions", () => {
     expect(await assignMinistryAction(invalid)).toEqual({
       error: "Dados inválidos.",
     });
+  });
+});
+
+describe("setUserRoleAction", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+  });
+
+  it("mostra erro quando o membro não existe", async () => {
+    const db = mockDb({ updated: [] });
+
+    const result = await setUserRoleAction(
+      formData("missing-user", "admin"),
+    );
+
+    expect(result).toEqual({ error: "Membro não encontrado." });
+    expect(db.update).toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("atualiza o papel e devolve o novo papel", async () => {
+    const db = mockDb({ updated: [{ role: "admin" }] });
+
+    const result = await setUserRoleAction(formData("user-1", "admin"));
+
+    expect(result).toEqual({ ok: true, role: "admin" });
+    expect(db.update).toHaveBeenCalled();
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/membros");
+  });
+
+  it("impede remover o próprio acesso de administrador", async () => {
+    const db = mockDb({ updated: [{ role: "user" }] });
+
+    const result = await setUserRoleAction(formData("admin-1", "user"));
+
+    expect(result).toEqual({
+      error: "Não é possível remover o seu próprio acesso de administrador.",
+    });
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it("impede remover o último administrador", async () => {
+    const db = mockDb({ otherAdmins: [], updated: [] });
+
+    const result = await setUserRoleAction(formData("user-1", "user"));
+
+    expect(result).toEqual({
+      error: "É necessário manter pelo menos um administrador.",
+    });
+    expect(db.update).not.toHaveBeenCalled();
   });
 });

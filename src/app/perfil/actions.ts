@@ -1,12 +1,157 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/session";
 import { updateNameSchema } from "@/lib/auth/policy";
 import { getDb } from "@/lib/db";
-import { user, userInstrumentTag } from "@/lib/db/schema";
+import {
+  event,
+  eventMinister,
+  ministry,
+  pushSubscription,
+  song,
+  user,
+  userInstrumentTag,
+  userMinistry,
+  userSongPreference,
+} from "@/lib/db/schema";
 import { instrumentTagsSchema } from "@/lib/events/policy";
+
+export type PersonalDataExport = {
+  exportedAt: string;
+  profile: {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+  instrumentTags: string[];
+  ministries: string[];
+  songPreferences: {
+    songId: string;
+    title: string;
+    mainArtist: string;
+    preferredKey: string;
+    updatedAt: string;
+  }[];
+  eventParticipations: {
+    eventId: string;
+    eventName: string;
+    eventDate: string;
+    status: string;
+    assignment: string;
+    isMinister: boolean;
+  }[];
+  pushSubscriptions: {
+    id: string;
+    deviceLabel: string | null;
+    createdAt: string;
+    lastUsedAt: string | null;
+    revokedAt: string | null;
+  }[];
+};
+
+export async function exportPersonalDataAction(): Promise<
+  { ok: true; filename: string; data: PersonalDataExport } | { error: string }
+> {
+  const currentUser = await requireUser();
+  const db = getDb();
+  const [profile] = await db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    })
+    .from(user)
+    .where(eq(user.id, currentUser.id))
+    .limit(1);
+  if (!profile) return { error: "Perfil não encontrado." };
+
+  const [tags, ministries, preferences, participations, subscriptions] =
+    await Promise.all([
+      db
+        .select({ tag: userInstrumentTag.tag })
+        .from(userInstrumentTag)
+        .where(eq(userInstrumentTag.userId, currentUser.id))
+        .orderBy(asc(userInstrumentTag.tag)),
+      db
+        .select({ name: ministry.name })
+        .from(userMinistry)
+        .innerJoin(ministry, eq(ministry.id, userMinistry.ministryId))
+        .where(eq(userMinistry.userId, currentUser.id))
+        .orderBy(asc(ministry.name)),
+      db
+        .select({
+          songId: userSongPreference.songId,
+          title: song.title,
+          mainArtist: song.mainArtist,
+          preferredKey: userSongPreference.preferredKey,
+          updatedAt: userSongPreference.updatedAt,
+        })
+        .from(userSongPreference)
+        .innerJoin(song, eq(song.id, userSongPreference.songId))
+        .where(eq(userSongPreference.userId, currentUser.id))
+        .orderBy(asc(song.title)),
+      db
+        .select({
+          eventId: event.id,
+          eventName: event.name,
+          eventDate: event.eventDate,
+          status: event.status,
+          assignment: eventMinister.assignment,
+          isMinister: eventMinister.isMinister,
+        })
+        .from(eventMinister)
+        .innerJoin(event, eq(event.id, eventMinister.eventId))
+        .where(eq(eventMinister.userId, currentUser.id))
+        .orderBy(asc(event.eventDate), asc(event.name)),
+      db
+        .select({
+          id: pushSubscription.id,
+          deviceLabel: pushSubscription.deviceLabel,
+          createdAt: pushSubscription.createdAt,
+          lastUsedAt: pushSubscription.lastUsedAt,
+          revokedAt: pushSubscription.revokedAt,
+        })
+        .from(pushSubscription)
+        .where(eq(pushSubscription.userId, currentUser.id))
+        .orderBy(asc(pushSubscription.createdAt)),
+    ]);
+
+  const data: PersonalDataExport = {
+    exportedAt: new Date().toISOString(),
+    profile: {
+      ...profile,
+      createdAt: profile.createdAt.toISOString(),
+      updatedAt: profile.updatedAt.toISOString(),
+    },
+    instrumentTags: tags.map((item) => item.tag),
+    ministries: ministries.map((item) => item.name),
+    songPreferences: preferences.map((item) => ({
+      ...item,
+      updatedAt: item.updatedAt.toISOString(),
+    })),
+    eventParticipations: participations,
+    pushSubscriptions: subscriptions.map((item) => ({
+      ...item,
+      createdAt: item.createdAt.toISOString(),
+      lastUsedAt: item.lastUsedAt?.toISOString() ?? null,
+      revokedAt: item.revokedAt?.toISOString() ?? null,
+    })),
+  };
+
+  return {
+    ok: true,
+    filename: `cantico-dados-pessoais-${new Date().toISOString().slice(0, 10)}.json`,
+    data,
+  };
+}
 
 export async function updateProfileNameAction(
   input: unknown,

@@ -1,0 +1,143 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PageHeader } from "@/components/ui/page-header";
+import { PublicShell } from "@/components/sharing/public-shell";
+import { parseServerEnv } from "@/lib/env";
+import { buildPageMetadata } from "@/lib/metadata";
+
+export const metadata: Metadata = buildPageMetadata(
+  "Privacidade",
+  "Como o Cântico trata dados pessoais, prazos de retenção e subcontratantes.",
+);
+
+export default function PrivacyPage() {
+  const env = parseServerEnv();
+
+  return (
+    <PublicShell>
+      <div className="space-y-8">
+        <PageHeader
+          badge={
+            <span className="chip bg-accent text-accent-foreground">
+              Privacidade
+            </span>
+          }
+          title="Privacidade e tratamento de dados"
+          meta={
+            <p className="text-sm text-muted-foreground">
+              Informação sobre os dados pessoais tratados nesta instalação do
+              Cântico.
+            </p>
+          }
+        />
+
+        <article className="surface divide-y divide-border">
+          <section aria-labelledby="finalidade" className="space-y-2 p-5 sm:p-6">
+            <h2 id="finalidade" className="section-title">
+              Finalidade
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Os dados são usados para gerir o repertório, os eventos, as
+              escalas e as notificações do ministério de louvor. O acesso é
+              apenas por convite enviado por um administrador.
+            </p>
+          </section>
+
+          <section aria-labelledby="dados" className="space-y-2 p-5 sm:p-6">
+            <h2 id="dados" className="section-title">
+              Dados tratados
+            </h2>
+            <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground">
+              <li>Nome, email, papel na instalação e preferências de perfil.</li>
+              <li>
+                Participações em eventos e escalas, incluindo atribuições e
+                disponibilidade indicada pelo próprio membro.
+              </li>
+              <li>
+                Inscrições push do dispositivo, limitadas ao identificador
+                técnico necessário para entregar notificações.
+              </li>
+              <li>
+                Registos de auditoria de ações administrativas, sem tokens,
+                senhas, chaves ou corpos de email.
+              </li>
+            </ul>
+          </section>
+
+          <section
+            aria-labelledby="subcontratantes"
+            className="space-y-2 p-5 sm:p-6"
+          >
+            <h2 id="subcontratantes" className="section-title">
+              Categorias de subcontratantes
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Consoante a infraestrutura escolhida para esta instalação, o
+              tratamento pode envolver prestadores nas seguintes categorias:
+            </p>
+            <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground">
+              <li>Alojamento da aplicação web.</li>
+              <li>
+                Alojamento da base de dados, do worker de notificações e do
+                Redis de rate limiting.
+              </li>
+              <li>Envio de emails de convite e recuperação de senha.</li>
+            </ul>
+          </section>
+
+          <section aria-labelledby="prazos" className="space-y-2 p-5 sm:p-6">
+            <h2 id="prazos" className="section-title">
+              Prazos de conservação
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Os registos de envio de notificações e os jobs em estados
+              terminais são apagados após {env.NOTIFICATION_RETENTION_DAYS}{" "}
+              dias. Os registos de auditoria são apagados após{" "}
+              {env.AUDIT_RETENTION_DAYS} dias. O Redis guarda apenas contadores
+              temporários de rate limiting, sem persistência.
+            </p>
+          </section>
+
+          <section aria-labelledby="direitos" className="space-y-2 p-5 sm:p-6">
+            <h2 id="direitos" className="section-title">
+              Os seus dados
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Em{" "}
+              <Link href="/perfil" className="underline underline-offset-4">
+                /perfil
+              </Link>{" "}
+              pode exportar os seus dados pessoais em JSON. A eliminação ou
+              anonimização de dados é feita por um administrador, mantendo
+              apenas o identificador necessário para a integridade do histórico
+              e da auditoria.
+            </p>
+          </section>
+
+          <section aria-labelledby="contacto" className="space-y-2 p-5 sm:p-6">
+            <h2 id="contacto" className="section-title">
+              Contacto do responsável
+            </h2>
+            {env.PRIVACY_CONTACT_EMAIL ? (
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Para exercer os seus direitos, contacte{" "}
+                <a
+                  href={`mailto:${env.PRIVACY_CONTACT_EMAIL}`}
+                  className="underline underline-offset-4"
+                >
+                  {env.PRIVACY_CONTACT_EMAIL}
+                </a>
+                .
+              </p>
+            ) : (
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Contacte o administrador da instalação para exercer os seus
+                direitos sobre os dados pessoais.
+              </p>
+            )}
+          </section>
+        </article>
+      </div>
+    </PublicShell>
+  );
+}

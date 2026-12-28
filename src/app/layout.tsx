@@ -97,7 +97,7 @@ export default function RootLayout({
           <MotionProvider>
             <SwRegister />
             {children}
-            <Toaster position="top-center" richColors closeButton />
+            <Toaster position="top-center" closeButton />
           </MotionProvider>
         </ThemeProvider>
       </body>

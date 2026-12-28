@@ -15,6 +15,9 @@ vi.mock("@/lib/cache", () => ({
   invalidateOfficialSongsCache: mocks.invalidateOfficialSongsCache,
   invalidateExternalSongsCache: mocks.invalidateExternalSongsCache,
 }));
+vi.mock("@/lib/security/audit", () => ({
+  recordAudit: vi.fn().mockResolvedValue(undefined),
+}));
 
 import { importSongsAction } from "./import-actions";
 

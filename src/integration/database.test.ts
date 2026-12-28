@@ -13,7 +13,7 @@ import {
   user,
 } from "@/lib/db/schema";
 import { syncEventNotifications } from "@/lib/notifications/service";
-import { generateShareToken } from "@/lib/sharing/policy";
+import { generateShareToken, hashShareToken } from "@/lib/sharing/policy";
 import { getPublicEventByToken } from "@/lib/sharing/queries";
 
 const runIntegration =
@@ -138,7 +138,7 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
     const token = generateShareToken();
     const [share] = await db
       .insert(eventShare)
-      .values({ eventId: createdEvent.id, token })
+      .values({ eventId: createdEvent.id, tokenHash: hashShareToken(token) })
       .returning({ id: eventShare.id });
 
     const active = await getPublicEventByToken(token);
@@ -154,7 +154,7 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
     const newToken = generateShareToken();
     await db.insert(eventShare).values({
       eventId: createdEvent.id,
-      token: newToken,
+      tokenHash: hashShareToken(newToken),
     });
     await db
       .update(event)

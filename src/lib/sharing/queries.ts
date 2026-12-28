@@ -9,7 +9,11 @@ import {
   songVersion,
   user,
 } from "@/lib/db/schema";
-import { canViewPublicEvent, isShareTokenFormat } from "./policy";
+import {
+  canViewPublicEvent,
+  hashShareToken,
+  isShareTokenFormat,
+} from "./policy";
 
 export type PublicEventMinister = {
   name: string;
@@ -61,7 +65,6 @@ export async function getActiveEventShare(eventId: string) {
   const [share] = await getDb()
     .select({
       id: eventShare.id,
-      token: eventShare.token,
       createdAt: eventShare.createdAt,
     })
     .from(eventShare)
@@ -91,7 +94,7 @@ export async function getPublicEventByToken(
     .from(eventShare)
     .innerJoin(event, eq(event.id, eventShare.eventId))
     .leftJoin(user, eq(user.id, event.responsibleId))
-    .where(eq(eventShare.token, token))
+    .where(eq(eventShare.tokenHash, hashShareToken(token)))
     .limit(1);
   if (!row || !canViewPublicEvent(row.status, row.revokedAt)) return null;
 

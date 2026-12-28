@@ -6,14 +6,10 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { event, eventShare } from "@/lib/db/schema";
-import { generateShareToken } from "@/lib/sharing/policy";
+import { recordAudit } from "@/lib/security/audit";
+import { generateShareToken, hashShareToken } from "@/lib/sharing/policy";
 
 const eventIdSchema = z.uuid();
-
-function textField(formData: FormData, name: string): string {
-  const value = formData.get(name);
-  return typeof value === "string" ? value.trim() : "";
-}
 
 export async function createEventShareAction(
   eventId: string,
@@ -34,6 +30,7 @@ export async function createEventShareAction(
   }
 
   let token = "";
+  let shareId = "";
   await db.transaction(async (tx) => {
     await tx
       .update(eventShare)
@@ -45,39 +42,53 @@ export async function createEventShareAction(
         ),
       );
     token = generateShareToken();
-    await tx.insert(eventShare).values({
-      eventId: parsed.data,
-      token,
-      createdBy: admin.id,
-    });
+    const [created] = await tx
+      .insert(eventShare)
+      .values({
+        eventId: parsed.data,
+        tokenHash: hashShareToken(token),
+        createdBy: admin.id,
+      })
+      .returning({ id: eventShare.id });
+    shareId = created.id;
   });
 
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "event_share.create",
+    entityType: "event_share",
+    entityId: shareId,
+    metadata: { eventId: parsed.data },
+  });
   revalidatePath(`/eventos/${parsed.data}`);
   return { ok: true, token };
 }
 
-export async function createEventShareFormAction(
-  formData: FormData,
-): Promise<void> {
-  await createEventShareAction(textField(formData, "eventId"));
-}
-
-export async function revokeEventShareFormAction(
-  formData: FormData,
-): Promise<void> {
-  await requireAdmin();
-  const eventId = textField(formData, "eventId");
+export async function revokeEventShareAction(
+  eventId: string,
+): Promise<{ ok?: true; error?: string }> {
+  const admin = await requireAdmin();
   const parsed = eventIdSchema.safeParse(eventId);
-  if (!parsed.success) return;
+  if (!parsed.success) return { error: "Evento inválido." };
 
-  await getDb()
+  const revoked = await getDb()
     .update(eventShare)
     .set({ revokedAt: new Date() })
     .where(
-      and(
-        eq(eventShare.eventId, parsed.data),
-        isNull(eventShare.revokedAt),
-      ),
-    );
+      and(eq(eventShare.eventId, parsed.data), isNull(eventShare.revokedAt)),
+    )
+    .returning({ id: eventShare.id });
+  if (revoked.length === 0) {
+    return { error: "Não existe link público ativo para este evento." };
+  }
+
+  await recordAudit({
+    actorUserId: admin.id,
+    action: "event_share.revoke",
+    entityType: "event_share",
+    entityId: revoked[0].id,
+    metadata: { eventId: parsed.data },
+  });
   revalidatePath(`/eventos/${parsed.data}`);
+  return { ok: true };
 }

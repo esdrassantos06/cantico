@@ -10,6 +10,7 @@ import {
   LogOut,
   Mail,
   Settings,
+  ShieldCheck,
   Users,
 } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
@@ -163,13 +164,13 @@ export function UserMenu({ variant }: UserMenuProps) {
             "z-50 border border-border bg-popover text-popover-foreground shadow-lg",
             variant === "sidebar"
               ? "absolute left-3 right-3 bottom-full mb-2 origin-bottom rounded-xl p-1.5"
-              : "fixed inset-x-3 bottom-[calc(4rem_+_env(safe-area-inset-bottom)_+_0.5rem)] origin-bottom rounded-2xl p-2 shadow-xl",
+              : "fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] origin-bottom rounded-2xl p-2 shadow-xl",
           )}
         >
           {variant === "mobile" ? (
             <div className="mb-1.5 flex items-center gap-3 border-b border-border px-3 pt-2 pb-3">
               <span
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary"
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
                 aria-hidden="true"
               >
                 {initials}
@@ -228,6 +229,19 @@ export function UserMenu({ variant }: UserMenuProps) {
                 />
                 Convites
               </Link>
+              <Link
+                href="/admin/auditoria"
+                prefetch
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <ShieldCheck
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Auditoria
+              </Link>
             </>
           ) : null}
           <div className="my-1 border-t border-border" />
@@ -273,7 +287,7 @@ export function UserMenu({ variant }: UserMenuProps) {
           className="w-full flex min-h-12 items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-sidebar-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
             aria-hidden="true"
           >
             {initials}
@@ -332,7 +346,9 @@ export function UserMenu({ variant }: UserMenuProps) {
           <span
             className={cn(
               "inline-flex size-6 items-center justify-center rounded-full text-[9px] font-semibold transition-colors duration-200",
-              open ? "bg-primary/15 text-primary" : "bg-secondary",
+              open
+                ? "bg-primary text-primary-foreground"
+                : "bg-secondary text-secondary-foreground",
             )}
             aria-hidden="true"
           >

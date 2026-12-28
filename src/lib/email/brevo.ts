@@ -27,7 +27,7 @@ async function sendEmail(input: {
     throw new Error("BREVO_API_KEY não está configurada");
   }
 
-  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+  const response = await fetch(env.BREVO_API_URL, {
     method: "POST",
     headers: {
       "api-key": env.BREVO_API_KEY,

@@ -23,14 +23,19 @@
 
 ### `event_share`
 
-Link público de evento: `event_id` (cascade), `token` único, `created_by` (set null), `created_at`, `revoked_at`.
+Link público de evento: `event_id` (cascade), `token` nullable e vazio (coluna legada), `token_hash` único e obrigatório (SHA-256 do token), `created_by` (set null), `created_at`, `revoked_at`. A aplicação guarda e procura apenas `token_hash`.
+
+### `audit_log`
+
+Registo de ações sensíveis: `actor_user_id` (FK `user.id`, set null), `action`, `entity_type`, `entity_id`, `metadata` jsonb sanitizado, `ip`, `created_at`. Índices por `created_at` e por `(entity_type, entity_id)`. A retenção é limpa pelo worker conforme `AUDIT_RETENTION_DAYS`.
 
 
 ### `push_subscription`, `notification_job`, `notification_log`
 
 - `push_subscription`: inscrição por dispositivo (`endpoint` único, `p256dh`, `auth`, `device_label`, `user_agent`, `revoked_at`).
 - `notification_job`: agendamento (`event_id`, `user_id`, `notification_type`, `scheduled_at`, `status`, `idempotency_key` único, `attempts`, `next_attempt_at`, `locked_at`, `sent_at`, `error_message`).
-- `notification_log`: histórico de envio por subscrição (`status`, `sent_at`, `error_message`).
+- `notification_log`: histórico de envio por subscrição (`status`, `sent_at`, `error_message`), com índice em `created_at` para retenção.
+- `notification_job`: índice composto em `(updated_at, status)` para a limpeza de jobs terminais.
 
 
 ### `event`, `event_minister`, `event_song`
@@ -92,6 +97,9 @@ Armazena configurações globais desta instalação independente (sem multi-tena
 - `drizzle/0006_magical_james_howlett.sql`: Cria `event_share`.
 - `drizzle/0007_wise_runaways.sql`: Campos de tom/cifra em `song` e tabelas `ministry`/`user_ministry`.
 - `drizzle/0008_round_sinister_six.sql`: Adiciona `song.bpm` e `event_song.bpm` (ambas nullable).
+- `drizzle/0009_share_token_hash.sql`: Fase 1 da partilha, adiciona `event_share.token_hash`, preenche com SHA-256 dos tokens existentes e cria restrição única.
+- `drizzle/0010_share_token_cleanup.sql`: Fase 2 da partilha, remove `NOT NULL` de `event_share.token` e limpa os tokens em claro.
+- `drizzle/0011_audit_log_and_retention_indexes.sql`: Cria `audit_log` e índices de retenção em `notification_job` e `notification_log`.
 
 ### Como aplicar
 

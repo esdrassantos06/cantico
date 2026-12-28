@@ -6,12 +6,12 @@ import { buildPageMetadata } from "@/lib/metadata";
 import {
   CalendarClock,
   CalendarRange,
-  Check,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { EscaladoBadge, MinisterBadge } from "@/components/events/assignment-badges";
+import { AgendaEventRow } from "@/components/agenda/agenda-event-row";
 import { AppShell } from "@/components/layout/app-shell";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -20,11 +20,9 @@ import { requireUser } from "@/lib/auth/session";
 import { parseServerEnv } from "@/lib/env";
 import { getMonthGrid, isValidMonth, shiftMonth } from "@/lib/events/calendar";
 import {
-  isPastEvent,
   orderAgendaEvents,
   shouldShowUpcomingSection,
 } from "@/lib/events/agenda";
-import { formatEventDate } from "@/lib/events/policy";
 import {
   getAgendaEventsForRange,
   getUpcomingAgendaEvents,
@@ -249,7 +247,9 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
               ? "Todos os eventos do mês"
               : "Escalas publicadas no mês"}
           </h2>
-          <span className="chip font-mono tabular-nums">{events.length}</span>
+          <span className="chip font-mono">
+            <AnimatedNumber value={events.length} />
+          </span>
         </div>
         {events.length === 0 ? (
           <EmptyState
@@ -283,8 +283,8 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
                   Mês atual
                 </Link>
               ) : null}
-              <span className="chip font-mono tabular-nums">
-                {upcomingEvents.length}
+              <span className="chip font-mono">
+                <AnimatedNumber value={upcomingEvents.length} />
               </span>
             </div>
           </div>
@@ -310,62 +310,6 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
         </section>
       ) : null}
     </div>
-  );
-}
-
-function AgendaEventRow({
-  item,
-  todayKey,
-}: {
-  item: AgendaItem;
-  todayKey: string;
-}) {
-  const isPast = isPastEvent(item, todayKey);
-  return (
-    <Link
-      href={`/eventos/${item.id}`}
-      prefetch
-      className={cn(
-        "flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50 active:bg-secondary/70 sm:px-5",
-        isPast && "bg-secondary/30",
-      )}
-    >
-      <div className="min-w-0 space-y-1">
-        <p
-          className={cn(
-            "truncate text-sm font-medium",
-            isPast && "text-muted-foreground",
-          )}
-        >
-          {item.name}
-        </p>
-        <p className="truncate font-mono text-xs text-muted-foreground tabular-nums">
-          {formatEventDate(item.eventDate)}
-          {item.startTime ? ` · ${item.startTime}` : ""}
-          {item.responsibleName ? ` · Resp. ${item.responsibleName}` : ""}
-        </p>
-      </div>
-      <div className="flex max-w-[60%] shrink-0 flex-wrap items-center justify-end gap-1.5">
-        {isPast ? (
-          <span className="chip shrink-0">
-            <Check className="size-3" aria-hidden="true" />
-            Passado
-          </span>
-        ) : null}
-        {item.assignment ? (
-          <>
-            <EscaladoBadge assignment={item.assignment} />
-            {item.isMinister ? <MinisterBadge /> : null}
-          </>
-        ) : !isPast ? (
-          <span className="chip shrink-0">
-            {item.status === "finalized" ? "Publicado" : "Rascunho"}
-          </span>
-        ) : item.status === "draft" ? (
-          <span className="chip shrink-0">Rascunho</span>
-        ) : null}
-      </div>
-    </Link>
   );
 }
 

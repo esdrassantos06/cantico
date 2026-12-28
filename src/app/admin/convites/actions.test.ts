@@ -13,6 +13,9 @@ vi.mock("@/lib/email/brevo", () => ({ sendInviteEmail: vi.fn() }));
 vi.mock("@/lib/env", () => ({
   parsePublicEnv: () => ({ NEXT_PUBLIC_APP_URL: "http://localhost:3000" }),
 }));
+vi.mock("@/lib/security/audit", () => ({
+  recordAudit: vi.fn().mockResolvedValue(undefined),
+}));
 
 import { revokeInvitationAction } from "./actions";
 

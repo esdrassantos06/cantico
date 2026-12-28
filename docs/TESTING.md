@@ -2,7 +2,8 @@
 
 ## Ferramenta
 
-- **Vitest** (`vitest.config.ts`) para testes unitários e de contrato.
+- **Vitest** (`vitest.config.ts`) para testes unitários e de contrato, com cobertura V8 e thresholds mínimos.
+- **Playwright** (`playwright.config.ts`) para E2E em Chromium e **@axe-core/playwright** para acessibilidade WCAG 2.0, 2.1 e 2.2 A/AA.
 
 ## Como Executar
 
@@ -45,9 +46,12 @@ pnpm test:watch
 - `src/lib/cache/tags.test.ts`: Geração determinística de cache tags e lista explícita de domínios não cacheáveis.
 - `src/app/manifest.test.ts`: Validação do Web App Manifest (`standalone`, `start_url`, `scope`, ícones).
 - `worker/src/logger.test.ts`: Redação de chaves sensíveis nos logs estruturados do worker.
-- `src/lib/security/rate-limit.test.ts`: janela fixa em memória, expiração, isolamento por chave, extração de IP e mensagens de erro.
-- `src/proxy.test.ts`: limites por IP em mutações, limite mais apertado em convites, isolamento entre IPs e exclusão do Better Auth do limite do proxy.
-- `src/app/admin/membros/actions.test.ts`: criação, remoção e atribuição de ministérios com resultados para toast.
+- `src/lib/security/rate-limit.test.ts`: script Lua atómico (`INCR`, `PEXPIRE`, `PTTL`), contador partilhado, `Retry-After`, operação de consumo do Better Auth, fallback em memória em erro/timeout, chaves com hash e prioridade dos cabeçalhos de IP.
+- `src/lib/security/audit.test.ts`: sanitização de metadados de auditoria sem tokens, senhas, chaves, corpos de email ou dados de push.
+- `src/proxy.test.ts`: limites por IP em mutações, prioridade de `x-vercel-forwarded-for`, limite mais apertado em convites, isolamento entre IPs e exclusão do Better Auth do limite do proxy.
+- `src/lib/env.test.ts`: validação de `rediss://`, prefixo de chaves, retenções, override controlado de `BREVO_API_URL` e fallbacks.
+- `worker/src/retention.test.ts`: limites de retenção e limpeza apenas de jobs terminais, logs e auditoria.
+- `src/app/admin/membros/actions.test.ts`: confirmação explícita, permissões e limpeza de dados na anonimização; criação, remoção e atribuição de ministérios com resultados para toast.
 - `src/app/eventos/actions.test.ts`: resultados das ações de estado, edição, duplicação, exclusão e gestão de equipe de eventos.
 - `src/app/repertorio/actions.test.ts`: criação, atualização e exclusão de músicas e versões com limpeza de cache.
 - `src/app/convite/[token]/actions.test.ts`: aceitação de convite sem redirecionamento no servidor, validação de convite e erro de início de sessão.
@@ -62,6 +66,29 @@ pnpm test:integration
 
 Cobre sincronização/idempotência/reagendamento de jobs de notificação, revogação imediata de links públicos e preservação de snapshots do setlist. No CI é usado um serviço PostgreSQL 17 com migrations antes dos testes.
 
+## Cobertura, Drift e CI
+
+```bash
+pnpm test:coverage
+pnpm exec drizzle-kit check
+pnpm exec drizzle-kit generate --name ci-drift
+test -z "$(git status --porcelain -- drizzle)"
+```
+
+Os thresholds de cobertura em `vitest.config.ts` impedem regressões face à linha de base (linhas 54%, funções 51%, branches 48%, statements 53%). O CI usa `git status --porcelain` para detetar migrations novas não rastreadas, não apenas alterações em ficheiros existentes, e corre `pnpm audit --prod --audit-level=high`.
+
+## E2E, Acessibilidade e Email Local
+
+```bash
+pnpm exec playwright install chromium
+pnpm build
+pnpm test:e2e
+```
+
+O Playwright sobe a app de produção na porta `3100` e um servidor local de email na porta `4010` (`scripts/e2e-email-server.ts`). O seed (`scripts/e2e-seed.ts`) cria um administrador e um membro de teste. O fluxo cobre login, criação e finalização de evento, partilha pública, página pública, expansão de eventos na Agenda, recuperação de senha com extração do link no email capturado, headers `no-store`/`no-referrer`/CSP, e axe nas páginas de login, evento, partilha pública, repertório, agenda, administração, offline e privacidade.
+
+Para a recuperação de senha em E2E, `BREVO_API_URL` aponta para o servidor local com `BREVO_API_URL_ALLOW_OVERRIDE=true`, `BETTER_AUTH_URL` e `NEXT_PUBLIC_APP_URL` apontam para a origem de teste e as chaves são fictícias. Fora de produção o override de `BREVO_API_URL` é permitido; em produção exige a flag explícita.
+
 ## Verificações Adicionais (CI)
 
 ```bash
@@ -70,4 +97,4 @@ pnpm lint
 pnpm build
 ```
 
-`pnpm build` aplica primeiro as migrations pendentes (`drizzle-kit migrate`) e só depois gera o build de produção. No CI, a etapa de migrations já corre antes dos testes de integração, pelo que a repetição no build é idempotente.
+`pnpm build` aplica primeiro as migrations pendentes (`drizzle-kit migrate`) e só depois gera o build de produção. No CI, a etapa de migrations já corre antes dos testes de integração, pelo que a repetição no build é idempotente. O E2E corre depois do build, com PostgreSQL do serviço.

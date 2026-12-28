@@ -2,22 +2,31 @@
 
 ## [Não lançado]
 
-## [1.4.0] - 2026-12-28
+### Adicionado (Bloco A: infraestrutura, segurança e CI)
+- Rate limit partilhado em Redis: cliente TLS estrito em `src/lib/security/redis.ts`, script Lua atómico com `INCR`, `PEXPIRE` e `PTTL`, chaves com prefixo e hash SHA-256, fallback em memória em erro ou timeout, prioridade a `x-vercel-forwarded-for` e integração no Better Auth via `rateLimit.customStorage.consume`.
+- CSP estática sem nonce compatível com `cacheComponents` e PPR, HSTS em produção, `Cache-Control: no-store` e `Referrer-Policy: no-referrer` nas páginas de partilha.
+- Tokens de partilha guardados apenas como hash SHA-256 em duas fases de migração; o token em claro só é devolvido na criação e a interface permite revogar ou gerar novo link.
+- Auditoria com `audit_log`, helper `recordAudit` com sanitização de metadados e página `/admin/auditoria` com filtros por ação, entidade e datas.
+- Retenção no worker para jobs terminais, `notification_log` e `audit_log`; página pública `/privacidade`, exportação dos dados pessoais em JSON em `/perfil` e anonimização administrativa com confirmação explícita.
+- CI com `pnpm audit --prod --audit-level=high`, cobertura V8 com thresholds, verificação de histórico e drift do Drizzle, Playwright com Chromium e axe WCAG 2.0/2.1/2.2 A/AA, incluindo servidor local de email para recuperação de senha.
+- Testes de rate limit/Lua/fallback, sanitização de auditoria, hash de tokens, anonimização, validação de ambiente, retenção do worker e E2E/axe.
+- Transições de estado do evento com View Transitions (finalizar, guardar rascunho, criar e revogar link público), expansão fluida de eventos na Agenda e contadores animados reutilizáveis, com fallback para movimento reduzido e navegadores sem suporte.
+- Ajustes de contraste em toasts, avatar do menu, ecrã de estado e shell de autenticação detetados pelo axe.
+- `/privacidade` indica categorias de subcontratantes em vez de fornecedores concretos, para não ficar desatualizada quando a infraestrutura mudar.
+- Confirmações de apagar membro, anonimizar dados e revogar convite usam um dialog modal acessível (`ConfirmDialog`) em vez de `window.confirm`, com foco no cancelar, fecho por Escape, bloqueio de scroll e proteção durante o processamento.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.5.0.
+
+### Adicionado
+- Checkbox "Cifra verificada" ao criar músicas em `/repertorio/nova` e em cada item da pré-visualização de importação em `/repertorio/importar`, incluindo o estado `chordsVerified` nos schemas, ações de servidor e testes.
 
 ### Alterado (cobertura completa de toasts)
 - Toasts de sucesso e erro nas ações restantes de administração de ministérios e atribuições, eventos (duplicar, finalizar ou guardar rascunho, substituir e remover membros, excluir), repertório (criar e excluir músicas e versões), aceitação de convite, tom preferido e instrumentos do perfil.
 - Ações de servidor passam a devolver resultados em vez de redirecionar diretamente, permitindo mostrar o toast antes da navegação no cliente.
 - Testes das ações de ministérios, eventos, repertório e aceitação de convite em `src/app/admin/membros/actions.test.ts`, `src/app/eventos/actions.test.ts`, `src/app/repertorio/actions.test.ts` e `src/app/convite/[token]/actions.test.ts`.
-- Versões de `package.json` e `worker/package.json` atualizadas para 1.4.0.
-
-## [1.3.0] - 2026-12-28
-
-### Adicionado
-- Checkbox "Cifra verificada" ao criar músicas em `/repertorio/nova` e em cada item da pré-visualização de importação em `/repertorio/importar`, incluindo o estado `chordsVerified` nos schemas, ações de servidor e testes.
 
 ### Corrigido
 - No celular, ao abrir a app instalada, a última aba principal ativa é restaurada em vez de voltar sempre ao Início, e o estado ativo da navegação sincroniza com o URL ao retomar a página.
-- Versões de `package.json` e `worker/package.json` atualizadas para 1.3.1.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.4.0.
 
 ## [1.2.0] - 2026-12-28
 

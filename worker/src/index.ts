@@ -12,6 +12,7 @@ import {
   isSubscriptionGone,
   type WorkerNotificationType,
 } from "./notifications.js";
+import { cleanupRetainedData } from "./retention.js";
 
 const workerEnvSchema = z.object({
   DATABASE_URL: z
@@ -29,6 +30,8 @@ const workerEnvSchema = z.object({
     .default("true")
     .transform((v) => v === "true"),
   APP_TIMEZONE: z.string().min(1).default("Europe/Lisbon"),
+  NOTIFICATION_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(90),
+  AUDIT_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(365),
   WORKER_BATCH_SIZE: z.coerce.number().int().min(1).max(200).default(50),
   WORKER_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(20).default(5),
   WORKER_LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
@@ -305,11 +308,26 @@ async function runWorkerTick(): Promise<void> {
     const pendingAfter = await pool.query<{ count: number }>(
       "SELECT count(*)::int AS count FROM notification_job WHERE status = 'pending'",
     );
+
+    let retention: Awaited<ReturnType<typeof cleanupRetainedData>> | null =
+      null;
+    try {
+      retention = await cleanupRetainedData(pool, {
+        notificationRetentionDays: env.NOTIFICATION_RETENTION_DAYS,
+        auditRetentionDays: env.AUDIT_RETENTION_DAYS,
+      });
+    } catch (error) {
+      logWorker("error", "Retention cleanup failed", {
+        message: error instanceof Error ? error.message : "Unknown error",
+      });
+    }
+
     logWorker("info", "Worker tick concluded", {
       timezone: env.APP_TIMEZONE,
       processed: jobs.length,
       ...counts,
       pendingRemaining: pendingAfter.rows[0]?.count ?? 0,
+      retention,
     });
   } finally {
     await pool.end();
