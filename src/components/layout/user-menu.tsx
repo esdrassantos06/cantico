@@ -36,21 +36,22 @@ import { authClient } from "@/lib/auth/client";
 import { signOutAndRedirect } from "@/lib/auth/sign-out-client";
 import { TRANSITION_BASE, TRANSITION_FAST } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { MusicianAvatar } from "@/components/avatar/musician-avatar";
+import type { AvatarConfig } from "@/lib/avatar/config";
 
 interface UserMenuProps {
   variant: "sidebar" | "mobile";
   organizationData?: OrganizationSwitcherData;
+  avatarConfig: AvatarConfig;
+  compact?: boolean;
 }
 
-function getInitials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  const first = parts[0]?.[0] ?? "";
-  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "";
-  return `${first}${last}`.toUpperCase();
-}
-
-export function UserMenu({ variant, organizationData }: UserMenuProps) {
+export function UserMenu({
+  variant,
+  organizationData,
+  avatarConfig,
+  compact = false,
+}: UserMenuProps) {
   const { data } = authClient.useSession();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -70,8 +71,6 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
     (organizationData.organizations.length > 1 ||
       organizationData.role === "master"),
   );
-  const initials = getInitials(displayName);
-
   useEffect(() => {
     if (!open) return;
     function handlePointer(event: MouseEvent | TouchEvent) {
@@ -167,7 +166,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: TRANSITION_FAST }}
           transition={TRANSITION_BASE}
-          className="fixed inset-0 z-40 bg-foreground/20 backdrop-blur-[2px]"
+          className="fixed inset-0 z-30 bg-foreground/20 backdrop-blur-[2px]"
           onClick={() => setOpen(false)}
         />
       ) : null}
@@ -188,22 +187,30 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
             transition: TRANSITION_FAST,
           }}
           transition={TRANSITION_BASE}
+          style={
+            variant === "mobile"
+              ? {
+                  maxHeight:
+                    "calc(100dvh - 5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))",
+                }
+              : undefined
+          }
           className={cn(
             MENU_POPUP_CLASS,
-            "z-50 max-w-none min-w-0",
+            "z-50 max-w-none min-w-0 overscroll-contain",
             variant === "sidebar"
               ? "absolute left-3 right-3 bottom-full mb-2 max-h-[min(80dvh,calc(100dvh-2rem))] origin-bottom"
-              : "fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] max-h-[calc(100dvh-5rem)] origin-bottom rounded-2xl p-2",
+              : "fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] max-h-[calc(100dvh-5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] origin-bottom rounded-2xl p-2",
           )}
         >
           {variant === "mobile" ? (
             <div className="mb-1.5 flex items-center gap-3 border-b border-border px-3 pt-2 pb-3">
-              <span
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
-                aria-hidden="true"
-              >
-                {initials}
-              </span>
+              <MusicianAvatar
+                config={avatarConfig}
+                size={40}
+                decorative
+                className="h-auto w-10 shrink-0"
+              />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{displayName}</p>
                 {email ? (
@@ -427,12 +434,12 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
           aria-controls={open ? menuId : undefined}
           className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-sidebar-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
-            aria-hidden="true"
-          >
-            {initials}
-          </span>
+          <MusicianAvatar
+            config={avatarConfig}
+            size={34}
+            decorative
+            className="h-auto w-[34px] shrink-0"
+          />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">
               {displayName}
@@ -469,7 +476,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         aria-label={`Conta de ${displayName}`}
-        className={mobileNavItemClass}
+        className={cn(mobileNavItemClass, "w-full")}
       >
         <span
           className={cn(
@@ -479,20 +486,19 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
               : "bg-transparent text-muted-foreground group-hover:bg-secondary/70 group-hover:text-foreground group-active:scale-95",
           )}
         >
-          <span
+          <MusicianAvatar
+            config={avatarConfig}
+            size={20}
+            decorative
             className={cn(
-              "inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[8px] font-semibold leading-none transition-colors duration-200",
-              open
-                ? "bg-primary text-primary-foreground"
-                : "bg-secondary text-secondary-foreground",
+              "h-6 w-5 shrink-0 rounded-full transition-transform duration-200",
+              open && "scale-105",
             )}
-            aria-hidden="true"
-          >
-            {initials}
-          </span>
+          />
           <span
             className={cn(
               mobileNavLabelClass,
+              compact && "text-[9px] tracking-[-0.02em]",
               open ? "font-semibold" : "font-medium",
             )}
           >

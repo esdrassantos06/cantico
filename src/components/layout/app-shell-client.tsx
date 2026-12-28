@@ -13,6 +13,7 @@ import {
   Crown,
   History,
   ListMusic,
+  UsersRound,
   Mail,
   Music2,
   Settings2,
@@ -44,17 +45,23 @@ import {
 import type { OrganizationModule } from "@/lib/organizations/modules";
 import { canShowOrganizationAdminNav } from "@/lib/navigation/organization-admin";
 import {
+  isWorshipMinistry,
+  type MinistryType,
+} from "@/lib/organizations/ministry";
+import {
   mobileNavItemClass,
   mobileNavLabelClass,
   mobileNavPillClass,
 } from "@/components/layout/nav-styles";
 import { cn } from "@/lib/utils";
+import type { AvatarConfig } from "@/lib/avatar/config";
+import { logoInvertClass, type LogoInvertTheme } from "@/lib/brand/logo-invert";
 
 type NavItem = {
   href: string;
   label: string;
   icon: typeof CalendarDays;
-  module: OrganizationModule;
+  module?: OrganizationModule;
 };
 
 const NAV_ITEMS: NavItem[] = [
@@ -74,6 +81,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   { href: "/agenda", label: "Agenda", icon: CalendarRange, module: "agenda" },
   { href: "/historico", label: "Histórico", icon: History, module: "history" },
+  { href: "/membros", label: "Membros", icon: UsersRound },
 ];
 
 const SIDEBAR_ITEMS: NavItem[] = [
@@ -133,10 +141,13 @@ function useActivePathname() {
 
 export type AppShellContext = OrganizationSwitcherData & {
   userId: string;
+  avatarConfig: AvatarConfig;
   activeOrganizationName: string;
   brandName: string;
   brandLogoUrl: string | null;
   brandFaviconUrl: string | null;
+  brandLogoInvertTheme: LogoInvertTheme;
+  activeMinistryType: MinistryType;
   isSuborganization: boolean;
 };
 
@@ -150,17 +161,22 @@ export function AppShellClient({ children, context }: AppShellProps) {
   const pathname = useActivePathname();
   const modules = context.enabledModules;
   const isRootContext = !context.isSuborganization;
-  const visibleNav = NAV_ITEMS.filter(
-    (item) =>
-      (isRootContext ? item.module === "home" : true) &&
-      modules.includes(item.module),
-  );
-  const visibleSidebar = SIDEBAR_ITEMS.filter(
-    (item) =>
-      (isRootContext ? item.module === "home" : true) &&
-      modules.includes(item.module),
-  );
+  const isWorshipContext = isWorshipMinistry({
+    ministryType: context.activeMinistryType,
+    isSuborganization: context.isSuborganization,
+  });
+  const isNavItemVisible = (item: NavItem) => {
+    if (item.module && !modules.includes(item.module)) return false;
+    if (item.module === "rehearsals" && !isWorshipContext) return false;
+    if (!isRootContext) return true;
+    return !item.module || item.module === "home";
+  };
+  const visibleNav = NAV_ITEMS.filter(isNavItemVisible);
+  const visibleSidebar = SIDEBAR_ITEMS.filter(isNavItemVisible);
   const notificationsEnabled = modules.includes("notifications");
+  const compactMobileNav = visibleNav.length >= 7;
+  const isWidePage =
+    pathname === "/perfil/avatar" || pathname.startsWith("/perfil/avatar/");
   const isOrganizationAdmin = canShowOrganizationAdminNav(
     context.role,
     context.isSuborganization,
@@ -253,11 +269,12 @@ export function AppShellClient({ children, context }: AppShellProps) {
         <img
           src={context.brandLogoUrl}
           alt=""
-          className={
+          className={cn(
             compact
               ? "h-7 w-auto max-w-28 object-contain"
-              : "h-8 w-auto max-w-32 object-contain"
-          }
+              : "h-8 w-auto max-w-32 object-contain",
+            logoInvertClass(context.brandLogoInvertTheme),
+          )}
         />
       ) : context.brandFaviconUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -321,17 +338,9 @@ export function AppShellClient({ children, context }: AppShellProps) {
           className="flex-1 overflow-y-auto px-3 py-4"
           aria-label="Navegação principal"
         >
-          <div className="space-y-2 px-2.5 pb-3">
-            <p className="text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">
-              Navegação
-            </p>
-            <p
-              className="truncate rounded-lg bg-sidebar-accent/40 px-2.5 py-1.5 text-[11px] leading-tight text-muted-foreground"
-              title={activeContextLabel}
-            >
-              {activeContextLabel}
-            </p>
-          </div>
+          <p className="px-2.5 pb-3 text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">
+            Navegação
+          </p>
           <div className="space-y-1">
             {visibleSidebar.map((item) => {
               const Icon = item.icon;
@@ -410,7 +419,11 @@ export function AppShellClient({ children, context }: AppShellProps) {
           ) : null}
         </nav>
 
-        <UserMenu variant="sidebar" organizationData={organizationData} />
+        <UserMenu
+          variant="sidebar"
+          organizationData={organizationData}
+          avatarConfig={context.avatarConfig}
+        />
       </aside>
 
       <div className="flex-1 flex flex-col md:pl-64 pb-20 md:pb-0">
@@ -422,19 +435,25 @@ export function AppShellClient({ children, context }: AppShellProps) {
             className="flex min-w-0 flex-1 flex-col rounded-lg py-1 pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {brandMark(true)}
-            <span
-              className="mt-1 block max-w-[52vw] truncate text-[10px] leading-none text-muted-foreground"
-              title={activeContextLabel}
-            >
-              {activeContextLabel}
-            </span>
+            {activeContextLabel !== context.brandName ? (
+              <span
+                className="mt-1 inline-flex max-w-[52vw] items-center gap-1.5 truncate text-[10px] leading-none text-muted-foreground"
+                title={activeContextLabel}
+              >
+                <span
+                  className="size-1.5 shrink-0 rounded-full bg-primary/70"
+                  aria-hidden="true"
+                />
+                <span className="truncate">{activeContextLabel}</span>
+              </span>
+            ) : null}
           </Link>
           <div className="flex shrink-0 items-center gap-1">
             {notificationsEnabled ? (
               <Link
                 href="/notificacoes"
                 prefetch
-                aria-label="Notificações e instalação do aplicativo"
+                aria-label="Notificações e instalação da aplicação"
                 aria-current={pathname === "/notificacoes" ? "page" : undefined}
                 className={cn(
                   "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 active:scale-95",
@@ -452,7 +471,10 @@ export function AppShellClient({ children, context }: AppShellProps) {
 
         <main
           id="conteudo"
-          className="mx-auto w-full max-w-3xl flex-1 px-5 py-5 pb-8 md:px-10 md:py-10"
+          className={cn(
+            "mx-auto w-full flex-1 px-5 py-5 pb-8 md:px-10 md:py-10",
+            isWidePage ? "max-w-5xl" : "max-w-3xl",
+          )}
         >
           <PageTransition transitionKey={pathname}>{children}</PageTransition>
         </main>
@@ -497,6 +519,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
                   <span
                     className={cn(
                       mobileNavLabelClass,
+                      compactMobileNav && "text-[9px] tracking-[-0.02em]",
                       isActive ? "font-semibold" : "font-medium",
                     )}
                   >
@@ -506,7 +529,12 @@ export function AppShellClient({ children, context }: AppShellProps) {
               </Link>
             );
           })}
-          <UserMenu variant="mobile" organizationData={organizationData} />
+          <UserMenu
+            variant="mobile"
+            organizationData={organizationData}
+            avatarConfig={context.avatarConfig}
+            compact={compactMobileNav}
+          />
         </div>
       </nav>
       <PwaInstallTour active={pathname === "/"} />
