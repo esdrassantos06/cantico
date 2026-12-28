@@ -1,9 +1,16 @@
 import { isHttpUrl, isMusicalKey } from "./policy";
 
-export type PlaylistSource = {
-  provider: "youtube" | "spotify";
-  playlistId: string;
-};
+export type ImportSource =
+  | {
+      provider: "youtube" | "spotify";
+      kind: "playlist";
+      playlistId: string;
+    }
+  | {
+      provider: "youtube" | "spotify";
+      kind: "track";
+      trackId: string;
+    };
 
 export type ImportedTrack = {
   title: string;
@@ -19,24 +26,46 @@ export type SongIdentity = {
   versionUrl: string;
 };
 
-export function parsePlaylistUrl(value: string): PlaylistSource | null {
+const YOUTUBE_HOSTS = new Set([
+  "www.youtube.com",
+  "youtube.com",
+  "m.youtube.com",
+  "music.youtube.com",
+]);
+
+export function parseImportUrl(value: string): ImportSource | null {
   try {
     const url = new URL(value);
-    if (
-      (url.hostname === "www.youtube.com" ||
-        url.hostname === "youtube.com" ||
-        url.hostname === "m.youtube.com") &&
-      url.pathname === "/playlist"
-    ) {
-      const listId = url.searchParams.get("list");
-      if (listId) return { provider: "youtube", playlistId: listId };
+    const hostname = url.hostname.toLowerCase();
+    if (hostname === "youtu.be") {
+      const id = url.pathname.split("/").filter(Boolean)[0];
+      if (id) return { provider: "youtube", kind: "track", trackId: id };
+      return null;
     }
-    if (
-      url.hostname === "open.spotify.com" &&
-      url.pathname.startsWith("/playlist/")
-    ) {
-      const id = url.pathname.split("/")[2]?.split("?")[0];
-      if (id) return { provider: "spotify", playlistId: id };
+    if (YOUTUBE_HOSTS.has(hostname)) {
+      if (url.pathname === "/playlist") {
+        const listId = url.searchParams.get("list");
+        if (listId) {
+          return { provider: "youtube", kind: "playlist", playlistId: listId };
+        }
+      }
+      if (url.pathname === "/watch") {
+        const videoId = url.searchParams.get("v");
+        if (videoId) {
+          return { provider: "youtube", kind: "track", trackId: videoId };
+        }
+      }
+    }
+    if (hostname === "open.spotify.com" || hostname === "spotify.com") {
+      const segments = url.pathname.split("/").filter(Boolean);
+      if (segments[0]?.startsWith("intl-")) segments.shift();
+      const [kind, id] = segments;
+      if (kind === "playlist" && id) {
+        return { provider: "spotify", kind: "playlist", playlistId: id };
+      }
+      if (kind === "track" && id) {
+        return { provider: "spotify", kind: "track", trackId: id };
+      }
     }
     return null;
   } catch {
@@ -434,12 +463,65 @@ async function fetchYouTubePlaylist(
   return tracks;
 }
 
-async function fetchSpotifyPlaylist(
-  playlistId: string,
+async function fetchYouTubeTrack(
+  videoId: string,
+  apiKey: string,
+): Promise<ImportedTrack[]> {
+  const url = new URL("https://www.googleapis.com/youtube/v3/videos");
+  url.searchParams.set("part", "snippet");
+  url.searchParams.set("id", videoId);
+  url.searchParams.set("key", apiKey);
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Falha ao consultar o YouTube (${response.status}).`);
+  }
+  const data = (await response.json()) as {
+    items?: {
+      snippet?: {
+        title?: string;
+        channelTitle?: string;
+      };
+    }[];
+  };
+  const snippet = data.items?.[0]?.snippet;
+  if (!snippet) throw new Error("Vídeo do YouTube não encontrado.");
+  const track: ImportedTrack = {
+    title: snippet.title?.trim() || "Sem título",
+    mainArtist: snippet.channelTitle?.trim() || "",
+    versionUrl: `https://www.youtube.com/watch?v=${videoId}`,
+    originalKey: "",
+    chordsUrl: "",
+  };
+  const artist = await fetchYouTubeMusicSearchArtist(track.title);
+  if (artist) track.mainArtist = artist;
+  return [track];
+}
+
+type SpotifyTrackPayload = {
+  name?: string;
+  artists?: { name?: string }[];
+  external_urls?: { spotify?: string };
+};
+
+function mapSpotifyTrack(track: SpotifyTrackPayload | null | undefined): ImportedTrack | null {
+  if (!track?.name || !track.external_urls?.spotify) return null;
+  return {
+    title: track.name.trim(),
+    mainArtist:
+      track.artists
+        ?.map((artist) => artist.name?.trim())
+        .filter(Boolean)
+        .join(", ") ?? "",
+    versionUrl: track.external_urls.spotify,
+    originalKey: "",
+    chordsUrl: "",
+  };
+}
+
+async function fetchSpotifyAccessToken(
   clientId: string,
   clientSecret: string,
-  market: string,
-): Promise<ImportedTrack[]> {
+): Promise<string> {
   const tokenResponse = await fetch("https://accounts.spotify.com/api/token", {
     method: "POST",
     headers: {
@@ -453,7 +535,41 @@ async function fetchSpotifyPlaylist(
   }
   const tokenData = (await tokenResponse.json()) as { access_token?: string };
   if (!tokenData.access_token) throw new Error("Token Spotify ausente.");
+  return tokenData.access_token;
+}
 
+async function fetchSpotifyTrack(
+  trackId: string,
+  clientId: string,
+  clientSecret: string,
+  market: string,
+): Promise<ImportedTrack[]> {
+  const accessToken = await fetchSpotifyAccessToken(clientId, clientSecret);
+  const url = new URL(`https://api.spotify.com/v1/tracks/${trackId}`);
+  url.searchParams.set("market", market);
+  const response = await fetch(url, {
+    headers: { authorization: `Bearer ${accessToken}` },
+  });
+  if (response.status === 404) {
+    throw new Error("Música do Spotify não encontrada.");
+  }
+  if (!response.ok) {
+    throw new Error(`Falha ao consultar o Spotify (${response.status}).`);
+  }
+  const track = mapSpotifyTrack(
+    (await response.json()) as SpotifyTrackPayload,
+  );
+  if (!track) throw new Error("Música do Spotify não encontrada.");
+  return [track];
+}
+
+async function fetchSpotifyPlaylist(
+  playlistId: string,
+  clientId: string,
+  clientSecret: string,
+  market: string,
+): Promise<ImportedTrack[]> {
+  const accessToken = await fetchSpotifyAccessToken(clientId, clientSecret);
   const tracks: ImportedTrack[] = [];
   for (let offset = 0; ; offset += 100) {
     const url = new URL(
@@ -463,7 +579,7 @@ async function fetchSpotifyPlaylist(
     url.searchParams.set("offset", String(offset));
     url.searchParams.set("market", market);
     const response = await fetch(url, {
-      headers: { authorization: `Bearer ${tokenData.access_token}` },
+      headers: { authorization: `Bearer ${accessToken}` },
     });
     if (response.status === 404) {
       throw new Error(
@@ -481,40 +597,21 @@ async function fetchSpotifyPlaylist(
     const data = (await response.json()) as {
       next?: string | null;
       items?: {
-        item?: {
-          name?: string;
-          artists?: { name?: string }[];
-          external_urls?: { spotify?: string };
-        } | null;
-        track?: {
-          name?: string;
-          artists?: { name?: string }[];
-          external_urls?: { spotify?: string };
-        } | null;
+        item?: SpotifyTrackPayload | null;
+        track?: SpotifyTrackPayload | null;
       }[];
     };
     for (const entry of data.items ?? []) {
-      const track = entry.item ?? entry.track;
-      if (!track?.name || !track.external_urls?.spotify) continue;
-      tracks.push({
-        title: track.name.trim(),
-        mainArtist:
-          track.artists
-            ?.map((artist) => artist.name?.trim())
-            .filter(Boolean)
-            .join(", ") ?? "",
-        versionUrl: track.external_urls.spotify,
-        originalKey: "",
-        chordsUrl: "",
-      });
+      const track = mapSpotifyTrack(entry.item ?? entry.track);
+      if (track) tracks.push(track);
     }
     if (!data.next) break;
   }
   return tracks;
 }
 
-export async function fetchPlaylistTracks(
-  playlistUrl: string,
+export async function fetchImportTracks(
+  inputUrl: string,
   env: {
     YOUTUBE_API_KEY?: string;
     SPOTIFY_CLIENT_ID?: string;
@@ -522,9 +619,11 @@ export async function fetchPlaylistTracks(
     SPOTIFY_MARKET?: string;
   },
 ): Promise<{ provider: "youtube" | "spotify"; tracks: ImportedTrack[] }> {
-  const parsed = parsePlaylistUrl(playlistUrl);
+  const parsed = parseImportUrl(inputUrl);
   if (!parsed) {
-    throw new Error("Use um link de playlist do YouTube ou Spotify.");
+    throw new Error(
+      "Use um link de música ou playlist do YouTube ou Spotify.",
+    );
   }
   if (parsed.provider === "youtube") {
     if (!env.YOUTUBE_API_KEY) {
@@ -532,23 +631,30 @@ export async function fetchPlaylistTracks(
         "YOUTUBE_API_KEY não configurada. Configure ou cole a lista manualmente.",
       );
     }
-    return {
-      provider: "youtube",
-      tracks: await fetchYouTubePlaylist(parsed.playlistId, env.YOUTUBE_API_KEY),
-    };
+    const tracks =
+      parsed.kind === "playlist"
+        ? await fetchYouTubePlaylist(parsed.playlistId, env.YOUTUBE_API_KEY)
+        : await fetchYouTubeTrack(parsed.trackId, env.YOUTUBE_API_KEY);
+    return { provider: "youtube", tracks };
   }
   if (!env.SPOTIFY_CLIENT_ID || !env.SPOTIFY_CLIENT_SECRET) {
     throw new Error(
       "SPOTIFY_CLIENT_ID/SPOTIFY_CLIENT_SECRET não configurados. Configure ou cole a lista manualmente.",
     );
   }
-  return {
-    provider: "spotify",
-    tracks: await fetchSpotifyPlaylist(
-      parsed.playlistId,
-      env.SPOTIFY_CLIENT_ID,
-      env.SPOTIFY_CLIENT_SECRET,
-      env.SPOTIFY_MARKET || "PT",
-    ),
-  };
+  const tracks =
+    parsed.kind === "playlist"
+      ? await fetchSpotifyPlaylist(
+          parsed.playlistId,
+          env.SPOTIFY_CLIENT_ID,
+          env.SPOTIFY_CLIENT_SECRET,
+          env.SPOTIFY_MARKET || "PT",
+        )
+      : await fetchSpotifyTrack(
+          parsed.trackId,
+          env.SPOTIFY_CLIENT_ID,
+          env.SPOTIFY_CLIENT_SECRET,
+          env.SPOTIFY_MARKET || "PT",
+        );
+  return { provider: "spotify", tracks };
 }

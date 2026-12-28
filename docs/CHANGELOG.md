@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Adicionado
+- Importação em `/repertorio/importar` aceita músicas únicas além de playlists do YouTube e Spotify: links `youtube.com/watch?v=...`, `youtu.be/...`, `open.spotify.com/track/...` e `open.spotify.com/intl-xx/...`; Shorts do YouTube continuam fora do âmbito. Textos da rota e documentação atualizados.
+
 ### Corrigido
 - Logout passa a fazer navegação completa para `/login` em vez de navegação de cliente, evitando que a tela autenticada em cache continue visível no mobile até carregar em Sair outra vez.
 

@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   analyzeImportItems,
   extractYouTubeArtistMap,
-  fetchPlaylistTracks,
-  parsePlaylistUrl,
+  fetchImportTracks,
+  parseImportUrl,
   pickYouTubeMusicSearchArtist,
 } from "./import";
 
@@ -11,21 +11,76 @@ describe("playlist import", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
-  it("identifica URLs de playlist YouTube e Spotify", () => {
+  it("identifica URLs de playlist e faixa do YouTube e Spotify", () => {
     expect(
-      parsePlaylistUrl(
+      parseImportUrl(
         "https://www.youtube.com/playlist?list=PL123abc",
       ),
-    ).toEqual({ provider: "youtube", playlistId: "PL123abc" });
+    ).toEqual({
+      provider: "youtube",
+      kind: "playlist",
+      playlistId: "PL123abc",
+    });
     expect(
-      parsePlaylistUrl(
+      parseImportUrl(
+        "https://music.youtube.com/playlist?list=PL123abc",
+      ),
+    ).toEqual({
+      provider: "youtube",
+      kind: "playlist",
+      playlistId: "PL123abc",
+    });
+    expect(
+      parseImportUrl(
+        "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL999",
+      ),
+    ).toEqual({ provider: "youtube", kind: "track", trackId: "dQw4w9WgXcQ" });
+    expect(parseImportUrl("https://youtu.be/dQw4w9WgXcQ?si=abc")).toEqual({
+      provider: "youtube",
+      kind: "track",
+      trackId: "dQw4w9WgXcQ",
+    });
+    expect(
+      parseImportUrl("https://www.youtube.com/shorts/dQw4w9WgXcQ"),
+    ).toBeNull();
+    expect(
+      parseImportUrl(
         "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=x",
       ),
     ).toEqual({
       provider: "spotify",
+      kind: "playlist",
       playlistId: "37i9dQZF1DXcBWIGoYBM5M",
     });
-    expect(parsePlaylistUrl("https://example.com/playlist")).toBeNull();
+    expect(
+      parseImportUrl(
+        "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=x",
+      ),
+    ).toEqual({
+      provider: "spotify",
+      kind: "track",
+      trackId: "4cOdK2wGLETKBW3PvgPWqT",
+    });
+    expect(
+      parseImportUrl(
+        "https://open.spotify.com/intl-pt/track/4cOdK2wGLETKBW3PvgPWqT",
+      ),
+    ).toEqual({
+      provider: "spotify",
+      kind: "track",
+      trackId: "4cOdK2wGLETKBW3PvgPWqT",
+    });
+    expect(
+      parseImportUrl(
+        "https://open.spotify.com/intl-pt/playlist/37i9dQZF1DXcBWIGoYBM5M",
+      ),
+    ).toEqual({
+      provider: "spotify",
+      kind: "playlist",
+      playlistId: "37i9dQZF1DXcBWIGoYBM5M",
+    });
+    expect(parseImportUrl("https://example.com/playlist")).toBeNull();
+    expect(parseImportUrl("https://www.youtube.com/watch")).toBeNull();
   });
 
   it("deteta problemas, repetidos e duplicados existentes", () => {
@@ -92,13 +147,100 @@ describe("playlist import", () => {
       }),
     );
 
-    const result = await fetchPlaylistTracks(
+    const result = await fetchImportTracks(
       "https://www.youtube.com/playlist?list=PL123",
       { YOUTUBE_API_KEY: "key" },
     );
 
     expect(result.tracks).toHaveLength(150);
     expect(pageCalls).toBe(3);
+  });
+
+  it("carrega uma música única do YouTube", async () => {
+    const fetchMock = vi.fn(async (input: unknown) => {
+      const url = String(input);
+      if (url.startsWith("https://music.youtube.com/")) {
+        return new Response(JSON.stringify({}), { status: 200 });
+      }
+      if (url.startsWith("https://www.googleapis.com/youtube/v3/videos")) {
+        return new Response(
+          JSON.stringify({
+            items: [
+              {
+                snippet: {
+                  title: "A Casa É Sua",
+                  channelTitle: "Casa Worship",
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response("{}", { status: 404 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await fetchImportTracks(
+      "https://www.youtube.com/watch?v=abc123",
+      { YOUTUBE_API_KEY: "key" },
+    );
+
+    expect(result).toEqual({
+      provider: "youtube",
+      tracks: [
+        {
+          title: "A Casa É Sua",
+          mainArtist: "Casa Worship",
+          versionUrl: "https://www.youtube.com/watch?v=abc123",
+          originalKey: "",
+          chordsUrl: "",
+        },
+      ],
+    });
+  });
+
+  it("carrega uma música única do Spotify", async () => {
+    const fetchMock = vi.fn(async (input: unknown) => {
+      const url = String(input);
+      if (url.includes("accounts.spotify.com")) {
+        return new Response(JSON.stringify({ access_token: "token" }), {
+          status: 200,
+        });
+      }
+      if (url.startsWith("https://api.spotify.com/v1/tracks/")) {
+        return new Response(
+          JSON.stringify({
+            name: "A Casa É Sua",
+            artists: [{ name: "Casa Worship" }],
+            external_urls: {
+              spotify: "https://open.spotify.com/track/abc123",
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response("{}", { status: 404 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await fetchImportTracks(
+      "https://open.spotify.com/track/abc123",
+      { SPOTIFY_CLIENT_ID: "id", SPOTIFY_CLIENT_SECRET: "secret" },
+    );
+
+    expect(result).toEqual({
+      provider: "spotify",
+      tracks: [
+        {
+          title: "A Casa É Sua",
+          mainArtist: "Casa Worship",
+          versionUrl: "https://open.spotify.com/track/abc123",
+          originalKey: "",
+          chordsUrl: "",
+        },
+      ],
+    });
   });
 
   it("carrega todas as faixas de playlists grandes do Spotify", async () => {
@@ -132,7 +274,7 @@ describe("playlist import", () => {
       }),
     );
 
-    const result = await fetchPlaylistTracks(
+    const result = await fetchImportTracks(
       "https://open.spotify.com/playlist/abc",
       { SPOTIFY_CLIENT_ID: "id", SPOTIFY_CLIENT_SECRET: "secret" },
     );
