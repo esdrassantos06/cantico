@@ -22,7 +22,10 @@ import {
   importDraftItemSchema,
 } from "@/lib/repertoire/policy";
 
-export type PreviewImportItem = ImportedTrack & { issues: string[] };
+export type PreviewImportItem = ImportedTrack & {
+  issues: string[];
+  chordsVerified: boolean;
+};
 
 async function getExistingIdentities(): Promise<SongIdentity[]> {
   const rows = await getDb()
@@ -43,12 +46,13 @@ async function getExistingIdentities(): Promise<SongIdentity[]> {
 }
 
 async function verifyItems(
-  items: ImportedTrack[],
+  items: (ImportedTrack & { chordsVerified?: boolean })[],
 ): Promise<PreviewImportItem[]> {
   const existing = await getExistingIdentities();
   const analysis = analyzeImportItems(items, existing);
   return items.map((item, index) => ({
     ...item,
+    chordsVerified: item.chordsVerified ?? false,
     issues: analysis[index]?.issues ?? [],
   }));
 }
@@ -100,6 +104,7 @@ export async function verifyImportItemsAction(input: {
     versionUrl: item.versionUrl,
     originalKey: item.originalKey ?? "",
     chordsUrl: item.chordsUrl ?? "",
+    chordsVerified: item.chordsVerified ?? false,
   }));
   return { items: await verifyItems(items) };
 }
@@ -119,6 +124,7 @@ export async function importSongsAction(input: {
       versionUrl: item.versionUrl.trim(),
       originalKey: item.originalKey || undefined,
       chordsUrl: item.chordsUrl?.trim() || undefined,
+      chordsVerified: item.chordsVerified ?? false,
     })),
   });
   if (!parsed.success) {
@@ -129,6 +135,7 @@ export async function importSongsAction(input: {
         versionUrl: item.versionUrl,
         originalKey: item.originalKey ?? "",
         chordsUrl: item.chordsUrl ?? "",
+        chordsVerified: item.chordsVerified ?? false,
       })),
     );
     return {
@@ -142,6 +149,7 @@ export async function importSongsAction(input: {
     versionUrl: item.versionUrl,
     originalKey: item.originalKey ?? "",
     chordsUrl: item.chordsUrl ?? "",
+    chordsVerified: item.chordsVerified ?? false,
   })));
   if (checkedItems.some((item) => item.issues.length > 0)) {
     return {
@@ -162,7 +170,7 @@ export async function importSongsAction(input: {
           mainArtist: item.mainArtist.trim(),
           originalKey: item.originalKey || null,
           chordsUrl: item.chordsUrl?.trim() || null,
-          chordsVerified: false,
+          chordsVerified: item.chordsVerified ?? false,
           createdBy: admin.id,
         })
         .returning({ id: song.id });

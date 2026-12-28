@@ -77,7 +77,27 @@ describe("repertoire policy", () => {
     expect(
       bulkImportSchema.safeParse({
         bank: "official",
-        items: [{ ...baseSong, chordsUrl: "" }],
+        items: [{ ...baseSong, chordsUrl: "", chordsVerified: true }],
+      }).success,
+    ).toBe(true);
+  });
+
+  it("aceita cifra verificada ao criar e importar músicas", () => {
+    const baseSong = {
+      bank: "official",
+      title: "A Casa É Sua",
+      mainArtist: "Casa Worship",
+      versionUrl: "https://youtube.com/watch?v=1",
+      chordsUrl: "https://www.cifraclub.com.br/casa-worship/a-casa-e-sua/",
+    };
+    expect(
+      createSongSchema.safeParse({ ...baseSong, chordsVerified: true }).success,
+    ).toBe(true);
+    expect(createSongSchema.safeParse(baseSong).success).toBe(true);
+    expect(
+      bulkImportSchema.safeParse({
+        bank: "official",
+        items: [{ ...baseSong, chordsVerified: false }],
       }).success,
     ).toBe(true);
   });

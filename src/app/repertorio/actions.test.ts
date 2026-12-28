@@ -21,7 +21,7 @@ vi.mock("@/lib/cache", () => ({
   invalidateExternalSongsCache: mocks.invalidateExternalSongsCache,
 }));
 
-import { updateVersionAction } from "./actions";
+import { createSongAction, updateVersionAction } from "./actions";
 
 const songId = "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f";
 const versionId = "1b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f";
@@ -61,6 +61,67 @@ function mockDb({
   mocks.getDb.mockReturnValue({ select, update });
   return { select, limit, update, updateSet, updateWhere };
 }
+
+function mockCreateDb() {
+  const songValues = vi
+    .fn()
+    .mockReturnValue({
+      returning: vi.fn().mockResolvedValue([{ id: songId }]),
+    });
+  const versionValues = vi.fn().mockResolvedValue(undefined);
+  const insert = vi
+    .fn()
+    .mockReturnValueOnce({ values: songValues })
+    .mockReturnValueOnce({ values: versionValues });
+  const transaction = vi.fn(
+    async (callback: (tx: { insert: typeof insert }) => Promise<void>) => {
+      await callback({ insert });
+    },
+  );
+  mocks.getDb.mockReturnValue({ transaction });
+  return { songValues, versionValues };
+}
+
+describe("createSongAction", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+  });
+
+  it("guarda a cifra verificada ao criar a música", async () => {
+    const db = mockCreateDb();
+
+    await createSongAction({
+      bank: "official",
+      title: "A Casa É Sua",
+      mainArtist: "Casa Worship",
+      originalKey: "G",
+      bpm: "72",
+      chordsUrl: "https://www.cifraclub.com.br/casa-worship/a-casa-e-sua/",
+      chordsVerified: true,
+      versionUrl: "https://youtube.com/watch?v=1",
+    });
+
+    expect(db.songValues).toHaveBeenCalledWith(
+      expect.objectContaining({ chordsVerified: true }),
+    );
+  });
+
+  it("assume cifra não verificada quando não assinalada", async () => {
+    const db = mockCreateDb();
+
+    await createSongAction({
+      bank: "official",
+      title: "A Casa É Sua",
+      mainArtist: "Casa Worship",
+      versionUrl: "https://youtube.com/watch?v=1",
+    });
+
+    expect(db.songValues).toHaveBeenCalledWith(
+      expect.objectContaining({ chordsVerified: false }),
+    );
+  });
+});
 
 describe("updateVersionAction", () => {
   beforeEach(() => {
