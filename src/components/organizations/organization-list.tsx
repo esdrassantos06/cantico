@@ -112,25 +112,22 @@ export function OrganizationList({
               <p className="truncate text-sm font-semibold">
                 {activeOrganization.name}
               </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {roleLabel(activeOrganization.role)} ·{" "}
+                {activeOrganization.inherited ||
+                activeOrganization.role === "master"
+                  ? organizationAccessLabel({
+                      role: activeOrganization.role,
+                      inherited: activeOrganization.inherited,
+                    })
+                  : kindLabel(activeOrganization.kind)}
+              </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="chip">
-              {roleLabel(activeOrganization.role)}
-            </span>
-            <span className="chip">
-              {activeOrganization.inherited || activeOrganization.role === "master"
-                ? organizationAccessLabel({
-                    role: activeOrganization.role,
-                    inherited: activeOrganization.inherited,
-                  })
-                : kindLabel(activeOrganization.kind)}
-            </span>
-            <Link href="/" className="btn btn-secondary btn-sm">
-              Continuar aqui
-              <ChevronRight className="size-3.5" aria-hidden="true" />
-            </Link>
-          </div>
+          <Link href="/" className="btn btn-primary btn-sm shrink-0">
+            Continuar aqui
+            <ChevronRight className="size-3.5" aria-hidden="true" />
+          </Link>
         </section>
       ) : null}
 
