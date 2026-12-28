@@ -42,8 +42,9 @@ export default function PrivacyPage() {
             <p className="text-sm leading-relaxed text-muted-foreground">
               Os dados são usados para gerir organizações e suborganizações,
               repertório, eventos, ensaios, escalas, sugestões de louvores,
-              avisos, dízimos e ofertas e notificações do ministério de louvor.
-              O acesso é apenas por convite ou aprovação de um administrador.
+              avatares de músico, avisos, dízimos e ofertas e notificações do
+              ministério de louvor. O acesso é apenas por convite ou aprovação
+              de um administrador.
             </p>
           </section>
 
@@ -57,8 +58,14 @@ export default function PrivacyPage() {
                 suborganizações a que pertence.
               </li>
               <li>
-                Preferências de perfil, tags de instrumentos, tons preferidos e
-                preferências de tema guardadas localmente no dispositivo.
+                Preferências de perfil, descrição curta (até 100 caracteres),
+                tags de instrumentos, tons preferidos e preferências de tema
+                guardadas localmente no dispositivo.
+              </li>
+              <li>
+                Avatar de músico: opções de aparência, roupa, acessórios e
+                instrumento escolhidas pelo próprio membro, visíveis aos membros
+                do mesmo ministério no diretório de membros, sem email.
               </li>
               <li>
                 Participações em eventos e escalas, incluindo atribuições,
@@ -90,8 +97,9 @@ export default function PrivacyPage() {
               </li>
               <li>
                 Dados locais de navegação: cookie de sessão, cookie da
-                organização ativa, tema, última aba e cópias offline de eventos
-                e repertório no IndexedDB. Os dados offline são limpos no logout
+                organização ativa, tema, última aba, rascunho local do avatar e
+                cópias offline de eventos e repertório no IndexedDB. O rascunho
+                do avatar, a última aba e os dados offline são limpos no logout
                 ou pelo botão próprio em /perfil.
               </li>
             </ul>
@@ -147,11 +155,11 @@ export default function PrivacyPage() {
                 /perfil
               </Link>{" "}
               pode exportar os seus dados pessoais em JSON, incluindo perfil,
-              tags, ministérios, preferências musicais, participações em
-              eventos, inscrições push, sugestões e última presença. A
-              eliminação ou anonimização de outros dados é feita por um
-              administrador, mantendo apenas o identificador necessário para a
-              integridade do histórico e da auditoria.
+              avatar, descrição, tags, ministérios, preferências musicais,
+              participações em eventos, inscrições push, sugestões e última
+              presença. A eliminação ou anonimização de outros dados é feita por
+              um administrador, mantendo apenas o identificador necessário para
+              a integridade do histórico e da auditoria.
             </p>
           </section>
 

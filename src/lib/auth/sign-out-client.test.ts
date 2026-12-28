@@ -41,6 +41,28 @@ describe("signOutAndRedirect", () => {
     expect(replace).toHaveBeenCalledWith("/login");
   });
 
+  it("remove os rascunhos locais de avatar antes de sair", async () => {
+    const values = new Map<string, string>([
+      ["cantico:avatar-draft:user-1", "{}"],
+      ["cantico:tema", "dark"],
+    ]);
+    const localStorage = {
+      get length() {
+        return values.size;
+      },
+      key: (index: number) => Array.from(values.keys())[index] ?? null,
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+      removeItem: (key: string) => values.delete(key),
+    };
+    vi.stubGlobal("window", { location: { replace }, localStorage });
+
+    await signOutAndRedirect();
+
+    expect(Array.from(values.keys())).toEqual(["cantico:tema"]);
+    expect(replace).toHaveBeenCalledWith("/login");
+  });
+
   it("remove a inscrição push antes de terminar a sessão", async () => {
     const endpoint = "https://push.example/abc";
     vi.stubGlobal("navigator", {
