@@ -4,7 +4,8 @@
 
 ### Adicionado
 - Preview inline de YouTube e Spotify nos itens do setlist do detalhe do evento, nas páginas públicas de eventos e de músicas e no histórico, com o mesmo botão de ouvir/fechar e fallback para o link original quando o serviço não é suportado.
-- Versões de `package.json` e `worker/package.json` atualizadas para 1.11.0.
+- Preview de mídia partilhado com altura maior no Spotify (352px), YouTube em proporção 16:9 e sem indentação lateral nos eventos para ocupar a largura disponível.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.11.1.
 
 
 ### Adicionado (Bloco E: indisponibilidade por evento)

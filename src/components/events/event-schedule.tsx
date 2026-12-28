@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ExternalLink, Music2, Play, Users, X } from "lucide-react";
 import { MinisterBadge } from "@/components/events/assignment-badges";
 import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
+import { MediaFrame } from "@/components/media/media-frame";
 import { parseMediaUrl } from "@/lib/repertoire/media";
 import {
   SETLIST_CATEGORY_LABELS,
@@ -86,34 +87,6 @@ function SongActions({
         <ExternalLink className="size-4" aria-hidden="true" />
       </a>
     </div>
-  );
-}
-
-function MediaFrame({
-  item,
-}: {
-  item: EventScheduleSong;
-}) {
-  const preview = parseMediaUrl(item.versionUrl);
-  if (!preview) return null;
-  return preview.provider === "youtube" ? (
-    <iframe
-      src={preview.embedUrl}
-      title={`Preview YouTube de ${item.title}`}
-      className="aspect-video w-full rounded-xl border border-border"
-      allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-      allowFullScreen
-      loading="lazy"
-      referrerPolicy="strict-origin-when-cross-origin"
-    />
-  ) : (
-    <iframe
-      src={preview.embedUrl}
-      title={`Preview Spotify de ${item.title}`}
-      className="h-24 w-full rounded-xl border border-border"
-      allow="encrypted-media; clipboard-write; fullscreen; picture-in-picture"
-      loading="lazy"
-    />
   );
 }
 
@@ -206,8 +179,8 @@ export function EventSchedule({
                         />
                       </div>
                       {previewOpen ? (
-                        <div className="mt-2 sm:pl-8">
-                          <MediaFrame item={item} />
+                        <div className="mt-3">
+                          <MediaFrame url={item.versionUrl} title={item.title} />
                         </div>
                       ) : null}
                     </div>
@@ -246,8 +219,8 @@ export function EventSchedule({
                         />
                       </div>
                       {previewOpen ? (
-                        <div className="mt-2 sm:pl-20">
-                          <MediaFrame item={item} />
+                        <div className="mt-3">
+                          <MediaFrame url={item.versionUrl} title={item.title} />
                         </div>
                       ) : null}
                     </div>

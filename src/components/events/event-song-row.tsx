@@ -6,6 +6,7 @@ import { EventSongActions } from "@/components/events/event-song-actions";
 import { EventSongKeySelect } from "@/components/events/event-song-key-select";
 import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
 import type { EventSongDto } from "@/lib/events/types";
+import { MediaFrame } from "@/components/media/media-frame";
 import { parseMediaUrl } from "@/lib/repertoire/media";
 import { cn } from "@/lib/utils";
 
@@ -109,26 +110,8 @@ export function EventSongRow({
       </div>
       </div>
       {previewOpen && preview ? (
-        <div className="mt-2 pl-0 sm:pl-7">
-          {preview.provider === "youtube" ? (
-            <iframe
-              src={preview.embedUrl}
-              title={`Preview YouTube de ${item.title}`}
-              className="aspect-video w-full rounded-xl border border-border"
-              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
-          ) : (
-            <iframe
-              src={preview.embedUrl}
-              title={`Preview Spotify de ${item.title}`}
-              className="h-24 w-full rounded-xl border border-border"
-              allow="encrypted-media; clipboard-write; fullscreen; picture-in-picture"
-              loading="lazy"
-            />
-          )}
+        <div className="mt-3">
+          <MediaFrame url={item.versionUrl} title={item.title} />
         </div>
       ) : null}
     </div>

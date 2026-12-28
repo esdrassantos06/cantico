@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ExternalLink, Play } from "lucide-react";
+import { MediaFrame } from "@/components/media/media-frame";
 import { parseMediaUrl } from "@/lib/repertoire/media";
 
 export function MediaPreviewButton({
@@ -37,27 +38,7 @@ export function MediaPreviewButton({
           <ExternalLink className="size-3.5" aria-hidden="true" />
         </a>
       </div>
-      {open ? (
-        preview.provider === "youtube" ? (
-          <iframe
-            src={preview.embedUrl}
-            title={`Preview YouTube de ${title}`}
-            className="aspect-video w-full rounded-xl border border-border"
-            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
-        ) : (
-          <iframe
-            src={preview.embedUrl}
-            title={`Preview Spotify de ${title}`}
-            className="h-24 w-full rounded-xl border border-border"
-            allow="encrypted-media; clipboard-write; fullscreen; picture-in-picture"
-            loading="lazy"
-          />
-        )
-      ) : null}
+      {open ? <MediaFrame url={url} title={title} /> : null}
     </div>
   );
 }
