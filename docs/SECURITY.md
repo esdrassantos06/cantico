@@ -19,7 +19,8 @@
 2. **Cabeçalhos HTTP**: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy` restritiva e `poweredByHeader: false`.
 3. **Dependências**: `pnpm audit --audit-level high` sem high/critical; 1 moderada em dependência transitiva para acompanhar.
 4. **Permissões**: operações administrativas, setlist contextual, páginas públicas sanitizadas e notificações por proprietário revistas.
-5. **Limitações**: sem rate limiting dedicado em rotas públicas; testes em dispositivos reais e procedimentos operacionais de backup/alertas continuam pendentes.
+5. **Rate limiting**: `src/lib/security/rate-limit.ts` aplica limites em memória a mutações no `proxy` e o Better Auth limita login, login social, reset de senha e logout. Em serverless cada instância tem contadores próprios, por isso é uma defesa local contra abuso simples e não um limite distribuído.
+6. **Limitações**: testes em dispositivos reais e procedimentos operacionais de backup/alertas continuam pendentes.
 
 ## Compartilhamento Público (Fase 6)
 

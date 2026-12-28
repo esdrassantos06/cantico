@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { PageTransition } from "@/components/motion/page-transition";
+import { PwaInstallTour } from "@/components/pwa/pwa-install-tour";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
 import { cn } from "@/lib/utils";
@@ -182,6 +183,7 @@ export function AppShell({ children }: AppShellProps) {
           <UserMenu variant="mobile" />
         </div>
       </nav>
+      <PwaInstallTour active={pathname === "/"} />
     </div>
   );
 }

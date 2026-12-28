@@ -99,6 +99,17 @@ function createAuth() {
       expiresIn: AUTH_SESSION_EXPIRES_IN_SECONDS,
       updateAge: AUTH_SESSION_UPDATE_AGE_SECONDS,
     },
+    rateLimit: {
+      enabled: true,
+      window: 60,
+      max: 120,
+      customRules: {
+        "/sign-in/email": { window: 10, max: 5 },
+        "/sign-in/social": { window: 60, max: 10 },
+        "/reset-password": { window: 60, max: 5 },
+        "/sign-out": { window: 60, max: 20 },
+      },
+    },
     databaseHooks: {
       user: {
         create: {
