@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isPastEvent,
   isPastEventDate,
   orderAgendaEvents,
   shouldShowUpcomingSection,
@@ -10,6 +11,21 @@ describe("agenda helpers", () => {
     expect(isPastEventDate("2026-12-27", "2026-12-28")).toBe(true);
     expect(isPastEventDate("2026-12-28", "2026-12-28")).toBe(false);
     expect(isPastEventDate("2026-12-29", "2026-12-28")).toBe(false);
+  });
+
+  it("não considera rascunho como evento passado", () => {
+    expect(
+      isPastEvent(
+        { eventDate: "2026-12-20", status: "draft" },
+        "2026-12-28",
+      ),
+    ).toBe(false);
+    expect(
+      isPastEvent(
+        { eventDate: "2026-12-20", status: "finalized" },
+        "2026-12-28",
+      ),
+    ).toBe(true);
   });
 
   it("coloca os próximos eventos primeiro e os passados depois", () => {

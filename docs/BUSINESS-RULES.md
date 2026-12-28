@@ -42,3 +42,5 @@
 - `/historico` mostra eventos finalizados com os snapshots, agrupados por mês e com contagem de eventos por grupo.
 - Clicar num snapshot abre `/historico/[id]`, uma vista de leitura do evento finalizado com equipe, atribuições e setlist, equivalente ao link público. Rascunhos não ficam acessíveis por esta rota.
 - Na Agenda, eventos com data anterior ao dia atual aparecem marcados como passados e ficam depois dos próximos eventos no mês. Quando o mês já passou ou não tem eventos futuros, é mostrada a secção "Próximas escalas" (ou "Próximos eventos" para administradores) com os eventos a partir do dia atual.
+- Rascunhos nunca contam como eventos passados, mesmo que a data já tenha passado.
+- Em `/eventos`, eventos passados aparecem depois dos próximos, com chip "Passado", e o clique abre o detalhe do histórico (`/historico/[id]`). Eventos de hoje, futuros e rascunhos continuam a abrir `/eventos/[id]`.
