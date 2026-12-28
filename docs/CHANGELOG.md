@@ -3,6 +3,10 @@
 ## [Não lançado]
 
 ### Corrigido
+- Campo de BPM com controlo de incremento/decremento integrado no próprio campo, com separador visual, área de toque de 44px e estados de hover, foco e erro alinhados com os restantes inputs. Versão `1.29.2`.
+
+
+### Corrigido
 - O menu da conta mantém as secções de administração e admin master, em paralelo com as ligações na navegação da organização. Versão `1.29.1`.
 
 

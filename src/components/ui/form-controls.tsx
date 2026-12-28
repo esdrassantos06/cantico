@@ -121,8 +121,14 @@ export const NumberField = forwardRef<HTMLInputElement, NativeInputProps>(
       input.dispatchEvent(new Event("input", { bubbles: true }));
     }
 
+    const invalid =
+      props["aria-invalid"] === true || props["aria-invalid"] === "true";
+
     return (
-      <div className="relative">
+      <div
+        data-invalid={invalid || undefined}
+        className="flex min-h-11 w-full overflow-hidden rounded-lg border border-input bg-background transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/40 data-[invalid=true]:border-destructive data-[invalid=true]:focus-within:ring-destructive/30"
+      >
         <input
           ref={assignRef}
           type="number"
@@ -130,22 +136,21 @@ export const NumberField = forwardRef<HTMLInputElement, NativeInputProps>(
           disabled={disabled}
           readOnly={readOnly}
           className={cn(
-            fieldClassName,
-            "pr-24 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+            "h-11 min-w-0 flex-1 border-0 bg-transparent px-3.5 text-sm tabular-nums transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
             className,
           )}
           {...props}
         />
-        <div className="absolute inset-y-0 right-0 flex items-center">
+        <div className="flex shrink-0 items-stretch border-l border-input">
           <button
             type="button"
             aria-label="Diminuir"
             tabIndex={-1}
             onClick={() => step(-1)}
             disabled={disabled || readOnly}
-            className="flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
+            className="flex w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
           >
-            <Minus className="size-4" aria-hidden="true" />
+            <Minus className="size-3.5" />
           </button>
           <button
             type="button"
@@ -153,9 +158,9 @@ export const NumberField = forwardRef<HTMLInputElement, NativeInputProps>(
             tabIndex={-1}
             onClick={() => step(1)}
             disabled={disabled || readOnly}
-            className="flex h-11 w-11 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
+            className="flex w-11 items-center justify-center border-l border-input text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
           >
-            <Plus className="size-4" aria-hidden="true" />
+            <Plus className="size-3.5" />
           </button>
         </div>
       </div>
