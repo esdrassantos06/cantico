@@ -63,7 +63,7 @@ const SortableSetlist = dynamic(
       <div
         role="status"
         aria-busy="true"
-        aria-label="Carregando setlist editável"
+        aria-label="A carregar setlist editável"
         className="space-y-3 py-3"
       >
         <div aria-hidden="true" className="skeleton-shimmer h-14 rounded-lg" />
@@ -83,7 +83,7 @@ const AddSongPanel = dynamic(
       <div
         role="status"
         aria-busy="true"
-        aria-label="Carregando formulário de adicionar música"
+        aria-label="A carregar formulário de adicionar música"
         className="space-y-4"
       >
         <div aria-hidden="true" className="skeleton-shimmer h-11 rounded-xl" />
@@ -96,7 +96,7 @@ const AddSongPanel = dynamic(
 
 export const metadata: Metadata = buildPageMetadata(
   "Evento",
-  "Detalhes do evento, setlist, equipe e escala de ministros.",
+  "Detalhes do evento, setlist, equipa e escala de ministros.",
 );
 
 export const instant = false;
@@ -285,12 +285,12 @@ async function EventDetailView({ id }: { id: string }) {
         </section>
       ) : null}
 
-      <section aria-label="Equipe escalada" className="space-y-3">
+      <section aria-label="Equipa escalada" className="space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div>
             <h2 className="section-title flex items-center gap-2">
               <Users className="size-4 text-primary" aria-hidden="true" />
-              Equipe e atribuições
+              Equipa e atribuições
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               Membros escalados para este evento, com os respetivos instrumentos
@@ -466,10 +466,10 @@ async function EventDetailView({ id }: { id: string }) {
         >
           <h2 className="flex items-center gap-2 text-sm font-semibold text-destructive">
             <AlertTriangle className="size-4" aria-hidden="true" />
-            Excluir evento
+            Eliminar evento
           </h2>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Remove o evento, a equipe e o setlist associados.
+            Remove o evento, a equipa e o setlist associados.
           </p>
           <EventDeleteForm eventId={event.id} />
         </section>

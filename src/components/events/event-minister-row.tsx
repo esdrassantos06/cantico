@@ -44,7 +44,7 @@ export function EventMinisterRow({
       toast.error(result.error);
       return;
     }
-    toast.success("Equipe atualizada.");
+    toast.success("Equipa atualizada.");
     setEditing(false);
   }
 
@@ -60,7 +60,7 @@ export function EventMinisterRow({
       toast.error(result.error);
       return;
     }
-    toast.success(result?.success ?? "Membro removido da equipe.");
+    toast.success(result?.success ?? "Membro removido da equipa.");
   }
 
   function cancel() {
@@ -114,7 +114,7 @@ export function EventMinisterRow({
               <button
                 type="submit"
                 disabled={pending}
-                aria-label={`Remover ${minister.name} da equipe`}
+                aria-label={`Remover ${minister.name} da equipa`}
                 className="inline-flex size-11 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Trash2 className="size-4" aria-hidden="true" />
@@ -176,7 +176,7 @@ export function EventMinisterRow({
                 disabled={pending || assignment.trim().length === 0}
                 className="btn btn-primary btn-sm"
               >
-                {pending ? "Salvando..." : "Salvar"}
+                {pending ? "A guardar..." : "Guardar"}
               </button>
               <button
                 type="button"

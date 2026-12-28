@@ -11,7 +11,7 @@ import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata(
   "Aceitar convite",
-  "Aceite o convite e crie sua conta para acessar o ministério de louvor.",
+  "Aceite o convite e crie a sua conta para aceder o ministério de louvor.",
 );
 
 async function InviteContent({
@@ -47,7 +47,7 @@ async function InviteContent({
           Aceitar convite
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Defina seu nome e uma senha para acessar o Cântico.
+          Defina o seu nome e uma palavra-passe para aceder o Cântico.
         </p>
       </div>
       <div className="surface p-5 sm:p-6">

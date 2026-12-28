@@ -2,7 +2,7 @@
  * Tags de cache centralizadas para invalidação seletiva no Next.js 16.
  *
  * REGRA DE SEGURANÇA:
- * Nunca colocar em cache compartilhado: sessões, permissões, preferências pessoais,
+ * Nunca colocar em cache partilhado: sessões, permissões, preferências pessoais,
  * eventos em rascunho, setlists em edição, escalas ou inscrições push privadas.
  */
 export const CACHE_TAGS = {

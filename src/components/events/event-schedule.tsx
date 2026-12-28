@@ -107,11 +107,11 @@ export function EventSchedule({
   return (
     <>
       {ministers.length > 0 ? (
-        <section aria-label="Equipe" className="space-y-3">
+        <section aria-label="Equipa" className="space-y-3">
           <div className="flex items-center gap-2">
             <h2 className="section-title flex items-center gap-2">
               <Users className="size-4 text-primary" aria-hidden="true" />
-              Equipe e atribuições
+              Equipa e atribuições
             </h2>
           </div>
           <div className="surface divide-y divide-border px-4 sm:px-5">

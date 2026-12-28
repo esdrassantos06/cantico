@@ -18,7 +18,7 @@ export function AuthShell({ children }: AuthShellProps) {
           <p className="text-sm leading-relaxed text-foreground/80">
             O Cântico ajuda a equipa de louvor a preparar cada culto com clareza:
             setlists com versões e tons, escalas confirmadas e lembretes no
-            celular.
+            telemóvel.
           </p>
         </div>
         <div

@@ -2,7 +2,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { CACHE_TAGS } from "./tags";
 
 /**
- * Limpa a cache de cliente das telas que mostram eventos e escalas.
+ * Limpa a cache de cliente das ecrãs que mostram eventos e escalas.
  */
 export function revalidateEventViews(eventId?: string): void {
   revalidatePath("/");

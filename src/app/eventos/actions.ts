@@ -417,7 +417,7 @@ export async function deleteEventAction(
     metadata: { name: deleted.name },
   });
   revalidateEventViews(parsed.data);
-  return { success: "Evento excluído." };
+  return { success: "Evento eliminado." };
 }
 
 export async function duplicateEventAction(
@@ -564,7 +564,7 @@ export async function upsertEventMinisterAction(
     },
   });
   revalidateEventViews(parsed.data.eventId);
-  return { success: "Equipe atualizada." };
+  return { success: "Equipa atualizada." };
 }
 
 export async function substituteEventMinisterAction(
@@ -626,7 +626,7 @@ export async function substituteEventMinisterAction(
     )
     .limit(1);
   if (existingTarget) {
-    return { error: "O membro escolhido já está na equipe." };
+    return { error: "O membro escolhido já está na equipa." };
   }
   const [targetUnavailable] = await db
     .select({ id: memberUnavailability.id })
@@ -654,7 +654,7 @@ export async function substituteEventMinisterAction(
     )
     .returning({ id: eventMinister.id });
   if (updated.length === 0) {
-    return { error: "O membro a substituir não está na equipe." };
+    return { error: "O membro a substituir não está na equipa." };
   }
   const resolved = await db
     .update(memberUnavailability)
@@ -724,7 +724,7 @@ export async function removeEventMinisterAction(
           ),
     )
     .returning({ id: eventMinister.id, userId: eventMinister.userId });
-  if (!removed) return { error: "Membro não encontrado na equipe." };
+  if (!removed) return { error: "Membro não encontrado na equipa." };
   const removedUnavailability = removed.userId
     ? (
         await db
@@ -754,7 +754,7 @@ export async function removeEventMinisterAction(
     metadata: { userId },
   });
   revalidateEventViews(eventId);
-  return { success: "Membro removido da equipe." };
+  return { success: "Membro removido da equipa." };
 }
 
 export async function setEventAvailabilityAction(input: {

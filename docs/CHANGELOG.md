@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Alterado
+- Textos unificados em português europeu (PT-PT): `palavra-passe`, `guardar`, `eliminar`, `equipa`, `telemóvel`, `registar`, `ecrã`, `aceder`, `partilhar` e `ficheiro` substituem formas PT-BR em interface, emails, notificações, erros, testes e documentação.
+- Documentação de internacionalização adicionada em `docs/I18N.md` e referenciada no README, com plano para inglês futuro via `next-intl`.
+- Versão `1.24.0` em `package.json` e `worker/package.json`.
+
+
 ### Adicionado (Bloco L: página inicial e sugestões)
 - Aviso configurável por líderes/admins diretamente na página inicial, visível a toda a organização e guardado em `installation_setting`.
 - Dízimos e ofertas configuráveis pelo admin em `/admin/configuracoes`: três opções padrão (PIX, Transferência bancária, Oferta presencial), edição de método/detalhes e até 10 opções.
@@ -18,9 +24,9 @@
 
 
 ### Adicionado (Bloco K: convite de membros por link)
-- Tabelas `invite_link` (token guardado apenas como hash SHA-256, expiração de 1 hora e revogação) e `pending_member` (registo pendente com nome, email e hash da senha).
+- Tabelas `invite_link` (token guardado apenas como hash SHA-256, expiração de 1 hora e revogação) e `pending_member` (registo pendente com nome, email e hash da palavra-passe).
 - `/admin/convites` com secção “Convidar por link”: criar link reutilizável e ilimitado, copiar uma única vez, listar links ativos e revogar com confirmação; pedidos pendentes com aprovar/rejeitar.
-- Rota pública `/convite/link/[token]`: registo com nome, email e senha cria conta pendente, sem acesso até aprovação de admin; aprovação cria utilizador, conta credencial e membro com papel `member`.
+- Rota pública `/convite/link/[token]`: registo com nome, email e palavra-passe cria conta pendente, sem acesso até aprovação de admin; aprovação cria utilizador, conta credencial e membro com papel `member`.
 - Convites por email mantêm entrada imediata.
 - Rate limit na criação e no registo por link; auditoria de criação/revogação/aprovação/rejeição.
 - Bloco M atualizado no plano com identidade da organização (nome/logo), substituição de `Cântico` e SEO/Open Graph dinâmico por organização em links públicos.
@@ -100,7 +106,7 @@
 
 ### Adicionado
 - Instrumentos e funções da equipa aceitam seleção múltipla das tags (`Bateria`, `Baixo`, `Teclado`, `Guitarra`, `Violão`, `Vocal`, `Backing vocal`) com `Outro instrumento` para texto personalizado, guardando combinações como `Violão e Vocal`. Valores antigos são interpretados automaticamente nas tags correspondentes.
-- Bloco de equipe e atribuições clarificado: lista com instruções, formulário de membro com pré-preenchimento ao escolher alguém já escalado, botão dinâmico adicionar/atualizar e formulário de substituição com campos rotulados e explicação do que é preservado.
+- Bloco de equipa e atribuições clarificado: lista com instruções, formulário de membro com pré-preenchimento ao escolher alguém já escalado, botão dinâmico adicionar/atualizar e formulário de substituição com campos rotulados e explicação do que é preservado.
 - Prop do diálogo do tour de instalação renomeada para `onCloseAction` para ser aceite como Server Action pelo verificador de tipos do Next.js.
 - Versões de `package.json` e `worker/package.json` atualizadas para 1.13.2.
 
@@ -122,12 +128,12 @@
 
 ### Adicionado (Bloco E: indisponibilidade por evento)
 - Tabela `member_unavailability` com indisponibilidade por evento e utilizador (`event_id`, `user_id`, `substituted_at`), sem intervalos que afetem outros eventos.
-- Qualquer membro escalado, ministro ou não, pode marcar indisponibilidade em eventos publicados futuros apenas se estiver na equipe; só pode voltar a marcar disponibilidade enquanto não tiver sido substituído.
+- Qualquer membro escalado, ministro ou não, pode marcar indisponibilidade em eventos publicados futuros apenas se estiver na equipa; só pode voltar a marcar disponibilidade enquanto não tiver sido substituído.
 - Painel de disponibilidade no detalhe do evento: estado disponível, indisponível ou substituído, com diálogo de confirmação ao marcar indisponibilidade.
-- No detalhe do evento, administradores veem a tag "Indisponível" na equipe, o link para substituir e o formulário de substituição prioriza membros indisponíveis e bloqueia escolher um membro indisponível como substituto.
+- No detalhe do evento, administradores veem a tag "Indisponível" na equipa, o link para substituir e o formulário de substituição prioriza membros indisponíveis e bloqueia escolher um membro indisponível como substituto.
 - Ao substituir um membro indisponível, a indisponibilidade fica marcada como substituída e o membro substituído perde a possibilidade de voltar a marcar disponibilidade para esse evento.
 - Notificações push `member_unavailable` e `member_available` para administradores, líderes e admins master da organização, com `notification_job.subject_user_id`, payload por evento sem motivo clínico e validação no worker por papel na organização ou admin master.
-- Cancelamento de jobs pendentes de disponibilidade quando o evento é cancelado; remoção de um membro da equipe resolve a indisponibilidade pendente.
+- Cancelamento de jobs pendentes de disponibilidade quando o evento é cancelado; remoção de um membro da equipa resolve a indisponibilidade pendente.
 - Migração `drizzle/0019_member_unavailability.sql`, testes de ações, testes de integração e testes de payload do worker.
 - Versões de `package.json` e `worker/package.json` atualizadas para 1.10.0.
 
@@ -196,7 +202,7 @@
 - Tokens de partilha guardados apenas como hash SHA-256 em duas fases de migração; o token em claro só é devolvido na criação e a interface permite revogar ou gerar novo link.
 - Auditoria com `audit_log`, helper `recordAudit` com sanitização de metadados e página `/admin/auditoria` com filtros por ação, entidade e datas.
 - Retenção no worker para jobs terminais, `notification_log` e `audit_log`; página pública `/privacidade`, exportação dos dados pessoais em JSON em `/perfil` e anonimização administrativa com confirmação explícita.
-- CI com `pnpm audit --prod --audit-level=high`, cobertura V8 com thresholds, verificação de histórico e drift do Drizzle, Playwright com Chromium e axe WCAG 2.0/2.1/2.2 A/AA, incluindo servidor local de email para recuperação de senha.
+- CI com `pnpm audit --prod --audit-level=high`, cobertura V8 com thresholds, verificação de histórico e drift do Drizzle, Playwright com Chromium e axe WCAG 2.0/2.1/2.2 A/AA, incluindo servidor local de email para recuperação de palavra-passe.
 - Testes de rate limit/Lua/fallback, sanitização de auditoria, hash de tokens, anonimização, validação de ambiente, retenção do worker e E2E/axe.
 - Transições de estado do evento com View Transitions (finalizar, guardar rascunho, criar e revogar link público), expansão fluida de eventos na Agenda e contadores animados reutilizáveis, com fallback para movimento reduzido e navegadores sem suporte.
 - Ajustes de contraste em toasts, avatar do menu, ecrã de estado e shell de autenticação detetados pelo axe.
@@ -208,42 +214,42 @@
 - Checkbox "Cifra verificada" ao criar músicas em `/repertorio/nova` e em cada item da pré-visualização de importação em `/repertorio/importar`, incluindo o estado `chordsVerified` nos schemas, ações de servidor e testes.
 
 ### Alterado (cobertura completa de toasts)
-- Toasts de sucesso e erro nas ações restantes de administração de ministérios e atribuições, eventos (duplicar, finalizar ou guardar rascunho, substituir e remover membros, excluir), repertório (criar e excluir músicas e versões), aceitação de convite, tom preferido e instrumentos do perfil.
+- Toasts de sucesso e erro nas ações restantes de administração de ministérios e atribuições, eventos (duplicar, finalizar ou guardar rascunho, substituir e remover membros, eliminar), repertório (criar e eliminar músicas e versões), aceitação de convite, tom preferido e instrumentos do perfil.
 - Ações de servidor passam a devolver resultados em vez de redirecionar diretamente, permitindo mostrar o toast antes da navegação no cliente.
 - Testes das ações de ministérios, eventos, repertório e aceitação de convite em `src/app/admin/membros/actions.test.ts`, `src/app/eventos/actions.test.ts`, `src/app/repertorio/actions.test.ts` e `src/app/convite/[token]/actions.test.ts`.
 
 ### Corrigido
-- No celular, ao abrir a app instalada, a última aba principal ativa é restaurada em vez de voltar sempre ao Início, e o estado ativo da navegação sincroniza com o URL ao retomar a página.
+- No telemóvel, ao abrir a app instalada, a última aba principal ativa é restaurada em vez de voltar sempre ao Início, e o estado ativo da navegação sincroniza com o URL ao retomar a página.
 - Versões de `package.json` e `worker/package.json` atualizadas para 1.4.0.
 
 ## [1.2.0] - 2026-12-28
 
 ### Adicionado (toasts, navegação instantânea e avisos no computador)
 - Sistema de toasts do shadcn (Sonner) em todo o app (`src/components/ui/sonner.tsx`, `Toaster` no layout raiz), usado para sucesso, erro, aviso e informação em autenticação, perfil, notificações, repertório, eventos, administração e tour PWA.
-- Banner de lembretes da home adapta o texto à plataforma: no computador pede para ativar notificações no navegador; no celular mantém a instrução de instalação do app.
+- Banner de lembretes da home adapta o texto à plataforma: no computador pede para ativar notificações no navegador; no telemóvel mantém a instrução de instalação do app.
 - Navegação mais rápida: remoção das animações de entrada que atrasavam a troca de rota (`PageTransition` sem opacidade/deslocamento e fim do `stagger-enter`) e prefetch em todos os links internos de navegação.
 - Testes da cópia do banner por plataforma em `src/lib/notifications/permission.test.ts`.
 - Versões de `package.json` e `worker/package.json` atualizadas para 1.2.0.
 
-### Adicionado (recuperação de senha)
-- Recuperação de senha gerida por administradores em `/admin/membros`: botão "Recuperar senha" envia o link por email via Better Auth e Brevo, com cooldown de 1 minuto por membro.
-- Página pública `/redefinir` para definir nova senha com token de uso único válido por 1 hora e confirmação de senha.
-- Endpoint público `/api/auth/request-password-reset` desativado e sessões revogadas ao redefinir a senha (`revokeSessionsOnPasswordReset`).
+### Adicionado (recuperação de palavra-passe)
+- Recuperação de palavra-passe gerida por administradores em `/admin/membros`: botão "Recuperar palavra-passe" envia o link por email via Better Auth e Brevo, com cooldown de 1 minuto por membro.
+- Página pública `/redefinir` para definir nova palavra-passe com token de uso único válido por 1 hora e confirmação de palavra-passe.
+- Endpoint público `/api/auth/request-password-reset` desativado e sessões revogadas ao redefinir a palavra-passe (`revokeSessionsOnPasswordReset`).
 - Testes de política de reset, envio para administradores e cooldown em `src/lib/auth/policy.test.ts` e `src/app/admin/membros/actions.test.ts`.
 ### Adicionado
 - Revisão transversal de acessibilidade e performance: tabs segmentados reutilizáveis (`src/components/ui/segmented-tabs.tsx`) com `aria-controls`, painel `tabpanel`, roving tabindex e setas/Home/End; rótulos específicos por música em tom/remoção do setlist e por dispositivo nas notificações; associações `aria-describedby`/`aria-invalid` nos formulários; regiões `aria-live` nas pesquisas e na reordenação do setlist; dias do calendário da Agenda descritos com datas e eventos para leitores de ecrã; títulos `h1`/`h3` em estados vazios, histórico e membros; `lang="pt-BR"` na raiz e no erro global; link para saltar ao conteúdo nas páginas públicas; foco de `StatusScreen` preservado como landmark principal.
 - Desempenho: índices MiniSearch criados só quando há pesquisa no repertório e nos seletores, carregamento diferido do setlist editável e do formulário de adicionar música no detalhe do evento, e memoização da filtragem do histórico.
 - Testes de `SegmentedTabs` (`src/components/ui/segmented-tabs.test.tsx`) e de `EmptyState` (`src/components/ui/empty-state.test.tsx`).
 - Importação em `/repertorio/importar` aceita músicas únicas além de playlists do YouTube e Spotify: links `youtube.com/watch?v=...`, `youtu.be/...`, `open.spotify.com/track/...` e `open.spotify.com/intl-xx/...`; Shorts do YouTube continuam fora do âmbito. Textos da rota e documentação atualizados.
-- Detalhe de snapshots em `/historico/[id]`, com vista de leitura do evento finalizado (equipe, atribuições e programação) partilhada com o link público; os cartões do histórico passam a ser clicáveis.
+- Detalhe de snapshots em `/historico/[id]`, com vista de leitura do evento finalizado (equipa, atribuições e programação) partilhada com o link público; os cartões do histórico passam a ser clicáveis.
 - Agenda com destaque visual para dias e eventos passados, ordenação dos próximos eventos antes dos passados e secção "Próximas escalas" quando o mês já passou ou não tem eventos futuros, com atalho para o mês atual.
-- Tour de instalação do PWA na tela inicial: bottom sheet em passos, com ilustrações vetoriais animadas e gesto de toque, exibido ao abrir o app no celular enquanto não estiver instalado. No computador o fluxo permanece normal.
+- Tour de instalação do PWA na ecrã inicial: bottom sheet em passos, com ilustrações vetoriais animadas e gesto de toque, exibido ao abrir o app no telemóvel enquanto não estiver instalado. No computador o fluxo permanece normal.
 - Tutorial de instalação reutilizado em `/notificacoes`, com passos próprios para Safari (iPhone/iPad), Chrome e Samsung Internet (Android), incluindo copiar o endereço quando o iPhone está noutro navegador.
 - Testes de deteção de plataforma/navegador, regras de exibição e passos do tour (`src/lib/pwa/install-tutorial.test.ts`) e do diálogo acessível (`src/components/pwa/install-tour-dialog.test.tsx`).
 
 ### Corrigido
 - Contraste AA em tema claro para `--warning`, `--success` e placeholders de formulários; animação da barra de progresso da importação desativada com `prefers-reduced-motion`.
-- Logout passa a fazer navegação completa para `/login` em vez de navegação de cliente, evitando que a tela autenticada em cache continue visível no mobile até carregar em Sair outra vez.
+- Logout passa a fazer navegação completa para `/login` em vez de navegação de cliente, evitando que a ecrã autenticada em cache continue visível no mobile até carregar em Sair outra vez.
 
 ### Alterado
 - Título de Ministro com a cor de destaque da app (`MinisterBadge`) na home, agenda, eventos, equipa do evento e link público.
@@ -251,12 +257,12 @@
 
 ### Alterado
 - BPM apresentado em badge em todas as vistas onde o tom aparece (setlist numerado e categorias especiais, home, histórico, repertório, perfil e páginas públicas), deixando de ficar escondido no fim da linha de metadados truncada.
-- Equipe do evento editável linha a linha para administradores: alterar a função, alternar o estado de ministro e guardar sem sair da página.
-- Na pesquisa de membros da equipe, clicar novamente no membro selecionado desmarca a seleção.
+- Equipa do evento editável linha a linha para administradores: alterar a função, alternar o estado de ministro e guardar sem sair da página.
+- Na pesquisa de membros da equipa, clicar novamente no membro selecionado desmarca a seleção.
 
 ### Segurança (rate limit e repositório)
 - Rate limiting local em memória para Server Actions e rotas da aplicação (`src/proxy.ts`, `src/lib/security/rate-limit.ts`), com limites mais apertados no aceite de convite e na página de redefinição.
-- Rate limiting do Better Auth ativado com regras específicas para login, login social, redefinição de senha e logout.
+- Rate limiting do Better Auth ativado com regras específicas para login, login social, redefinição de palavra-passe e logout.
 - Documentação de contribuição para repositório público: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `AGENTS.md` reescrito para qualquer contribuidor, templates de issue e Pull Request em `.github/`.
 - Workflow de CI com permissões mínimas (`contents: read`), concorrência por ref e timeout.
 - Testes de rate limit e do proxy em `src/lib/security/rate-limit.test.ts` e `src/proxy.test.ts`.
@@ -264,7 +270,7 @@
 ## [1.0.0] - BPM, Escalas Publicadas, Histórico Mensal e Estados de Erro
 
 ### Adicionado
-- Estados de erro e 404 (`src/app/not-found.tsx`, `src/app/error.tsx`, `src/app/global-error.tsx`) com `StatusScreen` compartilhado, recuperação por `reset` e referência de erro em monoespaçado.
+- Estados de erro e 404 (`src/app/not-found.tsx`, `src/app/error.tsx`, `src/app/global-error.tsx`) com `StatusScreen` partilhado, recuperação por `reset` e referência de erro em monoespaçado.
 - Campo BPM opcional nas músicas do repertório (`song.bpm`) e snapshot no setlist (`event_song.bpm`, migration `0008_round_sinister_six.sql`), visível no repertório, na setlist do evento, nas páginas públicas, no histórico e na home.
 - Indicador de múltiplas versões na pesquisa de músicas do evento (badge com a contagem quando a música tem mais de uma versão).
 - Metadados Next.js por página (`buildPageMetadata`), Open Graph/Twitter, `metadataBase` e `generateMetadata` nas páginas públicas de evento e música.
@@ -289,7 +295,7 @@
 ## [0.9.0] - Navegação com Cache Privado e Permissões Reativas
 
 ### Adicionado
-- Cache privado por sessão (`use cache: private` com `cacheLife("minutes")`) nas telas internas, incluindo utilizador atual, para a navegação reaproveitar o conteúdo sem mostrar skeleton em cada troca de página.
+- Cache privado por sessão (`use cache: private` com `cacheLife("minutes")`) nas ecrãs internas, incluindo utilizador atual, para a navegação reaproveitar o conteúdo sem mostrar skeleton em cada troca de página.
 - Prefetch de rotas dependentes de URL (`/agenda`, `/eventos/[id]`, `/repertorio/[id]`, edição de evento e música) para resolver os dados antes do clique.
 - Testes unitários da apresentação do estado de permissão de notificações (`src/lib/notifications/permission.test.ts`).
 
@@ -307,14 +313,14 @@
 - Logo SVG do Cântico (`public/brand/*.svg`, `Logo`/`LogoMark`) e variantes clara/escura, monocromática e ícone.
 - Favicon SVG (`src/app/icon.svg`) e ícones PWA atualizados (`icon-maskable-512x512.png`, `apple-touch-icon.png`, `badge-72x72.png`, `icon-192x192.png`, `icon-512x512.png`).
 - Componentes `PageHeader`, `EmptyState`, `AuthShell` e `PublicShell` reutilizados em páginas autenticadas, de autenticação e públicas.
-- Templates de email em `src/lib/email/templates.ts` para convite e redefinição de senha, com marca, tema claro/escuro, CTA e fallback textual.
+- Templates de email em `src/lib/email/templates.ts` para convite e redefinição de palavra-passe, com marca, tema claro/escuro, CTA e fallback textual.
 - Testes dos templates de email (escape de HTML, URL, imagem de marca e conteúdo).
 
 ### Alterado
 - Revisão visual de todas as páginas e formulários: superfícies `rounded-2xl` com sombra subtil, hierarquia tipográfica, tabs com alvos >=44px, foco visível e alinhamento mobile-first.
 - Erros de formulário passaram para a linha do label (`FormField`/`FieldLabelRow`, `role="alert"`), removendo espaços reservados e deslocamentos; `FormMessage` em caixa tingida.
 - Selects com estilo global consistente (seta e padding) e remoção de `appearance-none pr-9` redundantes.
-- Skeletons com shimmer e `aria-busy`, textos "Carregando ..." em português.
+- Skeletons com shimmer e `aria-busy`, textos "A carregar ..." em português.
 - `scroll-smooth` desativado em `prefers-reduced-motion`.
 - Limpeza de assets padrão não usados (`file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg`, `favicon.ico`).
 
@@ -360,7 +366,7 @@
 
 ### Adicionado
 - Tabelas `event`, `event_minister`, `event_song` e `user_instrument_tag` (migration `0004_quiet_gabe_jones.sql`).
-- CRUD de eventos, duplicação sem data, estados rascunho/finalizado, equipe e atribuições, permissão contextual de ministro.
+- CRUD de eventos, duplicação sem data, estados rascunho/finalizado, equipa e atribuições, permissão contextual de ministro.
 - Setlist numerado e categorias especiais com limites de externas validados no servidor, bloqueio de músicas repetidas, versões específicas, tom por evento e snapshots.
 - Perfil real com edição de nome, tags de instrumentos e tons preferidos; pesquisa MiniSearch com debounce.
 - Página `/historico` com eventos finalizados e snapshots; skeletons nas novas páginas.
@@ -377,7 +383,7 @@
 
 ### Adicionado
 - Better Auth com Drizzle ORM e tabelas `user`, `session`, `account`, `verification` e `invitation` (migration `0001_soft_lifeguard.sql`).
-- Login por email/senha e Google, convites via Brevo (plano gratuito, sem domínio próprio), papéis `admin`/`user`, sessões de 90 dias com renovação a cada 30 dias.
+- Login por email/palavra-passe e Google, convites via Brevo (plano gratuito, sem domínio próprio), papéis `admin`/`user`, sessões de 90 dias com renovação a cada 30 dias.
 - Páginas `/login`, `/convite/[token]` e `/admin/convites`, proteção de rotas em `src/proxy.ts` e DAL em `src/lib/auth/session.ts`.
 - Script `pnpm auth:create-admin` para o primeiro administrador.
 

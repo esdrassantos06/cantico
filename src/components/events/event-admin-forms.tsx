@@ -176,7 +176,7 @@ export function EventDeleteForm({ eventId }: { eventId: string }) {
         toast.error(result.error);
         return;
       }
-      toast.success(result.success ?? "Evento excluído.");
+      toast.success(result.success ?? "Evento eliminado.");
       router.push("/eventos");
       router.refresh();
     });
@@ -191,7 +191,7 @@ export function EventDeleteForm({ eventId }: { eventId: string }) {
         className="btn btn-danger btn-sm"
       >
         <Trash2 className="size-3.5" aria-hidden="true" />
-        Excluir evento
+        Eliminar evento
       </button>
     </form>
   );

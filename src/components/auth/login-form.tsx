@@ -96,7 +96,7 @@ export function LoginForm() {
 
         <FormField
           id="password"
-          label="Senha"
+          label="Palavra-passe"
           type="password"
           autoComplete="current-password"
           required

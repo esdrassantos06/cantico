@@ -100,7 +100,7 @@ async function PublicSongContent({
           {song.versions.length === 0 ? (
             <div className="surface px-4 py-6 text-center">
               <p className="text-sm text-muted-foreground">
-                Sem versões cadastradas.
+                Sem versões registadas.
               </p>
             </div>
           ) : (

@@ -79,7 +79,7 @@ describe("acceptInviteAction", () => {
     const result = await acceptInviteAction({
       token: "convite-valido",
       name: "Ana Silva",
-      password: "senha-segura",
+      password: "palavra-passe-segura",
     });
 
     expect(result).toEqual({
@@ -100,7 +100,7 @@ describe("acceptInviteAction", () => {
     const result = await acceptInviteAction({
       token: "convite-invalido",
       name: "Ana Silva",
-      password: "senha-segura",
+      password: "palavra-passe-segura",
     });
 
     expect(result).toEqual({ error: "Convite inválido ou expirado." });
@@ -112,7 +112,7 @@ describe("acceptInviteAction", () => {
     const result = await acceptInviteAction({
       token: "convite-valido",
       name: "Ana Silva",
-      password: "senha-segura",
+      password: "palavra-passe-segura",
     });
 
     expect(result).toEqual({ error: "Já existe uma conta para este email." });
@@ -125,7 +125,7 @@ describe("acceptInviteAction", () => {
     const result = await acceptInviteAction({
       token: "convite-valido",
       name: "Ana Silva",
-      password: "senha-segura",
+      password: "palavra-passe-segura",
     });
 
     expect(result).toEqual({

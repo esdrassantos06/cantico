@@ -20,7 +20,7 @@ export function DeleteSongForm({ songId }: { songId: string }) {
       toast.error(result.error);
       return;
     }
-    toast.success(result.success ?? "Música excluída.");
+    toast.success(result.success ?? "Música eliminada.");
     router.push("/repertorio");
     router.refresh();
   }
@@ -34,7 +34,7 @@ export function DeleteSongForm({ songId }: { songId: string }) {
         className="btn btn-danger btn-sm"
       >
         <Trash2 className="size-3.5" aria-hidden="true" />
-        {pending ? "Excluindo..." : "Excluir música"}
+        {pending ? "A eliminar..." : "Eliminar música"}
       </button>
     </form>
   );

@@ -20,7 +20,7 @@ Todas as variáveis são validadas no servidor via `src/lib/env.ts` com Zod. Con
 | `DATABASE_URL` | Sim (runtime e build na Vercel) | - | Connection string PostgreSQL |
 | `DATABASE_SSL` | Não | `false` | Ativa SSL estrito (`rejectUnauthorized: true`) |
 | `DATABASE_SSL_CA` | Não | - | CA privada em PEM (base64) para validar certificados de BD próprios, como o Coolify |
-| `DATABASE_SSL_REJECT_UNAUTHORIZED` | Não | `true` | Define se o certificado do servidor é validado em conexões SSL |
+| `DATABASE_SSL_REJECT_UNAUTHORIZED` | Não | `true` | Define se o certificado do servidor é validado em ligações SSL |
 
 No ambiente de deploy (Vercel, VPS própria ou outro), `DATABASE_URL`, `DATABASE_SSL`, `DATABASE_SSL_CA` e `DATABASE_SSL_REJECT_UNAUTHORIZED` têm de estar disponíveis também no build, porque `pnpm build` aplica migrations antes do `next build`.
 | `WORKER_BATCH_SIZE` | Não | `50` | Lote máximo por execução do worker (1 a 200) |

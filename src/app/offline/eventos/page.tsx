@@ -101,7 +101,7 @@ export default function OfflineEventsPage() {
                   <div className="space-y-1.5 border-t border-border pt-3">
                     <h3 className="flex items-center gap-1.5 text-xs font-semibold">
                       <Users className="size-3.5" aria-hidden="true" />
-                      Equipe
+                      Equipa
                     </h3>
                     <ul className="space-y-1 text-xs text-muted-foreground">
                       {detail.ministers.map((minister) => (

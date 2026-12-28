@@ -59,7 +59,7 @@ export default function PrivacyPage() {
               </li>
               <li>
                 Registos de auditoria de ações administrativas, sem tokens,
-                senhas, chaves ou corpos de email.
+                palavras-passe, chaves ou corpos de email.
               </li>
             </ul>
           </section>
@@ -81,7 +81,7 @@ export default function PrivacyPage() {
                 Alojamento da base de dados, do worker de notificações e do
                 Redis de rate limiting.
               </li>
-              <li>Envio de emails de convite e recuperação de senha.</li>
+              <li>Envio de emails de convite e recuperação de palavra-passe.</li>
             </ul>
           </section>
 

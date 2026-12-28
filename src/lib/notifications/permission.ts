@@ -52,8 +52,8 @@ export function getReminderBannerCopy(
     };
   }
   return {
-    ariaLabel: "Lembretes no celular",
-    title: "Lembretes no celular",
+    ariaLabel: "Lembretes no telemóvel",
+    title: "Lembretes no telemóvel",
     description: "Instale o app e ative avisos 24h antes da escala.",
   };
 }

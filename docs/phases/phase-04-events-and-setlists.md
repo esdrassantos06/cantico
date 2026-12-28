@@ -6,34 +6,34 @@ Permitir que administradores criem e geram eventos, escalem membros com atribui�
 ## 2. O que foi efetivamente implementado
 - CRUD administrativo de eventos com nome, data obrigatória, hora opcional, responsável e estado `draft`/`finalized`.
 - Duplicação de evento sem data: abre o formulário de criação com os restantes dados preenchidos e exige nova data, alertando se já existir evento nessa data.
-- Equipe por evento (`event_minister`) com atribuição real e autorização contextual `isMinister`.
+- Equipa por evento (`event_minister`) com atribuição real e autorização contextual `isMinister`.
 - Setlist com até 10 músicas numeradas e categorias especiais Oferta, Ceia e Pós Palavra (máximo 1 cada).
 - Validação de limites de músicas externas no servidor e na política partilhada, independente da ordem de adição/remoção.
 - Adição de música existente com escolha da versão exata e do tom, ou criação de nova música externa num painel com abas (nunca os dois formulários ao mesmo tempo).
-- Snapshots no `event_song` (título, artista, versão, intérprete, link, tom, origem, posição e categoria), preservados após alterações no cadastro.
+- Snapshots no `event_song` (título, artista, versão, intérprete, link, tom, origem, posição e categoria), preservados após alterações no registo.
 - Bloqueio de músicas repetidas no mesmo setlist (por música de origem, link da versão ou título + artista).
 - Reordenação de músicas numeradas por drag and drop com suporte a toque e teclado (`@dnd-kit`).
-- Remoção de músicas, alteração de tom no evento e remoção de membros da equipe.
+- Remoção de músicas, alteração de tom no evento e remoção de membros da equipa.
 - Perfil real do utilizador com edição do próprio nome, tags de instrumentos e lista de tons preferidos.
 - Pesquisa com MiniSearch e debounce em repertório, seleção de músicas para setlist e seleção de membros.
 - Página `/historico` com eventos finalizados e snapshots do setlist.
 - Skeletons nas páginas dinâmicas de eventos, perfil e histórico.
 
-## 3. Arquivos Criados e Responsabilidades
+## 3. Ficheiros Criados e Responsabilidades
 - `src/lib/events/policy.ts`: categorias, validação de datas/horas, limites do setlist, schemas Zod.
 - `src/lib/events/policy.test.ts`: testes das regras de setlist, datas e schemas.
-- `src/lib/events/queries.ts`: leituras de eventos, equipe, setlist, membros e dados de perfil.
+- `src/lib/events/queries.ts`: leituras de eventos, equipa, setlist, membros e dados de perfil.
 - `src/lib/events/access.ts`: verificação de permissão contextual de ministro.
-- `src/lib/events/types.ts`: DTOs de eventos, equipe e setlist.
+- `src/lib/events/types.ts`: DTOs de eventos, equipa e setlist.
 - `src/lib/search/`: índice MiniSearch e hook de debounce.
-- `src/app/eventos/actions.ts`: Server Actions de eventos, equipe, setlist e duplicação.
+- `src/app/eventos/actions.ts`: Server Actions de eventos, equipa, setlist e duplicação.
 - `src/app/eventos/page.tsx`, `novo/page.tsx`, `[id]/page.tsx`, `[id]/editar/page.tsx`: superfícies de eventos.
 - `src/app/perfil/actions.ts`, `src/app/perfil/page.tsx`, `src/components/profile/profile-client.tsx`: perfil real.
-- `src/components/events/*`: formulários de evento, equipe, música existente, nova externa, tom e ações do setlist.
+- `src/components/events/*`: formulários de evento, equipa, música existente, nova externa, tom e ações do setlist.
 - `src/components/history/history-list.tsx`, `src/app/historico/page.tsx`: histórico finalizado.
 - `src/components/ui/skeletons.tsx`: skeletons adicionais.
 
-## 4. Arquivos Alterados
+## 4. Ficheiros Alterados
 - `src/lib/db/schema.ts`: novas tabelas `event`, `event_minister`, `event_song` e `user_instrument_tag`.
 - `drizzle/0004_quiet_gabe_jones.sql`: migration aditiva das novas tabelas.
 - `src/app/repertorio/actions.ts`: bloqueio de versões duplicadas por música + URL.
@@ -56,7 +56,7 @@ Permitir que administradores criem e geram eventos, escalem membros com atribui�
 ## 7. Regras de Negócio Implementadas
 - Setlist: máximo 10 numeradas; Oferta, Ceia e Pós Palavra com máximo 1 cada.
 - Externas: numeradas + Oferta somadas no máximo 1; Ceia no máximo 1; Pós Palavra no máximo 1; total máximo 3.
-- Apenas administradores editam dados administrativos, equipe, estado e exclusão de eventos.
+- Apenas administradores editam dados administrativos, equipa, estado e exclusão de eventos.
 - Administradores e membros com `is_minister = true` podem editar setlist, tons e ordem nesse evento.
 - Tags de instrumentos não concedem permissão de ministro.
 - O tom escolhido no evento não altera a preferência pessoal do utilizador.

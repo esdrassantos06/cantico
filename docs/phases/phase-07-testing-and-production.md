@@ -12,13 +12,13 @@ Reforçar testes automatizados, revisão de segurança, verificação de segredo
 - Revisão das permissões das Server Actions e rotas públicas.
 - Execução de `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` e `pnpm audit --audit-level high`.
 
-## 3. Arquivos Criados e Responsabilidades
+## 3. Ficheiros Criados e Responsabilidades
 - `src/lib/security/secret-scan.ts` e teste: padrões de segredos e placeholders permitidos.
 - `scripts/verify-secrets.ts`: verificação de ficheiros versionados via `git ls-files`.
 - `docs/phases/phase-07-testing-and-production.md`: este relatório.
 - Atualizações em `docs/DEPLOYMENT.md`, `docs/INFRASTRUCTURE.md`, `docs/SECURITY.md`, `docs/TESTING.md`, `docs/PROJECT-STATUS.md`, `docs/CHANGELOG.md` e `README.md`.
 
-## 4. Arquivos Alterados
+## 4. Ficheiros Alterados
 - `.github/workflows/ci.yml`: passo `pnpm check:secrets`.
 - `next.config.ts`: cabeçalhos de segurança e `poweredByHeader: false`.
 - `package.json`: script `check:secrets` e versão 0.7.0.

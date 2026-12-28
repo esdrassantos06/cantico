@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { sanitizeAuditMetadata } from "./audit";
 
 describe("audit metadata sanitization", () => {
-  it("remove tokens, senhas, chaves, corpos de email e dados de push", () => {
+  it("remove tokens, palavras-passe, chaves, corpos de email e dados de push", () => {
     const sanitized = sanitizeAuditMetadata({
       eventId: "ev-1",
       token: "segredo",

@@ -1,6 +1,6 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.23.0
+- **Versão atual**: 1.24.0
 - **Fase atual**: Bloco L concluído (página inicial e sugestões)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
@@ -14,14 +14,14 @@
 - Bloco A: rate limit partilhado em Redis com TLS estrito, Lua atómico, fallback em memória e integração no Better Auth; CSP estática e HSTS; tokens de partilha guardados apenas como hash em duas fases de migração; `audit_log` com página `/admin/auditoria`; retenção de notificações e auditoria no worker; `/privacidade`, exportação pessoal em JSON e anonimização administrativa; CI com audit, cobertura, drift Drizzle, Playwright e axe.
 - Checkbox "Cifra verificada" nos formulários de criação de música e na pré-visualização de importação de músicas/playlists, aplicada individualmente a cada música importada.
 - Toasts do shadcn (Sonner) para feedback de ações em todo o app, incluindo administração de ministérios, eventos, repertório, aceitação de convite e perfil, com `Toaster` no layout raiz.
-- Banner de lembretes da home com texto próprio para computador (ativar notificações no navegador) e celular (instalar app).
+- Banner de lembretes da home com texto próprio para computador (ativar notificações no navegador) e telemóvel (instalar app).
 - Troca de rotas sem animações de entrada bloqueantes e com prefetch em todos os links internos, apoiada no cache privado e no Partial Prefetching.
-- App instalada no celular restaura a última aba principal ativa ao abrir e sincroniza a navegação ativa ao retomar a página.
-- Recuperação de senha iniciada apenas por administradores em `/admin/membros`, com página pública `/redefinir`, token de 1 hora, cooldown de envio, revogação de sessões e endpoint público de pedido desativado.
+- App instalada no telemóvel restaura a última aba principal ativa ao abrir e sincroniza a navegação ativa ao retomar a página.
+- Recuperação de palavra-passe iniciada apenas por administradores em `/admin/membros`, com página pública `/redefinir`, token de 1 hora, cooldown de envio, revogação de sessões e endpoint público de pedido desativado.
 - Fase 1: fundação Next.js 16, Tailwind, shadcn/ui, Impeccable, ambiente, Drizzle + PostgreSQL, cache, PWA base, health check, worker, CI e Vitest.
-- Fase 2: Better Auth, papéis `admin`/`user`, convites via Brevo, login email/senha e Google, proteção de rotas e `/admin/convites`.
+- Fase 2: Better Auth, papéis `admin`/`user`, convites via Brevo, login email/palavra-passe e Google, proteção de rotas e `/admin/convites`.
 - Fase 3: repertório Oficial e Externas com versões por link, busca MiniSearch, CRUD administrativo, cache por tags e tom preferido.
-- Fase 4: eventos, duplicação sem data, equipe e permissões contextuais, setlist com limites, drag tátil, snapshots, histórico e perfil real.
+- Fase 4: eventos, duplicação sem data, equipa e permissões contextuais, setlist com limites, drag tátil, snapshots, histórico e perfil real.
 - Fase 5: PWA push, inscrições por dispositivo, tutorial Android/iPhone/Desktop, agendamentos persistentes e worker independente.
 - Fase 6: links públicos de eventos finalizados com tokens seguros/revogáveis e páginas públicas de músicas.
 - Fase 7: 43 testes unitários, verificação de segredos no CI, cabeçalhos de segurança, auditoria de dependências e documentação de deploy/backups/monitorização.
@@ -30,8 +30,8 @@
 - UI: tema claro/escuro/automático com `next-themes`, tom obrigatório no setlist e melhorias de seleção/drag em mobile.
 - Revisão visual Impeccable em todas as páginas (mobile-first e desktop): PageHeader, superfícies, tabs >=44px, erros inline junto ao label sem layout shift, skeletons com shimmer, foco visível e `prefers-reduced-motion`.
 - Identidade visual: logo SVG (`Logo`/`LogoMark` e variantes em `public/brand/`), favicon, ícones PWA (normal, maskable, apple-touch e badge) e selo de marca nas páginas de autenticação e públicas.
-- Emails transacionais customizados (convite e redefinição de senha) com layout de marca, tema claro/escuro, CTA, fallback textual e escape de HTML.
-- Cache privado por sessão nas telas internas (`use cache: private`) com prefetch das rotas dinâmicas, navegação sem skeleton repetido e invalidação alargada após mutações.
+- Emails transacionais customizados (convite e redefinição de palavra-passe) com layout de marca, tema claro/escuro, CTA, fallback textual e escape de HTML.
+- Cache privado por sessão nas ecrãs internas (`use cache: private`) com prefetch das rotas dinâmicas, navegação sem skeleton repetido e invalidação alargada após mutações.
 - Estado de permissão de notificações reativo em `/notificacoes`, atualizado após autorização e por eventos do navegador (Permissions API, foco e visibilidade). Quando a permissão é revogada no dispositivo, a inscrição push é removida do navegador e revogada no servidor.
 - Metadados Next.js consistentes em todas as páginas (título, descrição, Open Graph e Twitter), com `generateMetadata` nas páginas públicas dinâmicas.
 - Polimento mobile: campos com fonte mínima de `16px` para evitar zoom no iOS, navegação inferior com um único fundo ativo por item e menu de conta em bottom sheet acessível.
@@ -46,7 +46,7 @@
 - Revisão de acessibilidade e performance em todo o app: tabs acessíveis por teclado, labels específicos, erros associados aos campos, regiões dinâmicas, calendário legível por leitores de ecrã, contraste AA ajustado, `lang="pt-BR"`, pesquisa MiniSearch diferida e carregamento diferido de blocos pesados do evento.
 - Histórico de eventos separado por mês com cabeçalhos mensais e contagem de eventos; cada snapshot abre o detalhe em `/historico/[id]` no mesmo formato de leitura do link público.
 - Agenda com dias e eventos passados visualmente distintos, próximos eventos primeiro e secção "Próximas escalas" quando o mês já passou ou não tem eventos futuros.
-- Tour de instalação do PWA na tela inicial do celular (fora do modo instalado): bottom sheet em passos com ilustrações animadas, adaptado a Safari, Chrome, Samsung Internet e outros navegadores no iPhone. Desktop inalterado; `/notificacoes` reutiliza o mesmo guia.
+- Tour de instalação do PWA na ecrã inicial do telemóvel (fora do modo instalado): bottom sheet em passos com ilustrações animadas, adaptado a Safari, Chrome, Samsung Internet e outros navegadores no iPhone. Desktop inalterado; `/notificacoes` reutiliza o mesmo guia.
 
 ## Plano de Evolução
 O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, convidados, temas por utilizador e melhorias da home, está registado em `docs/EVOLUTION-PLAN.md`.
@@ -88,7 +88,7 @@ O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, c
 - Links públicos usam token aleatório guardado apenas como hash SHA-256, com revogação imediata e verificação por pedido sem cache partilhado; o token em claro só aparece na criação.
 - Apenas eventos finalizados são acessíveis publicamente.
 - Páginas públicas usam DTOs sanitizados sem emails nem dados privados.
-- Telas autenticadas usam cache privado no navegador (`use cache: private` com `cacheLife("minutes")`), nunca cache partilhado no servidor; mutações limpam a cache de cliente com `revalidatePath`/`revalidateEventViews` e dados de outras sessões refrescam na navegação após a janela de stale.
+- Ecrãs autenticadas usam cache privado no navegador (`use cache: private` com `cacheLife("minutes")`), nunca cache partilhado no servidor; mutações limpam a cache de cliente com `revalidatePath`/`revalidateEventViews` e dados de outras sessões refrescam na navegação após a janela de stale.
 - Rate limiting partilhado em Redis com TLS estrito e script Lua atómico no proxy e no Better Auth, com fallback em memória quando o Redis falha ou excede o timeout.
 
 ## Instruções para Retomar o Desenvolvimento

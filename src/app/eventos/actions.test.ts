@@ -166,7 +166,7 @@ describe("event form actions", () => {
 
     const result = await deleteEventAction(eventForm({ eventId }));
 
-    expect(result).toEqual({ success: "Evento excluído." });
+    expect(result).toEqual({ success: "Evento eliminado." });
     expect(db.delete).toHaveBeenCalled();
     expect(mocks.recordAudit).toHaveBeenCalledWith(
       expect.objectContaining({ action: "event.delete", entityId: eventId }),
@@ -179,7 +179,7 @@ describe("event form actions", () => {
     });
   });
 
-  it("substitui um membro da equipe e devolve o resultado", async () => {
+  it("substitui um membro da equipa e devolve o resultado", async () => {
     const limit = vi
       .fn()
       .mockResolvedValueOnce([{ id: eventId }])
@@ -224,7 +224,7 @@ describe("event form actions", () => {
     ).toEqual({ error: "Escolha um membro diferente para substituir." });
   });
 
-  it("remove um membro da equipe e devolve o resultado", async () => {
+  it("remove um membro da equipa e devolve o resultado", async () => {
     function mockRemoveDb(deleted: { id: string }[]) {
       const eventLimit = vi.fn().mockResolvedValue([{ id: eventId }]);
       const eventWhere = vi.fn().mockReturnValue({ limit: eventLimit });
@@ -243,7 +243,7 @@ describe("event form actions", () => {
       eventForm({ eventId, userId: "user-1" }),
     );
 
-    expect(result).toEqual({ success: "Membro removido da equipe." });
+    expect(result).toEqual({ success: "Membro removido da equipa." });
     expect(db.delete).toHaveBeenCalled();
     expect(mocks.syncEventNotifications).toHaveBeenCalledWith(eventId, {
       notifyUpdate: true,
@@ -255,7 +255,7 @@ describe("event form actions", () => {
       await removeEventMinisterAction(
         eventForm({ eventId, userId: "user-1" }),
       ),
-    ).toEqual({ error: "Membro não encontrado na equipe." });
+    ).toEqual({ error: "Membro não encontrado na equipa." });
   });
 
   it("bloqueia volta a estar disponível depois de substituído", async () => {

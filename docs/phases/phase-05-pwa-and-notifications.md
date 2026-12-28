@@ -13,9 +13,9 @@ Permitir instalar a PWA em Android/iPhone e receber notificações push persiste
 - Worker independente com lotes, `FOR UPDATE SKIP LOCKED`, recuperação de jobs presos, idempotência, tentativas limitadas, backoff, validação de destinatário e revogação de inscrições inválidas.
 - Logs de envio em `notification_log` e revogação da inscrição do dispositivo no logout.
 
-## 3. Arquivos Criados e Responsabilidades
+## 3. Ficheiros Criados e Responsabilidades
 - `src/lib/notifications/policy.ts`: instantes no fuso, lembretes, chaves de idempotência, backoff.
-- `src/lib/notifications/service.ts`: sincronização de jobs ao finalizar/editar evento ou equipe.
+- `src/lib/notifications/service.ts`: sincronização de jobs ao finalizar/editar evento ou equipa.
 - `src/lib/notifications/queries.ts`: inscrições ativas do utilizador.
 - `src/app/notificacoes/actions.ts`: registar, revogar por endpoint e remover inscrição.
 - `src/components/notifications/notifications-client.tsx`: deteção, tutorial e ativação/remoção no cliente.
@@ -23,9 +23,9 @@ Permitir instalar a PWA em Android/iPhone e receber notificações push persiste
 - `worker/src/index.ts`, `worker/src/notifications.ts`: processamento e mensagens.
 - `public/sw.js`: push e clique em notificações.
 
-## 4. Arquivos Alterados
+## 4. Ficheiros Alterados
 - `src/lib/db/schema.ts` e `drizzle/0005_perfect_annihilus.sql`: `push_subscription`, `notification_job`, `notification_log`.
-- `src/app/eventos/actions.ts`: sincronização de notificações após mudanças de estado, data/hora e equipe.
+- `src/app/eventos/actions.ts`: sincronização de notificações após mudanças de estado, data/hora e equipa.
 - `src/app/notificacoes/page.tsx`: página real com dados do servidor.
 - `src/components/pwa/sw-register.tsx`, `src/components/layout/user-menu.tsx`, `src/components/auth/sign-out-button.tsx`.
 - `package.json`, `worker/package.json`: `web-push` e versão 0.5.0.

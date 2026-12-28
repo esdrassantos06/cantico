@@ -6,13 +6,13 @@ Disponibilizar links públicos apenas de leitura para eventos finalizados e pág
 ## 2. O que foi efetivamente implementado
 - Tabela `event_share` com token aleatório de 32 bytes (base64url), criador e `revoked_at`.
 - Geração/rotação e revogação de link público por administradores no detalhe do evento; só permitido em eventos finalizados.
-- Rota pública `/partilhar/eventos/[token]` sem autenticação, mostrando nome, data/hora, responsável, equipe com atribuições, setlist com versões/artistas/tons e links de gravação.
+- Rota pública `/partilhar/eventos/[token]` sem autenticação, mostrando nome, data/hora, responsável, equipa com atribuições, setlist com versões/artistas/tons e links de gravação.
 - Rota pública `/partilhar/musicas/[songId]` com título, artista, banco e versões com links.
 - Revogação imediata: a consulta pública valida token, `revoked_at` e estado `finalized` em cada pedido; a página não usa cache partilhado.
 - Acesso público permitido no `proxy` apenas para `/partilhar/*`.
 - Link para a página pública da música no ecrã de edição administrativa.
 
-## 3. Arquivos Criados e Responsabilidades
+## 3. Ficheiros Criados e Responsabilidades
 - `src/lib/sharing/policy.ts`: geração/formato do token, regra de visibilidade pública e caminhos.
 - `src/lib/sharing/queries.ts`: consultas públicas filtradas sem emails nem dados privados.
 - `src/app/eventos/share-actions.ts`: criar/rotar e revogar links (admin).
@@ -20,7 +20,7 @@ Disponibilizar links públicos apenas de leitura para eventos finalizados e pág
 - `src/app/partilhar/musicas/[songId]/page.tsx`: página pública da música.
 - `src/lib/sharing/policy.test.ts`: testes de token e visibilidade.
 
-## 4. Arquivos Alterados
+## 4. Ficheiros Alterados
 - `src/lib/db/schema.ts`, `drizzle/0006_magical_james_howlett.sql`: `event_share`.
 - `src/lib/auth/policy.ts` e teste: `/partilhar/` como rota pública.
 - `src/app/eventos/[id]/page.tsx`: gestão do link público.

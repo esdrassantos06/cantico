@@ -167,7 +167,7 @@ export function SongEditForm({
           disabled={isSubmitting}
           className="btn btn-primary w-full sm:w-auto"
         >
-          {isSubmitting ? "Salvando..." : "Salvar alterações"}
+          {isSubmitting ? "A guardar..." : "Guardar alterações"}
         </button>
       </div>
     </form>

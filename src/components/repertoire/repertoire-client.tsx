@@ -163,7 +163,7 @@ function SongItem({
             <div className="space-y-1 rounded-xl border border-border bg-secondary/40 p-2">
               {song.versions.length === 0 ? (
                 <p className="px-2 py-2 text-xs text-muted-foreground">
-                  Nenhuma versão cadastrada.
+                  Nenhuma versão registada.
                 </p>
               ) : (
                 song.versions.map((version, versionIndex) => (

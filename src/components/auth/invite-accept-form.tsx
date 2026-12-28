@@ -70,7 +70,7 @@ export function InviteAcceptForm({ token, email }: InviteAcceptFormProps) {
 
       <FormField
         id="password"
-        label="Senha"
+        label="Palavra-passe"
         type="password"
         autoComplete="new-password"
         required

@@ -9,7 +9,7 @@ describe("cache tags", () => {
     expect(CACHE_TAGS.publicSongPage("slug-1")).toBe("public:song:slug-1");
   });
 
-  it("lista explicitamente domínios sensíveis que nunca devem usar cache compartilhado", () => {
+  it("lista explicitamente domínios sensíveis que nunca devem usar cache partilhado", () => {
     expect(NON_CACHEABLE_DOMAINS).toContain("session");
     expect(NON_CACHEABLE_DOMAINS).toContain("permissions");
     expect(NON_CACHEABLE_DOMAINS).toContain("push_subscription");

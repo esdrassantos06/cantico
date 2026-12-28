@@ -156,7 +156,7 @@ describe("updateVersionAction", () => {
     const result = await updateVersionAction(versionInput());
 
     expect(result).toEqual({
-      error: "Esta versão já está cadastrada para esta música.",
+      error: "Esta versão já está registada para esta música.",
     });
     expect(db.update).not.toHaveBeenCalled();
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
@@ -282,7 +282,7 @@ describe("deleteSongAction", () => {
 
     const result = await deleteSongAction(data);
 
-    expect(result).toEqual({ success: "Música excluída." });
+    expect(result).toEqual({ success: "Música eliminada." });
     expect(db.del).toHaveBeenCalled();
     expect(mocks.invalidateOfficialSongsCache).toHaveBeenCalledWith(songId);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/repertorio");

@@ -22,13 +22,13 @@ export async function generateMetadata({
   if (!event) {
     return buildPageMetadata(
       "Escala partilhada",
-      "Escala partilhada com equipe, atribuições e setlist.",
+      "Escala partilhada com equipa, atribuições e setlist.",
     );
   }
 
   return buildPageMetadata(
     event.name,
-    `Escala de ${formatEventDate(event.eventDate)} com equipe, atribuições e setlist.`,
+    `Escala de ${formatEventDate(event.eventDate)} com equipa, atribuições e setlist.`,
   );
 }
 

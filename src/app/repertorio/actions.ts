@@ -199,7 +199,7 @@ export async function addVersionAction(
     )
     .limit(1);
   if (duplicateVersion) {
-    return { error: "Esta versão já está cadastrada para esta música." };
+    return { error: "Esta versão já está registada para esta música." };
   }
 
   await db.insert(songVersion).values({
@@ -272,7 +272,7 @@ export async function updateVersionAction(
     )
     .limit(1);
   if (duplicateVersion) {
-    return { error: "Esta versão já está cadastrada para esta música." };
+    return { error: "Esta versão já está registada para esta música." };
   }
 
   await db
@@ -362,7 +362,7 @@ export async function deleteSongAction(
     );
   invalidateBankCache(existing.bank, songId);
   revalidatePath("/repertorio");
-  return { success: "Música excluída." };
+  return { success: "Música eliminada." };
 }
 
 export async function setPreferredKeyAction(input: {

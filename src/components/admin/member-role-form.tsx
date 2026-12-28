@@ -86,7 +86,7 @@ export function MemberRoleForm({
         className="btn btn-secondary btn-sm shrink-0"
       >
         <ShieldCheck className="size-3.5" aria-hidden="true" />
-        {pending ? "Salvando..." : "Guardar"}
+        {pending ? "A guardar..." : "Guardar"}
       </button>
     </form>
   );

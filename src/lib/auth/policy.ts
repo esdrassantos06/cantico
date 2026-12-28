@@ -63,8 +63,8 @@ export const loginSchema = z.object({
   email: z.email("Email inválido.").max(254, "Email muito longo."),
   password: z
     .string()
-    .min(1, "Informe a senha.")
-    .max(128, "Senha muito longa."),
+    .min(1, "Informe a palavra-passe.")
+    .max(128, "Palavra-passe muito longa."),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 
@@ -73,10 +73,10 @@ export const acceptInviteSchema = z.object({
   name: z
     .string()
     .max(120, "Nome muito longo.")
-    .refine((value) => value.trim().length >= 2, "Informe seu nome completo."),
+    .refine((value) => value.trim().length >= 2, "Informe o seu nome completo."),
   password: z
     .string()
-    .min(8, "A senha precisa ter ao menos 8 caracteres.")
+    .min(8, "A palavra-passe precisa de ter pelo menos 8 caracteres.")
     .max(128),
 });
 export type AcceptInviteInput = z.infer<typeof acceptInviteSchema>;
@@ -86,11 +86,11 @@ export const acceptInviteLinkSchema = z.object({
   name: z
     .string()
     .max(120, "Nome muito longo.")
-    .refine((value) => value.trim().length >= 2, "Informe seu nome completo."),
+    .refine((value) => value.trim().length >= 2, "Informe o seu nome completo."),
   email: z.email("Email inválido.").max(254, "Email muito longo."),
   password: z
     .string()
-    .min(8, "A senha precisa ter ao menos 8 caracteres.")
+    .min(8, "A palavra-passe precisa de ter pelo menos 8 caracteres.")
     .max(128),
 });
 export type AcceptInviteLinkInput = z.infer<typeof acceptInviteLinkSchema>;
@@ -100,12 +100,12 @@ export const resetPasswordSchema = z
     token: z.string().min(1).max(256),
     newPassword: z
       .string()
-      .min(8, "A senha precisa ter ao menos 8 caracteres.")
-      .max(128, "Senha muito longa."),
-    confirmPassword: z.string().min(1, "Confirme a senha."),
+      .min(8, "A palavra-passe precisa de ter pelo menos 8 caracteres.")
+      .max(128, "Palavra-passe muito longa."),
+    confirmPassword: z.string().min(1, "Confirme a palavra-passe."),
   })
   .refine((value) => value.newPassword === value.confirmPassword, {
-    message: "As senhas não coincidem.",
+    message: "As palavras-passe não coincidem.",
     path: ["confirmPassword"],
   });
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
@@ -120,6 +120,6 @@ export const updateNameSchema = z.object({
   name: z
     .string()
     .max(120, "Nome muito longo.")
-    .refine((value) => value.trim().length >= 2, "Informe seu nome completo."),
+    .refine((value) => value.trim().length >= 2, "Informe o seu nome completo."),
 });
 export type UpdateNameInput = z.infer<typeof updateNameSchema>;

@@ -25,7 +25,7 @@
 - Tons disponíveis incluem maiores e menores; nas listas os menores aparecem abaixo dos maiores.
 - Convites recentes podem ser limpos por admin com registo de auditoria.
 - Nome obrigatório, data obrigatória (`AAAA-MM-DD`), hora opcional (`HH:MM`), responsável opcional, estado `draft` ou `finalized`.
-- Apenas administradores criam/editem dados administrativos, equipe, estado e duplicação.
+- Apenas administradores criam/editem dados administrativos, equipa, estado e duplicação.
 - Duplicar copia nome, responsável, membros, atribuições e setlist, mas nunca a data; exige nova data e avisa se já existir evento nessa data.
 
 ## Escalas e permissões contextuais
@@ -51,16 +51,16 @@
 - A indisponibilidade é sempre registada para um evento específico (`member_unavailability`), sem intervalos que afetem outros eventos.
 - Pode marcar indisponibilidade qualquer membro escalado no evento, ministro ou não, desde que o evento esteja publicado e não tenha passado.
 - O membro pode desmarcar e voltar a estar disponível enquanto não tiver sido substituído. Depois de o admin o substituir, a indisponibilidade fica marcada como substituída e o membro já não pode voltar a marcar disponibilidade nem indisponibilidade para esse evento.
-- O admin vê o aviso de indisponível na equipe, pode substituir por outro membro que não esteja indisponível, e a substituição envia `member_available` aos administradores e `event_updated` à nova equipe.
+- O admin vê o aviso de indisponível na equipa, pode substituir por outro membro que não esteja indisponível, e a substituição envia `member_available` aos administradores e `event_updated` à nova equipa.
 - Ao marcar indisponibilidade num evento publicado futuro, os administradores, líderes e admins master recebem `member_unavailable` com push; ao desmarcar ou substituir recebem `member_available`. O payload não inclui motivo clínico nem detalhe pessoal.
-- Cancelar o evento cancela jobs pendentes de disponibilidade. Remover o membro da equipe limpa a indisponibilidade e resolve o aviso pendente.
+- Cancelar o evento cancela jobs pendentes de disponibilidade. Remover o membro da equipa limpa a indisponibilidade e resolve o aviso pendente.
 
 ## Snapshots históricos
 - Cada item do setlist guarda snapshot de título, artista principal, nome e intérprete da versão, link, tom, banco de origem, posição e categoria.
 - Alterações ou exclusões futuras no repertório não alteram eventos já realizados.
 - O setlist guarda também o BPM no snapshot, visível no repertório, no evento, no histórico, na home e nas páginas públicas.
 - `/historico` mostra eventos finalizados com os snapshots, agrupados por mês e com contagem de eventos por grupo.
-- Clicar num snapshot abre `/historico/[id]`, uma vista de leitura do evento finalizado com equipe, atribuições e setlist, equivalente ao link público. Rascunhos não ficam acessíveis por esta rota.
+- Clicar num snapshot abre `/historico/[id]`, uma vista de leitura do evento finalizado com equipa, atribuições e setlist, equivalente ao link público. Rascunhos não ficam acessíveis por esta rota.
 - Na Agenda, eventos com data anterior ao dia atual aparecem marcados como passados e ficam depois dos próximos eventos no mês. Quando o mês já passou ou não tem eventos futuros, é mostrada a secção "Próximas escalas" (ou "Próximos eventos" para administradores) com os eventos a partir do dia atual.
 - Rascunhos nunca contam como eventos passados, mesmo que a data já tenha passado.
 - Em `/eventos`, eventos passados aparecem depois dos próximos, com chip "Passado", e o clique abre o detalhe do histórico (`/historico/[id]`). Eventos de hoje, futuros e rascunhos continuam a abrir `/eventos/[id]`.
@@ -73,7 +73,7 @@
 
 ## Convites por link (Bloco K)
 - Administradores podem criar um link de convite reutilizável e ilimitado, válido por 1 hora e revogável a qualquer momento; o token só é mostrado na criação e a base guarda apenas o hash SHA-256.
-- Quem se registar pelo link escolhe nome, email e senha e fica em `pending_member`; não consegue entrar até um admin aprovar. A aprovação cria a conta e adiciona como `member`; a rejeição remove o pedido.
+- Quem se registar pelo link escolhe nome, email e palavra-passe e fica em `pending_member`; não consegue entrar até um admin aprovar. A aprovação cria a conta e adiciona como `member`; a rejeição remove o pedido.
 - Convites por email continuam a criar acesso imediato.
 - Criação e utilização do link têm rate limit e auditoria (`invite_link.create/revoke`, `member.approve/reject`).
 
@@ -97,7 +97,7 @@
 - O QR code é gerado localmente a partir de `NEXT_PUBLIC_APP_URL` e só aparece no momento da criação do link.
 - O endpoint `/partilhar/eventos/[token]/calendario.ics` devolve 404 para token inválido, evento não finalizado, cancelado ou partilha revogada. Eventos sem hora são exportados como dia inteiro e o fuso é `Europe/Lisbon`.
 - Um evento finalizado pode ser cancelado, mas não reaberto. O cancelamento remove-o da partilha pública, cancela lembretes e alterações pendentes e notifica os membros atualmente escalados.
-- Ações administrativas sensíveis ficam registadas em `audit_log`, sem tokens, senhas, chaves, corpos de email ou dados de push. A retenção por omissão é de 365 dias.
+- Ações administrativas sensíveis ficam registadas em `audit_log`, sem tokens, palavras-passe, chaves, corpos de email ou dados de push. A retenção por omissão é de 365 dias.
 - Os registos de notificações e jobs em estados terminais são apagados após 90 dias por omissão; jobs pendentes ou em processamento nunca são apagados.
 - Cada membro pode exportar os seus dados pessoais em JSON em `/perfil`. A anonimização administrativa exige confirmação explícita e mantém apenas o ID para integridade do histórico e da auditoria.
 - A página pública `/privacidade` descreve finalidades, dados tratados, subcontratantes, prazos e contacto do responsável.

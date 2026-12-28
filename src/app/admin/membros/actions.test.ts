@@ -119,7 +119,7 @@ describe("sendPasswordResetAction", () => {
     const result = await sendPasswordResetAction(formData("user-1", ""));
 
     expect(result).toEqual({
-      error: "Não foi possível enviar o email de recuperação de senha.",
+      error: "Não foi possível enviar o email de recuperação de palavra-passe.",
     });
   });
 
@@ -164,7 +164,7 @@ describe("deleteMemberAction", () => {
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 
-  it("apaga outro membro e limpa a cache das telas afetadas", async () => {
+  it("apaga outro membro e limpa a cache das ecrãs afetadas", async () => {
     const db = mockDeleteDb([{ id: "user-1" }]);
 
     const result = await deleteMemberAction(formData("user-1", ""));

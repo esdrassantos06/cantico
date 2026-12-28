@@ -33,8 +33,8 @@ pnpm test:watch
 - `src/components/layout/theme-toggle.test.tsx`: label estável e ícones do alternador de tema.
 - `src/lib/metadata.test.ts`: metadados de página e Open Graph/Twitter.
 - `src/lib/notifications/policy.test.ts`: fusos horários, horário padrão, lembretes, chaves de idempotência e backoff.
-- `src/lib/notifications/permission.test.ts`: rótulos e tons do estado de permissão de notificações (autorizada, negada, não solicitada, indisponível) e cópia do banner de lembretes para celular e computador.
-- `src/lib/pwa/install-tutorial.test.ts`: deteção de plataforma/navegador, exibição só no celular fora do modo standalone e passos do tour por navegador.
+- `src/lib/notifications/permission.test.ts`: rótulos e tons do estado de permissão de notificações (autorizada, negada, não solicitada, indisponível) e cópia do banner de lembretes para telemóvel e computador.
+- `src/lib/pwa/install-tutorial.test.ts`: deteção de plataforma/navegador, exibição só no telemóvel fora do modo standalone e passos do tour por navegador.
 - `src/components/pwa/install-tour-dialog.test.tsx`: diálogo modal acessível, primeiro passo, fecho e cópia do endereço no iPhone fora do Safari.
 - `worker/src/notifications.test.ts`: mensagens de publicação/lembrete e revogação de inscrições 404/410.
 - `src/lib/sharing/policy.test.ts`: tokens aleatórios, visibilidade de eventos finalizados e rotas públicas.
@@ -49,7 +49,7 @@ pnpm test:watch
 - `src/app/manifest.test.ts`: Validação do Web App Manifest (`standalone`, `start_url`, `scope`, ícones).
 - `worker/src/logger.test.ts`: Redação de chaves sensíveis nos logs estruturados do worker.
 - `src/lib/security/rate-limit.test.ts`: script Lua atómico (`INCR`, `PEXPIRE`, `PTTL`), contador partilhado, `Retry-After`, operação de consumo do Better Auth, fallback em memória em erro/timeout, chaves com hash e prioridade dos cabeçalhos de IP.
-- `src/lib/security/audit.test.ts`: sanitização de metadados de auditoria sem tokens, senhas, chaves, corpos de email ou dados de push.
+- `src/lib/security/audit.test.ts`: sanitização de metadados de auditoria sem tokens, palavras-passe, chaves, corpos de email ou dados de push.
 - `src/proxy.test.ts`: limites por IP em mutações, prioridade de `x-vercel-forwarded-for`, limite mais apertado em convites, isolamento entre IPs e exclusão do Better Auth do limite do proxy.
 - `src/lib/env.test.ts`: validação de `rediss://`, prefixo de chaves, retenções, override controlado de `BREVO_API_URL` e fallbacks.
 - `worker/src/retention.test.ts`: limites de retenção e limpeza apenas de jobs terminais, logs e auditoria.
@@ -62,7 +62,7 @@ pnpm test:watch
 - `src/lib/organizations/context.test.ts`: organizações do utilizador, seleção por cookie, fallback e ausência de organização.
 - `src/lib/offline/db.test.ts`: adaptador IndexedDB com `fake-indexeddb`, snapshot por utilizador, isolamento por prefixo e limpeza.
 - `src/app/admin/membros/actions.test.ts`: confirmação explícita, permissões e limpeza de dados na anonimização; criação, remoção e atribuição de ministérios com resultados para toast.
-- `src/app/eventos/actions.test.ts`: resultados das ações de estado, edição, duplicação, exclusão, gestão de equipe, indisponibilidade por evento e bloqueio após substituição.
+- `src/app/eventos/actions.test.ts`: resultados das ações de estado, edição, duplicação, exclusão, gestão de equipa, indisponibilidade por evento e bloqueio após substituição.
 - `src/app/repertorio/actions.test.ts`: criação, atualização e exclusão de músicas e versões com limpeza de cache.
 - `src/app/convite/[token]/actions.test.ts`: aceitação de convite sem redirecionamento no servidor, validação de convite e erro de início de sessão.
 
@@ -95,9 +95,9 @@ pnpm build
 pnpm test:e2e
 ```
 
-O Playwright sobe a app de produção na porta `3100` e um servidor local de email na porta `4010` (`scripts/e2e-email-server.ts`). O `globalSetup` cria uma base de dados temporária `cantico_e2e_<pid>_<timestamp>` no mesmo PostgreSQL, aplica as migrações e o seed (`scripts/e2e-seed.ts`) e o `globalTeardown` apaga-a no fim, sem tocar na base de desenvolvimento. O utilizador PostgreSQL usado nos testes precisa de permissão `CREATEDB`. O fluxo cobre login, criação e finalização de evento, partilha pública com QR e ICS, página pública, expansão de eventos na Agenda, PWA offline com IndexedDB e limpeza no logout, filtro de membros por organização, recuperação de senha com extração do link no email capturado, headers `no-store`/`no-referrer`/CSP, e axe nas páginas de login, evento, partilha pública, repertório, agenda, administração, offline e privacidade.
+O Playwright sobe a app de produção na porta `3100` e um servidor local de email na porta `4010` (`scripts/e2e-email-server.ts`). O `globalSetup` cria uma base de dados temporária `cantico_e2e_<pid>_<timestamp>` no mesmo PostgreSQL, aplica as migrações e o seed (`scripts/e2e-seed.ts`) e o `globalTeardown` apaga-a no fim, sem tocar na base de desenvolvimento. O utilizador PostgreSQL usado nos testes precisa de permissão `CREATEDB`. O fluxo cobre login, criação e finalização de evento, partilha pública com QR e ICS, página pública, expansão de eventos na Agenda, PWA offline com IndexedDB e limpeza no logout, filtro de membros por organização, recuperação de palavra-passe com extração do link no email capturado, headers `no-store`/`no-referrer`/CSP, e axe nas páginas de login, evento, partilha pública, repertório, agenda, administração, offline e privacidade.
 
-Para a recuperação de senha em E2E, `BREVO_API_URL` aponta para o servidor local com `BREVO_API_URL_ALLOW_OVERRIDE=true`, `BETTER_AUTH_URL` e `NEXT_PUBLIC_APP_URL` apontam para a origem de teste e as chaves são fictícias. Fora de produção o override de `BREVO_API_URL` é permitido; em produção exige a flag explícita.
+Para a recuperação de palavra-passe em E2E, `BREVO_API_URL` aponta para o servidor local com `BREVO_API_URL_ALLOW_OVERRIDE=true`, `BETTER_AUTH_URL` e `NEXT_PUBLIC_APP_URL` apontam para a origem de teste e as chaves são fictícias. Fora de produção o override de `BREVO_API_URL` é permitido; em produção exige a flag explícita.
 
 ## Verificações Adicionais (CI)
 

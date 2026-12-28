@@ -98,13 +98,13 @@ export function shouldShowInstallTour(context: InstallContext): boolean {
 const IOS_SHARE_STEPS: InstallStep[] = [
   {
     id: "ios-share",
-    title: "Toque em Compartilhar",
+    title: "Toque em Partilhar",
     description:
-      "Na barra do Safari, toque no ícone de compartilhar: um quadrado com uma seta para cima.",
+      "Na barra do Safari, toque no ícone de partilhar: um quadrado com uma seta para cima.",
   },
   {
     id: "ios-add-to-home",
-    title: "Escolha Adicionar à Tela de Início",
+    title: "Escolha Adicionar à Ecrã de Início",
     description:
       "Se a opção não aparecer, deslize a lista de ações para baixo até encontrá-la.",
   },
@@ -112,27 +112,27 @@ const IOS_SHARE_STEPS: InstallStep[] = [
     id: "ios-confirm-add",
     title: "Toque em Adicionar",
     description:
-      "O ícone do Cântico passa a ficar na tela de início do seu iPhone ou iPad.",
+      "O ícone do Cântico passa a ficar na ecrã de início do seu iPhone ou iPad.",
   },
   {
     id: "ios-open-app",
     title: "Abra o Cântico pelo ícone",
     description:
-      "O app abre em tela cheia, sem a barra do navegador. Depois, ative as notificações para receber os lembretes das escalas.",
+      "O app abre em ecrã cheia, sem a barra do navegador. Depois, ative as notificações para receber os lembretes das escalas.",
   },
 ];
 
 const ANDROID_CONFIRM_STEP: InstallStep = {
   id: "android-confirm-install",
   title: "Confirme em Instalar",
-  description: "O Android adiciona o ícone do Cântico à tela inicial.",
+  description: "O Android adiciona o ícone do Cântico à ecrã inicial.",
 };
 
 const ANDROID_OPEN_STEP: InstallStep = {
   id: "android-open-app",
   title: "Abra o Cântico pelo ícone",
   description:
-    "O app abre em tela cheia, sem a barra do navegador. Depois, ative as notificações para receber os lembretes das escalas.",
+    "O app abre em ecrã cheia, sem a barra do navegador. Depois, ative as notificações para receber os lembretes das escalas.",
 };
 
 export function getInstallTourSteps(context: InstallContext): InstallStep[] {
@@ -161,7 +161,7 @@ export function getInstallTourSteps(context: InstallContext): InstallStep[] {
       },
       {
         id: "android-samsung-add-home",
-        title: "Escolha Adicionar página à tela inicial",
+        title: "Escolha Adicionar página à ecrã inicial",
         description:
           "Se aparecer Instalar aplicativo, também funciona: escolha essa opção.",
       },
@@ -181,7 +181,7 @@ export function getInstallTourSteps(context: InstallContext): InstallStep[] {
       id: "android-install-app",
       title: "Escolha Instalar aplicativo",
       description:
-        "Se a opção não aparecer, procure por Adicionar à tela inicial.",
+        "Se a opção não aparecer, procure por Adicionar à ecrã inicial.",
     },
     ANDROID_CONFIRM_STEP,
     ANDROID_OPEN_STEP,

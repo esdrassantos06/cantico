@@ -14,7 +14,7 @@ import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata(
   "Evento do histórico",
-  "Detalhes preservados de um evento finalizado, com equipe e setlist.",
+  "Detalhes preservados de um evento finalizado, com equipa e setlist.",
 );
 
 export const instant = false;

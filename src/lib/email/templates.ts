@@ -133,16 +133,16 @@ export function renderInviteEmail(input: {
 }): { subject: string; text: string; html: string } {
   const roleLabel = input.role === "admin" ? "Administrador" : "Membro";
   const subject = "Convite para o Cântico";
-  const text = `${input.invitedByName} convidou você para o Cântico como ${roleLabel}.\n\nAceite o convite em: ${input.inviteUrl}\n\nO link expira em 7 dias.`;
+  const text = `${input.invitedByName} convidou-o para o Cântico como ${roleLabel}.\n\nAceite o convite em: ${input.inviteUrl}\n\nO link expira em 7 dias.`;
   const bodyHtml = `
     <p style="margin:0 0 14px 0;">
-      ${escapeHtml(input.invitedByName)} convidou você para o <strong style="font-weight:600;">Cântico</strong> como:
+      ${escapeHtml(input.invitedByName)} convidou-o para o <strong style="font-weight:600;">Cântico</strong> como:
     </p>
     <p style="margin:0 0 4px 0;">
       <span style="display:inline-block;padding:6px 12px;border-radius:999px;background-color:#e6f7f3;color:#0b5f57;font-size:13px;font-weight:600;" class="email-chip">${roleLabel}</span>
     </p>
     <p style="margin:14px 0 0 0;">
-      O Cântico reúne o repertório, as escalas e os avisos da equipe de louvor num só lugar, para preparar cada culto com clareza.
+      O Cântico reúne o repertório, as escalas e os avisos da equipa de louvor num só lugar, para preparar cada culto com clareza.
     </p>
   `;
   const afterCtaHtml = `
@@ -150,13 +150,13 @@ export function renderInviteEmail(input: {
       O link expira em 7 dias.
     </p>
     <p style="margin:0;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#5c5c66;" class="email-muted">
-      Se você não esperava este convite, pode ignorar este email. O acesso ao Cântico é apenas por convite.
+      Se não esperava este convite, pode ignorar este email. O acesso ao Cântico é apenas por convite.
     </p>
   `;
   const html = renderEmailLayout({
-    preheader: `${input.invitedByName} convidou você para o Cântico como ${roleLabel}.`,
+    preheader: `${input.invitedByName} convidou-o para o Cântico como ${roleLabel}.`,
     eyebrow: "Convite",
-    title: "Você foi convidado para o Cântico",
+    title: "Foi convidado para o Cântico",
     bodyHtml,
     ctaLabel: "Aceitar convite",
     ctaUrl: input.inviteUrl,
@@ -171,30 +171,30 @@ export function renderPasswordResetEmail(input: {
   name: string;
   url: string;
 }): { subject: string; text: string; html: string } {
-  const subject = "Redefinir senha do Cântico";
-  const text = `Olá, ${input.name}.\n\nRedefina sua senha em: ${input.url}`;
+  const subject = "Redefinir palavra-passe do Cântico";
+  const text = `Olá, ${input.name}.\n\nRedefina a sua palavra-passe em: ${input.url}`;
   const bodyHtml = `
     <p style="margin:0 0 14px 0;">
       Olá, ${escapeHtml(input.name)}.
     </p>
     <p style="margin:0;">
-      Recebemos um pedido para redefinir a senha da sua conta no Cântico. Use o botão abaixo para criar uma nova senha.
+      Recebemos um pedido para redefinir a palavra-passe da sua conta no Cântico. Use o botão abaixo para criar uma nova palavra-passe.
     </p>
   `;
   const afterCtaHtml = `
     <p style="margin:0;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#5c5c66;" class="email-muted">
-      Se você não solicitou esta alteração, ignore este email. A sua senha continua a mesma.
+      Se não solicitou esta alteração, ignore este email. A sua palavra-passe continua a mesma.
     </p>
   `;
   const html = renderEmailLayout({
-    preheader: "Redefina a senha da sua conta no Cântico.",
+    preheader: "Redefina a palavra-passe da sua conta no Cântico.",
     eyebrow: "Segurança",
-    title: "Redefinir senha",
+    title: "Redefinir palavra-passe",
     bodyHtml,
-    ctaLabel: "Redefinir senha",
+    ctaLabel: "Redefinir palavra-passe",
     ctaUrl: input.url,
     afterCtaHtml,
-    footerNote: "Este email foi enviado porque alguém pediu a redefinição de senha.",
+    footerNote: "Este email foi enviado porque alguém pediu a redefinição de palavra-passe.",
   });
   return { subject, text, html };
 }

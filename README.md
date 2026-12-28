@@ -11,6 +11,10 @@ Aplicação web progressiva (PWA), mobile-first, para gestão de repertório mus
 
 Cada igreja instala a sua própria instância independente (sem multi-tenancy).
 
+## Idioma
+
+A aplicação está em **português europeu (PT-PT)**. O inglês está previsto para o futuro através de `next-intl` e catálogos de tradução; ver [docs/I18N.md](docs/I18N.md).
+
 ## Stack Principal
 
 - **Aplicação Web**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui, Impeccable
@@ -27,7 +31,7 @@ Cada igreja instala a sua própria instância independente (sem multi-tenancy).
 
 ## Instalação e Execução Local
 
-1. Copie o arquivo de variáveis de ambiente:
+1. Copie o ficheiro de variáveis de ambiente:
 
 ```bash
 cp .env.example .env.local
@@ -76,6 +80,7 @@ pnpm dev
 - [Deploy](docs/DEPLOYMENT.md)
 - [Segurança](docs/SECURITY.md)
 - [Testes](docs/TESTING.md)
+- [Idioma e Internacionalização](docs/I18N.md)
 - [Estado do Projeto](docs/PROJECT-STATUS.md)
 - [Fase 1: Fundação](docs/phases/phase-01-foundation.md)
 - [Fase 2: Autenticação](docs/phases/phase-02-authentication.md)

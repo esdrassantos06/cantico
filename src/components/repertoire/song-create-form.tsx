@@ -299,7 +299,7 @@ export function SongCreateForm() {
         disabled={isSubmitting}
         className="btn btn-primary w-full sm:w-auto"
       >
-        {isSubmitting ? "Salvando..." : "Salvar música"}
+        {isSubmitting ? "A guardar..." : "Guardar música"}
       </button>
     </form>
   );

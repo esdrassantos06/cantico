@@ -56,7 +56,7 @@ A arquitetura deverá separar a aplicação web, a base de dados e o processamen
 - Gerido pelo Coolify.
 - Acesso restrito à aplicação e aos serviços autorizados.
 - Não expor a porta do PostgreSQL publicamente.
-- Utilizar conexões seguras e credenciais específicas por serviço.
+- Utilizar ligações seguras e credenciais específicas por serviço.
 - Implementar backups automáticos e testes de recuperação.
 
 ### 3.3. Worker de notificações
@@ -84,7 +84,7 @@ O Coolify será responsável por executar periodicamente o comando de processame
 
 Frequência inicial: a cada minuto.
 
-O mecanismo deverá ser persistente, recuperável e independente de usuários estarem com a aplicação aberta.
+O mecanismo deverá ser persistente, recuperável e independente de utilizadores estarem com a aplicação aberta.
 
 O GitHub Actions será utilizado apenas para:
 - Executar testes.
@@ -103,7 +103,7 @@ O GitHub Actions será utilizado apenas para:
 - Web Push: notificações nos dispositivos.
 - GitHub: código-fonte, versionamento e CI.
 
-A comunicação entre os serviços deverá utilizar conexões seguras e credenciais com privilégios mínimos.
+A comunicação entre os serviços deverá utilizar ligações seguras e credenciais com privilégios mínimos.
 
 ## 4. Segurança: prioridade permanente
 
@@ -119,7 +119,7 @@ Não deixar a segurança apenas para uma revisão no final.
 - Não confiar em dados enviados pelo cliente.
 - Não considerar que esconder um botão é suficiente para proteger uma funcionalidade.
 - Aplicar autorização em Server Actions, Route Handlers e serviços.
-- Impedir acesso a dados de outros usuários.
+- Impedir acesso a dados de outros utilizadores.
 - Proteger operações administrativas.
 
 ### 4.2. Proteção de dados
@@ -130,9 +130,9 @@ Não deixar a segurança apenas para uma revisão no final.
 - Não expor segredos no frontend.
 - Não enviar dados privados desnecessários ao navegador.
 - Não guardar credenciais em código-fonte.
-- Não registar senhas, tokens ou segredos nos logs.
+- Não registar palavras-passe, tokens ou segredos nos logs.
 - Restringir os dados devolvidos por cada endpoint.
-- Aplicar políticas de acesso aos dados por usuário e evento.
+- Aplicar políticas de acesso aos dados por utilizador e evento.
 
 ### 4.3. Gestão de segredos
 
@@ -148,7 +148,7 @@ Exemplos:
 
 Nunca:
 - Colocar segredos no GitHub.
-- Cometer arquivos `.env` com credenciais reais.
+- Cometer ficheiros `.env` com credenciais reais.
 - Expor chaves privadas ao navegador.
 - Incluir tokens em mensagens de erro.
 - Partilhar credenciais entre serviços sem necessidade.
@@ -173,12 +173,12 @@ Criar um `.env.example` sem valores reais.
 ### 4.5. Segurança das notificações
 
 - Validar a propriedade de cada inscrição push.
-- Não permitir que um usuário registe inscrições em nome de outro.
+- Não permitir que um utilizador registe inscrições em nome de outro.
 - Proteger endpoints de inscrição e revogação.
 - Guardar chaves privadas exclusivamente no servidor.
 - Não expor inscrições push nos endpoints públicos.
 - Não permitir disparos arbitrários de notificações pelo navegador.
-- Validar no servidor se o usuário continua escalado.
+- Validar no servidor se o utilizador continua escalado.
 - Não incluir informações pessoais sensíveis nas notificações.
 - Revogar ou invalidar inscrições expiradas.
 - Proteger contra processamento duplicado.
@@ -215,12 +215,12 @@ A aplicação terá dois papéis globais:
 - `admin`
 - `user`
 
-Não haverá cadastro público. Os usuários serão convidados por administradores.
+Não haverá registo público. Os utilizadores serão convidados por administradores.
 
 Formas de autenticação:
-- Email e senha.
+- Email e palavra-passe.
 - Login com Google.
-- Recuperação de senha por email.
+- Recuperação de palavra-passe por email.
 - Convites enviados por email através do Brevo (plano gratuito, sem domínio próprio).
 
 Sessões:
@@ -232,7 +232,7 @@ O primeiro administrador deverá ser provisionado através de um procedimento se
 
 ### 5.1. Permissões do administrador
 
-- Criar, editar e excluir eventos.
+- Criar, editar e eliminar eventos.
 - Criar e gerir repertório oficial e músicas externas.
 - Gerir versões das músicas.
 - Montar setlists.
@@ -299,7 +299,7 @@ Cada música poderá ter:
 
 Banco permanente de músicas que não fazem parte do repertório oficial.
 
-Não significa necessariamente músicas novas ou temporárias. São músicas cadastradas para utilização eventual e reutilização futura.
+Não significa necessariamente músicas novas ou temporárias. São músicas registadas para utilização eventual e reutilização futura.
 
 Cada música externa poderá ter:
 - Título.
@@ -320,7 +320,7 @@ Cada versão deverá possuir:
 
 O mesmo funcionamento deverá existir no repertório oficial e no banco externo.
 
-Ao pesquisar, mostrar apenas uma entrada principal por música. Quando o usuário selecionar uma música que possua várias versões, deverá escolher a gravação específica. Se existir apenas uma versão, poderá selecioná-la diretamente.
+Ao pesquisar, mostrar apenas uma entrada principal por música. Quando o utilizador selecionar uma música que possua várias versões, deverá escolher a gravação específica. Se existir apenas uma versão, poderá selecioná-la diretamente.
 
 Evitar duplicação da mesma versão. O link da gravação específica deverá ser utilizado como referência importante para identificar versões repetidas, considerando também a música a que pertence.
 
@@ -380,7 +380,7 @@ Além dessas músicas, haverá três categorias especiais, fora da numeração:
 Ao adicionar uma música numerada, apresentar três possibilidades:
 
 1. Pesquisar e selecionar uma música do repertório oficial.
-2. Pesquisar e selecionar uma música externa já cadastrada.
+2. Pesquisar e selecionar uma música externa já registada.
 3. Criar uma nova música externa.
 
 Depois da seleção, escolher a versão específica e, quando permitido, o tom.
@@ -405,7 +405,7 @@ As regras devem ser validadas no servidor e na interface, independentemente da o
 
 ### 9.3. Ordenação
 
-Permitir reordenar músicas através de drag and drop, com funcionamento adequado a telas táteis.
+Permitir reordenar músicas através de drag and drop, com funcionamento adequado a ecrãs táteis.
 
 A ordem deverá ser persistida.
 
@@ -423,7 +423,7 @@ Cada item do setlist deverá guardar um snapshot dos dados utilizados no evento:
 - Posição.
 - Categoria.
 
-Alterações ou exclusões posteriores no cadastro original não poderão modificar o histórico de eventos já realizados.
+Alterações ou exclusões posteriores no registo original não poderão modificar o histórico de eventos já realizados.
 
 ## 10. Duplicação de eventos
 
@@ -442,7 +442,7 @@ A duplicação deverá copiar:
 
 **A data deverá ser obrigatoriamente removida na duplicação.**
 
-Ao duplicar, abrir o formulário de criação de um novo evento e exigir que o administrador escolha uma nova data antes de salvar.
+Ao duplicar, abrir o formulário de criação de um novo evento e exigir que o administrador escolha uma nova data antes de guardar.
 
 O evento original nunca poderá ser alterado pela duplicação.
 
@@ -450,13 +450,13 @@ Ao escolher a data, alertar caso já exista outro evento nessa data.
 
 Não copiar notificações enviadas, agendamentos antigos, tokens públicos ou outros dados operacionais do evento original.
 
-## 11. PWA e instalação no celular
+## 11. PWA e instalação no telemóvel
 
 A aplicação deverá funcionar como uma Progressive Web App instalável, oferecendo uma experiência próxima à de uma aplicação nativa.
 
 O objetivo é que os membros:
 - Adicionem a aplicação ao ecrã inicial.
-- Abram a aplicação pelo ícone do celular.
+- Abram a aplicação pelo ícone do telemóvel.
 - Recebam notificações mesmo quando não estiverem com a aplicação aberta.
 - Sejam avisados quando forem escalados.
 - Recebam lembretes um dia antes e no próprio dia do evento.
@@ -487,15 +487,15 @@ Não instalar dependências desnecessárias. Antes de escolher uma biblioteca pa
 
 ### 11.2. Instalação no Android
 
-A aplicação deverá identificar quando o usuário está num dispositivo Android e apresentar instruções específicas.
+A aplicação deverá identificar quando o utilizador está num dispositivo Android e apresentar instruções específicas.
 
-Para o Google Chrome, orientar o usuário:
+Para o Google Chrome, orientar o utilizador:
 
 1. Abrir o site da igreja no Chrome.
 2. Abrir o menu dos três pontos no canto superior.
 3. Escolher `Instalar aplicação` ou `Adicionar ao ecrã inicial`, conforme a opção apresentada.
 4. Confirmar a instalação.
-5. Abrir a aplicação através do ícone criado no celular.
+5. Abrir a aplicação através do ícone criado no telemóvel.
 6. Entrar na conta.
 7. Tocar em `Ativar notificações`.
 8. Permitir notificações quando o Android ou o navegador solicitar autorização.
@@ -510,7 +510,7 @@ No iPhone, a aplicação deverá identificar o ambiente iOS e apresentar um tuto
 
 **A instalação pelo Safari e a adição ao ecrã inicial são necessárias para receber notificações Web Push no iPhone.**
 
-Orientar o usuário:
+Orientar o utilizador:
 
 1. Abrir o Safari.
 2. Aceder ao endereço da aplicação.
@@ -529,9 +529,9 @@ A aplicação deverá explicar que não basta guardar o site nos favoritos do Sa
 
 O suporte Web Push para aplicações web instaladas no ecrã inicial existe no iOS/iPadOS 16.4 ou posterior.
 
-Se o dispositivo tiver uma versão incompatível, mostrar uma mensagem clara explicando que as notificações push poderão não estar disponíveis e orientar o usuário a consultar a sua escala diretamente na aplicação.
+Se o dispositivo tiver uma versão incompatível, mostrar uma mensagem clara explicando que as notificações push poderão não estar disponíveis e orientar o utilizador a consultar a sua escala diretamente na aplicação.
 
-Não solicitar permissão de notificações enquanto o usuário está simplesmente a navegar no Safari. No iOS, a solicitação deverá acontecer dentro da aplicação web instalada e como consequência de uma ação explícita do usuário.
+Não solicitar permissão de notificações enquanto o utilizador está simplesmente a navegar no Safari. No iOS, a solicitação deverá acontecer dentro da aplicação web instalada e como consequência de uma ação explícita do utilizador.
 
 ### 11.4. Tutorial automático dentro da aplicação
 
@@ -565,7 +565,7 @@ O tutorial não deverá ser igual para Android e iPhone.
 **iPhone:**
 - Explicar primeiro a instalação pelo Safari.
 - Explicar como adicionar ao ecrã inicial.
-- Informar que o usuário deve abrir a aplicação pelo ícone criado.
+- Informar que o utilizador deve abrir a aplicação pelo ícone criado.
 - Só depois apresentar a ativação das notificações.
 
 **Desktop ou navegador incompatível:**
@@ -593,13 +593,13 @@ O membro poderá:
 - Remover uma inscrição daquele dispositivo.
 - Consultar instruções de instalação.
 
-A permissão deverá ser solicitada somente depois de uma explicação clara e de uma ação do usuário.
+A permissão deverá ser solicitada somente depois de uma explicação clara e de uma ação do utilizador.
 
-Não solicitar a autorização automaticamente quando o usuário entra na aplicação pela primeira vez.
+Não solicitar a autorização automaticamente quando o utilizador entra na aplicação pela primeira vez.
 
-Um usuário poderá utilizar vários dispositivos. Cada dispositivo deverá poder ter a sua própria inscrição push.
+Um utilizador poderá utilizar vários dispositivos. Cada dispositivo deverá poder ter a sua própria inscrição push.
 
-Quando o usuário sair da conta, implementar uma estratégia segura para impedir que outra pessoa que utilize o mesmo dispositivo continue a receber notificações privadas da conta anterior.
+Quando o utilizador sair da conta, implementar uma estratégia segura para impedir que outra pessoa que utilize o mesmo dispositivo continue a receber notificações privadas da conta anterior.
 
 ### 12.2. Quando enviar notificações
 
@@ -644,7 +644,7 @@ O fuso horário deverá ser configurado para a instalação, com suporte a `Euro
 - Se o evento for cancelado, não enviar os lembretes pendentes.
 - Se a data ou hora mudar, recalcular os agendamentos.
 - Se o evento for duplicado, não copiar notificações já enviadas nem agendamentos antigos.
-- Se o usuário tiver vários dispositivos ativos, enviar para cada inscrição válida.
+- Se o utilizador tiver vários dispositivos ativos, enviar para cada inscrição válida.
 - Remover inscrições expiradas ou inválidas quando o serviço push indicar que deixaram de funcionar.
 - Registar os envios e os resultados para auditoria e diagnóstico.
 
@@ -666,7 +666,7 @@ Funcionamento:
 
 Frequência inicial: a cada minuto.
 
-O mecanismo deverá ser persistente, recuperável e independente de usuários estarem com a aplicação aberta.
+O mecanismo deverá ser persistente, recuperável e independente de utilizadores estarem com a aplicação aberta.
 
 Não utilizar `setTimeout`, timers em memória ou tarefas dependentes de uma sessão aberta no navegador.
 
@@ -675,7 +675,7 @@ Não utilizar `setTimeout`, timers em memória ou tarefas dependentes de uma ses
 O worker deverá:
 - Processar notificações em lotes.
 - Evitar que dois processos enviem a mesma notificação.
-- Utilizar transações e bloqueios de registros.
+- Utilizar transações e bloqueios de registos.
 - Utilizar `FOR UPDATE SKIP LOCKED` ou mecanismo equivalente, conforme a implementação.
 - Utilizar chaves únicas de idempotência.
 - Implementar tentativas limitadas.
@@ -690,7 +690,7 @@ Não considerar uma tarefa concluída apenas porque o Cron Job foi executado.
 
 O resultado de cada envio deverá ser confirmado pelo serviço push e registado.
 
-Considerar que uma notificação poderá ser entregue ao serviço push sem que seja possível garantir que o sistema operativo a mostrou ao usuário. Documentar essa limitação.
+Considerar que uma notificação poderá ser entregue ao serviço push sem que seja possível garantir que o sistema operativo a mostrou ao utilizador. Documentar essa limitação.
 
 ### 12.6. Monitorização do worker
 
@@ -805,7 +805,7 @@ Adaptar o modelo se a solução de fila escolhida exigir outras estruturas.
 
 Guardar chaves privadas VAPID e segredos somente em variáveis de ambiente ou armazenamento seguro no servidor. Nunca enviar a chave privada ao frontend.
 
-As inscrições push são dados sensíveis de acesso a notificações: proteger endpoints e chaves, validar a propriedade da inscrição e impedir acesso entre usuários.
+As inscrições push são dados sensíveis de acesso a notificações: proteger endpoints e chaves, validar a propriedade da inscrição e impedir acesso entre utilizadores.
 
 ## 15. Cache e desempenho
 
@@ -819,7 +819,7 @@ Candidatos a cache:
 - Dados estáveis das músicas e versões.
 - Páginas públicas de músicas.
 
-Evitar cache compartilhado ou persistente inadequado para:
+Evitar cache partilhado ou persistente inadequado para:
 - Sessões.
 - Permissões.
 - Preferências pessoais.
@@ -833,13 +833,13 @@ Implementar invalidação centralizada após alterações relevantes.
 
 A revogação de links públicos deverá ser imediatamente efetiva.
 
-Não permitir que um usuário receba dados privados de outro devido a cache incorreto.
+Não permitir que um utilizador receba dados privados de outro devido a cache incorreto.
 
 O MiniSearch poderá utilizar um índice em memória no cliente ou um índice construído a partir de dados adequados, respeitando as permissões e evitando enviar dados privados desnecessários.
 
 ## 16. Interface e experiência mobile-first
 
-A interface deverá ser pensada primeiro para celular e depois adaptada a tablets e computadores.
+A interface deverá ser pensada primeiro para telemóvel e depois adaptada a tablets e computadores.
 
 Utilizar:
 - Tailwind CSS.
@@ -853,9 +853,9 @@ Utilizar:
 - Drag and drop adaptado a toque.
 - Feedback de carregamento, erro e sucesso.
 
-Criar uma experiência de instalação e ativação de notificações que seja fácil de compreender, especialmente para usuários que não tenham conhecimentos técnicos.
+Criar uma experiência de instalação e ativação de notificações que seja fácil de compreender, especialmente para utilizadores que não tenham conhecimentos técnicos.
 
-O usuário deverá conseguir consultar rapidamente:
+O utilizador deverá conseguir consultar rapidamente:
 - Próxima escala.
 - Data e hora.
 - Instrumento ou atribuição.
@@ -874,7 +874,7 @@ Exemplo:
 
 `user-invalid:border-destructive user-invalid:ring-destructive/20`
 
-As mensagens de erro deverão respeitar os estados de validação do React Hook Form. Um campo obrigatório vazio não deverá apresentar erro prematuro antes de o usuário tentar submeter o formulário.
+As mensagens de erro deverão respeitar os estados de validação do React Hook Form. Um campo obrigatório vazio não deverá apresentar erro prematuro antes de o utilizador tentar submeter o formulário.
 
 ## 17. Organização do código
 
@@ -887,7 +887,7 @@ Estrutura sugerida:
   - `eventos/`
   - `repertorio/`
   - `usuarios/`
-  - `compartilhar/`
+  - `partilhar/`
   - `api/`
 - `components/`
   - `ui/`
@@ -960,15 +960,15 @@ O objetivo dos comentários é explicar aquilo que não é evidente pela leitura
 
 Exemplo de comentário desnecessário:
 
-`// Busca o usuário pelo ID`
+`// Busca o utilizador pelo ID`
 
 `const user = await getUserById(userId);`
 
 Exemplo de comentário útil:
 
-`// A inscrição pode continuar no dispositivo após o logout; por isso, é necessário validar a associação ao usuário antes de enviar notificações.`
+`// A inscrição pode continuar no dispositivo após o logout; por isso, é necessário validar a associação ao utilizador antes de enviar notificações.`
 
-Não exigir comentários em todas as funções, componentes, hooks ou arquivos.
+Não exigir comentários em todas as funções, componentes, hooks ou ficheiros.
 
 Preferir código claro, nomes descritivos, funções pequenas e boa organização em vez de comentários excessivos.
 
@@ -1013,8 +1013,8 @@ Cada documento deverá conter:
 
 1. Objetivo da fase.
 2. O que foi efetivamente implementado.
-3. Arquivos criados e respetivas responsabilidades.
-4. Arquivos alterados e descrição das alterações.
+3. Ficheiros criados e respetivas responsabilidades.
+4. Ficheiros alterados e descrição das alterações.
 5. Arquitetura e fluxo de funcionamento.
 6. Alterações na base de dados e migrations.
 7. Regras de negócio implementadas.
@@ -1073,7 +1073,7 @@ A documentação deverá corresponder à implementação real. Nunca afirmar que
 
 ### 18.7. Estado do projeto
 
-O arquivo `docs/PROJECT-STATUS.md` deverá conter:
+O ficheiro `docs/PROJECT-STATUS.md` deverá conter:
 - Fase atual.
 - Última fase concluída.
 - Funcionalidades concluídas.
@@ -1085,7 +1085,7 @@ O arquivo `docs/PROJECT-STATUS.md` deverá conter:
 - Últimas decisões arquiteturais.
 - Instruções exatas para retomar o desenvolvimento.
 
-Atualizar esse arquivo ao final de cada sessão de desenvolvimento relevante.
+Atualizar esse ficheiro ao final de cada sessão de desenvolvimento relevante.
 
 ### 18.8. Critério de conclusão de cada fase
 
@@ -1128,7 +1128,7 @@ A documentação é uma entrega obrigatória de cada fase, não uma tarefa opcio
 ### Fase 2: Autenticação e permissões
 
 - Better Auth.
-- Login por email e senha.
+- Login por email e palavra-passe.
 - Login Google.
 - Papéis admin/user.
 - Convites.
@@ -1265,13 +1265,13 @@ A aplicação só deverá ser considerada pronta quando:
 - O login por email e Google funcionar.
 - As sessões respeitarem as durações definidas.
 - As permissões forem verificadas no servidor.
-- Não existirem acessos indevidos entre usuários.
+- Não existirem acessos indevidos entre utilizadores.
 
 ### 20.2. Repertório
 
 - Os dois bancos de músicas funcionarem independentemente.
 - Uma música puder ter várias versões.
-- O usuário conseguir escolher a versão exata.
+- O utilizador conseguir escolher a versão exata.
 - O setlist guardar a versão selecionada.
 - A pesquisa encontrar títulos, artistas e intérpretes.
 - Os membros conseguirem configurar os seus tons preferidos.
@@ -1286,7 +1286,7 @@ A aplicação só deverá ser considerada pronta quando:
 - O administrador conseguir definir as atribuições reais em cada evento.
 - Tags pessoais não concederem automaticamente permissão de ministro.
 - Os ministros conseguirem editar apenas o que lhes for permitido.
-- A ordenação de músicas funcionar em telas táteis.
+- A ordenação de músicas funcionar em ecrãs táteis.
 - O histórico preservar os dados originais.
 
 ### 20.4. PWA e notificações
@@ -1294,7 +1294,7 @@ A aplicação só deverá ser considerada pronta quando:
 - A PWA puder ser instalada no Android.
 - A PWA puder ser adicionada ao ecrã inicial do iPhone pelo Safari.
 - O tutorial identificar o dispositivo e mostrar as instruções correspondentes.
-- O usuário conseguir ativar e desativar notificações.
+- O utilizador conseguir ativar e desativar notificações.
 - As notificações funcionarem com a aplicação fechada, dentro das limitações da plataforma.
 - O membro receber uma notificação quando a escala for publicada.
 - O membro receber um lembrete 24 horas antes.
@@ -1363,7 +1363,7 @@ A aplicação só deverá ser considerada pronta quando:
 30. Não comentar código óbvio nem repetir em comentários aquilo que os nomes e a implementação já explicam.
 31. Priorizar código autoexplicativo e documentação externa para explicar arquitetura e funcionalidades completas.
 32. Manter comentários atualizados e eliminar comentários que deixem de corresponder ao comportamento do código.
-33. Ao concluir cada fase, apresentar um relatório com funcionalidades, arquivos, migrations, testes, documentação, decisões e pendências.
+33. Ao concluir cada fase, apresentar um relatório com funcionalidades, ficheiros, migrations, testes, documentação, decisões e pendências.
 34. Não avançar automaticamente para a fase seguinte: aguardar revisão e autorização.
 35. Utilizar Coolify na VPS para os Cron Jobs de notificações.
 36. Não utilizar GitHub Actions como mecanismo de agendamento das notificações.
@@ -1403,6 +1403,6 @@ A gestão avançada de membros e ministérios ficará para uma segunda fase.
 - Documentação atualizada por fase.
 - Testes antes de considerar uma fase concluída.
 - Infraestrutura monitorizada e recuperável.
-- Nenhuma funcionalidade crítica dependente de o usuário manter a aplicação aberta.
+- Nenhuma funcionalidade crítica dependente de o utilizador manter a aplicação aberta.
 
-O resultado esperado é uma aplicação simples de utilizar no celular, com repertório organizado, escalas claras, notificações confiáveis e código bem estruturado, seguro e documentado, sem comentários excessivos.
+O resultado esperado é uma aplicação simples de utilizar no telemóvel, com repertório organizado, escalas claras, notificações confiáveis e código bem estruturado, seguro e documentado, sem comentários excessivos.

@@ -31,7 +31,7 @@ export const serverEnvSchema = z.object({
   NOTIFICATION_RETENTION_DAYS: positiveIntegerStringSchema(90),
   PRIVACY_CONTACT_EMAIL: z.email().optional(),
   DATABASE_URL: z
-    .url("DATABASE_URL deve ser uma URL de conexão PostgreSQL válida")
+    .url("DATABASE_URL deve ser uma URL de ligação PostgreSQL válida")
     .refine(
       (url) => url.startsWith("postgres://") || url.startsWith("postgresql://"),
       "DATABASE_URL deve usar o protocolo postgres:// ou postgresql://",

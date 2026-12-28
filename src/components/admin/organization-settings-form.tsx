@@ -139,7 +139,7 @@ export function OrganizationSettingsForm({
         className="btn btn-primary btn-sm disabled:cursor-not-allowed"
       >
         <Save className="size-3.5" aria-hidden="true" />
-        {pending ? "Salvando..." : "Salvar configurações"}
+        {pending ? "A guardar..." : "Guardar configurações"}
       </button>
     </form>
   );

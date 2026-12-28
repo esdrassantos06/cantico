@@ -340,7 +340,7 @@ export async function sendPasswordResetAction(
     });
   } catch {
     return {
-      error: "Não foi possível enviar o email de recuperação de senha.",
+      error: "Não foi possível enviar o email de recuperação de palavra-passe.",
     };
   }
 

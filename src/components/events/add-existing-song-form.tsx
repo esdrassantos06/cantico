@@ -249,10 +249,10 @@ export function AddExistingSongForm({
                 setValue("versionId", value, { shouldValidate: true })
               }
               ariaLabel="Versão"
-              placeholder="Sem versões cadastradas"
+              placeholder="Sem versões registadas"
               options={
                 selectedSong.versions.length === 0
-                  ? [{ value: "", label: "Sem versões cadastradas" }]
+                  ? [{ value: "", label: "Sem versões registadas" }]
                   : selectedSong.versions.map((version, versionIndex) => ({
                       value: version.id,
                       label: formatSetlistVersionOption(

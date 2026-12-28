@@ -199,10 +199,10 @@ export function EventForm({
         className="btn btn-primary w-full sm:w-auto"
       >
         {isSubmitting
-          ? "Salvando..."
+          ? "A guardar..."
           : mode === "create"
             ? "Criar evento"
-            : "Salvar alterações"}
+            : "Guardar alterações"}
       </button>
     </form>
   );

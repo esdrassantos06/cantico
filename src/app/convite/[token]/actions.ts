@@ -95,7 +95,7 @@ export async function acceptInviteAction(
     if (error instanceof Error && error.message === "INVITE_UNAVAILABLE") {
       return { error: "Convite inválido ou expirado." };
     }
-    return { error: "Não foi possível concluir o cadastro." };
+    return { error: "Não foi possível concluir o registo." };
   }
 
   try {

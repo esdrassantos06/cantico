@@ -44,7 +44,7 @@ async function expectNoAxeViolations(page: Page) {
 async function login(page: Page, email: string, password: string) {
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Senha").fill(password);
+  await page.getByLabel("Palavra-passe").fill(password);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
 }
@@ -153,7 +153,7 @@ test("páginas principais sem violações axe", async ({ page }) => {
   await expectNoAxeViolations(page);
 });
 
-test("recuperação de senha com servidor local de email", async ({
+test("recuperação de palavra-passe com servidor local de email", async ({
   page,
   request,
 }) => {
@@ -162,7 +162,7 @@ test("recuperação de senha com servidor local de email", async ({
   await page.goto("/admin/membros");
   await page
     .getByRole("button", {
-      name: "Recuperar senha de Membro E2E",
+      name: "Recuperar palavra-passe de Membro E2E",
     })
     .click();
   await expect(
@@ -194,10 +194,10 @@ test("recuperação de senha com servidor local de email", async ({
     .not.toBe("");
 
   await page.goto(resetUrl);
-  await page.getByLabel("Nova senha").fill(MEMBER.newPassword);
-  await page.getByLabel("Confirmar senha").fill(MEMBER.newPassword);
-  await page.getByRole("button", { name: "Redefinir senha" }).click();
-  await expect(page.getByText("Senha redefinida.").first()).toBeVisible();
+  await page.getByLabel("Nova palavra-passe").fill(MEMBER.newPassword);
+  await page.getByLabel("Confirmar palavra-passe").fill(MEMBER.newPassword);
+  await page.getByRole("button", { name: "Redefinir palavra-passe" }).click();
+  await expect(page.getByText("Palavra-passe redefinida.").first()).toBeVisible();
 
   await page.context().clearCookies();
   await login(page, MEMBER.email, MEMBER.newPassword);

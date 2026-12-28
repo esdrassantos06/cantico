@@ -35,7 +35,7 @@ import {
 
 export const metadata: Metadata = buildPageMetadata(
   "Início",
-  "Acesse sua próxima escala, eventos da igreja e atalhos do ministério de louvor.",
+  "Consulte a sua próxima escala, eventos da igreja e atalhos do ministério de louvor.",
 );
 
 function getTodayInAppTimezone(): string {

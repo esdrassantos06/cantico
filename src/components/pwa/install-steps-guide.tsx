@@ -40,7 +40,7 @@ export function InstallStepsGuide({ steps }: { steps: InstallStep[] }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="section-title">Instalar app no celular</h3>
+        <h3 className="section-title">Instalar app no telemóvel</h3>
         <span className="font-mono text-xs text-muted-foreground tabular-nums">
           Passo {stepIndex + 1} de {total}
         </span>

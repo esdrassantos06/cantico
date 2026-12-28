@@ -74,7 +74,7 @@ export function RepertoirePageSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      aria-label="Carregando repertório"
+      aria-label="A carregar repertório"
       className="space-y-6"
     >
       <PageHeaderSkeleton titleWidth="w-36" />
@@ -96,7 +96,7 @@ export function SongFormPageSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      aria-label="Carregando formulário"
+      aria-label="A carregar formulário"
       className="space-y-6"
     >
       <PageHeaderSkeleton titleWidth="w-48" withBack withAction={false} />
@@ -123,7 +123,7 @@ export function EditSongPageSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      aria-label="Carregando música"
+      aria-label="A carregar música"
       className="space-y-8"
     >
       <PageHeaderSkeleton titleWidth="w-52" withBack />
@@ -159,7 +159,7 @@ export function InvitePageSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      aria-label="Carregando convite"
+      aria-label="A carregar convite"
       className="space-y-6"
     >
       <div className="space-y-2">
@@ -181,7 +181,7 @@ export function ResetPasswordPageSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      aria-label="Carregando redefinição de senha"
+      aria-label="A carregar redefinição de palavra-passe"
       className="space-y-6"
     >
       <div className="space-y-2">
@@ -202,7 +202,7 @@ export function HomePageSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      aria-label="Carregando início"
+      aria-label="A carregar início"
       className="space-y-8"
     >
       <div className="surface space-y-4 p-5 sm:p-6">
@@ -229,7 +229,7 @@ export function EventsPageSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      aria-label="Carregando eventos"
+      aria-label="A carregar eventos"
       className="space-y-6"
     >
       <PageHeaderSkeleton titleWidth="w-32" />
@@ -247,7 +247,7 @@ export function EventDetailPageSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      aria-label="Carregando evento"
+      aria-label="A carregar evento"
       className="space-y-8"
     >
       <div className="space-y-4 border-b border-border pb-5">
@@ -295,7 +295,7 @@ export function PublicPageSkeleton() {
     <main
       role="status"
       aria-busy="true"
-      aria-label="Carregando página pública"
+      aria-label="A carregar página pública"
       className="min-h-dvh bg-background px-5 py-7 sm:px-8 sm:py-10"
     >
       <div className="mx-auto max-w-3xl space-y-8">
@@ -324,7 +324,7 @@ export function ProfilePageSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      aria-label="Carregando perfil"
+      aria-label="A carregar perfil"
       className="space-y-8"
     >
       <div className="space-y-4 border-b border-border pb-5">
@@ -359,7 +359,7 @@ export function AdminInvitesPageSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      aria-label="Carregando convites"
+      aria-label="A carregar convites"
       className="space-y-8"
     >
       <PageHeaderSkeleton titleWidth="w-64" withAction={false} />

@@ -215,7 +215,7 @@ export function ProfileClient({
             disabled={isSubmitting || !canSaveName}
             className="btn btn-primary w-full disabled:cursor-not-allowed sm:w-auto"
           >
-            {isSubmitting ? "Salvando..." : "Salvar nome"}
+            {isSubmitting ? "A guardar..." : "Guardar nome"}
           </button>
         </form>
       </section>

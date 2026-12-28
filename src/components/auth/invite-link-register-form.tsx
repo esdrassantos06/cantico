@@ -45,7 +45,7 @@ export function InviteLinkRegisterForm({ token }: { token: string }) {
           <p className="text-sm leading-relaxed text-muted-foreground">
             A sua conta fica pendente até um administrador aprovar o registo.
             Receberá acesso assim que for aprovado; depois entre normalmente
-            com o email e a senha definidos.
+            com o email e a palavra-passe definidos.
           </p>
         </div>
         <Link href="/login" className="btn btn-secondary w-full sm:w-auto">
@@ -80,7 +80,7 @@ export function InviteLinkRegisterForm({ token }: { token: string }) {
       />
       <FormField
         id="link-password"
-        label="Senha"
+        label="Palavra-passe"
         type="password"
         autoComplete="new-password"
         required

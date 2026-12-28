@@ -18,7 +18,7 @@ import { buildPaginationHref, paginate, parsePageParam } from "@/lib/pagination"
 
 export const metadata: Metadata = buildPageMetadata(
   "Eventos",
-  "Organize cultos e eventos com setlists, escalas e equipes de ministros.",
+  "Organize cultos e eventos com setlists, escalas e equipas de ministros.",
 );
 
 const PAGE_SIZE = 20;

@@ -106,7 +106,7 @@ async function EditSongView({ id }: { id: string }) {
         <div className="surface px-4 sm:px-5">
           {song.versions.length === 0 ? (
             <p className="py-5 text-center text-sm text-muted-foreground">
-              Nenhuma versão cadastrada ainda.
+              Nenhuma versão registada ainda.
             </p>
           ) : (
             <div className="divide-y divide-border">
@@ -135,7 +135,7 @@ async function EditSongView({ id }: { id: string }) {
       >
         <h2 className="flex items-center gap-2 text-sm font-semibold text-destructive">
           <AlertTriangle className="size-4" aria-hidden="true" />
-          Excluir música
+          Eliminar música
         </h2>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Remove a música, todas as versões e preferências de tom associadas.

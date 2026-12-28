@@ -12,7 +12,7 @@ import { getOrganizationSettings } from "@/lib/settings/installation";
 
 export const metadata: Metadata = buildPageMetadata(
   "Novo evento",
-  "Crie um novo evento com data, horário, responsável e equipe.",
+  "Crie um novo evento com data, horário, responsável e equipa.",
 );
 
 async function NewEventContent({

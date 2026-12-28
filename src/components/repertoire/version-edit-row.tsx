@@ -184,7 +184,7 @@ export function VersionEditRow({
             disabled={isSubmitting}
             className="btn btn-primary btn-sm"
           >
-            {isSubmitting ? "Salvando..." : "Salvar versão"}
+            {isSubmitting ? "A guardar..." : "Guardar versão"}
           </button>
           <button
             type="button"

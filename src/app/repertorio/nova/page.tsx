@@ -10,7 +10,7 @@ import { requireLeader, requireModule } from "@/lib/auth/session";
 
 export const metadata: Metadata = buildPageMetadata(
   "Nova música",
-  "Cadastre uma nova música no Repertório Oficial ou nas Músicas Externas.",
+  "Registe uma nova música no Repertório Oficial ou nas Músicas Externas.",
 );
 
 async function NewSongContent() {
@@ -25,7 +25,7 @@ async function NewSongContent() {
       <PageHeader
         back={{ href: "/repertorio", label: "Repertório" }}
         title="Nova música"
-        description="Cadastre a música e a primeira versão com link."
+        description="Registe a música e a primeira versão com link."
       />
       <div className="surface p-5 sm:p-6">
         <SongCreateForm />

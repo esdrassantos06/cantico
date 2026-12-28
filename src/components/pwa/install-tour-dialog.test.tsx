@@ -13,7 +13,7 @@ describe("InstallTourDialog", () => {
 
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
-    expect(html).toContain("Toque em Compartilhar");
+    expect(html).toContain("Toque em Partilhar");
     expect(html).toContain("Passo 1 de 4");
     expect(html).toContain("Continuar");
     expect(html).toContain('aria-label="Fechar tutorial"');

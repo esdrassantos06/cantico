@@ -86,7 +86,7 @@ describe("Brevo email sender", () => {
     const body = JSON.parse(
       String((fetchMock.mock.calls[0] as [string, RequestInit])[1].body),
     );
-    expect(body.subject).toBe("Redefinir senha do Cântico");
+    expect(body.subject).toBe("Redefinir palavra-passe do Cântico");
     expect(body.textContent).toContain(
       "https://app.vercel.app/redefinir?token=abc",
     );
@@ -97,7 +97,7 @@ describe("Brevo email sender", () => {
     expect(body.htmlContent).toContain(
       "https://app.vercel.app/icons/icon-192x192.png",
     );
-    expect(body.htmlContent).toContain("Se você não solicitou");
+    expect(body.htmlContent).toContain("Se não solicitou");
   });
 
   it("permite URL de teste do Brevo fora de produção", async () => {

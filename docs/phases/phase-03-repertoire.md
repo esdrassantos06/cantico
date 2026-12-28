@@ -7,18 +7,18 @@ Permitir gerir os dois bancos independentes de músicas (Oficial e Externas), co
 - Tabelas `song`, `song_version` e `user_song_preference` em `src/lib/db/schema.ts`, migrations `drizzle/0002_flashy_shocker.sql` e `drizzle/0003_quick_maggott.sql` (torna `label` e `performer` opcionais).
 - Listagem server-side com cache por banco via `use cache`, `cacheTag` e `cacheLife`, com invalidação imediata através das tags existentes (`invalidateOfficialSongsCache` / `invalidateExternalSongsCache`).
 - Busca por título, artista principal, versão ou intérprete em `/repertorio`, com separação Oficial/Externas.
-- Gestão administrativa em `/repertorio/nova` e `/repertorio/[id]`: criar música com a primeira versão apenas por link, editar dados, adicionar/editar/remover versões e excluir música.
+- Gestão administrativa em `/repertorio/nova` e `/repertorio/[id]`: criar música com a primeira versão apenas por link, editar dados, adicionar/editar/remover versões e eliminar música.
 - `song_version.label` e `song_version.performer` são opcionais: o intérprete (quem canta/grava) e o nome da versão (ex.: Ao Vivo, Acústico) só servem para distinguir gravações adicionais.
 - Tom preferido por música e por utilizador (`user_song_preference`) editável na lista, com atualização otimista e rollback em erro.
-- Validação partilhada com Zod: bancos permitidos, tons musicais (sustenidos e bemóis), URLs apenas `http(s)` e limites de tamanho (email 254, nome 120, senha 128, títulos/intérpretes 160, URLs 2048, busca 160).
+- Validação partilhada com Zod: bancos permitidos, tons musicais (sustenidos e bemóis), URLs apenas `http(s)` e limites de tamanho (email 254, nome 120, palavra-passe 128, títulos/intérpretes 160, URLs 2048, busca 160).
 - Formulários com `react-hook-form` + `zodResolver`, validação `onTouched`, bordos `user-invalid` e slots de erro com altura fixa para evitar layout shift.
 - Páginas dinâmicas com skeletons (`src/components/ui/skeletons.tsx`) em vez de texto de carregamento.
 - Rotas administrativas e Server Actions protegidas com `requireAdmin`; preferências protegidas com `requireUser`.
 
-## 3. Arquivos Criados / Alterados Principais
+## 3. Ficheiros Criados / Alterados Principais
 - `src/lib/db/schema.ts`, `drizzle/0002_flashy_shocker.sql`: modelo de repertório e preferências.
 - `src/lib/repertoire/policy.ts`, `types.ts`, `queries.ts`: regras, tipos, consultas e cache.
-- `src/app/repertorio/actions.ts`: criar, editar, versões, excluir e definir tom preferido.
+- `src/app/repertorio/actions.ts`: criar, editar, versões, eliminar e definir tom preferido.
 - `src/app/repertorio/page.tsx`, `src/app/repertorio/nova/page.tsx`, `src/app/repertorio/[id]/page.tsx`: superfícies de repertório.
 - `src/components/repertoire/*`: lista interativa e formulários.
 
@@ -52,4 +52,4 @@ Executados com:
 - Sem paginação: adequado ao volume esperado de um repertório de igreja; adicionar quando a lista crescer.
 
 ## 10. Próxima Fase
-- **Fase 4 (Eventos, Setlists e Escalas)**:  eventos, snapshots históricos, regras de setlist e atribuições de equipe.
+- **Fase 4 (Eventos, Setlists e Escalas)**:  eventos, snapshots históricos, regras de setlist e atribuições de equipa.
