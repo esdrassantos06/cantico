@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { InstallationSettingsForm } from "@/components/admin/installation-settings-form";
+import { GivingSettingsForm } from "@/components/admin/giving-settings-form";
 import { OnboardingPanel } from "@/components/admin/onboarding-panel";
 import { TagManager } from "@/components/repertoire/tag-manager";
 import { PageHeader } from "@/components/ui/page-header";
@@ -29,6 +30,7 @@ import { parsePublicEnv, parseServerEnv } from "@/lib/env";
 import { buildPageMetadata } from "@/lib/metadata";
 import { getSongTags } from "@/lib/repertoire/queries";
 import { getOrganizationSettings } from "@/lib/settings/installation";
+import { getHomeSettings } from "@/lib/home/settings";
 
 export const metadata: Metadata = buildPageMetadata(
   "Configurações",
@@ -43,9 +45,10 @@ async function ConfiguracoesView() {
   const env = parseServerEnv();
   const publicEnv = parsePublicEnv();
   const db = getDb();
-  const [settings, tags, memberCount, songCount, eventCount, subCount, inviteCount] =
+  const [settings, homeSettings, tags, memberCount, songCount, eventCount, subCount, inviteCount] =
     await Promise.all([
       getOrganizationSettings(admin.organizationId),
+      getHomeSettings(admin.organizationId),
       getSongTags(admin.organizationId),
       db
         .select({ value: count() })
@@ -169,6 +172,17 @@ async function ConfiguracoesView() {
           </p>
         </div>
         <InstallationSettingsForm defaultEventTime={settings.defaultEventTime} />
+      </section>
+
+      <section aria-label="Dízimos e ofertas" className="surface space-y-4 p-5 sm:p-6">
+        <div>
+          <h2 className="section-title">Dízimos e ofertas</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Opções mostradas na página inicial da organização. Três opções
+            padrão, até 10.
+          </p>
+        </div>
+        <GivingSettingsForm initialOptions={homeSettings.givingOptions} />
       </section>
 
       <section aria-label="Tags do repertório" className="surface space-y-4 p-5 sm:p-6">

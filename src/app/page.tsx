@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
 import { EscaladoBadge, MinisterBadge } from "@/components/events/assignment-badges";
 import { AppShell } from "@/components/layout/app-shell";
+import { HomeExtras } from "@/components/home/home-extras";
 import { RemindersBanner } from "@/components/home/reminders-banner";
 import { OrganizationExitButton } from "@/components/organizations/organization-exit-button";
 import { OrganizationLauncher } from "@/components/organizations/organization-launcher";
@@ -86,11 +87,20 @@ async function HomeContent() {
       )
       .sort((left, right) => left.name.localeCompare(right.name));
     return (
-      <OrganizationLauncher
-        root={root}
-        suborganizations={suborganizations}
-        canManage={canManage}
-      />
+      <div className="space-y-8">
+        <OrganizationLauncher
+          root={root}
+          suborganizations={suborganizations}
+          canManage={canManage}
+        />
+        <HomeExtras
+          organizationId={user.organizationId}
+          organizationName={user.organizationName}
+          suborganizationId={null}
+          canManage={canManage}
+          includeRehearsals={user.enabledModules.includes("rehearsals")}
+        />
+      </div>
     );
   }
   const events = hasEvents
@@ -431,6 +441,14 @@ async function HomeContent() {
           </div>
         </section>
       ) : null}
+
+      <HomeExtras
+        organizationId={user.organizationId}
+        organizationName={user.organizationName}
+        suborganizationId={scope}
+        canManage={canManage}
+        includeRehearsals={user.enabledModules.includes("rehearsals")}
+      />
 
       {hasNotifications ? <RemindersBanner /> : null}
     </div>

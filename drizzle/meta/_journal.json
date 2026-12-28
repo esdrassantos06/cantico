@@ -169,6 +169,13 @@
       "when": 1798487782467,
       "tag": "0023_member_invite_links",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798488233669,
+      "tag": "0024_home_community",
+      "breakpoints": true
     }
   ]
 }

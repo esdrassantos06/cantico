@@ -2,6 +2,16 @@
 
 ## [Não lançado]
 
+### Adicionado (Bloco L: página inicial e sugestões)
+- Aviso configurável por líderes/admins diretamente na página inicial, visível a toda a organização e guardado em `installation_setting`.
+- Dízimos e ofertas configuráveis pelo admin em `/admin/configuracoes`: três opções padrão (PIX, Transferência bancária, Oferta presencial), edição de método/detalhes e até 10 opções.
+- Sugestões de louvores submetidas por membros na home (título, artista, link e nota), listadas recentemente com autor e data.
+- Ensaios fixos e extraordinários mostrados na página inicial com estado de substituição e ligação ao quadro de ensaios.
+- Tabela `song_suggestion` e migração `0024_home_community.sql`.
+- Planeamento do Bloco M atualizado com object storage para logo/favicon e configuração de Redis no Coolify/Vercel.
+- Versão `1.23.0` em `package.json` e `worker/package.json`.
+
+
 ### Alterado
 - Nomes do menu da conta clarificados: `Organização e módulos`, `Convites e adesões`, `Estatísticas da organização`, `Configurações da organização`, `Painel do admin master` e `Gerir todas as organizações`. Versão `1.22.1`.
 - Link de convite deixa de ser mostrado após revogação, expiração ou remoção da lista de links ativos. Versão `1.22.2`.

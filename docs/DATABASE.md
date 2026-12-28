@@ -42,6 +42,10 @@ Indisponibilidade por evento: `event_id` (cascade), `user_id` (cascade), `create
 
 `notification_job.subject_user_id` (opcional, FK `user.id` set null) identifica o membro a que se refere uma notificação de disponibilidade.
 
+### `song_suggestion` (Bloco L)
+
+Sugestões de louvores por organização: `organization_id`, `user_id`, `title`, `artist`, `link`, `note`, `created_at`.
+
 ### `invite_link`, `pending_member` (Bloco K)
 
 - `invite_link`: link reutilizável por organização com `token_hash` único (SHA-256), `expires_at` (1 hora), `revoked_at` e `created_by`.

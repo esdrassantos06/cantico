@@ -1,7 +1,7 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.22.2
-- **Fase atual**: Bloco K concluído (convite de membros por link)
+- **Versão atual**: 1.23.0
+- **Fase atual**: Bloco L concluído (página inicial e sugestões)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
@@ -82,6 +82,7 @@ O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, c
 - `drizzle/0021_meetings_and_guests.sql` (`event.event_type`, `event.meeting_type`, `event_minister.is_guest` e `user_id` opcional)
 - `drizzle/0022_version_media_links.sql` (links de mídia, tom e cifra por versão)
 - `drizzle/0023_member_invite_links.sql` (`invite_link`, `pending_member`)
+- `drizzle/0024_home_community.sql` (`song_suggestion`)
 
 ## Últimas Decisões Arquiteturais
 - Links públicos usam token aleatório guardado apenas como hash SHA-256, com revogação imediata e verificação por pedido sem cache partilhado; o token em claro só aparece na criação.

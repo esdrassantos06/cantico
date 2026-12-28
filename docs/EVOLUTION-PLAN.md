@@ -15,7 +15,8 @@ Este documento centraliza os blocos do plano de evolução para não se perderem
 - **Bloco I**: concluído (reuniões, convidados, músicas e tons).
 - **Bloco J**: concluído (versões com tom, cifra e links de mídia; versões extra na criação).
 - **Bloco K**: concluído (convite de membros por link reutilizável com aprovação pendente).
-- **Blocos L, M**: por implementar.
+- **Bloco L**: concluído (avisos, dízimos/ofertas, sugestões de louvores e ensaios na home).
+- **Bloco M**: por implementar.
 
 ## Bloco A: infraestrutura, segurança e CI
 
@@ -121,3 +122,4 @@ Concluído: QR local, ICS RFC 5545, impressão, estado `cancelled`, notificaçõ
 - Opção para mudar o favicon da organização/instalação.
 - Configurar nome e logo da organização: substituem `Cântico` no shell, autenticação, emails e metadados quando o contexto é dessa organização.
 - SEO dinâmico por organização: páginas públicas de eventos e músicas partilhadas usam nome, descrição, imagem/logo e Open Graph/Twitter da organização do link, não os globais do Cântico.
+- Armazenamento de imagens (logo/favicon) em object storage configurado no Coolify ou serviço externo adequado, e configuração do Redis no Coolify/Vercel para rate limiting distribuído (a fazer no Bloco M com os MCP de Coolify/Vercel).

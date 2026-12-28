@@ -1,0 +1,219 @@
+import Link from "next/link";
+import {
+  CalendarClock,
+  ChevronRight,
+  HandCoins,
+  Megaphone,
+  Music2,
+} from "lucide-react";
+import { HomeNoticeForm } from "@/components/home/home-notice-form";
+import { SongSuggestionForm } from "@/components/home/song-suggestion-form";
+import { getHomeCommunityData } from "@/lib/home/queries";
+import {
+  formatRehearsalDate,
+  formatRehearsalWhen,
+} from "@/lib/rehearsals/policy";
+
+function formatSuggestionDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("pt-PT", {
+    day: "2-digit",
+    month: "2-digit",
+  }).format(date);
+}
+
+export async function HomeExtras({
+  organizationId,
+  organizationName,
+  suborganizationId,
+  canManage,
+  includeRehearsals,
+}: {
+  organizationId: string;
+  organizationName: string;
+  suborganizationId: string | null;
+  canManage: boolean;
+  includeRehearsals: boolean;
+}) {
+  const data = await getHomeCommunityData(
+    organizationId,
+    suborganizationId,
+    includeRehearsals,
+  );
+  const fixed = data.rehearsals.fixed.slice(0, 4);
+  const extraordinary = data.rehearsals.extraordinary.slice(0, 3);
+  const hasRehearsals = fixed.length > 0 || extraordinary.length > 0;
+
+  return (
+    <>
+      {data.notice || canManage ? (
+        <section aria-label="Aviso" className="space-y-3">
+          <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+            <Megaphone className="size-4 text-primary" aria-hidden="true" />
+            Aviso
+          </h2>
+          <div className="surface space-y-4 p-4 sm:p-5">
+            {data.notice ? (
+              <p className="text-sm leading-relaxed whitespace-pre-line text-foreground">
+                {data.notice}
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Sem aviso ativo para {organizationName}.
+              </p>
+            )}
+            {canManage ? (
+              <div className="border-t border-border pt-4">
+                <HomeNoticeForm initialNotice={data.notice} />
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {includeRehearsals && hasRehearsals ? (
+        <section aria-label="Ensaios" className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+              <CalendarClock className="size-4 text-primary" aria-hidden="true" />
+              Ensaios
+            </h2>
+            <Link
+              href="/ensaios"
+              prefetch
+              className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-xs font-medium text-primary transition-colors hover:text-primary/80"
+            >
+              Ver quadro
+              <ChevronRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="surface divide-y divide-border overflow-hidden">
+            {fixed.map((item) => (
+              <Link
+                key={item.id}
+                href="/ensaios"
+                prefetch
+                className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-secondary/50"
+              >
+                <div className="min-w-0">
+                  <p
+                    className={
+                      item.replacement
+                        ? "truncate text-sm font-medium text-muted-foreground line-through"
+                        : "truncate text-sm font-medium"
+                    }
+                  >
+                    {item.name}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {item.replacement
+                      ? `Substituído por ${item.replacement.name} em ${formatRehearsalDate(item.replacement.date)} às ${item.replacement.startTime}`
+                      : formatRehearsalWhen(item)}
+                  </p>
+                </div>
+                <span className="shrink-0 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
+                  Fixo
+                </span>
+              </Link>
+            ))}
+            {extraordinary.map((item) => (
+              <Link
+                key={item.id}
+                href="/ensaios"
+                prefetch
+                className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-secondary/50"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{item.name}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {formatRehearsalWhen(item)}
+                    {item.replacesName ? ` · substitui ${item.replacesName}` : ""}
+                  </p>
+                </div>
+                <span className="shrink-0 text-[10px] font-semibold tracking-wide text-primary uppercase">
+                  Extraordinário
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {data.givingOptions.length > 0 ? (
+        <section aria-label="Dízimos e ofertas" className="space-y-3">
+          <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+            <HandCoins className="size-4 text-primary" aria-hidden="true" />
+            Dízimos e ofertas
+          </h2>
+          <div className="surface divide-y divide-border overflow-hidden">
+            {data.givingOptions.map((option, index) => (
+              <div key={`${option.method}-${index}`} className="px-4 py-3">
+                <p className="text-sm font-medium">{option.method}</p>
+                {option.details ? (
+                  <p className="mt-0.5 text-xs leading-relaxed break-words text-muted-foreground">
+                    {option.details}
+                  </p>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section aria-label="Sugestões de louvores" className="space-y-3">
+        <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+          <Music2 className="size-4 text-primary" aria-hidden="true" />
+          Sugestões de louvores
+        </h2>
+        <div className="surface space-y-4 p-4 sm:p-5">
+          <SongSuggestionForm />
+          {data.suggestions.length > 0 ? (
+            <div className="space-y-2 border-t border-border pt-4">
+              <p className="text-xs font-medium text-muted-foreground">
+                Sugestões recentes
+              </p>
+              <div className="divide-y divide-border rounded-xl border border-border">
+                {data.suggestions.map((item) => (
+                  <div key={item.id} className="px-3.5 py-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="min-w-0 truncate text-sm font-medium">
+                        {item.title}
+                        {item.artist ? (
+                          <span className="font-normal text-muted-foreground">
+                            {" "}· {item.artist}
+                          </span>
+                        ) : null}
+                      </p>
+                      <span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
+                        {formatSuggestionDate(item.createdAt)}
+                      </span>
+                    </div>
+                    {item.note ? (
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {item.note}
+                      </p>
+                    ) : null}
+                    <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                      <span>Por {item.userName}</span>
+                      {item.link ? (
+                        <a
+                          href={item.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-medium text-primary underline underline-offset-4"
+                        >
+                          Ouvir
+                        </a>
+                      ) : null}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </section>
+    </>
+  );
+}

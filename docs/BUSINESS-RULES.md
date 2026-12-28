@@ -65,6 +65,12 @@
 - Rascunhos nunca contam como eventos passados, mesmo que a data já tenha passado.
 - Em `/eventos`, eventos passados aparecem depois dos próximos, com chip "Passado", e o clique abre o detalhe do histórico (`/historico/[id]`). Eventos de hoje, futuros e rascunhos continuam a abrir `/eventos/[id]`.
 
+## Página inicial e sugestões (Bloco L)
+- Líderes/admins podem publicar um aviso na página inicial da organização; todos os membros o veem.
+- O admin define até 10 opções de dízimos e ofertas (nome do método e detalhes), com três opções padrão.
+- Qualquer membro pode sugerir louvores com título, artista, link e nota; as sugestões recentes ficam visíveis para a organização.
+- A página inicial mostra os ensaios fixos e extraordinários, incluindo o estado de substituição dos fixos.
+
 ## Convites por link (Bloco K)
 - Administradores podem criar um link de convite reutilizável e ilimitado, válido por 1 hora e revogável a qualquer momento; o token só é mostrado na criação e a base guarda apenas o hash SHA-256.
 - Quem se registar pelo link escolhe nome, email e senha e fica em `pending_member`; não consegue entrar até um admin aprovar. A aprovação cria a conta e adiciona como `member`; a rejeição remove o pedido.
