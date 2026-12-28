@@ -38,7 +38,7 @@ export function MediaFrame({
         src={preview.embedUrl}
         title={`Preview Spotify de ${title}`}
         className={cn(
-          "h-[352px] w-full rounded-xl border border-border",
+          "h-88 w-full rounded-xl border border-border",
           className,
         )}
         allow="encrypted-media; clipboard-write; fullscreen; picture-in-picture"
