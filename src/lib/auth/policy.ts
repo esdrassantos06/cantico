@@ -3,6 +3,7 @@ import { z } from "zod";
 export const AUTH_SESSION_EXPIRES_IN_SECONDS = 60 * 60 * 24 * 90;
 export const AUTH_SESSION_UPDATE_AGE_SECONDS = 60 * 60 * 24 * 30;
 export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+export const PASSWORD_RESET_TTL_SECONDS = 60 * 60;
 export const USER_ROLES = ["admin", "user"] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
@@ -26,6 +27,7 @@ export function isInviteUsable(
 export function isPublicPath(pathname: string): boolean {
   if (pathname === "/login") return true;
   if (pathname.startsWith("/convite/")) return true;
+  if (pathname === "/redefinir") return true;
   if (pathname.startsWith("/partilhar/")) return true;
   if (pathname.startsWith("/api/auth")) return true;
   if (pathname === "/api/health") return true;
@@ -54,6 +56,21 @@ export const acceptInviteSchema = z.object({
     .max(128),
 });
 export type AcceptInviteInput = z.infer<typeof acceptInviteSchema>;
+
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().min(1).max(256),
+    newPassword: z
+      .string()
+      .min(8, "A senha precisa ter ao menos 8 caracteres.")
+      .max(128, "Senha muito longa."),
+    confirmPassword: z.string().min(1, "Confirme a senha."),
+  })
+  .refine((value) => value.newPassword === value.confirmPassword, {
+    message: "As senhas não coincidem.",
+    path: ["confirmPassword"],
+  });
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 export const createInviteSchema = z.object({
   email: z.email("Email inválido.").max(254, "Email muito longo."),

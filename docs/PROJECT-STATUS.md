@@ -6,6 +6,7 @@
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
 ## Funcionalidades Concluídas
+- Recuperação de senha iniciada apenas por administradores em `/admin/membros`, com página pública `/redefinir`, token de 1 hora, cooldown de envio, revogação de sessões e endpoint público de pedido desativado.
 - Fase 1: fundação Next.js 16, Tailwind, shadcn/ui, Impeccable, ambiente, Drizzle + PostgreSQL, cache, PWA base, health check, worker, CI e Vitest.
 - Fase 2: Better Auth, papéis `admin`/`user`, convites via Brevo, login email/senha e Google, proteção de rotas e `/admin/convites`.
 - Fase 3: repertório Oficial e Externas com versões por link, busca MiniSearch, CRUD administrativo, cache por tags e tom preferido.
@@ -30,7 +31,8 @@
 - Escalas publicadas visíveis para todos os utilizadores (Agenda, Home e Eventos) com destaque da atribuição pessoal; rascunhos restritos a administradores.
 - Estados de erro de rota, erro global e 404 com identidade visual consistente, recuperação e referência de erro.
 - `pnpm build` aplica as migrations Drizzle antes do `next build`, incluindo o deploy de produção na Vercel, com a configuração SSL da aplicação.
-- Histórico de eventos separado por mês com cabeçalhos mensais e contagem de eventos.
+- Histórico de eventos separado por mês com cabeçalhos mensais e contagem de eventos; cada snapshot abre o detalhe em `/historico/[id]` no mesmo formato de leitura do link público.
+- Agenda com dias e eventos passados visualmente distintos, próximos eventos primeiro e secção "Próximas escalas" quando o mês já passou ou não tem eventos futuros.
 - Tour de instalação do PWA na tela inicial do celular (fora do modo instalado): bottom sheet em passos com ilustrações animadas, adaptado a Safari, Chrome, Samsung Internet e outros navegadores no iPhone. Desktop inalterado; `/notificacoes` reutiliza o mesmo guia.
 
 ## Funcionalidades em Desenvolvimento

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion } from "motion/react";
-import { History, Search } from "lucide-react";
+import { ChevronRight, History, Search } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
@@ -99,12 +100,18 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
                 {group.events.map((event) => (
                   <article
                     key={event.id}
-                    className="surface space-y-4 p-4 sm:p-5"
+                    className="surface relative space-y-4 p-4 transition-colors hover:border-primary/40 sm:p-5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 space-y-1">
                         <h2 className="text-base font-semibold tracking-[-0.01em]">
-                          {event.name}
+                          <Link
+                            href={`/historico/${event.id}`}
+                            prefetch
+                            className="rounded-md after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                          >
+                            {event.name}
+                          </Link>
                         </h2>
                         <p className="font-mono text-xs text-muted-foreground tabular-nums">
                           {formatEventDate(event.eventDate)}
@@ -178,6 +185,11 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
                           </div>
                         ))
                       )}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 border-t border-border pt-3 text-xs font-medium text-primary">
+                      Ver detalhes
+                      <ChevronRight className="size-3.5" aria-hidden="true" />
                     </div>
                   </article>
                 ))}
