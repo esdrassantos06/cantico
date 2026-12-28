@@ -167,7 +167,7 @@ async function MasterView() {
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-medium break-words">
+                      <p className="text-sm font-medium wrap-break-word">
                         {master.name}
                       </p>
                       {isCurrent ? (
