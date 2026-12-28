@@ -1,7 +1,5 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.0.1
-- **Fase atual**: Fase 8 concluída; BPM, indicador de versões, escalas publicadas, histórico mensal, estados de erro/404, build com migrations e revisão visual aplicados
 - **Versão atual**: 1.1.0
 - **Fase atual**: Fase 8 concluída; rate limiting local, documentação de contribuição, endurecimento do CI, acessibilidade e performance aplicados
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
