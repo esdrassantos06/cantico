@@ -11,7 +11,8 @@ Este documento centraliza os blocos do plano de evolução para não se perderem
 - **Bloco E**: concluído (indisponibilidade por evento, substituição e notificações push).
 - **Bloco F**: concluído (repertório em blocos expansíveis com descrições).
 - **Bloco G**: concluído e dividido em commits lógicos.
-- **Blocos H, I, J, K, L, M**: por implementar.
+- **Bloco H**: concluído (ensaios fixos/extraordinários, substituição e notificações).
+- **Blocos I, J, K, L, M**: por implementar.
 
 ## Bloco A: infraestrutura, segurança e CI
 

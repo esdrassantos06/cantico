@@ -2,6 +2,18 @@
 
 ## [Não lançado]
 
+### Adicionado (Bloco H: ensaios)
+- Novo módulo `rehearsals` (`Ensaios`) no menu e nas configurações de módulos por organização; migração ativa-o nas organizações existentes.
+- Tabelas `rehearsal` e `rehearsal_participant`: ensaios fixos semanais (`weekday`, `start_time`) e extraordinários com data (`date`), descrição, participantes e ligação opcional `replaces_rehearsal_id`.
+- Página `/ensaios` com quadro de ensaios fixos, próximos extraordinários, participantes, edição inline e cancelamento com dialog de confirmação.
+- Ensaios fixos só criados/editados por líderes e administradores; extraordinários também por ministros.
+- Ensaio fixo substituído por um extraordinário futuro aparece riscado com o nome, descrição, data e hora do extraordinário até essa data passar.
+- Notificações push `rehearsal_replaced`, `rehearsal_updated` e `rehearsal_cancelled` para participantes dos ensaios afetados (incluindo participantes do fixo substituído), com validação no worker e deep link `/ensaios`.
+- `notification_job` e `notification_log` passam a suportar `rehearsal_id` com `event_id` opcional.
+- Testes de payload de ensaios no worker.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.15.0.
+
+
 ### Adicionado (Bloco F: polish do repertório)
 - Repertório reorganizado em dois blocos expansíveis, `Repertório Oficial` e `Músicas Externas`, cada um com ícone, contagem e descrição do papel do banco.
 - Pesquisa e filtro por tags aplicados aos dois bancos em simultâneo, com contagem filtrada visível em cada cabeçalho e botão `Limpar filtros`.
