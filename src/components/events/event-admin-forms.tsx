@@ -249,6 +249,7 @@ export function EventSubstituteForm({
       <div>
         <p className="meta-label">Substituir membro</p>
         <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+          Substitui apenas o membro: a função e a condição de ministro mantêm-se.
           Membros indisponíveis aparecem primeiro e ficam marcados como
           substituídos, sem poderem voltar a marcar disponibilidade.
         </p>

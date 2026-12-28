@@ -7,7 +7,8 @@
 - Preview de mídia partilhado com altura maior no Spotify (352px), YouTube em proporção 16:9 e sem indentação lateral nos eventos para ocupar a largura disponível.
 - Corrigida a altura do preview YouTube com contentor `aspect-video` e iframe a preencher o contentor, evitando a faixa fina de 150px.
 - Preview YouTube passa a usar contentor com `padding-bottom: 56.25%` e iframe absoluto, garantindo 16:9 mesmo com iframes substituídos pelo navegador.
-- Versões de `package.json` e `worker/package.json` atualizadas para 1.11.3.
+- Texto do formulário de substituição esclarece que só o membro é substituído e a função/ministro se mantêm.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.11.4.
 
 
 ### Adicionado (Bloco E: indisponibilidade por evento)
