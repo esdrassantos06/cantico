@@ -1,0 +1,49 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { ResetPasswordForm } from "@/components/auth/reset-password-form";
+import { buildPageMetadata } from "@/lib/metadata";
+
+export const metadata: Metadata = buildPageMetadata(
+  "Redefinir senha",
+  "Defina uma nova senha para a sua conta do Cântico.",
+);
+
+export default async function ResetPasswordPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string; error?: string }>;
+}) {
+  const { token, error } = await searchParams;
+  const invalid = Boolean(error) || !token;
+
+  return (
+    <AuthShell>
+      <div className="space-y-2">
+        <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
+          Redefinir senha
+        </h1>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {invalid
+            ? "O link de recuperação é inválido ou expirou."
+            : "Escolha uma nova senha para a sua conta."}
+        </p>
+      </div>
+      <div className="surface p-5 sm:p-6">
+        {invalid || !token ? (
+          <div className="space-y-4">
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Peça a um administrador que envie um novo email de recuperação de
+              senha.
+            </p>
+            <Link href="/login" className="btn btn-outline w-full">
+              Voltar para o login
+            </Link>
+          </div>
+        ) : (
+          <ResetPasswordForm token={token} />
+        )}
+      </div>
+    </AuthShell>
+  );
+}

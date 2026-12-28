@@ -15,6 +15,7 @@ import { sendPasswordResetEmail } from "@/lib/email/brevo";
 import {
   AUTH_SESSION_EXPIRES_IN_SECONDS,
   AUTH_SESSION_UPDATE_AGE_SECONDS,
+  PASSWORD_RESET_TTL_SECONDS,
   normalizeEmail,
 } from "./policy";
 
@@ -42,10 +43,13 @@ function createAuth() {
       provider: "pg",
       schema: { user: userTable, session, account, verification },
     }),
+    disabledPaths: ["/request-password-reset"],
     emailAndPassword: {
       enabled: true,
       disableSignUp: true,
       minPasswordLength: 8,
+      resetPasswordTokenExpiresIn: PASSWORD_RESET_TTL_SECONDS,
+      revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
         await sendPasswordResetEmail({ to: user.email, name: user.name, url });
       },

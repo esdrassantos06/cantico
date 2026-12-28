@@ -9,6 +9,14 @@
 - Google OAuth: opcional, ativo quando `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` existem.
 - Criar primeiro administrador: `ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm auth:create-admin`.
 
+## Recuperação de senha
+- Apenas administradores podem enviar o email de recuperação, em `/admin/membros` (botão "Recuperar senha").
+- O link expira em 1 hora e abre `/redefinir?token=...`, onde o utilizador define a nova senha.
+- Token e envio geridos pelo Better Auth (`requestPasswordReset`); email enviado via Brevo.
+- O endpoint público `/api/auth/request-password-reset` está desativado (`disabledPaths`); só a Server Action de administrador o invoca.
+- Ao redefinir a senha, todas as sessões existentes do utilizador são revogadas.
+- O envio tem cooldown de 1 minuto por membro, guardado em memória por instância.
+
 ## Sessões
 - `expiresIn`: 90 dias.
 - `updateAge`: 30 dias.

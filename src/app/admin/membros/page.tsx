@@ -5,6 +5,7 @@ import { buildPageMetadata } from "@/lib/metadata";
 import { Plus, Trash2, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { MemberDeleteForm } from "@/components/admin/member-delete-form";
+import { MemberResetPasswordForm } from "@/components/admin/member-reset-password-form";
 import { MemberRoleForm } from "@/components/admin/member-role-form";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
@@ -134,6 +135,10 @@ async function MembersView({ page }: { page: number }) {
                       userId={member.id}
                       memberName={member.name}
                       role={member.role}
+                    />
+                    <MemberResetPasswordForm
+                      userId={member.id}
+                      memberName={member.name}
                     />
                     {member.id !== admin.id ? (
                       <MemberDeleteForm
