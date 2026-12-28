@@ -32,7 +32,8 @@ describe("EventSongRow", () => {
       />,
     );
 
-    expect(html).toContain("Tom da música neste evento");
+    expect(html).toContain("Tom de Música de teste neste evento");
+    expect(html).toContain("Remover Música de teste do setlist");
     expect(html).toContain('data-song-bpm="120"');
   });
 

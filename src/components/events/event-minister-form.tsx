@@ -27,7 +27,11 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
   const [result, setResult] = useState<EventFormState | null>(null);
   const [memberQuery, setMemberQuery] = useState("");
   const debouncedQuery = useDebouncedValue(memberQuery);
-  const userSearchIndex = useMemo(() => createUsersSearchIndex(users), [users]);
+  const normalizedQuery = debouncedQuery.trim();
+  const userSearchIndex = useMemo(
+    () => (normalizedQuery ? createUsersSearchIndex(users) : null),
+    [users, normalizedQuery],
+  );
   const {
     register,
     handleSubmit,
@@ -48,13 +52,13 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
 
   const selectedUserId = useWatch({ control, name: "userId" });
   const filteredUsers = useMemo(() => {
-    if (!debouncedQuery.trim()) return users;
-    const ids = searchUserIds(userSearchIndex, debouncedQuery);
+    if (!normalizedQuery || !userSearchIndex) return users;
+    const ids = searchUserIds(userSearchIndex, normalizedQuery);
     const byId = new Map(users.map((userOption) => [userOption.id, userOption]));
     return ids
       .map((id) => byId.get(id))
       .filter((userOption): userOption is UserOption => userOption !== undefined);
-  }, [users, userSearchIndex, debouncedQuery]);
+  }, [users, userSearchIndex, normalizedQuery]);
 
   async function onSubmit(values: EventMinisterInput) {
     setResult(null);
@@ -92,17 +96,36 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
             value={memberQuery}
             onChange={(event) => setMemberQuery(event.target.value)}
             maxLength={120}
+            aria-invalid={errors.userId ? true : undefined}
+            aria-describedby={errors.userId ? "userId-error" : undefined}
+            aria-controls="minister-results"
+            enterKeyHint="search"
+            autoComplete="off"
             placeholder="Buscar por nome ou email..."
             className="h-11 w-full rounded-lg border border-input bg-background pr-4 pl-10 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           />
         </div>
         <input type="hidden" {...register("userId")} />
+        <p role="status" aria-live="polite" className="sr-only">
+          {filteredUsers.length === 0
+            ? "Nenhum membro encontrado."
+            : `${filteredUsers.length} ${
+                filteredUsers.length === 1
+                  ? "membro disponível"
+                  : "membros disponíveis"
+              }.`}
+        </p>
         {filteredUsers.length === 0 ? (
           <p className="rounded-xl border border-dashed border-border px-4 py-3 text-xs text-muted-foreground">
             Nenhum membro encontrado.
           </p>
         ) : (
-          <div className="max-h-56 divide-y divide-border overflow-y-auto rounded-xl border border-border bg-background">
+          <div
+            id="minister-results"
+            role="group"
+            aria-label="Membros disponíveis"
+            className="max-h-56 divide-y divide-border overflow-y-auto rounded-xl border border-border bg-background"
+          >
             {filteredUsers.map((userOption) => {
               const active = userOption.id === selectedUserId;
               return (

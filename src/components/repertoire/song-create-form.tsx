@@ -116,6 +116,7 @@ export function SongCreateForm() {
           <select
             id="bank"
             aria-invalid={errors.bank ? true : undefined}
+            aria-describedby={errors.bank ? "bank-error" : undefined}
             className={cn(fieldClassName)}
             {...register("bank")}
           >

@@ -2,7 +2,7 @@ import type { InputHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 const baseFieldClassName =
-  "w-full h-11 rounded-lg border border-input bg-background px-3.5 text-sm transition-[border-color,box-shadow] placeholder:text-muted-foreground/80 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full h-11 rounded-lg border border-input bg-background px-3.5 text-sm transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50";
 
 const invalidFieldClassName =
   "user-invalid:border-destructive user-invalid:focus-visible:ring-destructive/30 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30";

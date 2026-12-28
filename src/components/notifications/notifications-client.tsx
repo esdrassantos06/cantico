@@ -634,7 +634,7 @@ export function NotificationsClient({
                   type="button"
                   onClick={() => void handleRemoveSubscription(subscription.id)}
                   disabled={busy}
-                  aria-label="Remover inscrição deste dispositivo"
+                  aria-label={`Remover inscrição de ${subscription.deviceLabel ?? "dispositivo"}`}
                   className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Trash2 className="size-4" aria-hidden="true" />

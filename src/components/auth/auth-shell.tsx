@@ -12,9 +12,9 @@ export function AuthShell({ children }: AuthShellProps) {
       <section className="page-enter relative hidden overflow-hidden border-r border-border bg-sidebar p-10 lg:flex lg:flex-col lg:justify-between xl:p-14">
         <Logo size={34} wordmarkClassName="text-xl" />
         <div className="relative z-10 max-w-md space-y-4">
-          <h2 className="text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-balance xl:text-4xl">
+          <p className="text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-balance xl:text-4xl">
             Repertório, escalas e tons no mesmo lugar.
-          </h2>
+          </p>
           <p className="text-sm leading-relaxed text-muted-foreground">
             O Cântico ajuda a equipa de louvor a preparar cada culto com clareza:
             setlists com versões e tons, escalas confirmadas e lembretes no

@@ -2,7 +2,13 @@
 
 ## [Não lançado]
 
+### Adicionado
+- Revisão transversal de acessibilidade e performance: tabs segmentados reutilizáveis (`src/components/ui/segmented-tabs.tsx`) com `aria-controls`, painel `tabpanel`, roving tabindex e setas/Home/End; rótulos específicos por música em tom/remoção do setlist e por dispositivo nas notificações; associações `aria-describedby`/`aria-invalid` nos formulários; regiões `aria-live` nas pesquisas e na reordenação do setlist; dias do calendário da Agenda descritos com datas e eventos para leitores de ecrã; títulos `h1`/`h3` em estados vazios, histórico e membros; `lang="pt-BR"` na raiz e no erro global; link para saltar ao conteúdo nas páginas públicas; foco de `StatusScreen` preservado como landmark principal.
+- Desempenho: índices MiniSearch criados só quando há pesquisa no repertório e nos seletores, carregamento diferido do setlist editável e do formulário de adicionar música no detalhe do evento, e memoização da filtragem do histórico.
+- Testes de `SegmentedTabs` (`src/components/ui/segmented-tabs.test.tsx`) e de `EmptyState` (`src/components/ui/empty-state.test.tsx`).
+
 ### Corrigido
+- Contraste AA em tema claro para `--warning`, `--success` e placeholders de formulários; animação da barra de progresso da importação desativada com `prefers-reduced-motion`.
 - Logout passa a fazer navegação completa para `/login` em vez de navegação de cliente, evitando que a tela autenticada em cache continue visível no mobile até carregar em Sair outra vez.
 
 ### Alterado

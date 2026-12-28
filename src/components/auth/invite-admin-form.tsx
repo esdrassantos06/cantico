@@ -65,7 +65,11 @@ export function InviteAdminForm() {
               Papel
             </label>
             {errors.role ? (
-              <p role="alert" className="text-right text-[11px] leading-4 font-medium text-destructive">
+              <p
+                id="role-error"
+                role="alert"
+                className="text-right text-[11px] leading-4 font-medium text-destructive"
+              >
                 {errors.role.message}
               </p>
             ) : null}
@@ -73,6 +77,7 @@ export function InviteAdminForm() {
           <select
             id="role"
             aria-invalid={errors.role ? true : undefined}
+            aria-describedby={errors.role ? "role-error" : undefined}
             className={cn(fieldClassName)}
             {...register("role")}
           >

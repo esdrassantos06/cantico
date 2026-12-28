@@ -8,6 +8,7 @@ interface EmptyStateProps {
   description?: string;
   action?: ReactNode;
   className?: string;
+  titleAs?: "p" | "h1" | "h2" | "h3";
 }
 
 export function EmptyState({
@@ -16,7 +17,9 @@ export function EmptyState({
   description,
   action,
   className,
+  titleAs = "p",
 }: EmptyStateProps) {
+  const TitleTag = titleAs;
   return (
     <div
       className={cn(
@@ -29,7 +32,15 @@ export function EmptyState({
           <Icon className="size-5" aria-hidden="true" />
         </span>
       ) : null}
-      <p className="text-sm font-medium text-foreground">{title}</p>
+      <TitleTag
+        className={
+          titleAs === "p"
+            ? "text-sm font-medium text-foreground"
+            : "text-2xl font-semibold tracking-[-0.03em] text-foreground"
+        }
+      >
+        {title}
+      </TitleTag>
       {description ? (
         <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
           {description}

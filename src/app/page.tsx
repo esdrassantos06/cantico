@@ -144,6 +144,7 @@ async function HomeContent() {
         <section aria-label="Próxima escala" className="space-y-4">
           <EmptyState
             icon={CalendarDays}
+            titleAs="h1"
             title="Sem escalas futuras"
             description={
               user.role === "admin"

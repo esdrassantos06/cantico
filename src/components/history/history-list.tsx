@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { History, Search } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -22,19 +22,29 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
   const debouncedQuery = useDebouncedValue(query);
   const normalizedQuery = debouncedQuery.trim().toLowerCase();
 
-  const filtered = events.filter((event) => {
-    if (!normalizedQuery) return true;
-    if (event.name.toLowerCase().includes(normalizedQuery)) return true;
-    return event.songs.some(
-      (item) =>
-        item.title.toLowerCase().includes(normalizedQuery) ||
-        item.mainArtist.toLowerCase().includes(normalizedQuery) ||
-        item.versionLabel?.toLowerCase().includes(normalizedQuery) ||
-        item.versionPerformer?.toLowerCase().includes(normalizedQuery),
-    );
-  });
-  const result = paginate(filtered, page, PAGE_SIZE);
-  const monthGroups = groupEventsByMonth(result.items);
+  const filtered = useMemo(
+    () =>
+      events.filter((event) => {
+        if (!normalizedQuery) return true;
+        if (event.name.toLowerCase().includes(normalizedQuery)) return true;
+        return event.songs.some(
+          (item) =>
+            item.title.toLowerCase().includes(normalizedQuery) ||
+            item.mainArtist.toLowerCase().includes(normalizedQuery) ||
+            item.versionLabel?.toLowerCase().includes(normalizedQuery) ||
+            item.versionPerformer?.toLowerCase().includes(normalizedQuery),
+        );
+      }),
+    [events, normalizedQuery],
+  );
+  const result = useMemo(
+    () => paginate(filtered, page, PAGE_SIZE),
+    [filtered, page],
+  );
+  const monthGroups = useMemo(
+    () => groupEventsByMonth(result.items),
+    [result.items],
+  );
 
   return (
     <div className="space-y-6">
@@ -58,9 +68,19 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
           maxLength={160}
           placeholder="Filtrar histórico por evento ou música..."
           aria-label="Filtrar histórico de eventos"
+          enterKeyHint="search"
+          autoComplete="off"
           className="h-11 w-full rounded-full border border-input bg-background pr-4 pl-10 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         />
       </div>
+
+      <p role="status" aria-live="polite" className="sr-only">
+        {filtered.length === 0
+          ? "Nenhum evento encontrado."
+          : `${filtered.length} ${
+              filtered.length === 1 ? "evento encontrado" : "eventos encontrados"
+            }.`}
+      </p>
 
       {filtered.length === 0 ? (
         <EmptyState
@@ -99,13 +119,17 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
                 {group.events.map((event) => (
                   <article
                     key={event.id}
+                    aria-labelledby={`history-event-${event.id}`}
                     className="surface space-y-4 p-4 sm:p-5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 space-y-1">
-                        <h2 className="text-base font-semibold tracking-[-0.01em]">
+                        <h3
+                          id={`history-event-${event.id}`}
+                          className="text-base font-semibold tracking-[-0.01em]"
+                        >
                           {event.name}
-                        </h2>
+                        </h3>
                         <p className="font-mono text-xs text-muted-foreground tabular-nums">
                           {formatEventDate(event.eventDate)}
                           {event.startTime ? ` · ${event.startTime}` : ""}

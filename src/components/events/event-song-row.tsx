@@ -64,9 +64,14 @@ export function EventSongRow({
           <>
             <EventSongKeySelect
               eventSongId={item.id}
+              songTitle={item.title}
               musicalKey={item.musicalKey}
             />
-            <EventSongActions eventId={eventId} eventSongId={item.id} />
+            <EventSongActions
+              eventId={eventId}
+              eventSongId={item.id}
+              songTitle={item.title}
+            />
           </>
         ) : (
           <>

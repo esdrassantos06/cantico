@@ -1,6 +1,6 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.0.0
+- **Versão atual**: 1.0.1
 - **Fase atual**: Fase 8 concluída; BPM, indicador de versões, escalas publicadas, histórico mensal, estados de erro/404, build com migrations e revisão visual aplicados
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
@@ -31,6 +31,7 @@
 - Estados de erro de rota, erro global e 404 com identidade visual consistente, recuperação e referência de erro.
 - `pnpm build` aplica as migrations Drizzle antes do `next build`, incluindo o deploy de produção na Vercel, com a configuração SSL da aplicação.
 - Histórico de eventos separado por mês com cabeçalhos mensais e contagem de eventos.
+- Revisão de acessibilidade e performance em todo o app: tabs acessíveis por teclado, labels específicos, erros associados aos campos, regiões dinâmicas, calendário legível por leitores de ecrã, contraste AA ajustado, `lang="pt-BR"`, pesquisa MiniSearch diferida e carregamento diferido de blocos pesados do evento.
 
 ## Funcionalidades em Desenvolvimento
 - Fase 7 concluída em código/automação; faltam verificações manuais em dispositivos reais, deploy, backups automáticos e alertas operacionais.

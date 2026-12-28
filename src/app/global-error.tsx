@@ -32,7 +32,7 @@ export default function GlobalError({
 
   return (
     <html
-      lang="pt"
+      lang="pt-BR"
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >

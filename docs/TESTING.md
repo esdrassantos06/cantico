@@ -24,7 +24,10 @@ pnpm test:watch
 - `src/lib/events/policy.test.ts`: datas/horas, schema de evento, BPM em música externa e limites de músicas numeradas, categorias especiais e externas.
 - `src/lib/events/calendar.test.ts`: validação de meses, navegação, grelha mensal e agrupamento/formatação de eventos por mês.
 - `src/lib/events/access.test.ts`: visibilidade de eventos publicados e rascunhos por papel.
-- `src/components/history/history-list.test.tsx`: separação do histórico em secções por mês.
+- `src/components/history/history-list.test.tsx`: separação do histórico em secções por mês e títulos de evento em `h3`.
+- `src/components/ui/segmented-tabs.test.tsx`: ligação tab/painel, roving tabindex e navegação por setas/Home/End.
+- `src/components/ui/empty-state.test.tsx`: título como `h1` quando o estado vazio é o conteúdo principal.
+- `src/components/events/event-song-row.test.tsx`: rótulos de tom e remoção específicos por música.
 - `src/components/system/status-screen.test.tsx`: estados 404 e erro de rota, ações de recuperação e referência de erro.
 - `src/components/layout/theme-toggle.test.tsx`: label estável e ícones do alternador de tema.
 - `src/lib/metadata.test.ts`: metadados de página e Open Graph/Twitter.

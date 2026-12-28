@@ -48,6 +48,7 @@ async function PublicEventContent({
       <PublicShell>
         <EmptyState
           icon={Music2}
+          titleAs="h1"
           title="Link inválido ou revogado"
           description="Este link público não está disponível. Peça um novo link ao administrador."
         />

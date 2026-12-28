@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ClipboardPaste, ListMusic, LoaderCircle, Trash2, Upload } from "lucide-react";
 import {
   importSongsAction,
@@ -11,7 +11,8 @@ import {
   type PreviewImportItem,
 } from "@/app/repertorio/import-actions";
 import { FormMessage, fieldClassName } from "@/components/ui/form-field";
-import { SPRING_SNAPPY, TRANSITION_BASE } from "@/lib/motion";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { TRANSITION_BASE } from "@/lib/motion";
 import { MUSICAL_KEYS, SONG_BANKS } from "@/lib/repertoire/policy";
 import { cn } from "@/lib/utils";
 
@@ -58,6 +59,7 @@ export function PlaylistImportClient() {
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const prefersReduced = Boolean(useReducedMotion());
   const loading = action !== null;
 
   async function analyzePlaylist() {
@@ -189,59 +191,36 @@ export function PlaylistImportClient() {
           </select>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Modo de importação"
+        <SegmentedTabs
+          idBase="import-mode"
+          ariaLabel="Modo de importação"
+          layoutId="import-mode-pill"
+          value={mode}
+          onValueChange={(nextMode) =>
+            setMode(nextMode as "playlist" | "manual")
+          }
+          items={[
+            {
+              value: "playlist",
+              label: "Playlist YouTube/Spotify",
+              icon: <ListMusic className="size-3.5" />,
+              disabled: loading,
+            },
+            {
+              value: "manual",
+              label: "Colar lista",
+              icon: <ClipboardPaste className="size-3.5" />,
+              disabled: loading,
+            },
+          ]}
           className="grid w-full grid-cols-2 gap-1 rounded-xl bg-secondary p-1 sm:inline-grid sm:w-auto"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "playlist"}
-            disabled={loading}
-            onClick={() => setMode("playlist")}
-            className={cn(
-              "relative isolate inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors",
-              mode === "playlist"
-                ? "text-foreground"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {mode === "playlist" ? (
-              <motion.span
-                layoutId="import-mode-pill"
-                className="absolute inset-0 -z-10 rounded-lg bg-background shadow-sm"
-                transition={SPRING_SNAPPY}
-              />
-            ) : null}
-            <ListMusic className="relative z-10 size-3.5" aria-hidden="true" />
-            <span className="relative z-10">Playlist YouTube/Spotify</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "manual"}
-            disabled={loading}
-            onClick={() => setMode("manual")}
-            className={cn(
-              "relative isolate inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors",
-              mode === "manual"
-                ? "text-foreground"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {mode === "manual" ? (
-              <motion.span
-                layoutId="import-mode-pill"
-                className="absolute inset-0 -z-10 rounded-lg bg-background shadow-sm"
-                transition={SPRING_SNAPPY}
-              />
-            ) : null}
-            <ClipboardPaste className="relative z-10 size-3.5" aria-hidden="true" />
-            <span className="relative z-10">Colar lista</span>
-          </button>
-        </div>
+        />
 
+        <div
+          id="import-mode-panel"
+          role="tabpanel"
+          aria-labelledby={`import-mode-tab-${mode}`}
+        >
         {mode === "playlist" ? (
           <div key="playlist" className="tab-panel-enter space-y-3">
             <div className="space-y-1.5">
@@ -317,6 +296,7 @@ export function PlaylistImportClient() {
             </button>
           </div>
         )}
+        </div>
 
         <FormMessage message={error ?? undefined} />
         {message ? <FormMessage message={message} tone="success" /> : null}
@@ -367,7 +347,7 @@ export function PlaylistImportClient() {
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <input
-                    aria-label="Título"
+                    aria-label={`Título da música ${index + 1}`}
                     value={item.title}
                     onChange={(event) =>
                       updateItem(index, "title", event.target.value)
@@ -378,7 +358,7 @@ export function PlaylistImportClient() {
                     className={cn(fieldClassName, "text-sm")}
                   />
                   <input
-                    aria-label="Artista"
+                    aria-label={`Artista da música ${index + 1}`}
                     value={item.mainArtist}
                     onChange={(event) =>
                       updateItem(index, "mainArtist", event.target.value)
@@ -389,7 +369,7 @@ export function PlaylistImportClient() {
                     className={cn(fieldClassName, "text-sm")}
                   />
                   <input
-                    aria-label="URL da gravação"
+                    aria-label={`URL da gravação ${index + 1}`}
                     value={item.versionUrl}
                     onChange={(event) =>
                       updateItem(index, "versionUrl", event.target.value)
@@ -400,7 +380,7 @@ export function PlaylistImportClient() {
                     className={cn(fieldClassName, "text-sm sm:col-span-2")}
                   />
                   <select
-                    aria-label="Tom original"
+                    aria-label={`Tom original da música ${index + 1}`}
                     value={item.originalKey}
                     onChange={(event) =>
                       updateItem(index, "originalKey", event.target.value)
@@ -416,7 +396,7 @@ export function PlaylistImportClient() {
                     ))}
                   </select>
                   <input
-                    aria-label="URL da cifra (opcional)"
+                    aria-label={`URL da cifra da música ${index + 1} (opcional)`}
                     value={item.chordsUrl}
                     onChange={(event) =>
                       updateItem(index, "chordsUrl", event.target.value)
@@ -488,7 +468,7 @@ export function PlaylistImportClient() {
                     width: `${(importProgress.imported / importProgress.total) * 100}%`,
                   }}
                   initial={false}
-                  transition={TRANSITION_BASE}
+                  transition={prefersReduced ? { duration: 0 } : TRANSITION_BASE}
                 />
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">

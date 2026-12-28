@@ -6,11 +6,13 @@ import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
 
 interface EventSongKeySelectProps {
   eventSongId: string;
+  songTitle: string;
   musicalKey: string | null;
 }
 
 export function EventSongKeySelect({
   eventSongId,
+  songTitle,
   musicalKey,
 }: EventSongKeySelectProps) {
   const [value, setValue] = useState(musicalKey ?? "");
@@ -30,7 +32,7 @@ export function EventSongKeySelect({
 
   return (
     <select
-      aria-label="Tom da música neste evento"
+      aria-label={`Tom de ${songTitle} neste evento`}
       value={value}
       disabled={pending}
       onChange={(event) => void handleChange(event.target.value)}
