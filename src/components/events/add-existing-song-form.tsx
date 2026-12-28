@@ -67,16 +67,20 @@ export function AddExistingSongForm({
   );
 
   const debouncedQuery = useDebouncedValue(query);
-  const searchIndex = useMemo(() => createSongsSearchIndex(songs), [songs]);
+  const normalizedQuery = debouncedQuery.trim();
+  const searchIndex = useMemo(
+    () => (normalizedQuery ? createSongsSearchIndex(songs) : null),
+    [songs, normalizedQuery],
+  );
   const filtered = useMemo(() => {
-    if (!debouncedQuery.trim()) return songs.slice(0, 12);
-    const ids = searchSongIds(searchIndex, debouncedQuery);
+    if (!normalizedQuery || !searchIndex) return songs.slice(0, 12);
+    const ids = searchSongIds(searchIndex, normalizedQuery);
     const byId = new Map(songs.map((item) => [item.id, item]));
     return ids
       .map((id) => byId.get(id))
       .filter((item): item is SongWithVersions => item !== undefined)
       .slice(0, 20);
-  }, [songs, searchIndex, debouncedQuery]);
+  }, [songs, searchIndex, normalizedQuery]);
 
   function selectSong(song: SongWithVersions) {
     if (selectedSongId === song.id) {
@@ -141,16 +145,35 @@ export function AddExistingSongForm({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             maxLength={160}
+            aria-invalid={errors.songId ? true : undefined}
+            aria-describedby={errors.songId ? "songId-error" : undefined}
+            aria-controls="song-results"
+            enterKeyHint="search"
+            autoComplete="off"
             placeholder="Título, artista ou intérprete..."
             className="h-11 w-full rounded-lg border border-input bg-background pr-4 pl-10 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           />
         </div>
+        <p role="status" aria-live="polite" className="sr-only">
+          {filtered.length === 0
+            ? "Nenhuma música encontrada."
+            : `${filtered.length} ${
+                filtered.length === 1
+                  ? "música disponível"
+                  : "músicas disponíveis"
+              }.`}
+        </p>
         {filtered.length === 0 ? (
           <p className="rounded-xl border border-dashed border-border px-4 py-3 text-xs text-muted-foreground">
             Nenhuma música encontrada.
           </p>
         ) : (
-          <div className="max-h-60 divide-y divide-border overflow-y-auto rounded-xl border border-border bg-background">
+          <div
+            id="song-results"
+            role="group"
+            aria-label="Músicas encontradas"
+            className="max-h-60 divide-y divide-border overflow-y-auto rounded-xl border border-border bg-background"
+          >
             {filtered.map((item) => {
               const active = item.id === selectedSongId;
               return (
@@ -224,6 +247,9 @@ export function AddExistingSongForm({
               id="event-version"
               value={selectedVersionId}
               aria-invalid={errors.versionId ? true : undefined}
+              aria-describedby={
+                errors.versionId ? "event-version-error" : undefined
+              }
               onChange={(event) =>
                 setValue("versionId", event.target.value, {
                   shouldValidate: true,
@@ -255,6 +281,9 @@ export function AddExistingSongForm({
             <select
               id="event-category"
               aria-invalid={errors.category ? true : undefined}
+              aria-describedby={
+                errors.category ? "event-category-error" : undefined
+              }
               className={cn(fieldClassName)}
               {...register("category")}
             >

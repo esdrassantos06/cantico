@@ -45,6 +45,7 @@ async function PublicSongContent({
       <PublicShell>
         <EmptyState
           icon={Music2}
+          titleAs="h1"
           title="Música não encontrada"
           description="Esta página pública não está disponível."
         />

@@ -16,7 +16,8 @@ import { setPreferredKeyAction } from "@/app/repertorio/actions";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
-import { SPRING_SNAPPY, TRANSITION_BASE } from "@/lib/motion";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { TRANSITION_BASE } from "@/lib/motion";
 import { paginate } from "@/lib/pagination";
 import { formatBpm, MUSICAL_KEYS } from "@/lib/repertoire/policy";
 import {
@@ -51,12 +52,16 @@ export function RepertoireClient({
 
   const songs = bank === "official" ? officialSongs : externalSongs;
   const debouncedQuery = useDebouncedValue(query);
-  const searchIndex = useMemo(() => createSongsSearchIndex(songs), [songs]);
+  const normalizedQuery = debouncedQuery.trim();
+  const searchIndex = useMemo(
+    () => (normalizedQuery ? createSongsSearchIndex(songs) : null),
+    [songs, normalizedQuery],
+  );
   const filtered = useMemo(() => {
-    if (!debouncedQuery.trim()) return songs;
-    const ids = new Set(searchSongIds(searchIndex, debouncedQuery));
+    if (!normalizedQuery || !searchIndex) return songs;
+    const ids = new Set(searchSongIds(searchIndex, normalizedQuery));
     return songs.filter((song) => ids.has(song.id));
-  }, [songs, searchIndex, debouncedQuery]);
+  }, [songs, searchIndex, normalizedQuery]);
   const result = paginate(filtered, page, 20);
 
   async function handleKeyChange(songId: string, value: string) {
@@ -121,74 +126,51 @@ export function RepertoireClient({
             }}
             placeholder="Buscar título, artista ou intérprete..."
             aria-label="Buscar músicas"
+            enterKeyHint="search"
+            autoComplete="off"
             maxLength={160}
             className="h-11 w-full rounded-full border border-input bg-background pl-10 pr-4 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           />
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Banco de músicas"
+        <SegmentedTabs
+          idBase="repertoire-bank"
+          ariaLabel="Banco de músicas"
+          layoutId="repertoire-bank-pill"
+          value={bank}
+          onValueChange={(nextBank) => {
+            setBank(nextBank as "official" | "external");
+            setPage(1);
+            setExpandedId(null);
+          }}
+          items={[
+            { value: "official", label: "Oficial" },
+            { value: "external", label: "Externas" },
+          ]}
           className="grid shrink-0 grid-cols-2 gap-1 rounded-xl bg-secondary p-1 sm:w-auto sm:min-w-56"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={bank === "official"}
-            onClick={() => {
-              setBank("official");
-              setPage(1);
-              setExpandedId(null);
-            }}
-            className={cn(
-              "relative isolate min-h-11 rounded-lg px-4 text-xs font-medium transition-colors",
-              bank === "official"
-                ? "text-foreground"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {bank === "official" ? (
-              <motion.span
-                layoutId="repertoire-bank-pill"
-                className="absolute inset-0 -z-10 rounded-lg bg-background shadow-sm"
-                transition={SPRING_SNAPPY}
-              />
-            ) : null}
-            <span className="relative z-10">Oficial</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={bank === "external"}
-            onClick={() => {
-              setBank("external");
-              setPage(1);
-              setExpandedId(null);
-            }}
-            className={cn(
-              "relative isolate min-h-11 rounded-lg px-4 text-xs font-medium transition-colors",
-              bank === "external"
-                ? "text-foreground"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {bank === "external" ? (
-              <motion.span
-                layoutId="repertoire-bank-pill"
-                className="absolute inset-0 -z-10 rounded-lg bg-background shadow-sm"
-                transition={SPRING_SNAPPY}
-              />
-            ) : null}
-            <span className="relative z-10">Externas</span>
-          </button>
-        </div>
+        />
       </div>
 
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
+      <div
+        id="repertoire-bank-panel"
+        role="tabpanel"
+        aria-labelledby={`repertoire-bank-tab-${bank}`}
+        className="space-y-4"
+      >
+        <p role="status" aria-live="polite" className="sr-only">
+          {filtered.length === 0
+            ? "Nenhuma música encontrada."
+            : `${filtered.length} ${
+                filtered.length === 1
+                  ? "música encontrada"
+                  : "músicas encontradas"
+              }.`}
         </p>
-      ) : null}
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
 
       {filtered.length === 0 ? (
         <EmptyState
@@ -214,6 +196,9 @@ export function RepertoireClient({
                   type="button"
                   onClick={() => setExpandedId(isExpanded ? null : song.id)}
                   aria-expanded={isExpanded}
+                  aria-controls={
+                    isExpanded ? `song-panel-${song.id}` : undefined
+                  }
                   className="flex min-h-14 w-full items-center justify-between gap-3 py-3.5 text-left transition-colors hover:bg-secondary/40"
                 >
                   <div className="flex min-w-0 items-center gap-3">
@@ -250,6 +235,7 @@ export function RepertoireClient({
 
                 {isExpanded ? (
                   <motion.div
+                    id={`song-panel-${song.id}`}
                     initial={
                       prefersReduced ? { opacity: 0 } : { height: 0, opacity: 0 }
                     }
@@ -379,6 +365,7 @@ export function RepertoireClient({
           />
         </div>
       )}
+      </div>
     </div>
   );
 }

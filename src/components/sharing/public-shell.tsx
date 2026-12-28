@@ -6,6 +6,12 @@ import { PageTransition } from "@/components/motion/page-transition";
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
+      <a
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background"
+      >
+        Saltar para o conteúdo
+      </a>
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between gap-3 px-5 sm:px-8">
           <Link
@@ -25,7 +31,10 @@ export function PublicShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-7 sm:px-8 sm:py-10">
+      <main
+        id="conteudo"
+        className="mx-auto w-full max-w-3xl flex-1 px-5 py-7 sm:px-8 sm:py-10"
+      >
         <PageTransition>{children}</PageTransition>
       </main>
 

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import {
   AlertTriangle,
@@ -14,11 +15,9 @@ import {
   Users,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
-import { AddSongPanel } from "@/components/events/add-song-panel";
 import { EventMinisterForm } from "@/components/events/event-minister-form";
 import { EventMinisterRow } from "@/components/events/event-minister-row";
 import { EventSongRow } from "@/components/events/event-song-row";
-import { SortableSetlist } from "@/components/events/sortable-setlist";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventDetailPageSkeleton } from "@/components/ui/skeletons";
 import {
@@ -50,6 +49,47 @@ import {
 import { getActiveEventShare } from "@/lib/sharing/queries";
 import { publicEventPath } from "@/lib/sharing/policy";
 import { buildPageMetadata } from "@/lib/metadata";
+
+const SortableSetlist = dynamic(
+  () =>
+    import("@/components/events/sortable-setlist").then(
+      (mod) => mod.SortableSetlist,
+    ),
+  {
+    loading: () => (
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando setlist editável"
+        className="space-y-3 py-3"
+      >
+        <div aria-hidden="true" className="skeleton-shimmer h-14 rounded-lg" />
+        <div aria-hidden="true" className="skeleton-shimmer h-14 rounded-lg" />
+      </div>
+    ),
+  },
+);
+
+const AddSongPanel = dynamic(
+  () =>
+    import("@/components/events/add-song-panel").then(
+      (mod) => mod.AddSongPanel,
+    ),
+  {
+    loading: () => (
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando formulário de adicionar música"
+        className="space-y-4"
+      >
+        <div aria-hidden="true" className="skeleton-shimmer h-11 rounded-xl" />
+        <div aria-hidden="true" className="skeleton-shimmer h-11 rounded-lg" />
+        <div aria-hidden="true" className="skeleton-shimmer h-32 rounded-xl" />
+      </div>
+    ),
+  },
+);
 
 export const metadata: Metadata = buildPageMetadata(
   "Evento",

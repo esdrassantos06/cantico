@@ -7,11 +7,13 @@ import { deleteEventSongAction } from "@/app/eventos/actions";
 interface EventSongActionsProps {
   eventId: string;
   eventSongId: string;
+  songTitle: string;
 }
 
 export function EventSongActions({
   eventId,
   eventSongId,
+  songTitle,
 }: EventSongActionsProps) {
   const [pending, setPending] = useState(false);
 
@@ -26,7 +28,7 @@ export function EventSongActions({
       type="button"
       onClick={() => void remove()}
       disabled={pending}
-      aria-label="Remover música do setlist"
+      aria-label={`Remover ${songTitle} do setlist`}
       className="inline-flex size-11 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Trash2 className="size-4" aria-hidden="true" />

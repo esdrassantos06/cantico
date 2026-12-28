@@ -1,7 +1,7 @@
 # Estado do Projeto
 
 - **Versão atual**: 1.1.0
-- **Fase atual**: Fase 8 concluída; rate limiting local, documentação de contribuição para repositório público e endurecimento do CI adicionados
+- **Fase atual**: Fase 8 concluída; rate limiting local, documentação de contribuição, endurecimento do CI, acessibilidade e performance aplicados
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
@@ -31,6 +31,8 @@
 - Escalas publicadas visíveis para todos os utilizadores (Agenda, Home e Eventos) com destaque da atribuição pessoal; rascunhos restritos a administradores.
 - Estados de erro de rota, erro global e 404 com identidade visual consistente, recuperação e referência de erro.
 - `pnpm build` aplica as migrations Drizzle antes do `next build`, incluindo o deploy de produção na Vercel, com a configuração SSL da aplicação.
+- Histórico de eventos separado por mês com cabeçalhos mensais e contagem de eventos.
+- Revisão de acessibilidade e performance em todo o app: tabs acessíveis por teclado, labels específicos, erros associados aos campos, regiões dinâmicas, calendário legível por leitores de ecrã, contraste AA ajustado, `lang="pt-BR"`, pesquisa MiniSearch diferida e carregamento diferido de blocos pesados do evento.
 - Histórico de eventos separado por mês com cabeçalhos mensais e contagem de eventos; cada snapshot abre o detalhe em `/historico/[id]` no mesmo formato de leitura do link público.
 - Agenda com dias e eventos passados visualmente distintos, próximos eventos primeiro e secção "Próximas escalas" quando o mês já passou ou não tem eventos futuros.
 - Tour de instalação do PWA na tela inicial do celular (fora do modo instalado): bottom sheet em passos com ilustrações animadas, adaptado a Safari, Chrome, Samsung Internet e outros navegadores no iPhone. Desktop inalterado; `/notificacoes` reutiliza o mesmo guia.

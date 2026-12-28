@@ -186,6 +186,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
                 )}
               >
                 <span
+                  aria-hidden="true"
                   className={cn(
                     "inline-flex size-6 items-center justify-center rounded-full font-mono text-xs tabular-nums",
                     isToday && "bg-primary font-semibold text-primary-foreground",
@@ -199,10 +200,17 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
                 >
                   {day}
                 </span>
+                <span className="sr-only">
+                  {day} de {monthLabel}
+                  {isToday ? ", hoje" : ""}
+                  {hasEvents
+                    ? `: ${dayEvents.map((item) => item.name).join(", ")}`
+                    : ", sem eventos"}
+                </span>
                 {hasEvents ? (
                   <span
+                    aria-hidden="true"
                     className="flex items-center gap-0.5"
-                    aria-label={`${dayEvents.length} evento(s)`}
                   >
                     {dayEvents.slice(0, 3).map((item, dotIndex) => (
                       <span

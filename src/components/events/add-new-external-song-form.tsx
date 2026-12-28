@@ -122,6 +122,9 @@ export function AddNewExternalSongForm({
           <select
             id="external-category"
             aria-invalid={errors.category ? true : undefined}
+            aria-describedby={
+              errors.category ? "external-category-error" : undefined
+            }
             className={cn(fieldClassName)}
             {...register("category")}
           >

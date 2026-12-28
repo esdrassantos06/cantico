@@ -56,6 +56,8 @@ describe("HistoryList", () => {
     );
     expect(html).toContain("2 eventos");
     expect(html).toContain("1 evento");
+    expect(html).toContain("<h3");
+    expect(html).toContain("Culto de Dezembro");
   });
 
   it("abre o detalhe do evento ao clicar no snapshot", () => {

@@ -118,9 +118,9 @@ async function MembersView({ page }: { page: number }) {
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1">
-                    <p className="truncate text-[15px] font-semibold tracking-[-0.01em]">
+                    <h3 className="truncate text-[15px] font-semibold tracking-[-0.01em]">
                       {member.name}
-                    </p>
+                    </h3>
                     <p className="truncate text-xs text-muted-foreground">
                       {member.email}
                     </p>
