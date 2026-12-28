@@ -6,6 +6,9 @@
 - Revisão transversal de acessibilidade e performance: tabs segmentados reutilizáveis (`src/components/ui/segmented-tabs.tsx`) com `aria-controls`, painel `tabpanel`, roving tabindex e setas/Home/End; rótulos específicos por música em tom/remoção do setlist e por dispositivo nas notificações; associações `aria-describedby`/`aria-invalid` nos formulários; regiões `aria-live` nas pesquisas e na reordenação do setlist; dias do calendário da Agenda descritos com datas e eventos para leitores de ecrã; títulos `h1`/`h3` em estados vazios, histórico e membros; `lang="pt-BR"` na raiz e no erro global; link para saltar ao conteúdo nas páginas públicas; foco de `StatusScreen` preservado como landmark principal.
 - Desempenho: índices MiniSearch criados só quando há pesquisa no repertório e nos seletores, carregamento diferido do setlist editável e do formulário de adicionar música no detalhe do evento, e memoização da filtragem do histórico.
 - Testes de `SegmentedTabs` (`src/components/ui/segmented-tabs.test.tsx`) e de `EmptyState` (`src/components/ui/empty-state.test.tsx`).
+- Tour de instalação do PWA na tela inicial: bottom sheet em passos, com ilustrações vetoriais animadas e gesto de toque, exibido ao abrir o app no celular enquanto não estiver instalado. No computador o fluxo permanece normal.
+- Tutorial de instalação reutilizado em `/notificacoes`, com passos próprios para Safari (iPhone/iPad), Chrome e Samsung Internet (Android), incluindo copiar o endereço quando o iPhone está noutro navegador.
+- Testes de deteção de plataforma/navegador, regras de exibição e passos do tour (`src/lib/pwa/install-tutorial.test.ts`) e do diálogo acessível (`src/components/pwa/install-tour-dialog.test.tsx`).
 
 ### Corrigido
 - Contraste AA em tema claro para `--warning`, `--success` e placeholders de formulários; animação da barra de progresso da importação desativada com `prefers-reduced-motion`.
@@ -19,6 +22,13 @@
 - BPM apresentado em badge em todas as vistas onde o tom aparece (setlist numerado e categorias especiais, home, histórico, repertório, perfil e páginas públicas), deixando de ficar escondido no fim da linha de metadados truncada.
 - Equipe do evento editável linha a linha para administradores: alterar a função, alternar o estado de ministro e guardar sem sair da página.
 - Na pesquisa de membros da equipe, clicar novamente no membro selecionado desmarca a seleção.
+
+### Segurança (rate limit e repositório)
+- Rate limiting local em memória para Server Actions e rotas da aplicação (`src/proxy.ts`, `src/lib/security/rate-limit.ts`), com limites mais apertados no aceite de convite e na página de redefinição.
+- Rate limiting do Better Auth ativado com regras específicas para login, login social, redefinição de senha e logout.
+- Documentação de contribuição para repositório público: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `AGENTS.md` reescrito para qualquer contribuidor, templates de issue e Pull Request em `.github/`.
+- Workflow de CI com permissões mínimas (`contents: read`), concorrência por ref e timeout.
+- Testes de rate limit e do proxy em `src/lib/security/rate-limit.test.ts` e `src/proxy.test.ts`.
 
 ## [1.0.0] - BPM, Escalas Publicadas, Histórico Mensal e Estados de Erro
 

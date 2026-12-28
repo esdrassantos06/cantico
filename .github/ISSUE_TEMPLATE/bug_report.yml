@@ -1,0 +1,57 @@
+name: Relatório de bug
+description: Reporta um comportamento incorreto na aplicação.
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Não incluas segredos, emails reais ou dados de membros nos relatos."
+  - type: textarea
+    id: description
+    attributes:
+      label: Descrição do problema
+      description: O que aconteceu e o que esperavas que acontecesse.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abrir /...
+        2. Clicar em...
+        3. Ver o erro...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão ou commit
+      placeholder: "1.1.0 ou hash do commit"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Ambiente
+      options:
+        - Desenvolvimento local
+        - Produção (Vercel/Coolify)
+        - Outro
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Dispositivo
+      options:
+        - Desktop
+        - Mobile Android
+        - Mobile iOS
+        - Outro
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs ou capturas
+      description: Remove dados pessoais e segredos antes de colar.
+      render: shell

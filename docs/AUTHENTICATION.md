@@ -33,5 +33,10 @@
 - Todas as Server Actions revalidam sessão e papel no servidor.
 - Operações administrativas exigem `requireAdmin`; edição de setlist exige administrador ou ministro autorizado no evento.
 
+## Rate limiting
+- `src/proxy.ts` limita mutações por IP em memória: 60/min por rota, 20/10 min no aceite de convite e 30/min em `/redefinir`.
+- O Better Auth limita login (`/sign-in/email`, 5 pedidos/10 s), login social, reset de senha e logout; `/api/auth/*` não passa pelo limite do proxy.
+- O limite é local por instância. Em serverless cada instância tem contadores próprios, por isso reduz abuso simples mas não é distribuído.
+
 ## Variáveis de ambiente
 - `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BREVO_API_KEY`, `EMAIL_FROM`.

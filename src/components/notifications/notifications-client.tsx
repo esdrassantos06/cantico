@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Smartphone, Trash2 } from "lucide-react";
+import { InstallStepsGuide } from "@/components/pwa/install-steps-guide";
 import { PageHeader } from "@/components/ui/page-header";
 import {
   removePushSubscriptionAction,
@@ -20,6 +21,11 @@ import {
   getNotificationPermissionMeta,
   shouldResetPushSubscription,
 } from "@/lib/notifications/permission";
+import {
+  getInstallTourSteps,
+  type InstallBrowser,
+  type InstallContext,
+} from "@/lib/pwa/install-tutorial";
 import { cn } from "@/lib/utils";
 
 type Platform = "ios" | "android" | "desktop";
@@ -102,52 +108,20 @@ function detectDevice(): DetectedDevice {
   };
 }
 
-function getTutorialSteps(device: DetectedDevice): string[] {
+function getInstallContext(device: DetectedDevice): InstallContext {
+  let browser: InstallBrowser = "other";
   if (device.platform === "ios") {
-    if (!device.standalone) {
-      return [
-        "Abrir o endereço da aplicação no Safari. Guardar nos favoritos não ativa Web Push.",
-        "Tocar no botão de partilha.",
-        "Deslizar as opções até encontrar Adicionar ao ecrã principal.",
-        "Selecionar essa opção.",
-        "Ativar Abrir como aplicação web, quando a opção aparecer.",
-        "Tocar em Adicionar.",
-        "Voltar ao ecrã inicial do iPhone e abrir a aplicação pelo novo ícone.",
-        "Entrar na conta.",
-        "Tocar em Ativar notificações e aceitar a autorização do iOS.",
-      ];
-    }
-    return [
-      "A aplicação já está instalada no ecrã inicial.",
-      "Tocar em Ativar notificações neste dispositivo.",
-      "Aceitar a autorização apresentada pelo iOS.",
-    ];
+    browser = device.browser === "Safari" ? "safari" : "other";
+  } else if (device.platform === "android") {
+    if (device.browser === "Samsung Internet") browser = "samsung";
+    else if (device.browser === "Chrome") browser = "chrome";
   }
-  if (device.platform === "android") {
-    if (!device.standalone) {
-      return [
-        `Abrir o site no ${device.browser}.`,
-        "Abrir o menu dos três pontos no canto superior.",
-        "Escolher Instalar aplicação ou Adicionar ao ecrã inicial.",
-        "Confirmar a instalação.",
-        "Abrir a aplicação pelo ícone criado no celular.",
-        "Entrar na conta.",
-        "Tocar em Ativar notificações e permitir a autorização.",
-      ];
-    }
-    return [
-      "A aplicação já está instalada no ecrã inicial.",
-      "Tocar em Ativar notificações neste dispositivo.",
-      "Permitir notificações quando o Android ou o navegador solicitar.",
-    ];
-  }
-  return [
-    "Pode usar a aplicação normalmente no navegador.",
-    "Para receber lembretes em qualquer lugar, recomendamos instalar no celular.",
-    "Se desejar, ative notificações diretamente neste navegador.",
-  ];
+  return {
+    platform: device.platform,
+    browser,
+    standalone: device.standalone,
+  };
 }
-
 
 let cachedDevice: DetectedDevice | null | undefined;
 
@@ -180,8 +154,6 @@ export function NotificationsClient({
   const [permissionOverride, setPermissionOverride] = useState<
     NotificationPermission | null
   >(null);
-  const [stepIndex, setStepIndex] = useState(0);
-  const [tutorialDone, setTutorialDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -271,7 +243,10 @@ export function NotificationsClient({
   }, [resetStaleSubscription]);
 
   const steps = useMemo(
-    () => (device ? getTutorialSteps(device) : []),
+    () =>
+      device && !device.standalone
+        ? getInstallTourSteps(getInstallContext(device))
+        : [],
     [device],
   );
 
@@ -467,81 +442,22 @@ export function NotificationsClient({
         ) : null}
       </section>
 
-      <section aria-label="Tutorial passo a passo" className="surface space-y-4 p-5 sm:p-6">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="section-title">Instalação e ativação</h2>
-          {!tutorialDone && steps.length > 0 ? (
-            <span className="font-mono text-xs text-muted-foreground tabular-nums">
-              Passo {stepIndex + 1} de {steps.length}
-            </span>
-          ) : null}
-        </div>
-        {tutorialDone ? (
-          <div className="space-y-3">
-            <p className="text-sm font-medium text-primary">
-              Instruções concluídas.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setTutorialDone(false);
-                setStepIndex(0);
-              }}
-              className="btn btn-secondary btn-sm"
-            >
-              Rever instruções
-            </button>
-          </div>
+      <section aria-label="Instalação do aplicativo" className="surface space-y-4 p-5 sm:p-6">
+        {steps.length > 0 ? (
+          <InstallStepsGuide steps={steps} />
         ) : (
-          <div className="space-y-4">
-            {steps.length > 1 ? (
-              <div
-                className="h-1.5 overflow-hidden rounded-full bg-secondary"
-                aria-hidden="true"
-              >
-                <div
-                  className="h-full rounded-full bg-primary transition-[width] duration-300"
-                  style={{
-                    width: `${((stepIndex + 1) / steps.length) * 100}%`,
-                  }}
-                />
-              </div>
-            ) : null}
-            <p className="text-sm leading-relaxed text-foreground">
-              {steps[stepIndex]}
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              {steps.length > 1 ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setStepIndex((current) => Math.max(0, current - 1))
-                  }
-                  disabled={stepIndex === 0}
-                  className="btn btn-secondary btn-sm"
-                >
-                  Anterior
-                </button>
-              ) : null}
-              {stepIndex < steps.length - 1 ? (
-                <button
-                  type="button"
-                  onClick={() => setStepIndex((current) => current + 1)}
-                  className="btn btn-primary btn-sm"
-                >
-                  Próximo
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setTutorialDone(true)}
-                  className="btn btn-primary btn-sm"
-                >
-                  Concluir
-                </button>
-              )}
-            </div>
-          </div>
+          <>
+            <h2 className="section-title">Instalar app no celular</h2>
+            {device.standalone ? (
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                O Cântico já está instalado neste dispositivo. Ative as notificações abaixo para receber os lembretes das escalas.
+              </p>
+            ) : (
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Para receber lembretes no celular, instale o app: abra o Cântico no Safari (iPhone) ou no Chrome (Android) e adicione-o à tela inicial. No computador, o app funciona direto no navegador.
+              </p>
+            )}
+          </>
         )}
       </section>
 

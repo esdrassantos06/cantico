@@ -2,6 +2,8 @@
 
 - **Versão atual**: 1.0.1
 - **Fase atual**: Fase 8 concluída; BPM, indicador de versões, escalas publicadas, histórico mensal, estados de erro/404, build com migrations e revisão visual aplicados
+- **Versão atual**: 1.1.0
+- **Fase atual**: Fase 8 concluída; rate limiting local, documentação de contribuição, endurecimento do CI, acessibilidade e performance aplicados
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
@@ -32,6 +34,7 @@
 - `pnpm build` aplica as migrations Drizzle antes do `next build`, incluindo o deploy de produção na Vercel, com a configuração SSL da aplicação.
 - Histórico de eventos separado por mês com cabeçalhos mensais e contagem de eventos.
 - Revisão de acessibilidade e performance em todo o app: tabs acessíveis por teclado, labels específicos, erros associados aos campos, regiões dinâmicas, calendário legível por leitores de ecrã, contraste AA ajustado, `lang="pt-BR"`, pesquisa MiniSearch diferida e carregamento diferido de blocos pesados do evento.
+- Tour de instalação do PWA na tela inicial do celular (fora do modo instalado): bottom sheet em passos com ilustrações animadas, adaptado a Safari, Chrome, Samsung Internet e outros navegadores no iPhone. Desktop inalterado; `/notificacoes` reutiliza o mesmo guia.
 
 ## Funcionalidades em Desenvolvimento
 - Fase 7 concluída em código/automação; faltam verificações manuais em dispositivos reais, deploy, backups automáticos e alertas operacionais.
@@ -57,6 +60,7 @@
 - Apenas eventos finalizados são acessíveis publicamente.
 - Páginas públicas usam DTOs sanitizados sem emails nem dados privados.
 - Telas autenticadas usam cache privado no navegador (`use cache: private` com `cacheLife("minutes")`), nunca cache partilhado no servidor; mutações limpam a cache de cliente com `revalidatePath`/`revalidateEventViews` e dados de outras sessões refrescam na navegação após a janela de stale.
+- Rate limiting local em memória (`src/lib/security/rate-limit.ts`) no proxy para mutações e no Better Auth para autenticação; adequado a abuso simples, sem garantia distribuída em serverless.
 
 ## Instruções para Retomar o Desenvolvimento
 1. Entrar em `/Volumes/Z Code/programming/louvor-app`.

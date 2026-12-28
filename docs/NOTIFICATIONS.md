@@ -55,3 +55,6 @@ Gerar chaves com `npx web-push generate-vapid-keys`. Nunca expor a chave privada
 - A permissão só é pedida após clique explícito em "Ativar notificações neste dispositivo".
 - Logout tenta revogar a inscrição push do dispositivo atual antes de terminar sessão.
 - Service Worker (`public/sw.js`) mostra a notificação e abre/foca `/eventos/[id]` ao clicar.
+- Ao abrir a tela inicial (`/`) num celular, Android ou iOS, fora do modo standalone, o tour de instalação abre automaticamente em bottom sheet. Fechar o tour vale apenas para a sessão aberta; ao abrir o app de novo o tour volta a aparecer enquanto não estiver instalado. No computador e no modo instalado não aparece.
+- O tour adapta os desenhos e o texto ao navegador: Safari, outros navegadores no iPhone/iPad (passo para abrir no Safari, com copiar endereço), Chrome e Samsung Internet no Android.
+- O guia em `/notificacoes` usa os mesmos passos e ilustrações do tour, com opção de rever as instruções. No desktop mostra apenas a orientação para instalar no celular.
