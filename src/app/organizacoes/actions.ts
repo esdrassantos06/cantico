@@ -23,6 +23,8 @@ export async function getOrganizationSwitcherAction(): Promise<
         name: string;
         kind: string;
         parentId: string | null;
+        role: string;
+        inherited: boolean;
       }[];
     }
 > {
@@ -37,6 +39,8 @@ export async function getOrganizationSwitcherAction(): Promise<
       name: item.name,
       kind: item.kind,
       parentId: item.parentId,
+      role: item.role,
+      inherited: item.inherited,
     })),
   };
 }

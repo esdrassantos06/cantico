@@ -10,6 +10,10 @@ import {
   getOrganizationSwitcherAction,
   setActiveOrganizationAction,
 } from "@/app/organizacoes/actions";
+import {
+  ORGANIZATION_ROLE_LABELS,
+  organizationAccessLabel,
+} from "@/lib/organizations/labels";
 import { cn } from "@/lib/utils";
 
 type SwitcherData = {
@@ -20,6 +24,8 @@ type SwitcherData = {
     name: string;
     kind: string;
     parentId: string | null;
+    role: string;
+    inherited: boolean;
   }[];
 };
 
@@ -123,10 +129,22 @@ export function OrganizationSwitcher({ className }: { className?: string }) {
                         className="size-3.5 shrink-0 text-muted-foreground"
                         aria-hidden="true"
                       />
-                      <span className="truncate">
-                        {organization.parentId
-                          ? `↳ ${organization.name}`
-                          : organization.name}
+                      <span className="min-w-0">
+                        <span className="block truncate">
+                          {organization.parentId
+                            ? `↳ ${organization.name}`
+                            : organization.name}
+                        </span>
+                        <span className="mt-0.5 block truncate text-[10px] font-normal text-muted-foreground">
+                          {ORGANIZATION_ROLE_LABELS[
+                            organization.role as keyof typeof ORGANIZATION_ROLE_LABELS
+                          ] ?? organization.role}{" "}
+                          ·{" "}
+                          {organizationAccessLabel({
+                            role: organization.role,
+                            inherited: organization.inherited,
+                          })}
+                        </span>
                       </span>
                     </span>
                     <Select.ItemIndicator className="shrink-0 text-primary">
@@ -143,7 +161,12 @@ export function OrganizationSwitcher({ className }: { className?: string }) {
                     className="size-3.5 shrink-0 text-muted-foreground"
                     aria-hidden="true"
                   />
-                  Todas as organizações
+                  <span>
+                    <span className="block">Todas as organizações</span>
+                    <span className="mt-0.5 block text-[10px] font-normal text-muted-foreground">
+                      Ver contextos, papéis e módulos
+                    </span>
+                  </span>
                 </Select.Item>
               </Select.List>
             </Select.Popup>

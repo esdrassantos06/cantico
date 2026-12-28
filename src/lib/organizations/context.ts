@@ -33,6 +33,7 @@ export type UserOrganization = {
   parentId: string | null;
   rootOrganizationId: string;
   enabledModules: OrganizationModule[];
+  inherited: boolean;
 };
 
 export type ActiveOrganization = {
@@ -105,6 +106,7 @@ export async function getUserOrganizations(
         parentId: row.parentId,
         rootOrganizationId: row.parentId ?? row.id,
         enabledModules: normalizeOrganizationModules(row.enabledModules),
+        inherited: row.parentId !== null,
       })),
     );
   }
@@ -136,6 +138,7 @@ export async function getUserOrganizations(
       parentId: row.parentId,
       rootOrganizationId: row.parentId ?? row.id,
       enabledModules: normalizeOrganizationModules(row.enabledModules),
+      inherited: false,
     };
     byId.set(context.id, context);
     if (context.parentId === null) roots.push(context);
@@ -174,6 +177,7 @@ export async function getUserOrganizations(
         parentId: child.parentId,
         rootOrganizationId: root.id,
         enabledModules: normalizeOrganizationModules(child.enabledModules),
+        inherited: true,
       });
     }
   }
