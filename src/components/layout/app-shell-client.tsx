@@ -32,6 +32,11 @@ import {
   saveLastTab,
 } from "@/lib/navigation/last-tab";
 import type { OrganizationModule } from "@/lib/organizations/modules";
+import {
+  mobileNavItemClass,
+  mobileNavLabelClass,
+  mobileNavPillClass,
+} from "@/components/layout/nav-styles";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
@@ -190,16 +195,18 @@ export function AppShellClient({ children, context }: AppShellProps) {
           className="flex-1 overflow-y-auto px-3 py-4"
           aria-label="Navegação principal"
         >
-          <p className="px-3 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-            Navegação
-          </p>
-          <p
-            className="truncate px-3 pb-2 text-[11px] text-muted-foreground"
-            title={activeContextLabel}
-          >
-            {activeContextLabel}
-          </p>
-          <div className="space-y-0.5">
+          <div className="space-y-2 px-2.5 pb-3">
+            <p className="text-[10px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
+              Navegação
+            </p>
+            <p
+              className="truncate rounded-lg bg-sidebar-accent/40 px-2.5 py-1.5 text-[11px] leading-tight text-muted-foreground"
+              title={activeContextLabel}
+            >
+              {activeContextLabel}
+            </p>
+          </div>
+          <div className="space-y-1">
             {visibleSidebar.map((item) => {
               const Icon = item.icon;
               const isActive = isRouteActive(pathname, item.href);
@@ -210,20 +217,22 @@ export function AppShellClient({ children, context }: AppShellProps) {
                   prefetch
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
+                    "group flex min-h-11 items-center gap-3 rounded-xl px-2.5 text-sm transition-[background-color,color,transform] duration-200 active:scale-[0.99]",
                     isActive
                       ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
                       : "font-normal text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
                   )}
                 >
-                  <Icon
+                  <span
                     className={cn(
-                      "size-4.5 shrink-0",
-                      isActive && "text-primary",
+                      "inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
+                      isActive ? "bg-background/60 text-primary" : "text-muted-foreground group-hover:text-sidebar-accent-foreground",
                     )}
                     aria-hidden="true"
-                  />
-                  <span>{item.label}</span>
+                  >
+                    <Icon className="size-4.5" />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
                 </Link>
               );
             })}
@@ -235,13 +244,19 @@ export function AppShellClient({ children, context }: AppShellProps) {
 
       <div className="flex-1 flex flex-col md:pl-64 pb-20 md:pb-0">
         <OfflineStatus />
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 px-5 backdrop-blur-md md:hidden">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur-xl sm:px-5 md:hidden">
           <Link
             href="/"
             prefetch
-            className="rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-w-0 flex-col rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Logo size={28} wordmarkClassName="text-base" />
+            <Logo size={26} wordmarkClassName="text-base" />
+            <span
+              className="mt-1 block max-w-[52vw] truncate text-[10px] leading-none text-muted-foreground"
+              title={activeContextLabel}
+            >
+              {activeContextLabel}
+            </span>
           </Link>
           <div className="flex items-center gap-1">
             {notificationsEnabled ? (
@@ -277,7 +292,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
         aria-label="Navegação móvel"
       >
         <div
-          className="grid h-16"
+          className="grid h-16 items-stretch px-0.5"
           style={{
             gridTemplateColumns: `repeat(${visibleNav.length + 1}, minmax(0, 1fr))`,
           }}
@@ -291,29 +306,29 @@ export function AppShellClient({ children, context }: AppShellProps) {
                 href={item.href}
                 prefetch
                 aria-current={isActive ? "page" : undefined}
-                className={cn(
-                  "group flex flex-col items-center justify-center gap-1 text-[10px] transition-colors",
-                  isActive
-                    ? "font-semibold text-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
+                className={mobileNavItemClass}
               >
                 <span
                   className={cn(
-                    "flex h-12 w-[calc(100%-0.5rem)] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-[background-color,color,transform,box-shadow] duration-200 group-active:scale-95",
+                    mobileNavPillClass,
                     isActive
                       ? "bg-accent text-accent-foreground shadow-sm"
-                      : "bg-transparent group-hover:bg-secondary/70",
+                      : "bg-transparent text-muted-foreground group-hover:bg-secondary/70 group-hover:text-foreground group-active:scale-95",
                   )}
                 >
                   <Icon
                     className={cn(
-                      "size-5 transition-transform duration-200 group-hover:scale-105",
+                      "size-5 shrink-0 transition-transform duration-200 group-hover:scale-105",
                       isActive && "scale-105",
                     )}
                     aria-hidden="true"
                   />
-                  <span className="whitespace-nowrap leading-none">
+                  <span
+                    className={cn(
+                      mobileNavLabelClass,
+                      isActive ? "font-semibold" : "font-medium",
+                    )}
+                  >
                     {item.label}
                   </span>
                 </span>

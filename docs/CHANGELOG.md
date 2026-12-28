@@ -3,6 +3,11 @@
 ## [Não lançado]
 
 ### Alterado
+- Nav bar polida: sidebar desktop com contexto da organização em chip, itens com ícone em contentor próprio, foco visível e transições; cabeçalho móvel com contexto ativo; bottom nav com pill, labels truncadas e alvo de toque consistente com o menu da conta (agora com label `Menu` e iniciais).
+- Versão `1.20.0` em `package.json` e `worker/package.json`.
+
+
+### Alterado
 - Todos os selects nativos do repertório, eventos, ensaios, administração, convites e importação foram substituídos pelo `SelectMenu` customizado, com integração em formulários (React Hook Form e FormData), estados de erro e acessibilidade.
 - Menus padronizados com estilos partilhados (`MENU_POPUP_CLASS`, `MENU_ITEM_CLASS`, `MENU_SECTION_LABEL_CLASS`) no menu da conta, switcher de organização e selects; bottom sheet mobile mantém altura de toque e legibilidade.
 - Versão `1.19.0` em `package.json` e `worker/package.json`.

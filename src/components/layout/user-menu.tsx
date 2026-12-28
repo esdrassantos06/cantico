@@ -23,6 +23,11 @@ import {
   type OrganizationSwitcherData,
 } from "@/components/layout/organization-switcher";
 import {
+  mobileNavItemClass,
+  mobileNavLabelClass,
+  mobileNavPillClass,
+} from "@/components/layout/nav-styles";
+import {
   MENU_ITEM_CLASS,
   MENU_POPUP_CLASS,
   MENU_SECTION_LABEL_CLASS,
@@ -418,7 +423,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
           aria-haspopup="menu"
           aria-expanded={open}
           aria-controls={open ? menuId : undefined}
-          className="w-full flex min-h-12 items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-sidebar-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-sidebar-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span
             className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
@@ -462,24 +467,19 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         aria-label={`Conta de ${displayName}`}
-        className={cn(
-          "flex h-full w-full items-center justify-center text-[10px] transition-colors active:scale-95",
-          open
-            ? "font-semibold text-foreground"
-            : "text-muted-foreground hover:text-foreground",
-        )}
+        className={mobileNavItemClass}
       >
         <span
           className={cn(
-            "flex h-12 w-[calc(100%-0.5rem)] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-[background-color,color,box-shadow] duration-200",
+            mobileNavPillClass,
             open
               ? "bg-accent text-accent-foreground shadow-sm"
-              : "bg-transparent",
+              : "bg-transparent text-muted-foreground group-hover:bg-secondary/70 group-hover:text-foreground group-active:scale-95",
           )}
         >
           <span
             className={cn(
-              "inline-flex size-6 items-center justify-center rounded-full text-[9px] font-semibold transition-colors duration-200",
+              "inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[8px] font-semibold leading-none transition-colors duration-200",
               open
                 ? "bg-primary text-primary-foreground"
                 : "bg-secondary text-secondary-foreground",
@@ -488,8 +488,13 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
           >
             {initials}
           </span>
-          <span className="max-w-full truncate leading-none">
-            {displayName}
+          <span
+            className={cn(
+              mobileNavLabelClass,
+              open ? "font-semibold" : "font-medium",
+            )}
+          >
+            Menu
           </span>
         </span>
       </button>
