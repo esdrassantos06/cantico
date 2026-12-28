@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseMediaUrl } from "./media";
+import { mediaFieldsFromUrl, parseMediaUrl } from "./media";
 
 describe("parseMediaUrl", () => {
   it("aceita YouTube watch, youtu.be e embed", () => {
@@ -33,5 +33,32 @@ describe("parseMediaUrl", () => {
     expect(parseMediaUrl("javascript:alert(1)")).toBeNull();
     expect(parseMediaUrl("https://open.spotify.com/playlist/abc")).toBeNull();
     expect(parseMediaUrl("https://youtu.be/")).toBeNull();
+  });
+});
+
+
+describe("mediaFieldsFromUrl", () => {
+  it("mapeia links de sugestões para os campos de versão", () => {
+    expect(
+      mediaFieldsFromUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ"),
+    ).toEqual({ youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" });
+    expect(
+      mediaFieldsFromUrl("https://music.youtube.com/watch?v=dQw4w9WgXcQ"),
+    ).toEqual({
+      youtubeMusicUrl: "https://music.youtube.com/watch?v=dQw4w9WgXcQ",
+    });
+    expect(
+      mediaFieldsFromUrl("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT"),
+    ).toEqual({
+      spotifyUrl: "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
+    });
+  });
+
+  it("ignora links vazios, inválidos ou de outros domínios", () => {
+    expect(mediaFieldsFromUrl(null)).toEqual({});
+    expect(mediaFieldsFromUrl("javascript:alert(1)")).toEqual({});
+    expect(mediaFieldsFromUrl("https://www.cifraclub.com.br/musica/")).toEqual(
+      {},
+    );
   });
 });

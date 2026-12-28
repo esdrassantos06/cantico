@@ -3,6 +3,11 @@
 ## [Não lançado]
 
 ### Adicionado
+- Sugestões de louvores passam a ter o botão `Adicionar ao repertório` para líderes/admins, que abre o formulário de nova música pré-preenchido com título, artista e link de mídia (YouTube, YouTube Music ou Spotify), com o banco externo selecionado por defeito.
+- Versão `1.29.0` em `package.json` e `worker/package.json`.
+
+
+### Adicionado
 - Esquemas completos de tema para modo claro e modo escuro: Verde-água, Azul, Violeta, Rosa, Âmbar e Ardósia, com paleta completa (fundo, cartões, superfícies, texto, bordas, sidebar e cores semânticas) aplicada antes do primeiro render e guardada localmente; as cores antigas são migradas para o esquema mais próximo.
 - Validação das dimensões da logo e do favicon no upload: logo entre 32 e 2000 px e proporção até 4:1; favicon quadrado entre 16 e 1024 px; limite de 1 MB alinhado com o texto do formulário.
 - Ligações de administração movidas para a navegação da organização para admins e master, visíveis apenas fora de suborganizações; no telemóvel continuam acessíveis no menu da conta.

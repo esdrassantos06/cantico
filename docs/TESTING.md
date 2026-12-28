@@ -44,7 +44,7 @@ pnpm test:watch
 - `src/lib/security/secret-scan.test.ts`: deteção de segredos reais e tolerância a placeholders.
 - `src/lib/repertoire/import.test.ts`: parsing de URLs de playlist e análise de duplicados/problemas.
 - `src/lib/repertoire/csv.test.ts`: exportação e importação CSV, aspas, cabeçalhos alternativos, separador ponto e vírgula e linhas incompletas.
-- `src/lib/repertoire/media.test.ts`: validação de URLs YouTube e Spotify para preview inline e rejeição de domínios/IDs inválidos.
+- `src/lib/repertoire/media.test.ts`: validação de URLs YouTube e Spotify para preview inline, rejeição de domínios/IDs inválidos e mapeamento de links de sugestões para os campos de versão.
 - Verificação de segredos em ficheiros versionados: `pnpm check:secrets`.
 
 - `src/lib/env.test.ts`: Validação de variáveis de servidor e públicas, protocolos `postgres://`/`postgresql://`, formato `HH:MM` e fallbacks.

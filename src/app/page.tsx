@@ -98,6 +98,9 @@ async function HomeContent() {
           organizationName={user.organizationName}
           suborganizationId={null}
           canManage={canManage}
+          canAddToRepertoire={
+            canManage && user.enabledModules.includes("repertoire")
+          }
           includeRehearsals={user.enabledModules.includes("rehearsals")}
         />
       </div>
@@ -447,6 +450,9 @@ async function HomeContent() {
         organizationName={user.organizationName}
         suborganizationId={scope}
         canManage={canManage}
+        canAddToRepertoire={
+          canManage && user.enabledModules.includes("repertoire")
+        }
         includeRehearsals={user.enabledModules.includes("rehearsals")}
       />
 

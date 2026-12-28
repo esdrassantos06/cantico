@@ -5,6 +5,7 @@ import {
   HandCoins,
   Megaphone,
   Music2,
+  Plus,
 } from "lucide-react";
 import { HomeNoticeForm } from "@/components/home/home-notice-form";
 import { SongSuggestionForm } from "@/components/home/song-suggestion-form";
@@ -23,17 +24,31 @@ function formatSuggestionDate(value: string): string {
   }).format(date);
 }
 
+function suggestionSongHref(item: {
+  title: string;
+  artist: string | null;
+  link: string | null;
+}): string {
+  const params = new URLSearchParams({ from: "sugestao" });
+  params.set("title", item.title);
+  if (item.artist) params.set("artist", item.artist);
+  if (item.link) params.set("link", item.link);
+  return `/repertorio/nova?${params.toString()}`;
+}
+
 export async function HomeExtras({
   organizationId,
   organizationName,
   suborganizationId,
   canManage,
+  canAddToRepertoire,
   includeRehearsals,
 }: {
   organizationId: string;
   organizationName: string;
   suborganizationId: string | null;
   canManage: boolean;
+  canAddToRepertoire: boolean;
   includeRehearsals: boolean;
 }) {
   const [data, online] = await Promise.all([
@@ -205,19 +220,32 @@ export async function HomeExtras({
                         {item.note}
                       </p>
                     ) : null}
-                    <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-                      <span>Por {item.userName}</span>
-                      {item.link ? (
-                        <a
-                          href={item.link}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="font-medium text-primary underline underline-offset-4"
+                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                      <p className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                        <span>Por {item.userName}</span>
+                        {item.link ? (
+                          <a
+                            href={item.link}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-medium text-primary underline underline-offset-4"
+                          >
+                            Ouvir
+                          </a>
+                        ) : null}
+                      </p>
+                      {canAddToRepertoire ? (
+                        <Link
+                          href={suggestionSongHref(item)}
+                          prefetch
+                          aria-label={`Adicionar ${item.title} ao repertório`}
+                          className="btn btn-secondary btn-sm"
                         >
-                          Ouvir
-                        </a>
+                          <Plus className="size-3.5" aria-hidden="true" />
+                          Adicionar ao repertório
+                        </Link>
                       ) : null}
-                    </p>
+                    </div>
                   </div>
                 ))}
               </div>

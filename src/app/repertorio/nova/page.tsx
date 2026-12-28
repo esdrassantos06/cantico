@@ -13,7 +13,48 @@ export const metadata: Metadata = buildPageMetadata(
   "Registe uma nova música no Repertório Oficial ou nas Músicas Externas.",
 );
 
-async function NewSongContent() {
+type NewSongSearchParams = {
+  title?: string;
+  artist?: string;
+  link?: string;
+  from?: string;
+};
+
+function cleanParam(value: string | undefined, maxLength: number) {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed ? trimmed.slice(0, maxLength) : undefined;
+}
+
+async function NewSongContent({
+  searchParams,
+}: {
+  searchParams: Promise<NewSongSearchParams>;
+}) {
+  const params = await searchParams;
+  return (
+    <NewSongView
+      fromSuggestion={params.from === "sugestao"}
+      prefill={{
+        title: cleanParam(params.title, 160),
+        mainArtist: cleanParam(params.artist, 160),
+        link: cleanParam(params.link, 2048),
+      }}
+    />
+  );
+}
+
+async function NewSongView({
+  fromSuggestion,
+  prefill,
+}: {
+  fromSuggestion: boolean;
+  prefill: {
+    title?: string;
+    mainArtist?: string;
+    link?: string;
+  };
+}) {
   "use cache: private";
   cacheLife("minutes");
 
@@ -24,11 +65,15 @@ async function NewSongContent() {
     <div className="space-y-6">
       <PageHeader
         back={{ href: "/repertorio", label: "Repertório" }}
-        title="Nova música"
-        description="Registe a música e a primeira versão com link."
+        title={fromSuggestion ? "Adicionar sugestão" : "Nova música"}
+        description={
+          fromSuggestion
+            ? "Confirme os dados da sugestão, complete os links de mídia e guarde no repertório."
+            : "Registe a música e a primeira versão com link."
+        }
       />
       <div className="surface p-5 sm:p-6">
-        <SongCreateForm />
+        <SongCreateForm prefill={prefill} />
       </div>
     </div>
   );
@@ -36,11 +81,15 @@ async function NewSongContent() {
 
 export const instant = false;
 
-export default function NewSongPage() {
+export default function NewSongPage({
+  searchParams,
+}: {
+  searchParams: Promise<NewSongSearchParams>;
+}) {
   return (
     <AppShell>
       <Suspense fallback={<SongFormPageSkeleton />}>
-        <NewSongContent />
+        <NewSongContent searchParams={searchParams} />
       </Suspense>
     </AppShell>
   );

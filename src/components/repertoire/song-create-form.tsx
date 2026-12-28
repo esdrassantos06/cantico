@@ -10,6 +10,7 @@ import { VersionMediaFields } from "@/components/repertoire/version-media-fields
 import { RhfSelect } from "@/components/ui/form-select";
 import { FieldLabelRow, FormField } from "@/components/ui/form-field";
 import { Checkbox, FormNumberField } from "@/components/ui/form-controls";
+import { mediaFieldsFromUrl } from "@/lib/repertoire/media";
 import {
   BPM_MAX,
   BPM_MIN,
@@ -19,7 +20,17 @@ import {
   type VersionFormInput,
 } from "@/lib/repertoire/policy";
 
-export function SongCreateForm() {
+export type SongCreatePrefill = {
+  title?: string;
+  mainArtist?: string;
+  link?: string;
+};
+
+export function SongCreateForm({
+  prefill,
+}: {
+  prefill?: SongCreatePrefill;
+} = {}) {
   const router = useRouter();
   const emptyVersion: VersionFormInput = {
     label: "",
@@ -31,6 +42,10 @@ export function SongCreateForm() {
     chordsUrl: "",
     chordsVerified: false,
   };
+  const prefilledVersion = mediaFieldsFromUrl(prefill?.link);
+  const hasPrefill = Boolean(
+    prefill?.title || prefill?.mainArtist || prefill?.link,
+  );
   const {
     register,
     control,
@@ -40,14 +55,14 @@ export function SongCreateForm() {
     mode: "onTouched",
     resolver: zodResolver(createSongSchema),
     defaultValues: {
-      bank: "official",
-      title: "",
-      mainArtist: "",
+      bank: hasPrefill ? "external" : "official",
+      title: prefill?.title ?? "",
+      mainArtist: prefill?.mainArtist ?? "",
       originalKey: "",
       bpm: "",
       chordsUrl: "",
       chordsVerified: false,
-      version: emptyVersion,
+      version: { ...emptyVersion, ...prefilledVersion },
       extraVersions: [],
     },
   });
