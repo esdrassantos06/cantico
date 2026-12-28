@@ -92,7 +92,10 @@ async function OrganizationsSettingsView() {
         </section>
       ) : null}
 
-      <OrganizationsSettingsClient organizations={ordered} />
+      <OrganizationsSettingsClient
+        organizations={ordered}
+        adminRole={admin.role}
+      />
     </div>
   );
 }

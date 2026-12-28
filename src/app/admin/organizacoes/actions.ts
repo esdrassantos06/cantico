@@ -1,6 +1,7 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { eq, isNull } from "drizzle-orm";
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/session";
@@ -84,4 +85,73 @@ export async function updateOrganizationAction(
   revalidatePath("/", "layout");
   revalidatePath("/admin/organizacoes");
   return { ok: true };
+}
+
+export async function deleteOrganizationAction(input: {
+  organizationId: string;
+}): Promise<{ ok?: true; contextChanged?: boolean; error?: string }> {
+  const admin = await requireAdmin();
+  const parsed = z
+    .object({
+      organizationId: z
+        .string()
+        .regex(
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+          "Organização inválida.",
+        ),
+    })
+    .safeParse(input);
+  if (!parsed.success) return { error: "Organização inválida." };
+
+  const db = getDb();
+  const [target] = await db
+    .select({
+      id: organization.id,
+      name: organization.name,
+      parentId: organization.parentId,
+    })
+    .from(organization)
+    .where(eq(organization.id, parsed.data.organizationId))
+    .limit(1);
+  if (!target) return { error: "Organização não encontrada." };
+
+  if (target.parentId === null) {
+    if (admin.role !== "master") {
+      return { error: "Só um admin master pode apagar uma organização principal." };
+    }
+    const roots = await db
+      .select({ id: organization.id })
+      .from(organization)
+      .where(isNull(organization.parentId));
+    if (roots.length <= 1) {
+      return { error: "Não é possível apagar a última organização principal." };
+    }
+  } else if (
+    admin.role !== "master" &&
+    target.parentId !== admin.organizationId
+  ) {
+    return { error: "Sem permissão para apagar esta organização." };
+  }
+
+  const contextChanged =
+    target.id === admin.activeOrganizationId ||
+    target.id === admin.organizationId;
+  await db.delete(organization).where(eq(organization.id, target.id));
+
+  if (target.id !== admin.organizationId) {
+    await recordAudit({
+      actorUserId: admin.id,
+      organizationId: admin.organizationId,
+      action: "organization.delete",
+      entityType: "organization",
+      entityId: target.id,
+      metadata: { name: target.name },
+    });
+  }
+  if (contextChanged) {
+    (await cookies()).delete("cantico_org");
+  }
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/organizacoes");
+  return { ok: true, contextChanged };
 }

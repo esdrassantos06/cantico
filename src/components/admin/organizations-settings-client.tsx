@@ -8,6 +8,7 @@ import {
   CornerDownRight,
   Settings2,
 } from "lucide-react";
+import { DeleteOrganizationButton } from "@/components/admin/delete-organization-button";
 import { OrganizationSettingsForm } from "@/components/admin/organization-settings-form";
 import { ORGANIZATION_KIND_LABELS } from "@/lib/organizations/labels";
 import {
@@ -68,17 +69,28 @@ function OpenButton({
 
 export function OrganizationsSettingsClient({
   organizations,
+  adminRole,
 }: {
   organizations: OrganizationSettingView[];
+  adminRole: string;
 }) {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openRootId, setOpenRootId] = useState<string | null>(null);
+  const [openChildId, setOpenChildId] = useState<string | null>(null);
   const roots = organizations.filter((organization) => organization.parentId === null);
   const children = organizations.filter(
     (organization) => organization.parentId !== null,
   );
 
-  function toggle(id: string) {
-    setOpenId((current) => (current === id ? null : id));
+  function toggleRoot(id: string) {
+    setOpenRootId((current) => {
+      const next = current === id ? null : id;
+      if (!next) setOpenChildId(null);
+      return next;
+    });
+  }
+
+  function toggleChild(id: string) {
+    setOpenChildId((current) => (current === id ? null : id));
   }
 
   return (
@@ -94,7 +106,7 @@ export function OrganizationsSettingsClient({
           const suborganizations = children.filter(
             (child) => child.parentId === root.id,
           );
-          const rootOpen = openId === root.id;
+          const rootOpen = openRootId === root.id;
           return (
             <article
               key={root.id}
@@ -124,7 +136,7 @@ export function OrganizationsSettingsClient({
                 <OpenButton
                   open={rootOpen}
                   label="Abrir configurações"
-                  onClick={() => toggle(root.id)}
+                  onClick={() => toggleRoot(root.id)}
                   controls={`org-settings-${root.id}`}
                 />
               </div>
@@ -135,10 +147,19 @@ export function OrganizationsSettingsClient({
                   className="space-y-5 border-t border-border bg-background/40 p-4 sm:p-5"
                 >
                   <div className="rounded-xl border border-border bg-card p-4">
-                    <h3 className="mb-3 flex items-center gap-2 text-xs font-semibold">
-                      <Settings2 className="size-3.5" aria-hidden="true" />
-                      Configurações de {root.name}
-                    </h3>
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="flex items-center gap-2 text-xs font-semibold">
+                        <Settings2 className="size-3.5" aria-hidden="true" />
+                        Configurações de {root.name}
+                      </h3>
+                      {adminRole === "master" && roots.length > 1 ? (
+                        <DeleteOrganizationButton
+                          organizationId={root.id}
+                          name={root.name}
+                          isSuborganization={false}
+                        />
+                      ) : null}
+                    </div>
                     <OrganizationSettingsForm organization={root} />
                   </div>
 
@@ -162,7 +183,8 @@ export function OrganizationsSettingsClient({
                     ) : (
                       <div className="overflow-hidden rounded-xl border border-border bg-card">
                         {suborganizations.map((suborganization) => {
-                          const childOpen = openId === suborganization.id;
+                          const childOpen =
+                            rootOpen && openChildId === suborganization.id;
                           return (
                             <div
                               key={suborganization.id}
@@ -191,19 +213,26 @@ export function OrganizationsSettingsClient({
                                 <OpenButton
                                   open={childOpen}
                                   label="Abrir configurações"
-                                  onClick={() => toggle(suborganization.id)}
+                                  onClick={() => toggleChild(suborganization.id)}
                                   controls={`org-settings-${suborganization.id}`}
                                 />
                               </div>
                               {childOpen ? (
                                 <div
                                   id={`org-settings-${suborganization.id}`}
-                                  className="border-t border-border bg-background/50 px-4 py-4"
+                                  className="space-y-4 border-t border-border bg-background/50 px-4 py-4"
                                 >
                                   <OrganizationSettingsForm
                                     organization={suborganization}
                                     parentName={root.name}
                                   />
+                                  <div className="flex justify-end border-t border-border pt-3">
+                                    <DeleteOrganizationButton
+                                      organizationId={suborganization.id}
+                                      name={suborganization.name}
+                                      isSuborganization
+                                    />
+                                  </div>
                                 </div>
                               ) : null}
                             </div>
