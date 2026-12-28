@@ -1,8 +1,8 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 import { FieldLabelRow, fieldClassName } from "@/components/ui/form-field";
-import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
 import { cn } from "@/lib/utils";
 
 export function VersionMediaFields({
@@ -10,7 +10,7 @@ export function VersionMediaFields({
   registerYoutube,
   registerYoutubeMusic,
   registerSpotify,
-  registerKey,
+  keySelect,
   registerChords,
   registerChordsVerified,
   errors,
@@ -19,7 +19,7 @@ export function VersionMediaFields({
   registerYoutube: UseFormRegisterReturn;
   registerYoutubeMusic: UseFormRegisterReturn;
   registerSpotify: UseFormRegisterReturn;
-  registerKey: UseFormRegisterReturn;
+  keySelect: ReactNode;
   registerChords: UseFormRegisterReturn;
   registerChordsVerified: UseFormRegisterReturn;
   errors: {
@@ -77,19 +77,7 @@ export function VersionMediaFields({
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <FieldLabelRow id={`${idPrefix}-key`} label="Tom desta versão (opcional)" error={errors.musicalKey} />
-          <select
-            id={`${idPrefix}-key`}
-            aria-invalid={errors.musicalKey ? true : undefined}
-            className={fieldClassName}
-            {...registerKey}
-          >
-            <option value="">Sem tom definido</option>
-            {MUSICAL_KEYS.map((key) => (
-              <option key={key} value={key}>
-                {key}
-              </option>
-            ))}
-          </select>
+          {keySelect}
         </div>
         <div className="space-y-1">
           <FieldLabelRow id={`${idPrefix}-chords`} label="Link da cifra (opcional)" error={errors.chordsUrl} />

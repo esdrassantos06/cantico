@@ -20,6 +20,7 @@ import {
   ORGANIZATION_ROLE_LABELS,
   organizationAccessLabel,
 } from "@/lib/organizations/labels";
+import { MENU_ITEM_CLASS, MENU_POPUP_CLASS } from "@/components/ui/menu-styles";
 import { cn } from "@/lib/utils";
 
 export type OrganizationSwitcherData = {
@@ -159,7 +160,7 @@ export function OrganizationSwitcher({
             alignItemWithTrigger={false}
             className="z-70 outline-none"
           >
-            <Select.Popup className="max-h-72 min-w-55 max-w-[min(320px,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl outline-none">
+            <Select.Popup className={cn(MENU_POPUP_CLASS, "min-w-60")}>
               <Select.List className="space-y-0.5">
                 {orderOrganizations(data.organizations).map((organization) => {
                   const isChild = organization.parentId !== null;
@@ -167,10 +168,7 @@ export function OrganizationSwitcher({
                     <Select.Item
                       key={organization.id}
                       value={organization.id}
-                      className={cn(
-                        "flex cursor-pointer items-center justify-between gap-3 rounded-lg py-2 pr-2.5 text-xs leading-tight outline-none select-none data-highlighted:bg-secondary data-selected:font-semibold",
-                        isChild ? "pl-7" : "pl-2.5",
-                      )}
+                      className={cn(MENU_ITEM_CLASS, isChild && "pl-7")}
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         {isChild ? (
@@ -210,7 +208,7 @@ export function OrganizationSwitcher({
                 <Select.Separator className="my-1 h-px bg-border" />
                 <Select.Item
                   value="__all__"
-                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs leading-tight font-medium outline-none select-none data-highlighted:bg-secondary"
+                  className={cn(MENU_ITEM_CLASS, "justify-start font-medium")}
                 >
                   <LayoutGrid
                     className="size-3.5 shrink-0 text-muted-foreground"

@@ -6,14 +6,15 @@ import { useForm } from "react-hook-form";
 import { Send } from "lucide-react";
 import { toast } from "sonner";
 import { createInvitationAction } from "@/app/admin/convites/actions";
-import { FormField, fieldClassName } from "@/components/ui/form-field";
+import { FormField } from "@/components/ui/form-field";
+import { RhfSelect } from "@/components/ui/form-select";
 import { createInviteSchema, type CreateInviteInput } from "@/lib/auth/policy";
-import { cn } from "@/lib/utils";
 
 export function InviteAdminForm() {
   const [justSent, setJustSent] = useState(false);
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
@@ -74,16 +75,17 @@ export function InviteAdminForm() {
               </p>
             ) : null}
           </div>
-          <select
+          <RhfSelect
             id="role"
-            aria-invalid={errors.role ? true : undefined}
-            aria-describedby={errors.role ? "role-error" : undefined}
-            className={cn(fieldClassName)}
-            {...register("role")}
-          >
-            <option value="user">Membro</option>
-            <option value="admin">Administrador</option>
-          </select>
+            control={control}
+            name="role"
+            ariaLabel="Papel do convidado"
+            options={[
+              { value: "user", label: "Membro" },
+              { value: "admin", label: "Administrador" },
+            ]}
+            error={errors.role?.message}
+          />
         </div>
       </div>
 

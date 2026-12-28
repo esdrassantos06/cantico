@@ -22,6 +22,11 @@ import {
   OrganizationSwitcher,
   type OrganizationSwitcherData,
 } from "@/components/layout/organization-switcher";
+import {
+  MENU_ITEM_CLASS,
+  MENU_POPUP_CLASS,
+  MENU_SECTION_LABEL_CLASS,
+} from "@/components/ui/menu-styles";
 import { authClient } from "@/lib/auth/client";
 import { signOutAndRedirect } from "@/lib/auth/sign-out-client";
 import { TRANSITION_BASE, TRANSITION_FAST } from "@/lib/motion";
@@ -142,11 +147,11 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
   }
 
   const itemClassName = cn(
-    "menu-item flex items-center px-3 text-sm transition-colors",
-    variant === "mobile"
-      ? "min-h-12 gap-3 rounded-xl active:bg-secondary hover:bg-secondary"
-      : "min-h-11 gap-2.5 rounded-lg hover:bg-secondary",
+    MENU_ITEM_CLASS,
+    "text-foreground transition-colors",
+    variant === "mobile" ? "min-h-12 gap-3 px-3" : "min-h-11 gap-2.5",
   );
+  const sectionLabelClassName = MENU_SECTION_LABEL_CLASS.replace("pt-2.5 ", "");
 
   const menuContent = (
     <AnimatePresence>
@@ -180,10 +185,11 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
           }}
           transition={TRANSITION_BASE}
           className={cn(
-            "z-50 border border-border bg-popover text-popover-foreground shadow-lg",
+            MENU_POPUP_CLASS,
+            "z-50 max-w-none min-w-0",
             variant === "sidebar"
-              ? "absolute left-3 right-3 bottom-full mb-2 max-h-[min(80dvh,calc(100dvh-2rem))] origin-bottom overflow-y-auto rounded-xl p-1.5"
-              : "fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] max-h-[calc(100dvh-5rem)] origin-bottom overflow-y-auto rounded-2xl p-2 shadow-xl",
+              ? "absolute left-3 right-3 bottom-full mb-2 max-h-[min(80dvh,calc(100dvh-2rem))] origin-bottom"
+              : "fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] max-h-[calc(100dvh-5rem)] origin-bottom rounded-2xl p-2",
           )}
         >
           {variant === "mobile" ? (
@@ -207,7 +213,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
 
           {showSwitcher || isAdmin ? (
             <>
-              <p className="px-3 pt-2 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+              <p className={cn(sectionLabelClassName, "pt-2")}>
                 Organização
               </p>
               {showSwitcher ? (
@@ -234,7 +240,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
             </>
           ) : null}
 
-          <p className="px-3 pt-2 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+          <p className={cn(sectionLabelClassName, "pt-2")}>
             Conta
           </p>
           <Link
@@ -266,7 +272,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
 
           {isAdmin ? (
             <>
-              <p className="px-3 pt-2.5 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+              <p className={sectionLabelClassName}>
                 Administração
               </p>
               <Link
@@ -339,7 +345,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
 
           {isMaster ? (
             <>
-              <p className="px-3 pt-2.5 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+              <p className={sectionLabelClassName}>
                 Admin master
               </p>
               <Link
@@ -371,7 +377,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
             </>
           ) : null}
 
-          <p className="px-3 pt-2.5 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+          <p className={sectionLabelClassName}>
             Sessão
           </p>
           <button
@@ -380,10 +386,9 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
             onClick={() => void handleSignOut()}
             disabled={pending}
             className={cn(
-              "menu-item flex w-full items-center px-3 text-sm text-destructive transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-              variant === "mobile"
-                ? "min-h-12 gap-3 rounded-xl active:bg-destructive/15 hover:bg-destructive/10"
-                : "min-h-11 gap-2.5 rounded-lg hover:bg-destructive/10",
+              MENU_ITEM_CLASS,
+              "w-full text-sm text-destructive hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50",
+              variant === "mobile" ? "min-h-12 gap-3 px-3" : "min-h-11 gap-2.5",
             )}
           >
             <LogOut className="size-4" aria-hidden="true" />

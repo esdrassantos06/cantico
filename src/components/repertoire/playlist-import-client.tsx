@@ -21,6 +21,7 @@ import {
 } from "@/app/repertorio/import-actions";
 import { fieldClassName } from "@/components/ui/form-field";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { FormSelect } from "@/components/ui/form-select";
 import { TRANSITION_BASE } from "@/lib/motion";
 import { MUSICAL_KEYS, SONG_BANKS } from "@/lib/repertoire/policy";
 import { cn } from "@/lib/utils";
@@ -203,21 +204,17 @@ export function PlaylistImportClient() {
           <label htmlFor="import-bank" className="text-sm font-medium text-foreground">
             Banco de destino
           </label>
-          <select
+          <FormSelect
             id="import-bank"
             value={bank}
-            onChange={(event) =>
-              setBank(event.target.value as "official" | "external")
-            }
+            onValueChange={(value) => setBank(value as "official" | "external")}
             disabled={loading}
-            className={cn(fieldClassName)}
-          >
-            {SONG_BANKS.map((option) => (
-              <option key={option} value={option}>
-                {option === "official" ? "Oficial" : "Externas"}
-              </option>
-            ))}
-          </select>
+            ariaLabel="Banco de destino"
+            options={SONG_BANKS.map((option) => ({
+              value: option,
+              label: option === "official" ? "Oficial" : "Externas",
+            }))}
+          />
         </div>
 
         <SegmentedTabs
@@ -453,22 +450,17 @@ export function PlaylistImportClient() {
                     maxLength={2048}
                     className={cn(fieldClassName, "text-sm sm:col-span-2")}
                   />
-                  <select
-                    aria-label={`Tom original da música ${index + 1}`}
+                  <FormSelect
+                    ariaLabel={`Tom original da música ${index + 1}`}
                     value={item.originalKey}
-                    onChange={(event) =>
-                      updateItem(index, "originalKey", event.target.value)
-                    }
+                    onValueChange={(value) => updateItem(index, "originalKey", value)}
                     disabled={loading}
-                    className={cn(fieldClassName, "text-sm")}
-                  >
-                    <option value="">Tom original (opcional)</option>
-                    {MUSICAL_KEYS.map((key) => (
-                      <option key={key} value={key}>
-                        {key}
-                      </option>
-                    ))}
-                  </select>
+                    placeholder="Tom original (opcional)"
+                    options={[
+                      { value: "", label: "Tom original (opcional)" },
+                      ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+                    ]}
+                  />
                   <input
                     aria-label={`URL da cifra da música ${index + 1} (opcional)`}
                     value={item.chordsUrl}

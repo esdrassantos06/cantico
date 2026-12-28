@@ -7,14 +7,13 @@ import { updateSongAction } from "@/app/repertorio/actions";
 import {
   FieldLabelRow,
   FormField,
-  fieldClassName,
 } from "@/components/ui/form-field";
+import { RhfSelect } from "@/components/ui/form-select";
 import {
   MUSICAL_KEYS,
   songDetailsSchema,
   type SongDetailsInput,
 } from "@/lib/repertoire/policy";
-import { cn } from "@/lib/utils";
 
 interface SongEditFormProps {
   id: string;
@@ -39,6 +38,7 @@ export function SongEditForm({
 }: SongEditFormProps) {
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<SongDetailsInput>({
@@ -95,22 +95,18 @@ export function SongEditForm({
             label="Tom original (opcional)"
             error={errors.originalKey?.message}
           />
-          <select
+          <RhfSelect
             id="originalKey"
-            aria-invalid={errors.originalKey ? true : undefined}
-            aria-describedby={
-              errors.originalKey ? "originalKey-error" : undefined
-            }
-            className={cn(fieldClassName)}
-            {...register("originalKey")}
-          >
-            <option value="">Sem tom definido</option>
-            {MUSICAL_KEYS.map((key) => (
-              <option key={key} value={key}>
-                {key}
-              </option>
-            ))}
-          </select>
+            control={control}
+            name="originalKey"
+            ariaLabel="Tom original"
+            placeholder="Sem tom definido"
+            options={[
+              { value: "", label: "Sem tom definido" },
+              ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+            ]}
+            error={errors.originalKey?.message}
+          />
         </div>
 
         <FormField
@@ -129,16 +125,17 @@ export function SongEditForm({
             label="Banco"
             error={errors.bank?.message}
           />
-          <select
+          <RhfSelect
             id="bank"
-            aria-invalid={errors.bank ? true : undefined}
-            aria-describedby={errors.bank ? "bank-error" : undefined}
-            className={cn(fieldClassName)}
-            {...register("bank")}
-          >
-            <option value="official">Oficial</option>
-            <option value="external">Externas</option>
-          </select>
+            control={control}
+            name="bank"
+            ariaLabel="Banco"
+            options={[
+              { value: "official", label: "Oficial" },
+              { value: "external", label: "Externas" },
+            ]}
+            error={errors.bank?.message}
+          />
         </div>
       </div>
 

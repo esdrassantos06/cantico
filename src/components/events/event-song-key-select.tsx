@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { updateEventSongKeyAction } from "@/app/eventos/actions";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
 
 interface EventSongKeySelectProps {
@@ -37,21 +38,14 @@ export function EventSongKeySelect({
   }
 
   return (
-    <select
-      aria-label={`Tom de ${songTitle} neste evento`}
+    <SelectMenu
       value={value}
+      onValueChange={(next) => void handleChange(next)}
       disabled={pending}
-      onChange={(event) => void handleChange(event.target.value)}
-      className="h-11 w-18 appearance-none rounded-lg border border-input bg-background pl-2.5 font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-    >
-      <option value="" disabled>
-        Tom
-      </option>
-      {MUSICAL_KEYS.map((key) => (
-        <option key={key} value={key}>
-          {key}
-        </option>
-      ))}
-    </select>
+      ariaLabel={`Tom de ${songTitle} neste evento`}
+      placeholder="Tom"
+      className="w-20 font-mono"
+      options={MUSICAL_KEYS.map((key) => ({ value: key, label: key }))}
+    />
   );
 }

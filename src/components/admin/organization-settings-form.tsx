@@ -6,12 +6,12 @@ import { Save } from "lucide-react";
 import { toast } from "sonner";
 import { updateOrganizationAction } from "@/app/admin/organizacoes/actions";
 import { fieldClassName } from "@/components/ui/form-field";
+import { FormSelect } from "@/components/ui/form-select";
 import {
   MODULE_LABELS,
   ORGANIZATION_MODULES,
   type OrganizationModule,
 } from "@/lib/organizations/modules";
-import { cn } from "@/lib/utils";
 
 interface OrganizationSettingsFormProps {
   organization: {
@@ -72,16 +72,17 @@ export function OrganizationSettingsForm({
         ) : (
           <label className="space-y-1.5 text-xs font-medium">
             <span>Tipo</span>
-            <select
+            <FormSelect
               name="kind"
+              ariaLabel="Tipo de organização"
               defaultValue={organization.kind}
               disabled={pending}
-              className={cn(fieldClassName)}
-            >
-              <option value="church">Igreja</option>
-              <option value="band">Banda</option>
-              <option value="other">Outro</option>
-            </select>
+              options={[
+                { value: "church", label: "Igreja" },
+                { value: "band", label: "Banda" },
+                { value: "other", label: "Outro" },
+              ]}
+            />
           </label>
         )}
       </div>

@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { Building2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { createOrganizationAction } from "@/app/organizacoes/actions";
-import { FormField, fieldClassName } from "@/components/ui/form-field";
-import { cn } from "@/lib/utils";
+import { FormField } from "@/components/ui/form-field";
+import { FormSelect } from "@/components/ui/form-select";
 
 export function OrganizationCreateForm() {
   const router = useRouter();
@@ -44,17 +44,17 @@ export function OrganizationCreateForm() {
       />
       <label className="space-y-1.5 text-sm font-medium">
         <span>Tipo</span>
-        <select
+        <FormSelect
           name="kind"
-          aria-label="Tipo de organização"
+          ariaLabel="Tipo de organização"
           disabled={pending}
-          className={cn(fieldClassName)}
           defaultValue="church"
-        >
-          <option value="church">Igreja</option>
-          <option value="band">Banda</option>
-          <option value="other">Outro</option>
-        </select>
+          options={[
+            { value: "church", label: "Igreja" },
+            { value: "band", label: "Banda" },
+            { value: "other", label: "Outro" },
+          ]}
+        />
       </label>
       <button
         type="submit"

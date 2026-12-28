@@ -11,14 +11,17 @@ import {
 import {
   FieldLabelRow,
   FormField,
-  fieldClassName,
 } from "@/components/ui/form-field";
+import { RhfSelect } from "@/components/ui/form-select";
 import {
+  EVENT_TYPES,
+  EVENT_TYPE_LABELS,
+  MEETING_TYPES,
+  MEETING_TYPE_LABELS,
   eventDetailsSchema,
   type EventDetailsInput,
 } from "@/lib/events/policy";
 import type { UserOption } from "@/lib/events/types";
-import { cn } from "@/lib/utils";
 
 interface EventFormProps {
   mode: "create" | "edit";
@@ -129,35 +132,34 @@ export function EventForm({
           <label htmlFor="eventType" className="text-sm font-medium">
             Tipo
           </label>
-          <select id="eventType" className={cn(fieldClassName)} {...register("eventType")}>
-            <option value="service">Culto ou evento</option>
-            <option value="meeting">Reunião</option>
-          </select>
-          {errors.eventType?.message ? (
-            <p role="alert" className="text-[11px] font-medium text-destructive">
-              {errors.eventType.message}
-            </p>
-          ) : null}
+          <RhfSelect
+            id="eventType"
+            control={control}
+            name="eventType"
+            options={EVENT_TYPES.map((type) => ({
+              value: type,
+              label: EVENT_TYPE_LABELS[type],
+            }))}
+            ariaLabel="Tipo de evento"
+            error={errors.eventType?.message}
+          />
         </div>
         {selectedEventType === "meeting" ? (
           <div className="space-y-1.5">
             <label htmlFor="meetingType" className="text-sm font-medium">
               Tipo de reunião
             </label>
-            <select
+            <RhfSelect
               id="meetingType"
-              className={cn(fieldClassName)}
-              {...register("meetingType")}
-            >
-              <option value="extraordinary_meeting">Reunião Extraordinária</option>
-              <option value="monthly_meeting">Reunião Mensal</option>
-              <option value="technical_rehearsal">Ensaio Técnico</option>
-            </select>
-            {errors.meetingType?.message ? (
-              <p role="alert" className="text-[11px] font-medium text-destructive">
-                {errors.meetingType.message}
-              </p>
-            ) : null}
+              control={control}
+              name="meetingType"
+              options={MEETING_TYPES.map((type) => ({
+                value: type,
+                label: MEETING_TYPE_LABELS[type],
+              }))}
+              ariaLabel="Tipo de reunião"
+              error={errors.meetingType?.message}
+            />
           </div>
         ) : null}
       </div>
@@ -168,22 +170,20 @@ export function EventForm({
           label="Responsável (opcional)"
           error={errors.responsibleId?.message}
         />
-        <select
+        <RhfSelect
           id="responsibleId"
-          aria-invalid={errors.responsibleId ? true : undefined}
-          aria-describedby={
-            errors.responsibleId ? "responsibleId-error" : undefined
-          }
-          className={cn(fieldClassName)}
-          {...register("responsibleId")}
-        >
-          <option value="">Sem responsável</option>
-          {users.map((userOption) => (
-            <option key={userOption.id} value={userOption.id}>
-              {userOption.name}
-            </option>
-          ))}
-        </select>
+          control={control}
+          name="responsibleId"
+          options={[
+            { value: "", label: "Sem responsável" },
+            ...users.map((userOption) => ({
+              value: userOption.id,
+              label: userOption.name,
+            })),
+          ]}
+          ariaLabel="Responsável"
+          error={errors.responsibleId?.message}
+        />
       </div>
 
       {duplicateFromId ? (

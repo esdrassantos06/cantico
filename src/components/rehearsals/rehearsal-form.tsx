@@ -6,6 +6,7 @@ import { Save } from "lucide-react";
 import { toast } from "sonner";
 import { saveRehearsalAction } from "@/app/ensaios/actions";
 import { fieldClassName } from "@/components/ui/form-field";
+import { FormSelect } from "@/components/ui/form-select";
 import {
   WEEKDAY_LABELS,
   type RehearsalKind,
@@ -103,20 +104,17 @@ export function RehearsalForm({
             <label htmlFor={`rehearsal-weekday-${defaults?.id ?? kind}`} className="text-sm font-medium">
               Dia da semana
             </label>
-            <select
+            <FormSelect
               id={`rehearsal-weekday-${defaults?.id ?? kind}`}
               name="weekday"
-              required
-              defaultValue={defaults?.weekday ?? 4}
+              defaultValue={String(defaults?.weekday ?? 4)}
               disabled={pending}
-              className={fieldClassName}
-            >
-              {WEEKDAY_LABELS.map((label, index) => (
-                <option key={label} value={index}>
-                  {label}
-                </option>
-              ))}
-            </select>
+              ariaLabel="Dia da semana"
+              options={WEEKDAY_LABELS.map((label, index) => ({
+                value: String(index),
+                label,
+              }))}
+            />
           </div>
         ) : (
           <>
@@ -138,20 +136,20 @@ export function RehearsalForm({
               <label htmlFor={`rehearsal-replaces-${defaults?.id ?? kind}`} className="text-sm font-medium">
                 Substitui um ensaio fixo (opcional)
               </label>
-              <select
+              <FormSelect
                 id={`rehearsal-replaces-${defaults?.id ?? kind}`}
                 name="replacesRehearsalId"
                 defaultValue={defaults?.replacesRehearsalId ?? ""}
                 disabled={pending}
-                className={fieldClassName}
-              >
-                <option value="">Não substitui nenhum</option>
-                {fixedOptions.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name} · {WEEKDAY_LABELS[item.weekday ?? 0]} às {item.startTime}
-                  </option>
-                ))}
-              </select>
+                ariaLabel="Ensaio fixo a substituir"
+                options={[
+                  { value: "", label: "Não substitui nenhum" },
+                  ...fixedOptions.map((item) => ({
+                    value: item.id,
+                    label: `${item.name} · ${WEEKDAY_LABELS[item.weekday ?? 0]} às ${item.startTime}`,
+                  })),
+                ]}
+              />
             </div>
           </>
         )}

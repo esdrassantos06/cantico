@@ -3,6 +3,10 @@
 import type { ReactNode } from "react";
 import { Select } from "@base-ui/react/select";
 import { Check, ChevronDown } from "lucide-react";
+import {
+  MENU_ITEM_CLASS,
+  MENU_POPUP_CLASS,
+} from "@/components/ui/menu-styles";
 import { cn } from "@/lib/utils";
 
 export type SelectMenuOption = {
@@ -12,6 +16,7 @@ export type SelectMenuOption = {
   icon?: ReactNode;
   indent?: boolean;
   separatorBefore?: boolean;
+  disabled?: boolean;
 };
 
 export function SelectMenu({
@@ -24,6 +29,9 @@ export function SelectMenu({
   placeholder = "Selecionar",
   className,
   popupClassName,
+  ariaInvalid,
+  ariaDescribedBy,
+  required,
 }: {
   id?: string;
   value: string;
@@ -34,8 +42,16 @@ export function SelectMenu({
   placeholder?: string;
   className?: string;
   popupClassName?: string;
+  ariaInvalid?: boolean;
+  ariaDescribedBy?: string;
+  required?: boolean;
 }) {
   const selected = options.find((option) => option.value === value);
+  const selectedLabel = selected?.label ?? placeholder;
+  const accessibleLabel =
+    selectedLabel && ariaLabel.includes(selectedLabel)
+      ? ariaLabel
+      : `${ariaLabel}: ${selectedLabel}`;
   return (
     <Select.Root
       value={value}
@@ -44,9 +60,13 @@ export function SelectMenu({
     >
       <Select.Trigger
         id={id}
-        aria-label={ariaLabel}
+        aria-label={accessibleLabel}
+        aria-invalid={ariaInvalid ? true : undefined}
+        aria-describedby={ariaDescribedBy}
+        aria-required={required ? true : undefined}
         className={cn(
-          "relative flex h-11 w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-border bg-card pr-9 pl-3 text-left text-xs font-medium text-foreground shadow-sm transition-[border-color,box-shadow,background-color] hover:border-primary/40 hover:bg-accent/40 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 data-popup-open:border-ring data-popup-open:ring-2 data-popup-open:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60",
+          "relative flex h-11 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-input bg-background pr-9 pl-3 text-left text-xs font-medium text-foreground transition-[border-color,box-shadow,background-color] hover:border-ring/60 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 data-popup-open:border-ring data-popup-open:ring-2 data-popup-open:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60",
+          ariaInvalid && "border-destructive/60",
           className,
         )}
       >
@@ -70,21 +90,16 @@ export function SelectMenu({
           alignItemWithTrigger={false}
           className="z-70 outline-none"
         >
-          <Select.Popup
-            className={cn(
-              "max-h-72 min-w-55 max-w-[min(360px,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl outline-none",
-              popupClassName,
-            )}
-          >
+          <Select.Popup className={cn(MENU_POPUP_CLASS, popupClassName)}>
             <Select.List className="space-y-0.5">
               {options.map((option) => (
                 <Select.Item
                   key={option.value}
                   value={option.value}
-                  disabled={disabled}
+                  disabled={disabled || option.disabled}
                   className={cn(
-                    "flex cursor-pointer items-center justify-between gap-3 rounded-lg py-2 pr-2.5 text-xs leading-tight outline-none select-none data-highlighted:bg-secondary data-selected:font-semibold",
-                    option.indent || option.icon ? "pl-2.5" : "pl-2.5",
+                    MENU_ITEM_CLASS,
+                    option.indent && "pl-7",
                   )}
                 >
                   <span className="flex min-w-0 items-center gap-2">

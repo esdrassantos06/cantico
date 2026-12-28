@@ -7,10 +7,10 @@ import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { createSongAction } from "@/app/repertorio/actions";
 import { VersionMediaFields } from "@/components/repertoire/version-media-fields";
+import { RhfSelect } from "@/components/ui/form-select";
 import {
   FieldLabelRow,
   FormField,
-  fieldClassName,
 } from "@/components/ui/form-field";
 import {
   createSongSchema,
@@ -18,7 +18,6 @@ import {
   type CreateSongInput,
   type VersionFormInput,
 } from "@/lib/repertoire/policy";
-import { cn } from "@/lib/utils";
 
 export function SongCreateForm() {
   const router = useRouter();
@@ -105,22 +104,18 @@ export function SongCreateForm() {
             label="Tom original (opcional)"
             error={errors.originalKey?.message}
           />
-          <select
+          <RhfSelect
             id="originalKey"
-            aria-invalid={errors.originalKey ? true : undefined}
-            aria-describedby={
-              errors.originalKey ? "originalKey-error" : undefined
-            }
-            className={cn(fieldClassName)}
-            {...register("originalKey")}
-          >
-            <option value="">Sem tom definido</option>
-            {MUSICAL_KEYS.map((key) => (
-              <option key={key} value={key}>
-                {key}
-              </option>
-            ))}
-          </select>
+            control={control}
+            name="originalKey"
+            ariaLabel="Tom original"
+            placeholder="Sem tom definido"
+            options={[
+              { value: "", label: "Sem tom definido" },
+              ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+            ]}
+            error={errors.originalKey?.message}
+          />
         </div>
 
         <FormField
@@ -139,16 +134,17 @@ export function SongCreateForm() {
             label="Banco"
             error={errors.bank?.message}
           />
-          <select
+          <RhfSelect
             id="bank"
-            aria-invalid={errors.bank ? true : undefined}
-            aria-describedby={errors.bank ? "bank-error" : undefined}
-            className={cn(fieldClassName)}
-            {...register("bank")}
-          >
-            <option value="official">Oficial</option>
-            <option value="external">Externas</option>
-          </select>
+            control={control}
+            name="bank"
+            ariaLabel="Banco"
+            options={[
+              { value: "official", label: "Oficial" },
+              { value: "external", label: "Externas" },
+            ]}
+            error={errors.bank?.message}
+          />
         </div>
       </div>
 
@@ -187,7 +183,20 @@ export function SongCreateForm() {
           registerYoutube={register("version.youtubeUrl")}
           registerYoutubeMusic={register("version.youtubeMusicUrl")}
           registerSpotify={register("version.spotifyUrl")}
-          registerKey={register("version.musicalKey")}
+          keySelect={
+            <RhfSelect
+              id="version-key"
+              control={control}
+              name="version.musicalKey"
+              ariaLabel="Tom desta versão"
+              placeholder="Sem tom definido"
+              options={[
+                { value: "", label: "Sem tom definido" },
+                ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+              ]}
+              error={errors.version?.musicalKey?.message}
+            />
+          }
           registerChords={register("version.chordsUrl")}
           registerChordsVerified={register("version.chordsVerified")}
           errors={{
@@ -257,7 +266,20 @@ export function SongCreateForm() {
               registerYoutube={register(`extraVersions.${index}.youtubeUrl`)}
               registerYoutubeMusic={register(`extraVersions.${index}.youtubeMusicUrl`)}
               registerSpotify={register(`extraVersions.${index}.spotifyUrl`)}
-              registerKey={register(`extraVersions.${index}.musicalKey`)}
+              keySelect={
+                <RhfSelect
+                  id={`extra-${index}-key`}
+                  control={control}
+                  name={`extraVersions.${index}.musicalKey`}
+                  ariaLabel="Tom desta versão"
+                  placeholder="Sem tom definido"
+                  options={[
+                    { value: "", label: "Sem tom definido" },
+                    ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+                  ]}
+                  error={errors.extraVersions?.[index]?.musicalKey?.message}
+                />
+              }
               registerChords={register(`extraVersions.${index}.chordsUrl`)}
               registerChordsVerified={register(`extraVersions.${index}.chordsVerified`)}
               errors={{

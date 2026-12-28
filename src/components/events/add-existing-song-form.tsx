@@ -8,8 +8,8 @@ import { toast } from "sonner";
 import { addEventSongAction } from "@/app/eventos/actions";
 import {
   FieldLabelRow,
-  fieldClassName,
 } from "@/components/ui/form-field";
+import { FormSelect, RhfSelect } from "@/components/ui/form-select";
 import {
   addEventSongSchema,
   formatSetlistVersionOption,
@@ -242,33 +242,28 @@ export function AddExistingSongForm({
               label="Versão"
               error={errors.versionId?.message}
             />
-            <select
+            <FormSelect
               id="event-version"
               value={selectedVersionId}
-              aria-invalid={errors.versionId ? true : undefined}
-              aria-describedby={
-                errors.versionId ? "event-version-error" : undefined
+              onValueChange={(value) =>
+                setValue("versionId", value, { shouldValidate: true })
               }
-              onChange={(event) =>
-                setValue("versionId", event.target.value, {
-                  shouldValidate: true,
-                })
+              ariaLabel="Versão"
+              placeholder="Sem versões cadastradas"
+              options={
+                selectedSong.versions.length === 0
+                  ? [{ value: "", label: "Sem versões cadastradas" }]
+                  : selectedSong.versions.map((version, versionIndex) => ({
+                      value: version.id,
+                      label: formatSetlistVersionOption(
+                        version,
+                        selectedSong.mainArtist,
+                        versionIndex,
+                      ),
+                    }))
               }
-              className={cn(fieldClassName)}
-            >
-              {selectedSong.versions.length === 0 ? (
-                <option value="">Sem versões cadastradas</option>
-              ) : null}
-              {selectedSong.versions.map((version, versionIndex) => (
-                <option key={version.id} value={version.id}>
-                  {formatSetlistVersionOption(
-                    version,
-                    selectedSong.mainArtist,
-                    versionIndex,
-                  )}
-                </option>
-              ))}
-            </select>
+              error={errors.versionId?.message}
+            />
           </div>
 
           <div className="space-y-1.5">
@@ -277,21 +272,17 @@ export function AddExistingSongForm({
               label="Categoria"
               error={errors.category?.message}
             />
-            <select
+            <RhfSelect
               id="event-category"
-              aria-invalid={errors.category ? true : undefined}
-              aria-describedby={
-                errors.category ? "event-category-error" : undefined
-              }
-              className={cn(fieldClassName)}
-              {...register("category")}
-            >
-              {SETLIST_CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {SETLIST_CATEGORY_LABELS[category]}
-                </option>
-              ))}
-            </select>
+              control={control}
+              name="category"
+              ariaLabel="Categoria"
+              options={SETLIST_CATEGORIES.map((category) => ({
+                value: category,
+                label: SETLIST_CATEGORY_LABELS[category],
+              }))}
+              error={errors.category?.message}
+            />
           </div>
 
           <div className="space-y-1.5">
@@ -300,23 +291,18 @@ export function AddExistingSongForm({
               label="Tom"
               error={errors.musicalKey?.message}
             />
-            <select
+            <RhfSelect
               id="event-key"
-              required
-              aria-invalid={errors.musicalKey ? true : undefined}
-              aria-describedby={
-                errors.musicalKey ? "event-key-error" : undefined
-              }
-              className={cn(fieldClassName)}
-              {...register("musicalKey")}
-            >
-              <option value="">Selecione o tom</option>
-              {MUSICAL_KEYS.map((key) => (
-                <option key={key} value={key}>
-                  {key}
-                </option>
-              ))}
-            </select>
+              control={control}
+              name="musicalKey"
+              ariaLabel="Tom"
+              placeholder="Selecione o tom"
+              options={[
+                { value: "", label: "Selecione o tom" },
+                ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+              ]}
+              error={errors.musicalKey?.message}
+            />
           </div>
 
           <div className="space-y-1.5">

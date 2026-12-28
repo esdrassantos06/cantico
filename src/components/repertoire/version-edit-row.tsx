@@ -11,6 +11,8 @@ import {
   updateVersionAction,
 } from "@/app/repertorio/actions";
 import { VersionMediaFields } from "@/components/repertoire/version-media-fields";
+import { RhfSelect } from "@/components/ui/form-select";
+import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
 import { FormField } from "@/components/ui/form-field";
 import {
   updateVersionSchema,
@@ -63,6 +65,7 @@ export function VersionEditRow({
   const {
     register,
     handleSubmit,
+    control,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<UpdateVersionInput>({
@@ -152,7 +155,19 @@ export function VersionEditRow({
           registerYoutube={register("youtubeUrl")}
           registerYoutubeMusic={register("youtubeMusicUrl")}
           registerSpotify={register("spotifyUrl")}
-          registerKey={register("musicalKey")}
+          keySelect={
+            <RhfSelect
+              id={`${idPrefix}-media-key`}
+              control={control}
+              name="musicalKey"
+              ariaLabel="Tom desta versão"
+              placeholder="Sem tom definido"
+              options={[
+                { value: "", label: "Sem tom definido" },
+                ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+              ]}
+            />
+          }
           registerChords={register("chordsUrl")}
           registerChordsVerified={register("chordsVerified")}
           errors={{

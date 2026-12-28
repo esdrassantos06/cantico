@@ -6,6 +6,8 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { addVersionAction } from "@/app/repertorio/actions";
 import { VersionMediaFields } from "@/components/repertoire/version-media-fields";
+import { RhfSelect } from "@/components/ui/form-select";
+import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
 import { FormField } from "@/components/ui/form-field";
 import {
   createVersionSchema,
@@ -21,6 +23,7 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
   const {
     register,
     handleSubmit,
+    control,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<CreateVersionInput>({
@@ -99,7 +102,19 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
         registerYoutube={register("youtubeUrl")}
         registerYoutubeMusic={register("youtubeMusicUrl")}
         registerSpotify={register("spotifyUrl")}
-        registerKey={register("musicalKey")}
+        keySelect={
+          <RhfSelect
+            id="new-version-key"
+            control={control}
+            name="musicalKey"
+            ariaLabel="Tom desta versão"
+            placeholder="Sem tom definido"
+            options={[
+              { value: "", label: "Sem tom definido" },
+              ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+            ]}
+          />
+        }
         registerChords={register("chordsUrl")}
         registerChordsVerified={register("chordsVerified")}
         errors={{

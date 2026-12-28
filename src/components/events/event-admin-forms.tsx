@@ -13,6 +13,7 @@ import {
   substituteEventMinisterAction,
 } from "@/app/eventos/actions";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { FormSelect } from "@/components/ui/form-select";
 import { runViewTransition } from "@/lib/motion/view-transition";
 
 export function EventDuplicateForm({ eventId }: { eventId: string }) {
@@ -263,21 +264,17 @@ export function EventSubstituteForm({
           >
             Membro a substituir
           </label>
-          <select
+          <FormSelect
             id="substitute-from"
             name="fromUserId"
-            required
-            disabled={pending}
             defaultValue={preferredFrom}
-            className="h-11 w-full rounded-lg border border-input bg-background px-3 text-xs"
-          >
-            {orderedMinisters.map((minister) => (
-              <option key={minister.userId} value={minister.userId}>
-                {minister.name} · {minister.assignment}
-                {minister.unavailable ? " · indisponível" : ""}
-              </option>
-            ))}
-          </select>
+            disabled={pending}
+            ariaLabel="Membro a substituir"
+            options={orderedMinisters.map((minister) => ({
+              value: minister.userId,
+              label: `${minister.name} · ${minister.assignment}${minister.unavailable ? " · indisponível" : ""}`,
+            }))}
+          />
         </div>
         <div className="space-y-1.5">
           <label
@@ -286,19 +283,17 @@ export function EventSubstituteForm({
           >
             Novo membro
           </label>
-          <select
+          <FormSelect
             id="substitute-to"
             name="toUserId"
-            required
+            defaultValue={users[0]?.id ?? ""}
             disabled={pending}
-            className="h-11 w-full rounded-lg border border-input bg-background px-3 text-xs"
-          >
-            {users.map((userOption) => (
-              <option key={userOption.id} value={userOption.id}>
-                {userOption.name}
-              </option>
-            ))}
-          </select>
+            ariaLabel="Novo membro"
+            options={users.map((userOption) => ({
+              value: userOption.id,
+              label: userOption.name,
+            }))}
+          />
         </div>
         <button type="submit" disabled={pending} className="btn btn-secondary btn-sm">
           Substituir
