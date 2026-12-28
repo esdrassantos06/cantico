@@ -118,7 +118,7 @@ Concluído: QR local, ICS RFC 5545, impressão, estado `cancelled`, notificaçõ
 
 ## Bloco M: identidade da organização, temas e favicon
 
-- Cada membro pode escolher um esquema completo de cores para modo claro e outro para modo escuro (Verde-água, Azul, Violeta, Rosa, Âmbar e Ardósia), guardados localmente e aplicados a toda a aplicação antes do primeiro render.
+- Cada membro pode escolher um esquema completo de cores (Verde-água, Azul, Violeta, Rosa, Âmbar e Ardósia), com variantes para modo claro e escuro, guardado localmente e aplicado a toda a aplicação antes do primeiro render.
 - Opção para mudar o favicon da organização/instalação, com validação de dimensões no upload (logo até 2000 px e proporção 4:1; favicon quadrado até 1024 px).
 - Configurar nome e logo da organização: substituem `Cântico` no shell, autenticação, emails e metadados quando o contexto é dessa organização.
 - SEO dinâmico por organização: páginas públicas de eventos e músicas partilhadas usam nome, descrição, imagem/logo e Open Graph/Twitter da organização do link, não os globais do Cântico.

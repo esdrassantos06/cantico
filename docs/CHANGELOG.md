@@ -3,6 +3,10 @@
 ## [Não lançado]
 
 ### Corrigido
+- Seletor de esquema de cores unificado: escolher um tema aplica-se imediatamente ao modo claro e ao modo escuro, com pré-visualização dos dois modos em cada cartão; deixa de ser necessário escolher separadamente em cada modo. Versão `1.30.4`.
+
+
+### Corrigido
 - Dízimos e ofertas exigem método e dados em cada opção; opções incompletas não são guardadas nem aparecem na página inicial. O formulário desativa o guardar e explica o que falta preencher. Versão `1.30.3`.
 
 
