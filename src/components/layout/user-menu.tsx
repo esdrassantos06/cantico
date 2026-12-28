@@ -48,7 +48,15 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
   const displayName = data?.user?.name ?? "Conta";
   const email = data?.user?.email;
   const role = (data?.user as { role?: string } | undefined)?.role;
-  const isAdmin = role === "admin";
+  const isAdmin =
+    role === "admin" ||
+    organizationData?.role === "admin" ||
+    organizationData?.role === "master";
+  const showSwitcher = Boolean(
+    organizationData &&
+      (organizationData.organizations.length > 1 ||
+        organizationData.role === "master"),
+  );
   const initials = getInitials(displayName);
 
   useEffect(() => {
@@ -170,14 +178,10 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
           className={cn(
             "z-50 border border-border bg-popover text-popover-foreground shadow-lg",
             variant === "sidebar"
-              ? "absolute left-3 right-3 bottom-full mb-2 origin-bottom rounded-xl p-1.5"
-              : "fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] origin-bottom rounded-2xl p-2 shadow-xl",
+              ? "absolute left-3 right-3 bottom-full mb-2 max-h-[min(80dvh,calc(100dvh-2rem))] origin-bottom overflow-y-auto rounded-xl p-1.5"
+              : "fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] max-h-[calc(100dvh-5rem)] origin-bottom overflow-y-auto rounded-2xl p-2 shadow-xl",
           )}
         >
-          <OrganizationSwitcher
-            className="mx-1 mb-1.5"
-            initialData={organizationData}
-          />
           {variant === "mobile" ? (
             <div className="mb-1.5 flex items-center gap-3 border-b border-border px-3 pt-2 pb-3">
               <span
@@ -196,6 +200,39 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
               </div>
             </div>
           ) : null}
+
+          {showSwitcher || isAdmin ? (
+            <>
+              <p className="px-3 pt-2 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+                Organização
+              </p>
+              {showSwitcher ? (
+                <OrganizationSwitcher
+                  className="mx-1 mb-1.5"
+                  initialData={organizationData}
+                />
+              ) : null}
+              {isAdmin ? (
+                <Link
+                  href="/admin/organizacoes"
+                  prefetch
+                  role="menuitem"
+                  onClick={() => setOpen(false)}
+                  className={itemClassName}
+                >
+                  <Building2
+                    className="size-4 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  Organizações e módulos
+                </Link>
+              ) : null}
+            </>
+          ) : null}
+
+          <p className="px-3 pt-2 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+            Conta
+          </p>
           <Link
             href="/perfil"
             prefetch
@@ -207,7 +244,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
               className="size-4 text-muted-foreground"
               aria-hidden="true"
             />
-            Configurações
+            Perfil e preferências
           </Link>
           <Link
             href="/notificacoes"
@@ -220,26 +257,14 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
               className="size-4 text-muted-foreground"
               aria-hidden="true"
             />
-            Notificações
+            Notificações e dispositivos
           </Link>
+
           {isAdmin ? (
             <>
               <p className="px-3 pt-2.5 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
                 Administração
               </p>
-              <Link
-                href="/admin/organizacoes"
-                prefetch
-                role="menuitem"
-                onClick={() => setOpen(false)}
-                className={itemClassName}
-              >
-                <Building2
-                  className="size-4 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                Organizações
-              </Link>
               <Link
                 href="/admin/membros"
                 prefetch
@@ -251,7 +276,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
                   className="size-4 text-muted-foreground"
                   aria-hidden="true"
                 />
-                Membros
+                Membros e suborganizações
               </Link>
               <Link
                 href="/admin/convites"
@@ -264,7 +289,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
                   className="size-4 text-muted-foreground"
                   aria-hidden="true"
                 />
-                Convites
+                Convites por email
               </Link>
               <Link
                 href="/admin/auditoria"
@@ -277,11 +302,14 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
                   className="size-4 text-muted-foreground"
                   aria-hidden="true"
                 />
-                Auditoria
+                Registo de auditoria
               </Link>
             </>
           ) : null}
-          <div className="my-1 border-t border-border" />
+
+          <p className="px-3 pt-2.5 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+            Sessão
+          </p>
           <button
             type="button"
             role="menuitem"
