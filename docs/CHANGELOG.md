@@ -1,6 +1,6 @@
 # Changelog
 
-## [Não lançado]
+## [1.33.0] - 2026-12-28
 
 ### Adicionado
 - Overdrive na home principal, home de suborganizações e perfil: entrada com spring, ações rápidas por módulos, presença online com pulso animado, transições de vista ao mudar de tema e de contexto, estado de abertura por suborganização e transição partilhada do palco principal.
