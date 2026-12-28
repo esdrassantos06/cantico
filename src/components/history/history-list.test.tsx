@@ -12,6 +12,8 @@ function event(id: string, name: string, eventDate: string): EventDetail {
     status: "finalized",
     responsibleId: null,
     responsibleName: null,
+    eventType: "service",
+    meetingType: null,
     ministers: [],
     songs: [],
     unavailabilities: [],

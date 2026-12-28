@@ -31,6 +31,8 @@ const snapshot: OfflineSnapshot = {
       status: "finalized",
       responsibleId: "user-1",
       responsibleName: "Ana",
+      eventType: "service",
+      meetingType: null,
       ministers: [
         {
           id: "em-1",
@@ -39,6 +41,7 @@ const snapshot: OfflineSnapshot = {
           email: "ana@example.test",
           assignment: "Violão",
           isMinister: true,
+          isGuest: false,
         },
       ],
       songs: [
