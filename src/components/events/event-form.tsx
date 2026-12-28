@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   createEventAction,
@@ -36,6 +37,7 @@ export function EventForm({
   users,
   existingDates,
 }: EventFormProps) {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -59,9 +61,21 @@ export function EventForm({
             duplicateFromId: duplicateFromId ?? "",
           })
         : await updateEventAction({ ...values, id: eventId ?? "" });
-    if (response?.error) toast.error(response.error);
-    else if (response?.warning) toast.warning(response.warning);
-    else if (response?.success) toast.success(response.success);
+    if (response?.error) {
+      toast.error(response.error);
+      return;
+    }
+    if (response?.warning) {
+      toast.warning(response.warning);
+      return;
+    }
+    if (response?.success) {
+      toast.success(response.success);
+      if (response.eventId) {
+        router.push(`/eventos/${response.eventId}`);
+        router.refresh();
+      }
+    }
   }
 
   return (

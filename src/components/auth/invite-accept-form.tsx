@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { acceptInviteAction } from "@/app/convite/[token]/actions";
 import { FormField } from "@/components/ui/form-field";
@@ -16,6 +17,7 @@ interface InviteAcceptFormProps {
 }
 
 export function InviteAcceptForm({ token, email }: InviteAcceptFormProps) {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -28,7 +30,15 @@ export function InviteAcceptForm({ token, email }: InviteAcceptFormProps) {
 
   async function onSubmit(values: AcceptInviteInput) {
     const response = await acceptInviteAction(values);
-    if (response?.error) toast.error(response.error);
+    if (response?.error) {
+      toast.error(response.error);
+      return;
+    }
+    if (response?.success) {
+      toast.success(response.success);
+      router.replace("/");
+      router.refresh();
+    }
   }
 
   return (

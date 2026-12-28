@@ -3,20 +3,14 @@ import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  AlertTriangle,
-  ExternalLink,
-  Layers,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { AlertTriangle, ExternalLink, Layers, Pencil } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { DeleteSongForm } from "@/components/repertoire/delete-song-form";
 import { SongEditForm } from "@/components/repertoire/song-edit-form";
 import { VersionAddForm } from "@/components/repertoire/version-add-form";
 import { VersionEditRow } from "@/components/repertoire/version-edit-row";
 import { PageHeader } from "@/components/ui/page-header";
 import { EditSongPageSkeleton } from "@/components/ui/skeletons";
-import { deleteSongAction } from "@/app/repertorio/actions";
 import { requireAdmin } from "@/lib/auth/session";
 import { getSongById } from "@/lib/repertoire/queries";
 import { publicSongPath } from "@/lib/sharing/policy";
@@ -134,13 +128,7 @@ async function EditSongView({ id }: { id: string }) {
         <p className="text-xs leading-relaxed text-muted-foreground">
           Remove a música, todas as versões e preferências de tom associadas.
         </p>
-        <form action={deleteSongAction}>
-          <input type="hidden" name="songId" value={song.id} />
-          <button type="submit" className="btn btn-danger btn-sm">
-            <Trash2 className="size-3.5" aria-hidden="true" />
-            Excluir música
-          </button>
-        </form>
+        <DeleteSongForm songId={song.id} />
       </section>
     </div>
   );

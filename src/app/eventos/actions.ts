@@ -3,7 +3,6 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin, requireUser } from "@/lib/auth/session";
 import { invalidateExternalSongsCache, revalidateEventViews } from "@/lib/cache";
@@ -44,6 +43,7 @@ export type EventFormState = {
   error?: string;
   success?: string;
   warning?: string;
+  eventId?: string;
 };
 
 type DbClient = ReturnType<typeof getDb>;
@@ -173,7 +173,7 @@ export async function createEventAction(
   });
 
   revalidateEventViews(newEventId);
-  redirect(`/eventos/${newEventId}`);
+  return { success: "Evento criado.", eventId: newEventId };
 }
 
 export async function updateEventAction(
@@ -205,7 +205,7 @@ export async function updateEventAction(
 
   await syncEventNotifications(parsed.data.id);
   revalidateEventViews(parsed.data.id);
-  redirect(`/eventos/${parsed.data.id}`);
+  return { success: "Evento atualizado.", eventId: parsed.data.id };
 }
 
 export async function setEventStatusAction(input: {
@@ -232,35 +232,39 @@ export async function setEventStatusAction(input: {
   };
 }
 
-export async function setEventStatusFormAction(
+export async function deleteEventAction(
   formData: FormData,
-): Promise<void> {
-  const eventId = textField(formData, "eventId");
-  const status = textField(formData, "status");
-  await setEventStatusAction({
-    eventId,
-    status: status === "finalized" ? "finalized" : "draft",
-  });
-}
-
-export async function deleteEventAction(formData: FormData): Promise<void> {
+): Promise<EventFormState> {
   await requireAdmin();
   const eventId = textField(formData, "eventId");
-  await getDb().delete(event).where(eq(event.id, eventId));
-  revalidateEventViews(eventId);
-  redirect("/eventos");
+  const parsed = z.uuid().safeParse(eventId);
+  if (!parsed.success) return { error: "Evento inválido." };
+  const [deleted] = await getDb()
+    .delete(event)
+    .where(eq(event.id, parsed.data))
+    .returning({ id: event.id });
+  if (!deleted) return { error: "Evento não encontrado." };
+  revalidateEventViews(parsed.data);
+  return { success: "Evento excluído." };
 }
 
-export async function duplicateEventAction(formData: FormData): Promise<void> {
+export async function duplicateEventAction(
+  formData: FormData,
+): Promise<EventFormState> {
   await requireAdmin();
   const eventId = textField(formData, "eventId");
+  const parsed = z.uuid().safeParse(eventId);
+  if (!parsed.success) return { error: "Evento inválido." };
   const [existing] = await getDb()
     .select({ id: event.id })
     .from(event)
-    .where(eq(event.id, eventId))
+    .where(eq(event.id, parsed.data))
     .limit(1);
-  if (!existing) redirect("/eventos");
-  redirect(`/eventos/novo?duplicar=${existing.id}`);
+  if (!existing) return { error: "Evento não encontrado." };
+  return {
+    success: "Escolha a nova data para duplicar.",
+    eventId: existing.id,
+  };
 }
 
 export async function upsertEventMinisterAction(
@@ -312,7 +316,7 @@ export async function upsertEventMinisterAction(
 
 export async function substituteEventMinisterAction(
   formData: FormData,
-): Promise<void> {
+): Promise<EventFormState> {
   await requireAdmin();
   const parsed = z
     .object({
@@ -325,8 +329,10 @@ export async function substituteEventMinisterAction(
       fromUserId: textField(formData, "fromUserId"),
       toUserId: textField(formData, "toUserId"),
     });
-  if (!parsed.success) return;
-  if (parsed.data.fromUserId === parsed.data.toUserId) return;
+  if (!parsed.success) return { error: "Dados inválidos." };
+  if (parsed.data.fromUserId === parsed.data.toUserId) {
+    return { error: "Escolha um membro diferente para substituir." };
+  }
 
   const db = getDb();
   const [targetUser] = await db
@@ -334,7 +340,7 @@ export async function substituteEventMinisterAction(
     .from(user)
     .where(eq(user.id, parsed.data.toUserId))
     .limit(1);
-  if (!targetUser) return;
+  if (!targetUser) return { error: "Membro não encontrado." };
   const [existingTarget] = await db
     .select({ id: eventMinister.id })
     .from(eventMinister)
@@ -345,7 +351,9 @@ export async function substituteEventMinisterAction(
       ),
     )
     .limit(1);
-  if (existingTarget) return;
+  if (existingTarget) {
+    return { error: "O membro escolhido já está na equipe." };
+  }
 
   const updated = await db
     .update(eventMinister)
@@ -357,27 +365,34 @@ export async function substituteEventMinisterAction(
       ),
     )
     .returning({ id: eventMinister.id });
-  if (updated.length === 0) return;
+  if (updated.length === 0) {
+    return { error: "O membro a substituir não está na equipe." };
+  }
   await syncEventNotifications(parsed.data.eventId);
   revalidateEventViews(parsed.data.eventId);
+  return { success: "Membro substituído." };
 }
 
 export async function removeEventMinisterAction(
   formData: FormData,
-): Promise<void> {
+): Promise<EventFormState> {
   await requireAdmin();
   const eventId = textField(formData, "eventId");
   const userId = textField(formData, "userId");
-  await getDb()
+  if (!eventId || !userId) return { error: "Dados inválidos." };
+  const [removed] = await getDb()
     .delete(eventMinister)
     .where(
       and(
         eq(eventMinister.eventId, eventId),
         eq(eventMinister.userId, userId),
       ),
-    );
+    )
+    .returning({ id: eventMinister.id });
+  if (!removed) return { error: "Membro não encontrado na equipe." };
   await syncEventNotifications(eventId);
   revalidateEventViews(eventId);
+  return { success: "Membro removido da equipe." };
 }
 
 export async function addEventSongAction(

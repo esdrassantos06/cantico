@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -37,6 +37,7 @@ export function VersionEditRow({
   const router = useRouter();
   const idPrefix = useId();
   const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const {
     register,
     handleSubmit,
@@ -79,6 +80,22 @@ export function VersionEditRow({
       setEditing(false);
       router.refresh();
     }
+  }
+
+  async function onDelete(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (deleting) return;
+    setDeleting(true);
+    const response = await deleteVersionAction(
+      new FormData(event.currentTarget),
+    );
+    setDeleting(false);
+    if (response?.error) {
+      toast.error(response.error);
+      return;
+    }
+    toast.success(response?.success ?? "Versão removida.");
+    router.refresh();
   }
 
   if (editing) {
@@ -164,13 +181,14 @@ export function VersionEditRow({
         >
           <Pencil className="size-4" aria-hidden="true" />
         </button>
-        <form action={deleteVersionAction}>
+        <form onSubmit={onDelete}>
           <input type="hidden" name="songId" value={songId} />
           <input type="hidden" name="versionId" value={version.id} />
           <button
             type="submit"
+            disabled={deleting}
             aria-label={`Remover versão ${versionTitle}`}
-            className="inline-flex size-11 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10"
+            className="inline-flex size-11 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Trash2 className="size-4" aria-hidden="true" />
           </button>

@@ -47,6 +47,10 @@ pnpm test:watch
 - `worker/src/logger.test.ts`: Redação de chaves sensíveis nos logs estruturados do worker.
 - `src/lib/security/rate-limit.test.ts`: janela fixa em memória, expiração, isolamento por chave, extração de IP e mensagens de erro.
 - `src/proxy.test.ts`: limites por IP em mutações, limite mais apertado em convites, isolamento entre IPs e exclusão do Better Auth do limite do proxy.
+- `src/app/admin/membros/actions.test.ts`: criação, remoção e atribuição de ministérios com resultados para toast.
+- `src/app/eventos/actions.test.ts`: resultados das ações de estado, edição, duplicação, exclusão e gestão de equipe de eventos.
+- `src/app/repertorio/actions.test.ts`: criação, atualização e exclusão de músicas e versões com limpeza de cache.
+- `src/app/convite/[token]/actions.test.ts`: aceitação de convite sem redirecionamento no servidor, validação de convite e erro de início de sessão.
 
 ## Testes de Integração (PostgreSQL)
 

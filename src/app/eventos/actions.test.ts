@@ -1,0 +1,215 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  requireAdmin: vi.fn(),
+  requireUser: vi.fn(),
+  getDb: vi.fn(),
+  revalidatePath: vi.fn(),
+  revalidateEventViews: vi.fn(),
+  invalidateExternalSongsCache: vi.fn(),
+  syncEventNotifications: vi.fn(),
+}));
+
+vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
+vi.mock("@/lib/auth/session", () => ({
+  requireAdmin: mocks.requireAdmin,
+  requireUser: mocks.requireUser,
+}));
+vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
+vi.mock("@/lib/cache", () => ({
+  revalidateEventViews: mocks.revalidateEventViews,
+  invalidateExternalSongsCache: mocks.invalidateExternalSongsCache,
+}));
+vi.mock("@/lib/notifications/service", () => ({
+  syncEventNotifications: mocks.syncEventNotifications,
+}));
+
+import {
+  deleteEventAction,
+  duplicateEventAction,
+  removeEventMinisterAction,
+  setEventStatusAction,
+  substituteEventMinisterAction,
+  updateEventAction,
+} from "./actions";
+
+const eventId = "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f";
+
+function eventForm(fields: Record<string, string>) {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(fields)) data.set(key, value);
+  return data;
+}
+
+function mockSelectDb(rows: unknown[]) {
+  const limit = vi.fn().mockResolvedValue(rows);
+  const where = vi.fn().mockReturnValue({ limit });
+  const from = vi.fn().mockReturnValue({ where });
+  const select = vi.fn().mockReturnValue({ from });
+  mocks.getDb.mockReturnValue({ select });
+  return { select, limit };
+}
+
+function mockUpdateDb(returningRows: unknown[] = [{ id: eventId }]) {
+  const returning = vi.fn().mockResolvedValue(returningRows);
+  const where = vi.fn().mockReturnValue({ returning });
+  const set = vi.fn().mockReturnValue({ where });
+  const update = vi.fn().mockReturnValue({ set });
+  mocks.getDb.mockReturnValue({ update });
+  return { update, set, where, returning };
+}
+
+function mockDeleteDb(returningRows: unknown[]) {
+  const returning = vi.fn().mockResolvedValue(returningRows);
+  const where = vi.fn().mockReturnValue({ returning });
+  const del = vi.fn().mockReturnValue({ where });
+  mocks.getDb.mockReturnValue({ delete: del });
+  return { delete: del, where, returning };
+}
+
+describe("event form actions", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireUser.mockResolvedValue({ id: "admin-1", role: "admin" });
+    mocks.syncEventNotifications.mockResolvedValue(undefined);
+  });
+
+  it("finaliza a escala e devolve o resultado para o toast", async () => {
+    const db = mockUpdateDb();
+
+    const result = await setEventStatusAction({
+      eventId,
+      status: "finalized",
+    });
+
+    expect(result).toEqual({ success: "Escala finalizada." });
+    expect(db.set).toHaveBeenCalledWith({ status: "finalized" });
+    expect(mocks.syncEventNotifications).toHaveBeenCalledWith(eventId);
+    expect(mocks.revalidateEventViews).toHaveBeenCalledWith(eventId);
+  });
+
+  it("rejeita estado inválido sem aceder à base de dados", async () => {
+    mockUpdateDb();
+    const result = await setEventStatusAction({
+      eventId: "invalido",
+      status: "finalized",
+    });
+    expect(result.error).toBeTruthy();
+    expect(mocks.getDb).not.toHaveBeenCalled();
+  });
+
+  it("atualiza o evento e devolve o identificador para navegação", async () => {
+    const limit = vi.fn().mockResolvedValue([{ id: eventId }]);
+    const selectWhere = vi.fn().mockReturnValue({ limit });
+    const from = vi.fn().mockReturnValue({ where: selectWhere });
+    const select = vi.fn().mockReturnValue({ from });
+    const db = mockUpdateDb();
+    mocks.getDb.mockReturnValue({ select, update: db.update });
+
+    const result = await updateEventAction({
+      id: eventId,
+      name: "Culto de domingo",
+      eventDate: "2026-12-28",
+      startTime: "",
+      responsibleId: "",
+    });
+
+    expect(result).toEqual({
+      success: "Evento atualizado.",
+      eventId,
+    });
+    expect(db.update).toHaveBeenCalled();
+    expect(mocks.revalidateEventViews).toHaveBeenCalledWith(eventId);
+  });
+
+  it("prepara a duplicação devolvendo o evento de origem", async () => {
+    mockSelectDb([{ id: eventId }]);
+
+    const result = await duplicateEventAction(eventForm({ eventId }));
+
+    expect(result).toEqual({
+      success: "Escolha a nova data para duplicar.",
+      eventId,
+    });
+
+    mockSelectDb([]);
+    expect(await duplicateEventAction(eventForm({ eventId }))).toEqual({
+      error: "Evento não encontrado.",
+    });
+  });
+
+  it("exclui o evento e devolve o resultado para o toast", async () => {
+    const db = mockDeleteDb([{ id: eventId }]);
+
+    const result = await deleteEventAction(eventForm({ eventId }));
+
+    expect(result).toEqual({ success: "Evento excluído." });
+    expect(db.delete).toHaveBeenCalled();
+    expect(mocks.revalidateEventViews).toHaveBeenCalledWith(eventId);
+
+    mockDeleteDb([]);
+    expect(await deleteEventAction(eventForm({ eventId }))).toEqual({
+      error: "Evento não encontrado.",
+    });
+  });
+
+  it("substitui um membro da equipe e devolve o resultado", async () => {
+    const limit = vi
+      .fn()
+      .mockResolvedValueOnce([{ id: "user-2" }])
+      .mockResolvedValueOnce([]);
+    const where = vi.fn().mockReturnValue({ limit });
+    const from = vi.fn().mockReturnValue({ where });
+    const select = vi.fn().mockReturnValue({ from });
+    const returning = vi.fn().mockResolvedValue([{ id: "row-1" }]);
+    const updateWhere = vi.fn().mockReturnValue({ returning });
+    const updateSet = vi.fn().mockReturnValue({ where: updateWhere });
+    const update = vi.fn().mockReturnValue({ set: updateSet });
+    mocks.getDb.mockReturnValue({ select, update });
+
+    const data = eventForm({
+      eventId,
+      fromUserId: "user-1",
+      toUserId: "user-2",
+    });
+    const result = await substituteEventMinisterAction(data);
+
+    expect(result).toEqual({ success: "Membro substituído." });
+    expect(updateSet).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: "user-2" }),
+    );
+    expect(mocks.syncEventNotifications).toHaveBeenCalledWith(eventId);
+    expect(mocks.revalidateEventViews).toHaveBeenCalledWith(eventId);
+
+    expect(
+      await substituteEventMinisterAction(
+        eventForm({
+          eventId,
+          fromUserId: "user-1",
+          toUserId: "user-1",
+        }),
+      ),
+    ).toEqual({ error: "Escolha um membro diferente para substituir." });
+  });
+
+  it("remove um membro da equipe e devolve o resultado", async () => {
+    const db = mockDeleteDb([{ id: "row-1" }]);
+
+    const result = await removeEventMinisterAction(
+      eventForm({ eventId, userId: "user-1" }),
+    );
+
+    expect(result).toEqual({ success: "Membro removido da equipe." });
+    expect(db.delete).toHaveBeenCalled();
+    expect(mocks.syncEventNotifications).toHaveBeenCalledWith(eventId);
+    expect(mocks.revalidateEventViews).toHaveBeenCalledWith(eventId);
+
+    mockDeleteDb([]);
+    expect(
+      await removeEventMinisterAction(
+        eventForm({ eventId, userId: "user-1" }),
+      ),
+    ).toEqual({ error: "Membro não encontrado na equipe." });
+  });
+});
