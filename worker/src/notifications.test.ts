@@ -85,5 +85,12 @@ describe("worker notifications", () => {
       buildRehearsalNotificationPayload("rehearsal_cancelled", rehearsal)
         .title,
     ).toBe("Ensaio cancelado");
+    expect(
+      buildRehearsalNotificationPayload("rehearsal_reminder_24h", rehearsal),
+    ).toMatchObject({
+      title: "Lembrete de ensaio",
+      body: "Amanhã há ensaio: Ensaio Extraordinário, em 15/06/2027 às 20:00.",
+      data: { url: "/ensaios" },
+    });
   });
 });

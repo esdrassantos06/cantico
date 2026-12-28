@@ -8,7 +8,8 @@ export type WorkerNotificationType =
   | "member_available"
   | "rehearsal_replaced"
   | "rehearsal_updated"
-  | "rehearsal_cancelled";
+  | "rehearsal_cancelled"
+  | "rehearsal_reminder_24h";
 
 const WEEKDAYS = [
   "Domingo",
@@ -21,7 +22,11 @@ const WEEKDAYS = [
 ];
 
 export function buildRehearsalNotificationPayload(
-  type: "rehearsal_replaced" | "rehearsal_updated" | "rehearsal_cancelled",
+  type:
+    | "rehearsal_replaced"
+    | "rehearsal_updated"
+    | "rehearsal_cancelled"
+    | "rehearsal_reminder_24h",
   rehearsal: {
     id: string;
     name: string;
@@ -36,6 +41,15 @@ export function buildRehearsalNotificationPayload(
   const when = date
     ? `${date} às ${rehearsal.startTime}`
     : `${WEEKDAYS[rehearsal.weekday ?? 0] ?? ""} às ${rehearsal.startTime}`;
+  if (type === "rehearsal_reminder_24h") {
+    return {
+      title: "Lembrete de ensaio",
+      body: date
+        ? `Amanhã há ensaio: ${rehearsal.name}, em ${date} às ${rehearsal.startTime}.`
+        : `Amanhã há ensaio: ${rehearsal.name}, às ${rehearsal.startTime}.`,
+      data: { url: "/ensaios" },
+    };
+  }
   if (type === "rehearsal_replaced") {
     return {
       title: "Ensaio substituído",

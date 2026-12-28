@@ -10,6 +10,7 @@
 - Tons menores adicionados à lista de tons disponíveis, depois dos maiores.
 - Botão `Limpar convites` em `/admin/convites` com confirmação e registo de auditoria.
 - Migração `drizzle/0021_meetings_and_guests.sql`, versão `1.16.0` em `package.json` e `worker/package.json`.
+- Notificações de ensaio completas: além de substituição, alteração e cancelamento, foi adicionado `rehearsal_reminder_24h` um dia antes para ensaios extraordinários e para as próximas 8 ocorrências de ensaios fixos; o extraordinário notifica ao ser criado/alterado e remove o lembrete do fixo substituído nessa data. Validação no worker mantém a pertença à organização. Versão `1.16.2`.
 - Ensaios simplificados: removida a escolha manual de participantes; os ensaios são definidos por dia/hora e os extraordinários podem substituir fixos, com edição e cancelamento. Notificações de ensaio vão para os membros da organização, validadas no worker. Versão `1.16.1`.
 
 

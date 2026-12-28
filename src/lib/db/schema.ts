@@ -648,6 +648,7 @@ export const notificationJob = pgTable(
         "rehearsal_replaced",
         "rehearsal_updated",
         "rehearsal_cancelled",
+        "rehearsal_reminder_24h",
       ],
     }).notNull(),
     subjectUserId: text("subject_user_id").references(() => user.id, {
@@ -719,6 +720,7 @@ export const notificationLog = pgTable(
         "rehearsal_replaced",
         "rehearsal_updated",
         "rehearsal_cancelled",
+        "rehearsal_reminder_24h",
       ],
     }).notNull(),
     subscriptionId: uuid("subscription_id").references(

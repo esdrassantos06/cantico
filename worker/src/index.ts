@@ -186,7 +186,8 @@ async function processJob(
   const isRehearsal =
     job.notification_type === "rehearsal_replaced" ||
     job.notification_type === "rehearsal_updated" ||
-    job.notification_type === "rehearsal_cancelled";
+    job.notification_type === "rehearsal_cancelled" ||
+    job.notification_type === "rehearsal_reminder_24h";
   const isAvailability =
     job.notification_type === "member_unavailable" ||
     job.notification_type === "member_available";
@@ -253,7 +254,8 @@ async function processJob(
       job.notification_type as
         | "rehearsal_replaced"
         | "rehearsal_updated"
-        | "rehearsal_cancelled",
+        | "rehearsal_cancelled"
+        | "rehearsal_reminder_24h",
       {
         id: job.rehearsal_id ?? "",
         name: item.name,
