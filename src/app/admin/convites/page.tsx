@@ -7,14 +7,21 @@ import { AppShell } from "@/components/layout/app-shell";
 import { InviteAdminForm } from "@/components/auth/invite-admin-form";
 import { InviteRevokeForm } from "@/components/auth/invite-revoke-form";
 import { ClearInvitationsButton } from "@/components/auth/clear-invitations-button";
+import { InviteLinkManager } from "@/components/auth/invite-link-manager";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { AdminInvitesPageSkeleton } from "@/components/ui/skeletons";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { invitation, organizationMember, user } from "@/lib/db/schema";
+import {
+  invitation,
+  inviteLink,
+  organizationMember,
+  pendingMember,
+  user,
+} from "@/lib/db/schema";
 import { buildPaginationHref, paginate, parsePageParam } from "@/lib/pagination";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt, isNull } from "drizzle-orm";
 
 export const metadata: Metadata = buildPageMetadata(
   "Convites",
@@ -64,7 +71,7 @@ async function AdminView({
 
   const admin = await requireAdmin();
   const db = getDb();
-  const [users, invites] = await Promise.all([
+  const [users, invites, activeLinks, pendingRequests] = await Promise.all([
     db
       .select({
         id: user.id,
@@ -90,7 +97,55 @@ async function AdminView({
       .from(invitation)
       .where(eq(invitation.organizationId, admin.organizationId))
       .orderBy(desc(invitation.createdAt)),
+    db
+      .select({
+        id: inviteLink.id,
+        expiresAt: inviteLink.expiresAt,
+        createdAt: inviteLink.createdAt,
+        createdByName: user.name,
+      })
+      .from(inviteLink)
+      .leftJoin(user, eq(user.id, inviteLink.createdBy))
+      .where(
+        and(
+          eq(inviteLink.organizationId, admin.organizationId),
+          isNull(inviteLink.revokedAt),
+          gt(inviteLink.expiresAt, new Date()),
+        ),
+      )
+      .orderBy(desc(inviteLink.createdAt)),
+    db
+      .select({
+        id: pendingMember.id,
+        name: pendingMember.name,
+        email: pendingMember.email,
+        createdAt: pendingMember.createdAt,
+      })
+      .from(pendingMember)
+      .where(eq(pendingMember.organizationId, admin.organizationId))
+      .orderBy(desc(pendingMember.createdAt)),
   ]);
+  const dateFormatter = new Intl.DateTimeFormat("pt-PT", {
+    timeZone: process.env.APP_TIMEZONE?.trim() || "Europe/Lisbon",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const formatDateTime = (value: Date) => dateFormatter.format(value);
+  const links = activeLinks.map((link) => ({
+    id: link.id,
+    expiresAt: formatDateTime(link.expiresAt),
+    createdAt: formatDateTime(link.createdAt),
+    createdByName: link.createdByName,
+  }));
+  const pending = pendingRequests.map((request) => ({
+    id: request.id,
+    name: request.name,
+    email: request.email,
+    createdAt: formatDateTime(request.createdAt),
+  }));
   const invitesResult = paginate(invites, invitesPage, 10);
   const usersResult = paginate(users, page, 20);
   const membersParam = usersResult.page > 1 ? String(usersResult.page) : undefined;
@@ -101,7 +156,7 @@ async function AdminView({
     <div className="space-y-8">
       <PageHeader
         title="Convites e membros"
-        description="Envie convites por email e consulte os membros desta instalação."
+        description="Envie convites por email ou link reutilizável, aprove pedidos pendentes e consulte os membros da organização."
       />
 
       <section aria-label="Enviar convite" className="space-y-3">
@@ -112,6 +167,14 @@ async function AdminView({
         <div className="surface p-5 sm:p-6">
           <InviteAdminForm />
         </div>
+      </section>
+
+      <section aria-label="Convidar por link" className="space-y-3">
+        <h2 className="section-title flex items-center gap-2">
+          <Users className="size-4 text-primary" aria-hidden="true" />
+          Convidar por link
+        </h2>
+        <InviteLinkManager links={links} pending={pending} />
       </section>
 
       <section aria-label="Convites recentes" className="space-y-3">

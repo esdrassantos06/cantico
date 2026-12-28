@@ -48,3 +48,9 @@
 
 ## Variáveis de ambiente
 - `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BREVO_API_KEY`, `EMAIL_FROM`.
+
+## Convites por link (Bloco K)
+
+- O admin cria em `/admin/convites` um link reutilizável válido por 1 hora; a base guarda apenas o hash SHA-256 do token.
+- O registo em `/convite/link/[token]` cria um pedido em `pending_member` com a senha já em hash; o utilizador só é criado em `user`/`account` e adicionado a `organization_member` como `member` depois de aprovação de um admin.
+- Um link revogado ou expirado devolve página de link inválido; criação e registo estão sujeitos a rate limit.

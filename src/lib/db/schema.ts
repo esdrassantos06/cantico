@@ -216,6 +216,50 @@ export const invitation = pgTable(
   (table) => [index("invitation_email_idx").on(table.email)],
 );
 
+export const inviteLink = pgTable(
+  "invite_link",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    createdBy: text("created_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("invite_link_organization_id_idx").on(table.organizationId),
+  ],
+);
+
+export const pendingMember = pgTable(
+  "pending_member",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    passwordHash: text("password_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("pending_member_organization_email_idx").on(
+      table.organizationId,
+      table.email,
+    ),
+  ],
+);
+
 export const song = pgTable(
   "song",
   {
@@ -799,6 +843,8 @@ export type MemberUnavailability = typeof memberUnavailability.$inferSelect;
 export type Rehearsal = typeof rehearsal.$inferSelect;
 export type EventSong = typeof eventSong.$inferSelect;
 export type EventShare = typeof eventShare.$inferSelect;
+export type InviteLink = typeof inviteLink.$inferSelect;
+export type PendingMember = typeof pendingMember.$inferSelect;
 export type SongTag = typeof songTag.$inferSelect;
 export type SongTagLink = typeof songTagLink.$inferSelect;
 export type Ministry = typeof ministry.$inferSelect;

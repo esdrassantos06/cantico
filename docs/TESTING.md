@@ -57,6 +57,7 @@ pnpm test:watch
 - `src/lib/sharing/qr.test.ts`: geração local do QR em SVG.
 - `worker/src/notifications.test.ts`: payloads de alteração, cancelamento, indisponibilidade/disponibilidade por evento e ensaios substituídos/atualizados/cancelados com deep link.
 - `src/integration/database.test.ts`: agrupamento de `event_updated`, recálculo de lembretes, cancelamento idempotente e notificações de indisponibilidade/disponibilidade para administradores.
+- `src/lib/auth/invite-links.test.ts`: geração/hash de tokens, expiração de 1 hora e revogação de links de convite.
 - `src/lib/organizations/context.test.ts`: organizações do utilizador, seleção por cookie, fallback e ausência de organização.
 - `src/lib/offline/db.test.ts`: adaptador IndexedDB com `fake-indexeddb`, snapshot por utilizador, isolamento por prefixo e limpeza.
 - `src/app/admin/membros/actions.test.ts`: confirmação explícita, permissões e limpeza de dados na anonimização; criação, remoção e atribuição de ministérios com resultados para toast.

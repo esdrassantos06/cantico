@@ -2,6 +2,16 @@
 
 ## [Não lançado]
 
+### Adicionado (Bloco K: convite de membros por link)
+- Tabelas `invite_link` (token guardado apenas como hash SHA-256, expiração de 1 hora e revogação) e `pending_member` (registo pendente com nome, email e hash da senha).
+- `/admin/convites` com secção “Convidar por link”: criar link reutilizável e ilimitado, copiar uma única vez, listar links ativos e revogar com confirmação; pedidos pendentes com aprovar/rejeitar.
+- Rota pública `/convite/link/[token]`: registo com nome, email e senha cria conta pendente, sem acesso até aprovação de admin; aprovação cria utilizador, conta credencial e membro com papel `member`.
+- Convites por email mantêm entrada imediata.
+- Rate limit na criação e no registo por link; auditoria de criação/revogação/aprovação/rejeição.
+- Bloco M atualizado no plano com identidade da organização (nome/logo), substituição de `Cântico` e SEO/Open Graph dinâmico por organização em links públicos.
+- Versão `1.22.0` em `package.json` e `worker/package.json`.
+
+
 ### Alterado
 - Rota `/repertorio/importar` polida e clarificada: seletor de banco com explicação do destino, painel de ajuda do modo `Colar lista` com ordem dos campos, exemplo copiável, texto monoespaçado, contador visual e botão para limpar lista.
 - Tabs segmentados ajustados para ecrãs pequenos (padding responsivo) e alvos de toque mantidos.

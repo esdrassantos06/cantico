@@ -14,7 +14,8 @@ Este documento centraliza os blocos do plano de evolução para não se perderem
 - **Bloco H**: concluído (ensaios fixos/extraordinários, substituição e notificações).
 - **Bloco I**: concluído (reuniões, convidados, músicas e tons).
 - **Bloco J**: concluído (versões com tom, cifra e links de mídia; versões extra na criação).
-- **Blocos K, L, M**: por implementar.
+- **Bloco K**: concluído (convite de membros por link reutilizável com aprovação pendente).
+- **Blocos L, M**: por implementar.
 
 ## Bloco A: infraestrutura, segurança e CI
 
@@ -114,7 +115,9 @@ Concluído: QR local, ICS RFC 5545, impressão, estado `cancelled`, notificaçõ
 - Sugestões de louvores submetidas pelos membros.
 - Suborganizações variadas (Diaconia, Kids, etc.) já suportadas pelo modelo do Bloco G.
 
-## Bloco M: temas por utilizador e favicon
+## Bloco M: identidade da organização, temas e favicon
 
 - Cada membro pode personalizar cores para modo claro e escuro, guardadas localmente, ao estilo da personalização do Scalar docs.
 - Opção para mudar o favicon da organização/instalação.
+- Configurar nome e logo da organização: substituem `Cântico` no shell, autenticação, emails e metadados quando o contexto é dessa organização.
+- SEO dinâmico por organização: páginas públicas de eventos e músicas partilhadas usam nome, descrição, imagem/logo e Open Graph/Twitter da organização do link, não os globais do Cântico.

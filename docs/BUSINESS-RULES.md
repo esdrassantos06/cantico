@@ -65,6 +65,12 @@
 - Rascunhos nunca contam como eventos passados, mesmo que a data já tenha passado.
 - Em `/eventos`, eventos passados aparecem depois dos próximos, com chip "Passado", e o clique abre o detalhe do histórico (`/historico/[id]`). Eventos de hoje, futuros e rascunhos continuam a abrir `/eventos/[id]`.
 
+## Convites por link (Bloco K)
+- Administradores podem criar um link de convite reutilizável e ilimitado, válido por 1 hora e revogável a qualquer momento; o token só é mostrado na criação e a base guarda apenas o hash SHA-256.
+- Quem se registar pelo link escolhe nome, email e senha e fica em `pending_member`; não consegue entrar até um admin aprovar. A aprovação cria a conta e adiciona como `member`; a rejeição remove o pedido.
+- Convites por email continuam a criar acesso imediato.
+- Criação e utilização do link têm rate limit e auditoria (`invite_link.create/revoke`, `member.approve/reject`).
+
 ## Organizações e papéis (Bloco G)
 - A organização principal é o tenant (igreja, banda ou projeto). Suborganizações agrupam áreas como Louvor, Diaconia ou Kids e não têm admin próprio.
 - Cada organização/suborganização tem módulos ativos; a navegação e o acesso às rotas respeitam esses módulos. Início está sempre ativo.

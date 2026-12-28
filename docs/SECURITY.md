@@ -67,3 +67,9 @@
 4. **Sessões**: cookie httpOnly gerido pelo Better Auth, com 90 dias de validade e renovação a cada 30 dias.
 5. **Autorização no servidor**: `requireUser`/`requireAdmin` são chamados em páginas e Server Actions; o proxy apenas faz verificação otimista do cookie.
 6. **Recuperação de senha**: apenas administradores enviam o email, o endpoint público de pedido está desativado, o token expira em 1 hora, é de uso único e o reset revoga todas as sessões do utilizador.
+
+## Convites por link (Bloco K)
+
+- Tokens de convite por link têm 32 bytes aleatórios, são guardados apenas como hash SHA-256 e expiram ao fim de 1 hora.
+- A criação é limitada por admin e o registo por IP; todas as ações administrativas (criar, revogar, aprovar, rejeitar) ficam em `audit_log`.
+- Registos pendentes guardam apenas o hash da senha e são apagados na aprovação/rejeição.

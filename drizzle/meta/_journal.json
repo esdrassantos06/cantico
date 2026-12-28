@@ -162,6 +162,13 @@
       "when": 1798486234337,
       "tag": "0022_version_media_links",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798487782467,
+      "tag": "0023_member_invite_links",
+      "breakpoints": true
     }
   ]
 }

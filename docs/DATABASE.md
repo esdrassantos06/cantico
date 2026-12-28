@@ -42,6 +42,11 @@ Indisponibilidade por evento: `event_id` (cascade), `user_id` (cascade), `create
 
 `notification_job.subject_user_id` (opcional, FK `user.id` set null) identifica o membro a que se refere uma notificação de disponibilidade.
 
+### `invite_link`, `pending_member` (Bloco K)
+
+- `invite_link`: link reutilizável por organização com `token_hash` único (SHA-256), `expires_at` (1 hora), `revoked_at` e `created_by`.
+- `pending_member`: pedido de adesão criado pelo link com `organization_id`, `name`, `email`, `password_hash` e `created_at`; único por `(organization_id, email)`.
+
 ### `event_share`
 
 Link público de evento: `event_id` (cascade), `token` nullable e vazio (coluna legada), `token_hash` único e obrigatório (SHA-256 do token), `created_by` (set null), `created_at`, `revoked_at`. A aplicação guarda e procura apenas `token_hash`.
