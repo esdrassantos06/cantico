@@ -51,13 +51,16 @@ async function AuditView({
   const from = first(params.from).trim();
   const to = first(params.to).trim();
   const page = parsePageParam(first(params.page));
-  const result = await listAuditLogs({
-    action,
-    entityType: entity,
-    from,
-    to,
-    page,
-  });
+  const result = await listAuditLogs(
+    {
+      action,
+      entityType: entity,
+      from,
+      to,
+      page,
+    },
+    admin.organizationId,
+  );
 
   function pageHref(nextPage: number): string {
     const query = new URLSearchParams();
