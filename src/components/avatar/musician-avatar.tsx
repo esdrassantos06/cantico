@@ -126,6 +126,142 @@ function Face({ config, skin }: { config: AvatarConfig; skin: string }) {
   );
 }
 
+function Makeup({ config }: { config: AvatarConfig }) {
+  if (config.makeup === "none") return null;
+  const hasBlush = config.makeup === "natural" || config.makeup === "glam";
+  const hasLiner = config.makeup === "eyeliner" || config.makeup === "glam";
+  const lipColor =
+    config.makeup === "natural"
+      ? "#c76b78"
+      : config.makeup === "lipstick"
+        ? "#a61e4d"
+        : config.makeup === "red-lip" || config.makeup === "glam"
+          ? "#c1121f"
+          : null;
+  return (
+    <>
+      {hasBlush ? (
+        <>
+          <circle cx="77" cy="110" r="8" fill="#e85d75" opacity="0.3" />
+          <circle cx="143" cy="110" r="8" fill="#e85d75" opacity="0.3" />
+        </>
+      ) : null}
+      {hasLiner ? (
+        <>
+          <path
+            d="M82 91 Q90 84 98 91 M82 91 L77 87"
+            fill="none"
+            stroke="#241c18"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+          <path
+            d="M122 91 Q130 84 138 91 M138 91 L143 87"
+            fill="none"
+            stroke="#241c18"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+        </>
+      ) : null}
+      {lipColor ? (
+        <path
+          d="M99 115 Q104 112 110 114 Q116 112 121 115 Q116 122 110 122 Q104 122 99 115 Z"
+          fill={lipColor}
+          opacity={config.makeup === "natural" ? 0.55 : 0.86}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function FacialHair({ config }: { config: AvatarConfig }) {
+  if (config.facialHair === "none") return null;
+  const color = avatarColor("hairColor", config.hairColor);
+  const mustache = (
+    <path
+      d="M93 112 Q101 104 110 109 Q119 104 127 112 Q119 119 110 115 Q101 119 93 112 Z"
+      fill={color}
+    />
+  );
+  const goatee = (
+    <path
+      d="M98 124 Q110 119 122 124 Q124 136 110 145 Q96 136 98 124 Z"
+      fill={color}
+    />
+  );
+  if (config.facialHair === "stubble") {
+    return (
+      <>
+        <path
+          d="M62 96 Q62 116 74 128 Q86 142 110 148 Q134 142 146 128 Q158 116 158 96 Q154 118 144 128 Q134 138 110 142 Q86 138 76 128 Q66 118 62 96 Z"
+          fill={color}
+          opacity="0.28"
+        />
+        <path
+          d="M95 112 Q102 107 110 111 Q118 107 125 112 Q118 116 110 114 Q102 116 95 112 Z"
+          fill={color}
+          opacity="0.32"
+        />
+      </>
+    );
+  }
+  if (config.facialHair === "full") {
+    return (
+      <>
+        <path
+          d="M62 96 Q62 116 74 128 Q86 142 110 148 Q134 142 146 128 Q158 116 158 96 Q154 118 144 128 Q134 138 110 142 Q86 138 76 128 Q66 118 62 96 Z"
+          fill={color}
+        />
+        {mustache}
+      </>
+    );
+  }
+  if (config.facialHair === "trimmed") {
+    return (
+      <>
+        <path
+          d="M66 100 Q68 122 82 133 Q94 141 110 143 Q126 141 138 133 Q152 122 154 100 Q148 120 138 126 Q126 136 110 138 Q94 136 82 126 Q72 120 66 100 Z"
+          fill={color}
+        />
+        {mustache}
+      </>
+    );
+  }
+  if (config.facialHair === "mustache") return mustache;
+  if (config.facialHair === "handlebar") {
+    return (
+      <>
+        {mustache}
+        <path
+          d="M93 112 Q82 104 75 112 Q72 120 82 119"
+          fill="none"
+          stroke={color}
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M127 112 Q138 104 145 112 Q148 120 138 119"
+          fill="none"
+          stroke={color}
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+      </>
+    );
+  }
+  if (config.facialHair === "mustache-goatee") {
+    return (
+      <>
+        {mustache}
+        {goatee}
+      </>
+    );
+  }
+  if (config.facialHair === "goatee") return goatee;
+  return null;
+}
+
 function Hair({
   config,
   hairBack = false,
@@ -1421,6 +1557,8 @@ export function MusicianAvatar({
         <TopAndArms config={values} skin={skin} />
         <rect x="100" y="129" width="20" height="20" rx="6" fill={skin} />
         <Face config={values} skin={skin} />
+        <Makeup config={values} />
+        <FacialHair config={values} />
         <Hair config={values} />
         <Hat config={values} />
         <Accessory config={values} />

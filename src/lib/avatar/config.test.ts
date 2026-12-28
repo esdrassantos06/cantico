@@ -47,6 +47,7 @@ describe("avatar config", () => {
     expect(AVATAR_STEPS.map((step) => step.id)).toEqual([
       "head",
       "hair",
+      "face",
       "hat",
       "accessory",
       "top",

@@ -9,7 +9,7 @@ vi.mock("@/app/perfil/avatar-actions", () => ({
   updateAvatarAction: vi.fn(),
 }));
 
-import { AvatarEditor } from "./avatar-editor";
+import { AvatarEditor, previewConfigForOption } from "./avatar-editor";
 
 describe("AvatarEditor", () => {
   it("abre no passo da cabeça com pré-visualização e todos os passos visíveis", () => {
@@ -30,6 +30,7 @@ describe("AvatarEditor", () => {
     expect(html).toContain("Guardado");
     for (const title of [
       "Cabelo",
+      "Rosto",
       "Chapéu",
       "Acessórios",
       "Roupa",
@@ -41,5 +42,16 @@ describe("AvatarEditor", () => {
     expect(html).toContain('aria-label="Etapas do avatar"');
     expect(html).toContain("Surpreender-me");
     expect(html).toContain("Repor padrão");
+  });
+
+  it("mostra o chapéu escolhido na pré-visualização da etapa Chapéu", () => {
+    const preview = previewConfigForOption(
+      { ...AVATAR_DEFAULTS, accessory: "glasses" },
+      "hat",
+      "bucket",
+    );
+
+    expect(preview.hat).toBe("bucket");
+    expect(preview.accessory).toBe("none");
   });
 });

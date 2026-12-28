@@ -8,11 +8,13 @@
 - Inversão de cores independente para a logo pequena e para a logo grande (nunca, só no tema escuro, só no tema claro ou em ambos), com pré-visualização e escolha dentro do cartão de cada logo em `/admin/configuracoes`.
 - Opção `Ocultar nome no cabeçalho` para mostrar apenas a logo no cabeçalho da aplicação e das páginas públicas, mantendo o nome nos títulos, emails e metadados.
 - Migrações `0033_organization_logo_large.sql` e `0034_organization_hide_brand_name.sql`.
+- Nova etapa `Rosto` no editor de avatar com barba e bigode (sem pelos, barba por fazer, barba cheia, barba feita, bigode, bigodão, cavanhaque e bigode, só cavanhaque) e maquilhagem (sem maquilhagem, look natural, batom, batom vermelho, delineado, batom e delineado), incluída no rascunho, no sorteio e na descrição do avatar.
 
 ### Alterado
 
 - O favicon passa a ser usado apenas como favicon do separador e dos ícones de metadados, deixando de substituir a logo quando não existe imagem própria; sem logo, o cabeçalho usa o símbolo padrão do Cântico.
 - Os metadados públicos e os emails usam a logo grande quando existe, com fallback para a logo pequena.
+- A pré-visualização das opções na etapa `Chapéu` volta a mostrar cada chapéu escolhido em vez de o esconder.
 - Versão `1.37.0` em `package.json` e `worker/package.json`.
 
 ### Documentação

@@ -42,6 +42,24 @@ export const AVATAR_OPTIONS = {
     { value: "gray", label: "Grisalho", color: "#8b8b8b" },
     { value: "red", label: "Ruivo", color: "#a33a2b" },
   ],
+  facialHair: [
+    { value: "none", label: "Sem pelos" },
+    { value: "stubble", label: "Barba por fazer" },
+    { value: "full", label: "Barba cheia" },
+    { value: "trimmed", label: "Barba feita" },
+    { value: "mustache", label: "Bigode" },
+    { value: "handlebar", label: "Bigodão" },
+    { value: "mustache-goatee", label: "Cavanhaque e bigode" },
+    { value: "goatee", label: "Só cavanhaque" },
+  ],
+  makeup: [
+    { value: "none", label: "Sem maquilhagem" },
+    { value: "natural", label: "Look natural" },
+    { value: "lipstick", label: "Batom" },
+    { value: "red-lip", label: "Batom vermelho" },
+    { value: "eyeliner", label: "Delineado" },
+    { value: "glam", label: "Batom e delineado" },
+  ],
   hat: [
     { value: "none", label: "Sem chapéu" },
     { value: "cap", label: "Boné" },
@@ -131,6 +149,8 @@ export const AVATAR_DEFAULTS = {
   eyes: "default",
   hair: "short",
   hairColor: "brown",
+  facialHair: "none",
+  makeup: "none",
   hat: "none",
   hatColor: "teal",
   accessory: "none",
@@ -160,7 +180,14 @@ export type AvatarOption = {
 };
 
 export type AvatarStepId =
-  "head" | "hair" | "hat" | "accessory" | "top" | "shoes" | "instrument";
+  | "head"
+  | "hair"
+  | "face"
+  | "hat"
+  | "accessory"
+  | "top"
+  | "shoes"
+  | "instrument";
 
 export type AvatarStep = {
   id: AvatarStepId;
@@ -191,6 +218,16 @@ export const AVATAR_STEPS: AvatarStep[] = [
     groups: [
       { key: "hair", label: "Estilo" },
       { key: "hairColor", label: "Cor" },
+    ],
+  },
+  {
+    id: "face",
+    title: "Rosto",
+    description:
+      "Barba, bigode ou maquilhagem para dar personalidade ao rosto.",
+    groups: [
+      { key: "facialHair", label: "Barba e bigode" },
+      { key: "makeup", label: "Maquilhagem" },
     ],
   },
   {
@@ -312,6 +349,8 @@ export function avatarColor<K extends AvatarOptionKey>(
 const AVATAR_SUMMARY_ORDER: AvatarConfigKey[] = [
   "instrument",
   "hair",
+  "facialHair",
+  "makeup",
   "hat",
   "accessory",
   "top",
@@ -322,6 +361,8 @@ const AVATAR_SUMMARY_ORDER: AvatarConfigKey[] = [
 const AVATAR_SUMMARY_OPTIONAL_KEYS = new Set<AvatarConfigKey>([
   "instrument",
   "hair",
+  "facialHair",
+  "makeup",
   "hat",
   "accessory",
 ]);

@@ -146,7 +146,7 @@ function AvatarLivePreview({
   );
 }
 
-function previewConfigForOption(
+export function previewConfigForOption(
   config: AvatarConfig,
   key: AvatarConfigKey,
   value: string,
@@ -157,8 +157,10 @@ function previewConfigForOption(
     "eyes",
     "hair",
     "hairColor",
-    "hat",
+    "facialHair",
+    "makeup",
   ].includes(key);
+  const isHatPreview = key === "hat";
   const isolateClothes = [
     "top",
     "topColor",
@@ -171,6 +173,7 @@ function previewConfigForOption(
     ...config,
     [key]: value,
     ...(isolateHead ? { hat: "none", accessory: "none" } : {}),
+    ...(isHatPreview ? { accessory: "none" } : {}),
     ...(isolateClothes ? { instrument: "none" } : {}),
   } as AvatarConfig;
 }
