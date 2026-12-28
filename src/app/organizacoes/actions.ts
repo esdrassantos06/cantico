@@ -17,6 +17,7 @@ export async function getOrganizationSwitcherAction(): Promise<
   | {
       activeOrganizationId: string;
       activeOrganizationName: string;
+      isSuborganization: boolean;
       role: string;
       enabledModules: string[];
       organizations: {
@@ -34,6 +35,7 @@ export async function getOrganizationSwitcherAction(): Promise<
   return {
     activeOrganizationId: currentUser.activeOrganizationId,
     activeOrganizationName: currentUser.organizationName,
+    isSuborganization: currentUser.isSuborganization,
     role: currentUser.role,
     enabledModules: currentUser.enabledModules,
     organizations: currentUser.organizations.map((item) => ({

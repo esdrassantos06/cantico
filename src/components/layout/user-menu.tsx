@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import {
+  Bell,
   Building2,
   ChevronUp,
   LogOut,
@@ -200,6 +201,19 @@ export function UserMenu({ variant }: UserMenuProps) {
               aria-hidden="true"
             />
             Configurações
+          </Link>
+          <Link
+            href="/notificacoes"
+            prefetch
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className={itemClassName}
+          >
+            <Bell
+              className="size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            Notificações
           </Link>
           {isAdmin ? (
             <>

@@ -99,6 +99,9 @@ export function AppShell({ children }: AppShellProps) {
   const [activeContextName, setActiveContextName] = useState<string | null>(
     null,
   );
+  const [isSuborganization, setIsSuborganization] = useState<boolean | null>(
+    null,
+  );
 
   useEffect(() => {
     let active = true;
@@ -106,6 +109,7 @@ export function AppShell({ children }: AppShellProps) {
       void getOrganizationSwitcherAction().then((result) => {
         if (!active || "error" in result) return;
         setActiveContextName(result.activeOrganizationName);
+        setIsSuborganization(result.isSuborganization);
         setEnabledModules(
           result.enabledModules.filter((module): module is OrganizationModule =>
             (DEFAULT_ORGANIZATION_MODULES as string[]).includes(module),
@@ -122,11 +126,20 @@ export function AppShell({ children }: AppShellProps) {
   }, [pathname]);
 
   const modules = enabledModules ?? [];
+  const isRootContext = isSuborganization === false;
   const visibleNav = enabledModules
-    ? NAV_ITEMS.filter((item) => modules.includes(item.module))
+    ? NAV_ITEMS.filter(
+        (item) =>
+          (isRootContext ? item.module === "home" : true) &&
+          modules.includes(item.module),
+      )
     : [];
   const visibleSidebar = enabledModules
-    ? SIDEBAR_ITEMS.filter((item) => modules.includes(item.module))
+    ? SIDEBAR_ITEMS.filter(
+        (item) =>
+          (isRootContext ? item.module === "home" : true) &&
+          modules.includes(item.module),
+      )
     : [];
   const notificationsEnabled = modules.includes("notifications");
 
