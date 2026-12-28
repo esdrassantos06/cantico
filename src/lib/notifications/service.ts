@@ -6,7 +6,6 @@ import {
   notificationJob,
   organizationMember,
   rehearsal,
-  rehearsalParticipant,
   user,
 } from "@/lib/db/schema";
 import { parseServerEnv } from "@/lib/env";
@@ -387,36 +386,17 @@ export async function notifyRehearsal(input: {
     const [row] = await tx
       .select({
         id: rehearsal.id,
-        kind: rehearsal.kind,
-        replacesRehearsalId: rehearsal.replacesRehearsalId,
-        cancelledAt: rehearsal.cancelledAt,
+        organizationId: rehearsal.organizationId,
       })
       .from(rehearsal)
       .where(eq(rehearsal.id, input.rehearsalId))
       .limit(1);
     if (!row) return;
-    const direct = await tx
-      .select({ userId: rehearsalParticipant.userId })
-      .from(rehearsalParticipant)
-      .where(eq(rehearsalParticipant.rehearsalId, input.rehearsalId));
-    const replaced =
-      row.kind === "extraordinary" && row.replacesRehearsalId
-        ? await tx
-            .select({ userId: rehearsalParticipant.userId })
-            .from(rehearsalParticipant)
-            .where(
-              eq(
-                rehearsalParticipant.rehearsalId,
-                row.replacesRehearsalId,
-              ),
-            )
-        : [];
-    const recipients = Array.from(
-      new Set([
-        ...direct.map((item) => item.userId),
-        ...replaced.map((item) => item.userId),
-      ]),
-    );
+    const members = await tx
+      .select({ userId: organizationMember.userId })
+      .from(organizationMember)
+      .where(eq(organizationMember.organizationId, row.organizationId));
+    const recipients = members.map((item) => item.userId);
     for (const userId of recipients) {
       await tx
         .insert(notificationJob)

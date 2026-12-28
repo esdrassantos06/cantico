@@ -10,6 +10,7 @@
 - Tons menores adicionados à lista de tons disponíveis, depois dos maiores.
 - Botão `Limpar convites` em `/admin/convites` com confirmação e registo de auditoria.
 - Migração `drizzle/0021_meetings_and_guests.sql`, versão `1.16.0` em `package.json` e `worker/package.json`.
+- Ensaios simplificados: removida a escolha manual de participantes; os ensaios são definidos por dia/hora e os extraordinários podem substituir fixos, com edição e cancelamento. Notificações de ensaio vão para os membros da organização, validadas no worker. Versão `1.16.1`.
 
 
 ### Adicionado (Bloco H: ensaios)

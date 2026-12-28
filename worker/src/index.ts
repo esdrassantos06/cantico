@@ -212,15 +212,17 @@ async function processJob(
       ? await pool.query<{ allowed: boolean }>(
           `SELECT (
              EXISTS (
-               SELECT 1 FROM rehearsal_participant rp
-               WHERE rp.rehearsal_id = $1 AND rp.user_id = $2
+               SELECT 1 FROM rehearsal r
+               JOIN organization_member om
+                 ON om.organization_id = r.organization_id
+               WHERE r.id = $1 AND om.user_id = $2
              )
              OR EXISTS (
-               SELECT 1 FROM rehearsal_participant rp
-               WHERE rp.rehearsal_id = $3 AND rp.user_id = $2
+               SELECT 1 FROM "user" u
+               WHERE u.id = $2 AND u.is_master_admin = true
              )
            ) AS allowed`,
-          [job.rehearsal_id, job.user_id, item.replaces_rehearsal_id],
+          [job.rehearsal_id, job.user_id],
         )
       : null;
     const cancelled = Boolean(item?.cancelled_at);

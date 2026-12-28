@@ -8,7 +8,6 @@ import { RehearsalItem } from "@/components/rehearsals/rehearsal-item";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { requireModule } from "@/lib/auth/session";
-import { getUsersList } from "@/lib/events/queries";
 import { buildPageMetadata } from "@/lib/metadata";
 import { getRehearsals } from "@/lib/rehearsals/queries";
 
@@ -23,10 +22,7 @@ async function RehearsalsView() {
 
   const user = await requireModule("rehearsals");
   const scope = user.isSuborganization ? user.activeOrganizationId : null;
-  const [data, users] = await Promise.all([
-    getRehearsals(user.organizationId, scope),
-    getUsersList(user.organizationId),
-  ]);
+  const data = await getRehearsals(user.organizationId, scope);
   const canManageFixed =
     user.role === "master" || user.role === "admin" || user.role === "leader";
   const canManageExtraordinary =
@@ -42,7 +38,7 @@ async function RehearsalsView() {
     <div className="space-y-8">
       <PageHeader
         title="Ensaios"
-        description="Ensaios fixos da semana e ensaios extraordinários agendados. Os ensaios fixos substituídos ficam assinalados até à data do ensaio extraordinário."
+        description="Ensaios fixos semanais e ensaios extraordinários agendados. Pode editar ou cancelar cada ensaio; os ensaios fixos substituídos ficam assinalados até à data do extraordinário."
       />
 
       <section aria-label="Ensaios fixos" className="space-y-3">
@@ -71,7 +67,6 @@ async function RehearsalsView() {
               <RehearsalItem
                 key={item.id}
                 rehearsal={item}
-                users={users}
                 fixedOptions={fixedOptions}
                 canEdit={canManageFixed}
               />
@@ -106,7 +101,6 @@ async function RehearsalsView() {
               <RehearsalItem
                 key={item.id}
                 rehearsal={item}
-                users={users}
                 fixedOptions={fixedOptions}
                 canEdit={canManageExtraordinary}
               />
@@ -123,11 +117,7 @@ async function RehearsalsView() {
               Fica fixo no quadro semanal de ensaios.
             </p>
           </div>
-          <RehearsalForm
-            kind="fixed"
-            users={users}
-            fixedOptions={fixedOptions}
-          />
+          <RehearsalForm kind="fixed" fixedOptions={fixedOptions} />
         </section>
       ) : null}
 
@@ -136,15 +126,11 @@ async function RehearsalsView() {
           <div>
             <h2 className="section-title">Novo ensaio extraordinário</h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Pode substituir temporariamente um ensaio fixo. Os participantes
-              recebem uma notificação.
+              Pode substituir temporariamente um ensaio fixo. Os membros da
+              organização recebem uma notificação.
             </p>
           </div>
-          <RehearsalForm
-            kind="extraordinary"
-            users={users}
-            fixedOptions={fixedOptions}
-          />
+          <RehearsalForm kind="extraordinary" fixedOptions={fixedOptions} />
         </section>
       ) : null}
     </div>

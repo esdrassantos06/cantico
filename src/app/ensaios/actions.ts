@@ -1,15 +1,11 @@
 "use server";
 
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireModule } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import {
-  organizationMember,
-  rehearsal,
-  rehearsalParticipant,
-} from "@/lib/db/schema";
+import { rehearsal } from "@/lib/db/schema";
 import { notifyRehearsal } from "@/lib/notifications/service";
 import { recordAudit } from "@/lib/security/audit";
 
@@ -31,7 +27,6 @@ const rehearsalSchema = z.object({
   startTime: z.string().regex(timePattern, "Hora inválida."),
   description: z.string().trim().max(500).optional(),
   replacesRehearsalId: z.uuid().optional(),
-  participantIds: z.array(z.string().min(1)).max(200),
 });
 
 function field(formData: FormData, name: string): string {
@@ -53,27 +48,6 @@ function scopeCondition(user: {
     : undefined;
 }
 
-async function validateParticipants(
-  organizationId: string,
-  participantIds: string[],
-): Promise<{ error: string } | { ids: string[] }> {
-  const unique = Array.from(new Set(participantIds));
-  if (unique.length === 0) return { ids: [] };
-  const rows = await getDb()
-    .select({ userId: organizationMember.userId })
-    .from(organizationMember)
-    .where(
-      and(
-        eq(organizationMember.organizationId, organizationId),
-        inArray(organizationMember.userId, unique),
-      ),
-    );
-  if (rows.length !== unique.length) {
-    return { error: "Escolha apenas membros da organização." };
-  }
-  return { ids: unique };
-}
-
 function parseForm(formData: FormData) {
   const raw = {
     id: field(formData, "id") || undefined,
@@ -86,7 +60,6 @@ function parseForm(formData: FormData) {
     startTime: field(formData, "startTime"),
     description: field(formData, "description") || undefined,
     replacesRehearsalId: field(formData, "replacesRehearsalId") || undefined,
-    participantIds: formData.getAll("participantIds").map(String),
   };
   return rehearsalSchema.safeParse(raw);
 }
@@ -109,11 +82,6 @@ export async function saveRehearsalAction(
   if (data.kind === "extraordinary" && !data.date) {
     return { error: "Informe a data do ensaio extraordinário." };
   }
-  const participants = await validateParticipants(
-    user.organizationId,
-    data.participantIds,
-  );
-  if ("error" in participants) return { error: participants.error };
   const db = getDb();
   if (
     data.kind === "extraordinary" &&
@@ -194,17 +162,6 @@ export async function saveRehearsalAction(
           updatedAt: new Date(),
         })
         .where(eq(rehearsal.id, existing.id));
-      await tx
-        .delete(rehearsalParticipant)
-        .where(eq(rehearsalParticipant.rehearsalId, existing.id));
-      if (participants.ids.length > 0) {
-        await tx.insert(rehearsalParticipant).values(
-          participants.ids.map((userId) => ({
-            rehearsalId: existing.id,
-            userId,
-          })),
-        );
-      }
     });
     await notifyRehearsal({
       rehearsalId: existing.id,
@@ -243,14 +200,6 @@ export async function saveRehearsalAction(
       createdBy: user.id,
     })
     .returning({ id: rehearsal.id });
-  if (participants.ids.length > 0) {
-    await db.insert(rehearsalParticipant).values(
-      participants.ids.map((userId) => ({
-        rehearsalId: created.id,
-        userId,
-      })),
-    );
-  }
   await notifyRehearsal({
     rehearsalId: created.id,
     type:

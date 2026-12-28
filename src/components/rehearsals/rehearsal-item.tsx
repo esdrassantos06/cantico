@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarX2, Pencil, Users } from "lucide-react";
+import { CalendarX2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { cancelRehearsalAction } from "@/app/ensaios/actions";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -19,12 +19,10 @@ import type { RehearsalView } from "@/lib/rehearsals/queries";
 
 export function RehearsalItem({
   rehearsal,
-  users,
   fixedOptions,
   canEdit,
 }: {
   rehearsal: RehearsalView;
-  users: { id: string; name: string }[];
   fixedOptions: {
     id: string;
     name: string;
@@ -63,7 +61,6 @@ export function RehearsalItem({
     startTime: rehearsal.startTime,
     description: rehearsal.description,
     replacesRehearsalId: rehearsal.replacesRehearsalId,
-    participantIds: rehearsal.participants.map((item) => item.id),
   };
 
   if (editing) {
@@ -83,7 +80,6 @@ export function RehearsalItem({
         </div>
         <RehearsalForm
           kind={rehearsal.kind}
-          users={users}
           fixedOptions={fixedOptions}
           defaults={defaults}
           onSaved={() => setEditing(false)}
@@ -168,29 +164,6 @@ export function RehearsalItem({
           ) : null}
         </div>
       ) : null}
-
-      <div className="space-y-1.5">
-        <p className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-          <Users className="size-3.5" aria-hidden="true" />
-          Participantes
-        </p>
-        {rehearsal.participants.length === 0 ? (
-          <p className="text-xs text-muted-foreground">
-            Sem participantes definidos.
-          </p>
-        ) : (
-          <div className="flex flex-wrap gap-1.5">
-            {rehearsal.participants.map((member) => (
-              <span
-                key={member.id}
-                className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-secondary-foreground"
-              >
-                {member.name}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
 
       <ConfirmDialog
         open={confirmOpen}
