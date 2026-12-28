@@ -31,6 +31,7 @@
 - Estados de erro de rota, erro global e 404 com identidade visual consistente, recuperação e referência de erro.
 - `pnpm build` aplica as migrations Drizzle antes do `next build`, incluindo o deploy de produção na Vercel, com a configuração SSL da aplicação.
 - Histórico de eventos separado por mês com cabeçalhos mensais e contagem de eventos.
+- Tour de instalação do PWA na tela inicial do celular (fora do modo instalado): bottom sheet em passos com ilustrações animadas, adaptado a Safari, Chrome, Samsung Internet e outros navegadores no iPhone. Desktop inalterado; `/notificacoes` reutiliza o mesmo guia.
 
 ## Funcionalidades em Desenvolvimento
 - Fase 7 concluída em código/automação; faltam verificações manuais em dispositivos reais, deploy, backups automáticos e alertas operacionais.
