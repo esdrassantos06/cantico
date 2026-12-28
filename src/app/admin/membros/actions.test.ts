@@ -5,16 +5,27 @@ const mocks = vi.hoisted(() => ({
   getDb: vi.fn(),
   revalidatePath: vi.fn(),
   revalidateEventViews: vi.fn(),
+  requestPasswordReset: vi.fn(),
+  parseServerEnv: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("@/lib/auth/session", () => ({ requireAdmin: mocks.requireAdmin }));
+vi.mock("@/lib/auth/server", () => ({
+  getAuth: () => ({ api: { requestPasswordReset: mocks.requestPasswordReset } }),
+}));
 vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
 vi.mock("@/lib/cache", () => ({
   revalidateEventViews: mocks.revalidateEventViews,
 }));
+vi.mock("@/lib/env", () => ({ parseServerEnv: mocks.parseServerEnv }));
 
-import { deleteMemberAction, setUserRoleAction } from "./actions";
+import { resetRateLimits } from "@/lib/security/rate-limit";
+import {
+  deleteMemberAction,
+  sendPasswordResetAction,
+  setUserRoleAction,
+} from "./actions";
 
 function formData(userId: string, role: string): FormData {
   const data = new FormData();
@@ -48,6 +59,73 @@ function mockDeleteDb(deleted: { id: string }[]) {
   mocks.getDb.mockReturnValue({ delete: del });
   return { delete: del, where, returning };
 }
+
+function mockFindMemberDb(member: { email: string }[]) {
+  const limit = vi.fn().mockResolvedValue(member);
+  const where = vi.fn().mockReturnValue({ limit });
+  const from = vi.fn().mockReturnValue({ where });
+  const select = vi.fn().mockReturnValue({ from });
+  mocks.getDb.mockReturnValue({ select });
+  return { select, from, where, limit };
+}
+
+describe("sendPasswordResetAction", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resetRateLimits();
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.parseServerEnv.mockReturnValue({
+      BETTER_AUTH_URL: "https://app.example.com",
+    });
+  });
+
+  it("mostra erro quando o membro não existe", async () => {
+    mockFindMemberDb([]);
+
+    const result = await sendPasswordResetAction(formData("missing-user", ""));
+
+    expect(result).toEqual({ error: "Membro não encontrado." });
+    expect(mocks.requestPasswordReset).not.toHaveBeenCalled();
+  });
+
+  it("envia o link de recuperação para o email do membro", async () => {
+    mockFindMemberDb([{ email: "ana@igreja.org" }]);
+    mocks.requestPasswordReset.mockResolvedValue({ status: true });
+
+    const result = await sendPasswordResetAction(formData("user-1", ""));
+
+    expect(result).toEqual({ ok: true });
+    expect(mocks.requestPasswordReset).toHaveBeenCalledWith({
+      body: {
+        email: "ana@igreja.org",
+        redirectTo: "https://app.example.com/redefinir",
+      },
+    });
+  });
+
+  it("devolve erro quando o envio falha", async () => {
+    mockFindMemberDb([{ email: "ana@igreja.org" }]);
+    mocks.requestPasswordReset.mockRejectedValue(new Error("brevo down"));
+
+    const result = await sendPasswordResetAction(formData("user-1", ""));
+
+    expect(result).toEqual({
+      error: "Não foi possível enviar o email de recuperação de senha.",
+    });
+  });
+
+  it("impede reenviar o email dentro da janela de 1 minuto", async () => {
+    mockFindMemberDb([{ email: "ana@igreja.org" }]);
+    mocks.requestPasswordReset.mockResolvedValue({ status: true });
+
+    const first = await sendPasswordResetAction(formData("user-1", ""));
+    const second = await sendPasswordResetAction(formData("user-1", ""));
+
+    expect(first).toEqual({ ok: true });
+    expect(second.error).toMatch(/Muitas tentativas/);
+    expect(mocks.requestPasswordReset).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("deleteMemberAction", () => {
   beforeEach(() => {

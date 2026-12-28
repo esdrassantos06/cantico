@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 
+### Adicionado (recuperação de senha)
+- Recuperação de senha gerida por administradores em `/admin/membros`: botão "Recuperar senha" envia o link por email via Better Auth e Brevo, com cooldown de 1 minuto por membro.
+- Página pública `/redefinir` para definir nova senha com token de uso único válido por 1 hora e confirmação de senha.
+- Endpoint público `/api/auth/request-password-reset` desativado e sessões revogadas ao redefinir a senha (`revokeSessionsOnPasswordReset`).
+- Testes de política de reset, envio para administradores e cooldown em `src/lib/auth/policy.test.ts` e `src/app/admin/membros/actions.test.ts`.
 ### Adicionado
 - Detalhe de snapshots em `/historico/[id]`, com vista de leitura do evento finalizado (equipe, atribuições e programação) partilhada com o link público; os cartões do histórico passam a ser clicáveis.
 - Agenda com destaque visual para dias e eventos passados, ordenação dos próximos eventos antes dos passados e secção "Próximas escalas" quando o mês já passou ou não tem eventos futuros, com atalho para o mês atual.

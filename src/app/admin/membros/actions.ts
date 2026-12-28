@@ -3,10 +3,17 @@
 import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { getAuth } from "@/lib/auth/server";
 import { requireAdmin } from "@/lib/auth/session";
 import { revalidateEventViews } from "@/lib/cache";
 import { getDb } from "@/lib/db";
 import { ministry, user, userMinistry } from "@/lib/db/schema";
+import { parseServerEnv } from "@/lib/env";
+import {
+  RATE_LIMIT_RULES,
+  checkRateLimit,
+  rateLimitErrorMessage,
+} from "@/lib/security/rate-limit";
 
 function field(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -118,6 +125,56 @@ export async function deleteMemberAction(
   revalidatePath("/admin/membros");
   revalidatePath("/admin/convites");
   revalidateEventViews();
+  return { ok: true };
+}
+
+export type SendPasswordResetResult = {
+  ok?: true;
+  error?: string;
+};
+
+export async function sendPasswordResetAction(
+  formData: FormData,
+): Promise<SendPasswordResetResult> {
+  await requireAdmin();
+  const parsed = z
+    .object({ userId: z.string().min(1) })
+    .safeParse({ userId: field(formData, "userId") });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+  }
+
+  const [member] = await getDb()
+    .select({ email: user.email })
+    .from(user)
+    .where(eq(user.id, parsed.data.userId))
+    .limit(1);
+  if (!member) {
+    return { error: "Membro não encontrado." };
+  }
+
+  const rateLimit = checkRateLimit(
+    `password-reset:${member.email}`,
+    RATE_LIMIT_RULES.passwordResetEmail,
+  );
+  if (!rateLimit.allowed) {
+    return { error: rateLimitErrorMessage(rateLimit.retryAfterSeconds) };
+  }
+
+  const env = parseServerEnv();
+  const baseUrl = env.BETTER_AUTH_URL ?? "http://localhost:3000";
+  const redirectTo = new URL("/redefinir", baseUrl).toString();
+
+  try {
+    await getAuth().api.requestPasswordReset({
+      body: { email: member.email, redirectTo },
+    });
+  } catch {
+    return {
+      error: "Não foi possível enviar o email de recuperação de senha.",
+    };
+  }
+
   return { ok: true };
 }
 
