@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Alterado
+- Nomes do menu da conta clarificados: `Organização e módulos`, `Convites e adesões`, `Estatísticas da organização`, `Configurações da organização`, `Painel do admin master` e `Gerir todas as organizações`. Versão `1.22.1`.
+
+
 ### Adicionado (Bloco K: convite de membros por link)
 - Tabelas `invite_link` (token guardado apenas como hash SHA-256, expiração de 1 hora e revogação) e `pending_member` (registo pendente com nome, email e hash da senha).
 - `/admin/convites` com secção “Convidar por link”: criar link reutilizável e ilimitado, copiar uma única vez, listar links ativos e revogar com confirmação; pedidos pendentes com aprovar/rejeitar.

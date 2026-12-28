@@ -239,7 +239,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
                     className="size-4 text-muted-foreground"
                     aria-hidden="true"
                   />
-                  Organizações e módulos
+                  Organização e módulos
                 </Link>
               ) : null}
             </>
@@ -304,7 +304,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
                   className="size-4 text-muted-foreground"
                   aria-hidden="true"
                 />
-                Convites por email
+                Convites e adesões
               </Link>
               <Link
                 href="/admin/estatisticas"
@@ -317,7 +317,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
                   className="size-4 text-muted-foreground"
                   aria-hidden="true"
                 />
-                Estatísticas
+                Estatísticas da organização
               </Link>
               <Link
                 href="/admin/configuracoes"
@@ -330,7 +330,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
                   className="size-4 text-muted-foreground"
                   aria-hidden="true"
                 />
-                Configurações
+                Configurações da organização
               </Link>
               <Link
                 href="/admin/auditoria"
@@ -364,7 +364,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
                   className="size-4 text-primary"
                   aria-hidden="true"
                 />
-                Painel master
+                Painel do admin master
               </Link>
               <Link
                 href="/admin/organizacoes"
@@ -377,7 +377,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
                   className="size-4 text-muted-foreground"
                   aria-hidden="true"
                 />
-                Todas as organizações e módulos
+                Gerir todas as organizações
               </Link>
             </>
           ) : null}
