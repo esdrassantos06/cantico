@@ -157,9 +157,9 @@ export function OrganizationSwitcher({
             align="start"
             sideOffset={6}
             alignItemWithTrigger={false}
-            className="z-[70] outline-none"
+            className="z-70 outline-none"
           >
-            <Select.Popup className="max-h-72 min-w-[220px] max-w-[min(320px,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl outline-none">
+            <Select.Popup className="max-h-72 min-w-55 max-w-[min(320px,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl outline-none">
               <Select.List className="space-y-0.5">
                 {orderOrganizations(data.organizations).map((organization) => {
                   const isChild = organization.parentId !== null;
