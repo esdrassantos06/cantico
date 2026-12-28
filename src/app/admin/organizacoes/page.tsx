@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { eq, or } from "drizzle-orm";
 import { AppShell } from "@/components/layout/app-shell";
 import { OrganizationCreateForm } from "@/components/admin/organization-create-form";
-import { OrganizationSettingsForm } from "@/components/admin/organization-settings-form";
+import { OrganizationsSettingsClient } from "@/components/admin/organizations-settings-client";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { requireAdmin } from "@/lib/auth/session";
@@ -30,7 +30,6 @@ async function OrganizationsSettingsView() {
       kind: organization.kind,
       parentId: organization.parentId,
       enabledModules: organization.enabledModules,
-      createdAt: organization.createdAt,
     })
     .from(organization)
     .where(
@@ -56,11 +55,22 @@ async function OrganizationsSettingsView() {
       return left.name.localeCompare(right.name);
     });
 
+  const roots = organizations.filter((item) => item.parentId === null);
+  const children = organizations.filter((item) => item.parentId !== null);
+  const ordered = [
+    ...roots.flatMap((root) => [
+      root,
+      ...children
+        .filter((child) => child.parentId === root.id)
+        .sort((left, right) => left.name.localeCompare(right.name)),
+    ]),
+  ];
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         title="Organizações e módulos"
-        description="Configure nome, tipo e os módulos visíveis em cada organização e suborganização."
+        description="Cada igreja, banda ou projeto é uma organização principal. Louvor, Diaconia, Kids e outras áreas são suborganizações dentro dela, com módulos próprios."
       />
 
       {admin.role === "master" ? (
@@ -72,19 +82,7 @@ async function OrganizationsSettingsView() {
         </section>
       ) : null}
 
-      <section aria-label="Configurações" className="space-y-3">
-        {organizations.map((item) => (
-          <article key={item.id} className="surface space-y-3 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="section-title">{item.name}</h2>
-              <span className="chip">
-                {item.parentId === null ? "Organização principal" : "Suborganização"}
-              </span>
-            </div>
-            <OrganizationSettingsForm organization={item} />
-          </article>
-        ))}
-      </section>
+      <OrganizationsSettingsClient organizations={ordered} />
     </div>
   );
 }

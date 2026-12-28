@@ -21,10 +21,12 @@ interface OrganizationSettingsFormProps {
     parentId: string | null;
     enabledModules: string[];
   };
+  parentName?: string;
 }
 
 export function OrganizationSettingsForm({
   organization,
+  parentName,
 }: OrganizationSettingsFormProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -63,8 +65,10 @@ export function OrganizationSettingsForm({
         {isSuborganization ? (
           <div className="space-y-1.5 text-xs font-medium">
             <span>Tipo</span>
-            <div className="flex h-11 items-center rounded-lg border border-border bg-secondary/60 px-3.5 text-sm text-muted-foreground">
-              Suborganização
+            <div className="flex h-11 items-center truncate rounded-lg border border-border bg-secondary/60 px-3.5 text-sm text-muted-foreground">
+              {parentName
+                ? `Suborganização de ${parentName}`
+                : "Suborganização"}
             </div>
           </div>
         ) : (
