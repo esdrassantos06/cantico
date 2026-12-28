@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 
+### Adicionado
+- Repertório com painel de filtros expansível: tags, tom, última vez cantada (nunca, 30 dias, 90 dias, último ano) e ordenação por título ou última utilização, com contagem de filtros ativos e limpeza.
+- Versão `1.18.0` em `package.json` e `worker/package.json`.
+
+
 ### Adicionado (Bloco J: repertório, versões e mídia)
 - Cada versão de música tem campos próprios de links de mídia (`youtube_url`, `youtube_music_url`, `spotify_url`), tom (`musical_key`), cifra (`chords_url`) e `chords_verified`, com pelo menos um link YouTube, YouTube Music ou Spotify obrigatório.
 - Formulários de criar música, adicionar versão e editar versão atualizados com os novos campos e texto a separar cifra de links de mídia.

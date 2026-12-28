@@ -10,6 +10,7 @@
 - Cifra do CifraClub é opcional e pode ser marcada como verificada manualmente ao criar, editar ou importar músicas; cada item da importação tem a sua própria opção.
 - BPM (batidas por minuto) é opcional, inteiro entre 20 e 400; é guardado na música e copiado como snapshot para o setlist. Músicas externas criadas diretamente no evento também aceitam BPM opcional.
 - Tons aceites: `C`, `C#`, `Db`, `D`, `Eb`, `E`, `F`, `F#`, `Gb`, `G`, `Ab`, `A`, `Bb`, `B`.
+- O repertório permite filtrar por tags, tom (preferido, original ou da versão), última vez cantada e ordenar por título ou última utilização.
 - Tags de músicas pertencem à organização principal, são geridas por administradores em `/admin/configuracoes` e associadas às músicas por líderes ou administradores. O repertório filtra por uma ou várias tags e a pesquisa inclui o nome das tags.
 - A última vez cantada de uma música é derivada de eventos finalizados com data até hoje, usando o snapshot do setlist; nunca é guardada na música.
 - O preview de mídia no repertório, no setlist dos eventos, no histórico e nas páginas públicas de eventos e músicas só carrega YouTube ou Spotify depois de o utilizador clicar, usando URLs validadas e iframes permitidos pela CSP; links não suportados continuam a abrir diretamente.

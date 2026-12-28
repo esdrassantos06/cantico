@@ -14,6 +14,7 @@ import {
   Plus,
   Printer,
   Search,
+  SlidersHorizontal,
   Upload,
 } from "lucide-react";
 import { setPreferredKeyAction } from "@/app/repertorio/actions";
@@ -314,12 +315,24 @@ export function RepertoireClient({
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [preferredKeys, setPreferredKeys] = useState(initialPreferredKeys);
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [keyFilter, setKeyFilter] = useState("");
+  const [lastSungFilter, setLastSungFilter] = useState<
+    "all" | "never" | "30d" | "90d" | "year"
+  >("all");
+  const [sortBy, setSortBy] = useState<
+    "title_asc" | "title_desc" | "last_sung_desc" | "last_sung_asc"
+  >("title_asc");
   const prefersReduced = Boolean(useReducedMotion());
 
   const debouncedQuery = useDebouncedValue(query);
   const normalizedQuery = debouncedQuery.trim();
-  const filterActive =
-    normalizedQuery.length > 0 || selectedTagIds.length > 0;
+  const advancedFilterCount =
+    selectedTagIds.length +
+    (keyFilter ? 1 : 0) +
+    (lastSungFilter !== "all" ? 1 : 0) +
+    (sortBy !== "title_asc" ? 1 : 0);
+  const filterActive = normalizedQuery.length > 0 || advancedFilterCount > 0;
 
   const bankSongs: Record<BankKey, SongWithVersions[]> = {
     official: officialSongs,
@@ -345,11 +358,42 @@ export function RepertoireClient({
       normalizedQuery && index
         ? new Set(searchSongIds(index, normalizedQuery))
         : null;
-    return songs.filter((song) => {
+    const today = new Date();
+    const daysAgo = (days: number) => {
+      const date = new Date(today);
+      date.setDate(date.getDate() - days);
+      return date.toISOString().slice(0, 10);
+    };
+    const filtered = songs.filter((song) => {
       if (searchIds && !searchIds.has(song.id)) return false;
-      if (selectedTagIds.length === 0) return true;
-      const songTagIds = new Set((song.tags ?? []).map((tag) => tag.id));
-      return selectedTagIds.every((tagId) => songTagIds.has(tagId));
+      if (selectedTagIds.length > 0) {
+        const songTagIds = new Set((song.tags ?? []).map((tag) => tag.id));
+        if (!selectedTagIds.every((tagId) => songTagIds.has(tagId))) return false;
+      }
+      if (keyFilter) {
+        const songKey =
+          preferredKeys[song.id] ??
+          song.originalKey ??
+          song.versions.find((version) => version.musicalKey)?.musicalKey ??
+          "";
+        if (songKey !== keyFilter) return false;
+      }
+      if (lastSungFilter === "never" && song.lastSung) return false;
+      if (lastSungFilter === "30d" && (!song.lastSung || song.lastSung.date < daysAgo(30))) return false;
+      if (lastSungFilter === "90d" && (!song.lastSung || song.lastSung.date < daysAgo(90))) return false;
+      if (lastSungFilter === "year" && (!song.lastSung || song.lastSung.date < daysAgo(365))) return false;
+      return true;
+    });
+    return [...filtered].sort((left, right) => {
+      if (sortBy === "title_desc") return right.title.localeCompare(left.title, "pt");
+      if (sortBy === "last_sung_desc" || sortBy === "last_sung_asc") {
+        if (!left.lastSung && !right.lastSung) return left.title.localeCompare(right.title, "pt");
+        if (!left.lastSung) return 1;
+        if (!right.lastSung) return -1;
+        const diff = left.lastSung.date.localeCompare(right.lastSung.date);
+        return sortBy === "last_sung_desc" ? -diff : diff;
+      }
+      return left.title.localeCompare(right.title, "pt");
     });
   }
 
@@ -618,85 +662,188 @@ export function RepertoireClient({
       />
 
       <div className="space-y-3">
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              resetNavigation();
-            }}
-            placeholder="Buscar título, artista, versão ou tag..."
-            aria-label="Buscar músicas"
-            enterKeyHint="search"
-            autoComplete="off"
-            maxLength={160}
-            className="h-11 w-full rounded-full border border-input bg-background pr-4 pl-10 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-          />
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {allTags.length > 0 ? (
-            <div
-              className="flex flex-wrap items-center gap-2"
-              role="group"
-              aria-label="Filtrar por tags"
-            >
-              <span className="text-xs font-medium text-muted-foreground">
-                Tags:
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                resetNavigation();
+              }}
+              placeholder="Buscar título, artista, versão ou tag..."
+              aria-label="Buscar músicas"
+              enterKeyHint="search"
+              autoComplete="off"
+              maxLength={160}
+              className="h-11 w-full rounded-full border border-input bg-background pr-4 pl-10 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((open) => !open)}
+            aria-expanded={filtersOpen}
+            aria-controls="repertoire-filters"
+            className={cn(
+              "btn btn-secondary btn-sm h-11 shrink-0 rounded-full",
+              advancedFilterCount > 0 && "border-primary/40 bg-accent text-accent-foreground",
+            )}
+          >
+            <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+            Filtros
+            {advancedFilterCount > 0 ? (
+              <span className="inline-flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+                {advancedFilterCount}
               </span>
-              {allTags.map((tag) => {
-                const active = selectedTagIds.includes(tag.id);
-                return (
-                  <button
-                    key={tag.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      resetNavigation();
-                      setSelectedTagIds((current) =>
-                        current.includes(tag.id)
-                          ? current.filter((id) => id !== tag.id)
-                          : [...current, tag.id],
-                      );
-                    }}
-                    className={cn(
-                      "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
-                      active
-                        ? "border-primary/40 bg-accent text-accent-foreground"
-                        : "border-border bg-background text-muted-foreground hover:bg-secondary",
-                    )}
-                  >
-                    <span
-                      className="size-2 rounded-full"
-                      style={{ backgroundColor: tag.color ?? "var(--primary)" }}
-                      aria-hidden="true"
-                    />
-                    {tag.name}
-                  </button>
-                );
-              })}
+            ) : null}
+            <ChevronDown
+              className={cn("size-3.5 transition-transform", filtersOpen && "rotate-180")}
+              aria-hidden="true"
+            />
+          </button>
+        </div>
+
+        {filtersOpen ? (
+          <div
+            id="repertoire-filters"
+            className="surface space-y-4 p-4 sm:p-5"
+          >
+            {allTags.length > 0 ? (
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">Tags</p>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por tags">
+                  {allTags.map((tag) => {
+                    const active = selectedTagIds.includes(tag.id);
+                    return (
+                      <button
+                        key={tag.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          resetNavigation();
+                          setSelectedTagIds((current) =>
+                            current.includes(tag.id)
+                              ? current.filter((id) => id !== tag.id)
+                              : [...current, tag.id],
+                          );
+                        }}
+                        className={cn(
+                          "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+                          active
+                            ? "border-primary/40 bg-accent text-accent-foreground"
+                            : "border-border bg-background text-muted-foreground hover:bg-secondary",
+                        )}
+                      >
+                        <span
+                          className="size-2 rounded-full"
+                          style={{ backgroundColor: tag.color ?? "var(--primary)" }}
+                          aria-hidden="true"
+                        />
+                        {tag.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <label htmlFor="repertoire-key-filter" className="text-xs font-medium">Tom</label>
+                <select
+                  id="repertoire-key-filter"
+                  value={keyFilter}
+                  onChange={(event) => {
+                    setKeyFilter(event.target.value);
+                    resetNavigation();
+                  }}
+                  className="h-11 w-full rounded-lg border border-input bg-background px-3 text-xs"
+                >
+                  <option value="">Qualquer tom</option>
+                  {MUSICAL_KEYS.map((key) => (
+                    <option key={key} value={key}>{key}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="repertoire-last-sung-filter" className="text-xs font-medium">Última vez cantada</label>
+                <select
+                  id="repertoire-last-sung-filter"
+                  value={lastSungFilter}
+                  onChange={(event) => {
+                    setLastSungFilter(event.target.value as typeof lastSungFilter);
+                    resetNavigation();
+                  }}
+                  className="h-11 w-full rounded-lg border border-input bg-background px-3 text-xs"
+                >
+                  <option value="all">Qualquer data</option>
+                  <option value="never">Nunca cantada</option>
+                  <option value="30d">Últimos 30 dias</option>
+                  <option value="90d">Últimos 90 dias</option>
+                  <option value="year">Último ano</option>
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="repertoire-sort" className="text-xs font-medium">Ordenar por</label>
+                <select
+                  id="repertoire-sort"
+                  value={sortBy}
+                  onChange={(event) => {
+                    setSortBy(event.target.value as typeof sortBy);
+                    resetNavigation();
+                  }}
+                  className="h-11 w-full rounded-lg border border-input bg-background px-3 text-xs"
+                >
+                  <option value="title_asc">Título (A–Z)</option>
+                  <option value="title_desc">Título (Z–A)</option>
+                  <option value="last_sung_desc">Cantada mais recentemente</option>
+                  <option value="last_sung_asc">Cantada há mais tempo</option>
+                </select>
+              </div>
             </div>
-          ) : (
-            <span />
-          )}
-          {filterActive ? (
+            {filterActive ? (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setSelectedTagIds([]);
+                    setKeyFilter("");
+                    setLastSungFilter("all");
+                    setSortBy("title_asc");
+                    resetNavigation();
+                  }}
+                  className="text-xs font-medium text-primary underline underline-offset-4"
+                >
+                  Limpar filtros
+                </button>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {filterActive && !filtersOpen ? (
+          <div className="flex justify-end">
             <button
               type="button"
               onClick={() => {
                 setQuery("");
                 setSelectedTagIds([]);
+                setKeyFilter("");
+                setLastSungFilter("all");
+                setSortBy("title_asc");
                 resetNavigation();
               }}
               className="text-xs font-medium text-primary underline underline-offset-4"
             >
               Limpar filtros
             </button>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
+
         <p role="status" aria-live="polite" className="sr-only">
           {totalFiltered === 0
             ? "Nenhuma música encontrada."
