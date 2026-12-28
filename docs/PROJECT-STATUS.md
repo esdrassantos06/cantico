@@ -1,6 +1,6 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.33.2
+- **Versão atual**: 1.34.0
 - **Versão atual**: 1.33.1
 - **Fase atual**: Blocos A-M concluídos (presença online adicionada)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
@@ -57,6 +57,9 @@
 
 O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, convidados, temas por utilizador e melhorias da home, está registado em `docs/EVOLUTION-PLAN.md`.
 
+- Aprovação de setlist: alterações de ministros ficam em `event_setlist_review` e só são aplicadas com aceitação de líder/admin/master; rejeição repõe o snapshot aprovado.
+- Líderes também gerem convites por email e link, incluindo aprovação e rejeição de pedidos pendentes; convites para administradores ficam restritos a admins/master.
+
 ## Funcionalidades em Desenvolvimento
 
 - Fase 7 concluída em código/automação; faltam verificações manuais em dispositivos reais, deploy, backups automáticos e alertas operacionais.
@@ -94,6 +97,7 @@ O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, c
 - `drizzle/0024_home_community.sql` (`song_suggestion`)
 - `drizzle/0025_organization_brand.sql` (`organization.logo_url`, `organization.favicon_url`)
 - `drizzle/0026_user_presence.sql` (`user_presence`)
+- `drizzle/0027_event_setlist_review.sql` (`event_setlist_review`)
 
 ## Últimas Decisões Arquiteturais
 

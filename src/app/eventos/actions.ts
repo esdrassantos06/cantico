@@ -13,6 +13,7 @@ import { getDb } from "@/lib/db";
 import {
   event,
   eventMinister,
+  eventSetlistReview,
   eventSong,
   memberUnavailability,
   organizationMember,
@@ -21,6 +22,13 @@ import {
   user,
 } from "@/lib/db/schema";
 import { canManageEventSetlist } from "@/lib/events/access";
+import {
+  clearEventSetlistReview,
+  isSetlistApprover,
+  queueEventSetlistReview,
+  restoreEventSetlistSnapshot,
+  setlistMutationMessage,
+} from "@/lib/events/setlist-approval";
 import {
   addEventSongSchema,
   addNewExternalEventSongSchema,
@@ -898,6 +906,7 @@ export async function addEventSongAction(
   );
   if (!chosen) return { error: "Música ou versão não encontrada." };
 
+  const needsApproval = !isSetlistApprover(currentUser.role);
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
     if (
@@ -952,6 +961,16 @@ export async function addEventSongAction(
     };
     const validation = validateSetlist([...existing, candidate]);
     if (!validation.ok) return { error: validation.error } as const;
+
+    if (needsApproval) {
+      await queueEventSetlistReview(tx, {
+        eventId: parsed.data.eventId,
+        organizationId: currentUser.organizationId,
+        requestedBy: currentUser.id,
+      });
+    } else {
+      await clearEventSetlistReview(tx, parsed.data.eventId);
+    }
 
     if (parsed.data.category === "numbered") {
       const numberedCount = existing.filter(
@@ -1017,11 +1036,22 @@ export async function addEventSongAction(
     action: "event_song.add",
     entityType: "event",
     entityId: parsed.data.eventId,
-    metadata: { songId: parsed.data.songId, category: parsed.data.category },
+    metadata: {
+      songId: parsed.data.songId,
+      category: parsed.data.category,
+      pendingApproval: needsApproval,
+    },
   });
-  await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  if (!needsApproval) {
+    await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  }
   revalidateEventViews(parsed.data.eventId);
-  return { success: "Música adicionada ao setlist." };
+  return {
+    success: setlistMutationMessage(
+      needsApproval,
+      "Música adicionada ao setlist.",
+    ),
+  };
 }
 
 export async function addNewExternalEventSongAction(
@@ -1036,6 +1066,7 @@ export async function addNewExternalEventSongAction(
     return { error: "Sem permissão para editar o setlist deste evento." };
   }
 
+  const needsApproval = !isSetlistApprover(currentUser.role);
   const db = getDb();
   const externalBpm = parseBpm(parsed.data.bpm);
   let createdSongId = "";
@@ -1086,6 +1117,16 @@ export async function addNewExternalEventSongAction(
       { category: parsed.data.category, isExternal: true },
     ]);
     if (!validation.ok) return { error: validation.error } as const;
+
+    if (needsApproval) {
+      await queueEventSetlistReview(tx, {
+        eventId: parsed.data.eventId,
+        organizationId: currentUser.organizationId,
+        requestedBy: currentUser.id,
+      });
+    } else {
+      await clearEventSetlistReview(tx, parsed.data.eventId);
+    }
 
     const [createdSong] = await tx
       .insert(song)
@@ -1169,13 +1210,22 @@ export async function addNewExternalEventSongAction(
     metadata: {
       songId: createdSongId,
       category: parsed.data.category,
+      pendingApproval: needsApproval,
     },
   });
   invalidateExternalSongsCache(createdSongId);
-  await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  if (!needsApproval) {
+    await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  }
   revalidatePath("/repertorio");
   revalidateEventViews(parsed.data.eventId);
-  return { success: "Música externa criada e adicionada ao setlist." };
+  return {
+    success: setlistMutationMessage(
+      needsApproval,
+      "Música externa criada e adicionada ao setlist.",
+      "Música externa criada e alteração enviada para aprovação.",
+    ),
+  };
 }
 
 export async function deleteEventSongAction(input: {
@@ -1191,6 +1241,7 @@ export async function deleteEventSongAction(input: {
     return { error: "Sem permissão para editar o setlist deste evento." };
   }
 
+  const needsApproval = !isSetlistApprover(currentUser.role);
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
     if (
@@ -1215,6 +1266,16 @@ export async function deleteEventSongAction(input: {
       .limit(1);
     if (!item) return { error: "Música do setlist não encontrada." } as const;
 
+    if (needsApproval) {
+      await queueEventSetlistReview(tx, {
+        eventId: parsed.data.eventId,
+        organizationId: currentUser.organizationId,
+        requestedBy: currentUser.id,
+      });
+    } else {
+      await clearEventSetlistReview(tx, parsed.data.eventId);
+    }
+
     await tx.delete(eventSong).where(eq(eventSong.id, item.id));
     if (item.category === "numbered") {
       const numbered = await tx
@@ -1238,11 +1299,22 @@ export async function deleteEventSongAction(input: {
     action: "event_song.remove",
     entityType: "event",
     entityId: parsed.data.eventId,
-    metadata: { eventSongId: parsed.data.eventSongId },
+    metadata: {
+      eventSongId: parsed.data.eventSongId,
+      pendingApproval: needsApproval,
+    },
   });
-  await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  if (!needsApproval) {
+    await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  }
   revalidateEventViews(parsed.data.eventId);
-  return { success: "Música removida do setlist." };
+  return {
+    success: setlistMutationMessage(
+      needsApproval,
+      "Música removida do setlist.",
+      "Remoção enviada para aprovação de um líder ou administrador.",
+    ),
+  };
 }
 
 export async function moveEventSongAction(input: {
@@ -1259,6 +1331,7 @@ export async function moveEventSongAction(input: {
     return { error: "Sem permissão para editar o setlist deste evento." };
   }
 
+  const needsApproval = !isSetlistApprover(currentUser.role);
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
     if (
@@ -1289,6 +1362,15 @@ export async function moveEventSongAction(input: {
     if (target < 0 || target >= numbered.length) {
       return { ok: true } as const;
     }
+    if (needsApproval) {
+      await queueEventSetlistReview(tx, {
+        eventId: parsed.data.eventId,
+        organizationId: currentUser.organizationId,
+        requestedBy: currentUser.id,
+      });
+    } else {
+      await clearEventSetlistReview(tx, parsed.data.eventId);
+    }
     const reordered = [...numbered];
     [reordered[index], reordered[target]] = [
       reordered[target],
@@ -1304,11 +1386,18 @@ export async function moveEventSongAction(input: {
     action: "event_song.reorder",
     entityType: "event",
     entityId: parsed.data.eventId,
-    metadata: { eventSongId: parsed.data.eventSongId },
+    metadata: {
+      eventSongId: parsed.data.eventSongId,
+      pendingApproval: needsApproval,
+    },
   });
-  await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  if (!needsApproval) {
+    await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  }
   revalidateEventViews(parsed.data.eventId);
-  return { success: "Ordem atualizada." };
+  return {
+    success: setlistMutationMessage(needsApproval, "Ordem atualizada."),
+  };
 }
 
 export async function reorderEventSongsAction(input: {
@@ -1324,6 +1413,7 @@ export async function reorderEventSongsAction(input: {
     return { error: "Sem permissão para editar o setlist deste evento." };
   }
 
+  const needsApproval = !isSetlistApprover(currentUser.role);
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
     if (
@@ -1354,6 +1444,15 @@ export async function reorderEventSongsAction(input: {
     ) {
       return { error: "Ordem do setlist inválida." } as const;
     }
+    if (needsApproval) {
+      await queueEventSetlistReview(tx, {
+        eventId: parsed.data.eventId,
+        organizationId: currentUser.organizationId,
+        requestedBy: currentUser.id,
+      });
+    } else {
+      await clearEventSetlistReview(tx, parsed.data.eventId);
+    }
     await writeNumberedOrder(
       tx,
       parsed.data.orderedIds.map((id) => ({ id })),
@@ -1367,11 +1466,18 @@ export async function reorderEventSongsAction(input: {
     action: "event_song.reorder",
     entityType: "event",
     entityId: parsed.data.eventId,
-    metadata: { count: parsed.data.orderedIds.length },
+    metadata: {
+      count: parsed.data.orderedIds.length,
+      pendingApproval: needsApproval,
+    },
   });
-  await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  if (!needsApproval) {
+    await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  }
   revalidateEventViews(parsed.data.eventId);
-  return { success: "Ordem atualizada." };
+  return {
+    success: setlistMutationMessage(needsApproval, "Ordem atualizada."),
+  };
 }
 
 export async function updateEventSongKeyAction(
@@ -1384,40 +1490,165 @@ export async function updateEventSongKeyAction(
   }
 
   const db = getDb();
-  const [item] = await db
-    .select({ eventId: eventSong.eventId })
-    .from(eventSong)
-    .where(eq(eventSong.id, parsed.data.eventSongId))
-    .limit(1);
-  if (!item) return { error: "Música do setlist não encontrada." };
-  if (!(await canManageEventSetlist(item.eventId, currentUser))) {
-    return { error: "Sem permissão para editar o setlist deste evento." };
-  }
-  const [eventInOrganization] = await db
-    .select({ id: event.id })
-    .from(event)
-    .where(
-      and(
-        eq(event.id, item.eventId),
-        eq(event.organizationId, currentUser.organizationId),
-        eventScopeCondition(currentUser),
-      ),
-    )
-    .limit(1);
-  if (!eventInOrganization) return { error: "Evento não encontrado." };
+  const needsApproval = !isSetlistApprover(currentUser.role);
+  const outcome = await db.transaction(async (tx) => {
+    const [item] = await tx
+      .select({ eventId: eventSong.eventId })
+      .from(eventSong)
+      .where(eq(eventSong.id, parsed.data.eventSongId))
+      .limit(1);
+    if (!item) return { error: "Música do setlist não encontrada." } as const;
+    if (!(await canManageEventSetlist(item.eventId, currentUser))) {
+      return {
+        error: "Sem permissão para editar o setlist deste evento.",
+      } as const;
+    }
+    if (
+      !(await lockEvent(
+        tx,
+        item.eventId,
+        currentUser.organizationId,
+        currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+      ))
+    ) {
+      return { error: "Evento não encontrado." } as const;
+    }
+    if (needsApproval) {
+      await queueEventSetlistReview(tx, {
+        eventId: item.eventId,
+        organizationId: currentUser.organizationId,
+        requestedBy: currentUser.id,
+      });
+    } else {
+      await clearEventSetlistReview(tx, item.eventId);
+    }
+    await tx
+      .update(eventSong)
+      .set({ musicalKey: parsed.data.musicalKey || null })
+      .where(eq(eventSong.id, parsed.data.eventSongId));
+    return { eventId: item.eventId } as const;
+  });
 
-  await db
-    .update(eventSong)
-    .set({ musicalKey: parsed.data.musicalKey || null })
-    .where(eq(eventSong.id, parsed.data.eventSongId));
+  if ("error" in outcome) return { error: outcome.error };
   await recordAudit({
     actorUserId: currentUser.id,
     action: "event_song.update_key",
     entityType: "event",
-    entityId: item.eventId,
-    metadata: { eventSongId: parsed.data.eventSongId },
+    entityId: outcome.eventId,
+    metadata: {
+      eventSongId: parsed.data.eventSongId,
+      pendingApproval: needsApproval,
+    },
   });
-  await syncEventNotifications(item.eventId, { notifyUpdate: true });
-  revalidateEventViews(item.eventId);
-  return { success: "Tom atualizado." };
+  if (!needsApproval) {
+    await syncEventNotifications(outcome.eventId, { notifyUpdate: true });
+  }
+  revalidateEventViews(outcome.eventId);
+  return {
+    success: setlistMutationMessage(
+      needsApproval,
+      "Tom atualizado.",
+      "Alteração de tom enviada para aprovação de um líder ou administrador.",
+    ),
+  };
+}
+
+export async function approveEventSetlistAction(input: {
+  eventId: string;
+}): Promise<EventFormState> {
+  const approver = await requireLeader();
+  const parsed = z.object({ eventId: z.uuid() }).safeParse(input);
+  if (!parsed.success) return { error: "Evento inválido." };
+
+  const db = getDb();
+  const outcome = await db.transaction(async (tx) => {
+    if (
+      !(await lockEvent(
+        tx,
+        parsed.data.eventId,
+        approver.organizationId,
+        approver.isSuborganization ? approver.activeOrganizationId : null,
+      ))
+    ) {
+      return { error: "Evento não encontrado." } as const;
+    }
+    const [review] = await tx
+      .select({
+        eventId: eventSetlistReview.eventId,
+        requestedBy: eventSetlistReview.requestedBy,
+      })
+      .from(eventSetlistReview)
+      .where(eq(eventSetlistReview.eventId, parsed.data.eventId))
+      .limit(1);
+    if (!review) {
+      return { error: "Não há alterações pendentes no setlist." } as const;
+    }
+    await tx
+      .delete(eventSetlistReview)
+      .where(eq(eventSetlistReview.eventId, parsed.data.eventId));
+    return { requestedBy: review.requestedBy } as const;
+  });
+
+  if ("error" in outcome) return { error: outcome.error };
+  await recordAudit({
+    actorUserId: approver.id,
+    organizationId: approver.organizationId,
+    action: "event_setlist.approve",
+    entityType: "event",
+    entityId: parsed.data.eventId,
+    metadata: { requestedBy: outcome.requestedBy },
+  });
+  await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  revalidateEventViews(parsed.data.eventId);
+  return { success: "Alterações ao setlist aceites." };
+}
+
+export async function rejectEventSetlistAction(input: {
+  eventId: string;
+}): Promise<EventFormState> {
+  const approver = await requireLeader();
+  const parsed = z.object({ eventId: z.uuid() }).safeParse(input);
+  if (!parsed.success) return { error: "Evento inválido." };
+
+  const db = getDb();
+  const outcome = await db.transaction(async (tx) => {
+    if (
+      !(await lockEvent(
+        tx,
+        parsed.data.eventId,
+        approver.organizationId,
+        approver.isSuborganization ? approver.activeOrganizationId : null,
+      ))
+    ) {
+      return { error: "Evento não encontrado." } as const;
+    }
+    const [review] = await tx
+      .select({
+        requestedBy: eventSetlistReview.requestedBy,
+        snapshot: eventSetlistReview.snapshot,
+      })
+      .from(eventSetlistReview)
+      .where(eq(eventSetlistReview.eventId, parsed.data.eventId))
+      .limit(1);
+    if (!review) {
+      return { error: "Não há alterações pendentes no setlist." } as const;
+    }
+    await restoreEventSetlistSnapshot(tx, parsed.data.eventId, review.snapshot);
+    await tx
+      .delete(eventSetlistReview)
+      .where(eq(eventSetlistReview.eventId, parsed.data.eventId));
+    return { requestedBy: review.requestedBy } as const;
+  });
+
+  if ("error" in outcome) return { error: outcome.error };
+  await recordAudit({
+    actorUserId: approver.id,
+    organizationId: approver.organizationId,
+    action: "event_setlist.reject",
+    entityType: "event",
+    entityId: parsed.data.eventId,
+    metadata: { requestedBy: outcome.requestedBy },
+  });
+  revalidateEventViews(parsed.data.eventId);
+  return { success: "Alterações ao setlist rejeitadas." };
 }

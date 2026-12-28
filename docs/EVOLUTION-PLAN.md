@@ -98,6 +98,7 @@ Concluído: QR local, ICS RFC 5545, impressão, estado `cancelled`, notificaçõ
 - Ao criar música, botão opcional para adicionar versões; cada clique revela mais um formulário de versão.
 - Cada versão tem tom, cifra e links de mídia; pelo menos um link YouTube, YouTube Music ou Spotify é obrigatório.
 - Clarificar com Impeccable o campo de cifra versus links de mídia.
+- Alterações ao setlist feitas por ministros ficam pendentes de aprovação de líder/admin/master, com snapshot e aceitação/rejeição.
 
 ## Bloco K: convite de membros por link
 

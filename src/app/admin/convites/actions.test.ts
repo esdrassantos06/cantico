@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  requireAdmin: vi.fn(),
+  requireLeader: vi.fn(),
   getDb: vi.fn(),
   revalidatePath: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
-vi.mock("@/lib/auth/session", () => ({ requireAdmin: mocks.requireAdmin }));
+vi.mock("@/lib/auth/session", () => ({ requireLeader: mocks.requireLeader }));
 vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
 vi.mock("@/lib/email/brevo", () => ({ sendInviteEmail: vi.fn() }));
 vi.mock("@/lib/env", () => ({
@@ -17,7 +17,7 @@ vi.mock("@/lib/security/audit", () => ({
   recordAudit: vi.fn().mockResolvedValue(undefined),
 }));
 
-import { revokeInvitationAction } from "./actions";
+import { createInvitationAction, revokeInvitationAction } from "./actions";
 
 const invitationId = "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f";
 
@@ -38,7 +38,11 @@ function mockDeleteDb(deleted: { id: string }[]) {
 describe("revokeInvitationAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+    mocks.requireLeader.mockResolvedValue({
+      id: "leader-1",
+      role: "leader",
+      organizationId: "org-1",
+    });
   });
 
   it("mostra erro quando o convite não existe ou já foi aceito", async () => {
@@ -60,5 +64,28 @@ describe("revokeInvitationAction", () => {
     expect(result).toEqual({ ok: true });
     expect(db.delete).toHaveBeenCalled();
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/convites");
+  });
+});
+
+describe("createInvitationAction", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.requireLeader.mockResolvedValue({
+      id: "leader-1",
+      role: "leader",
+      organizationId: "org-1",
+    });
+  });
+
+  it("impede líderes de convidar administradores", async () => {
+    const result = await createInvitationAction({
+      email: "admin@igreja.org",
+      role: "admin",
+    });
+
+    expect(result).toEqual({
+      error: "Só administradores podem convidar administradores.",
+    });
+    expect(mocks.getDb).not.toHaveBeenCalled();
   });
 });

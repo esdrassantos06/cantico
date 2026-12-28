@@ -1,3 +1,4 @@
+import type { EventSongSnapshot } from "@/lib/events/types";
 import {
   boolean,
   date,
@@ -604,6 +605,28 @@ export const eventSong = pgTable(
   ],
 );
 
+export const eventSetlistReview = pgTable(
+  "event_setlist_review",
+  {
+    eventId: uuid("event_id")
+      .primaryKey()
+      .references(() => event.id, { onDelete: "cascade" }),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    requestedBy: text("requested_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    requestedAt: timestamp("requested_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    snapshot: jsonb("snapshot").$type<EventSongSnapshot[]>().notNull(),
+  },
+  (table) => [
+    index("event_setlist_review_organization_id_idx").on(table.organizationId),
+  ],
+);
+
 export const ministry = pgTable("ministry", {
   id: uuid("id").defaultRandom().primaryKey(),
   name: text("name").notNull().unique(),
@@ -894,3 +917,5 @@ export type NotificationJob = typeof notificationJob.$inferSelect;
 export type NotificationLog = typeof notificationLog.$inferSelect;
 export type AuditLog = typeof auditLog.$inferSelect;
 export type NewAuditLog = typeof auditLog.$inferInsert;
+
+export type EventSetlistReview = typeof eventSetlistReview.$inferSelect;

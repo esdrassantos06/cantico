@@ -63,3 +63,5 @@ export type UserOption = {
   name: string;
   email: string;
 };
+
+export type EventSongSnapshot = Omit<EventSongDto, "eventId">;

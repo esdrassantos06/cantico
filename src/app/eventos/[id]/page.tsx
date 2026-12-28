@@ -27,12 +27,18 @@ import {
 import { EventMinisterForm } from "@/components/events/event-minister-form";
 import { EventMinisterRow } from "@/components/events/event-minister-row";
 import { EventSongRow } from "@/components/events/event-song-row";
+import { EventSetlistReviewPanel } from "@/components/events/event-setlist-review-panel";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventDetailPageSkeleton } from "@/components/ui/skeletons";
 import { EventShareControls } from "@/components/events/event-share-controls";
 import { requireUser } from "@/lib/auth/session";
 import { PrintButton } from "@/components/sharing/print-button";
-import { canManageEventSetlist, canViewEventStatus } from "@/lib/events/access";
+import {
+  canManageEventSetlist,
+  canViewEventStatus,
+  isEventMinister,
+} from "@/lib/events/access";
+import { isSetlistApprover } from "@/lib/events/setlist-approval";
 import {
   EVENT_STATUS_LABELS,
   EVENT_TYPE_LABELS,
@@ -41,7 +47,11 @@ import {
   SETLIST_CATEGORY_LABELS,
   SPECIAL_CATEGORIES,
 } from "@/lib/events/policy";
-import { getEventDetail, getUsersList } from "@/lib/events/queries";
+import {
+  getEventDetail,
+  getEventSetlistReview,
+  getUsersList,
+} from "@/lib/events/queries";
 import { getSongsByBank, getUserPreferredKeys } from "@/lib/repertoire/queries";
 import { getActiveEventShare } from "@/lib/sharing/queries";
 import { buildPageMetadata } from "@/lib/metadata";
@@ -109,10 +119,14 @@ async function EventDetailView({ id }: { id: string }) {
   cacheLife("minutes");
 
   const currentUser = await requireUser();
+  const includePendingSetlist =
+    isSetlistApprover(currentUser.role) ||
+    (await isEventMinister(id, currentUser.id));
   const event = await getEventDetail(
     id,
     currentUser.organizationId,
     currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+    { includePendingSetlist },
   );
   if (!event || !canViewEventStatus(event.status, currentUser.role)) notFound();
 
@@ -121,18 +135,25 @@ async function EventDetailView({ id }: { id: string }) {
     currentUser.role === "admin" ||
     currentUser.role === "leader";
   const canEditSetlist = await canManageEventSetlist(event.id, currentUser);
-  const [officialSongs, externalSongs, users, preferredKeys, activeShare] =
-    await Promise.all([
-      canEditSetlist
-        ? getSongsByBank("official", currentUser.organizationId)
-        : Promise.resolve([]),
-      canEditSetlist
-        ? getSongsByBank("external", currentUser.organizationId)
-        : Promise.resolve([]),
-      isAdmin ? getUsersList(currentUser.organizationId) : Promise.resolve([]),
-      getUserPreferredKeys(currentUser.id),
-      isAdmin ? getActiveEventShare(event.id) : Promise.resolve(null),
-    ]);
+  const [
+    officialSongs,
+    externalSongs,
+    users,
+    preferredKeys,
+    activeShare,
+    setlistReview,
+  ] = await Promise.all([
+    canEditSetlist
+      ? getSongsByBank("official", currentUser.organizationId)
+      : Promise.resolve([]),
+    canEditSetlist
+      ? getSongsByBank("external", currentUser.organizationId)
+      : Promise.resolve([]),
+    isAdmin ? getUsersList(currentUser.organizationId) : Promise.resolve([]),
+    getUserPreferredKeys(currentUser.id),
+    isAdmin ? getActiveEventShare(event.id) : Promise.resolve(null),
+    getEventSetlistReview(event.id),
+  ]);
   const allSongs = [...officialSongs, ...externalSongs];
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: parseServerEnv().APP_TIMEZONE,
@@ -244,6 +265,15 @@ async function EventDetailView({ id }: { id: string }) {
           eventName={event.name}
           eventDate={event.eventDate}
           state={availabilityState}
+        />
+      ) : null}
+
+      {setlistReview && (isAdmin || canEditSetlist) ? (
+        <EventSetlistReviewPanel
+          eventId={event.id}
+          requestedByName={setlistReview.requestedByName}
+          requestedAt={setlistReview.requestedAt}
+          canReview={isAdmin}
         />
       ) : null}
 

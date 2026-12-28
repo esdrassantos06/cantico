@@ -24,6 +24,7 @@ pnpm test:watch
 - `src/lib/repertoire/policy.test.ts`: bancos de músicas, tons musicais, BPM (validação, parsing e formatação), URLs http(s), criação de música/versão e preferência de tom.
 - `src/lib/events/policy.test.ts`: datas/horas, schema de evento, BPM em música externa e limites de músicas numeradas, categorias especiais e externas.
 - `src/lib/events/calendar.test.ts`: validação de meses, navegação, grelha mensal e agrupamento/formatação de eventos por mês.
+- `src/lib/events/setlist-approval.test.ts`: quem pode aprovar alterações ao setlist e mensagens de submissão pendente.
 - `src/lib/events/access.test.ts`: visibilidade de eventos publicados e rascunhos por papel.
 - `src/components/history/history-list.test.tsx`: separação do histórico em secções por mês e títulos de evento em `h3`.
 - `src/components/home/home-quick-actions.test.tsx`: ações rápidas filtradas pelos módulos e permissão de gestão.

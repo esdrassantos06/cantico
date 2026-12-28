@@ -31,8 +31,8 @@
 
 1. **Isolamento por organização**: eventos, músicas, convites, auditoria e configurações pertencem a uma organização. As queries e ações usam o `organizationId` da organização ativa do utilizador e verificam a posse antes de mutar.
 2. **Contexto ativo**: a organização ativa é escolhida entre as organizações principais onde o utilizador é membro, através de cookie `cantico_org`; o switcher só aparece quando existem várias.
-3. **Papéis**: `admin`, `leader`, `minister` e `member` são definidos em `organization_member`. Admin só existe na organização principal; suborganizações não têm admin próprio. `admin master` é um papel global (`user.is_master_admin`) com acesso a todas as organizações principais e suborganizações e só pode ser atribuído por outro admin master.
-4. **Separação de funções**: membros, papéis, convites e auditoria exigem `admin`; eventos, repertório, partilha e importação exigem `leader` ou `admin`. O setlist mantém a permissão contextual de ministro.
+3. **Papéis**: `admin`, `leader`, `minister` e `member` são definidos em `organization_member`. Admin só existe na organização principal; suborganizações não têm admin próprio. `admin master` é um papel global (`user.is_master_admin`) com acesso a todas as organizações principais e suborganizações e só pode ser atribuído por outro admin master. Líderes gerem convites e aprovações de setlist, mas não podem convidar administradores.
+4. **Separação de funções**: membros, papéis e auditoria exigem `admin`; convites e aprovação de alterações ao setlist exigem `leader` ou `admin` (convites para administradores apenas por `admin`/`master`); eventos, repertório, partilha e importação exigem `leader` ou `admin`. O setlist permite edição contextual de ministro, sujeita a aprovação de líder/admin/master.
 5. **Convites**: convites por email ficam associados à organização que os criou; aceitar adiciona a associação à organização. Contas existentes convidadas para outra organização recebem apenas a nova associação.
 6. **Suborganizações**: servem para agrupar membros e áreas (Louvor, Diaconia, Kids, etc.) dentro da organização principal.
 

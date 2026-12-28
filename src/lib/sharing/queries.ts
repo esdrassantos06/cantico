@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import {
   event,
   eventMinister,
+  eventSetlistReview,
   eventShare,
   eventSong,
   organization,
@@ -119,7 +120,7 @@ export async function getPublicEventByToken(
     .limit(1);
   if (!row || !canViewPublicEvent(row.status, row.revokedAt)) return null;
 
-  const [ministers, songs] = await Promise.all([
+  const [ministers, songs, reviewRows] = await Promise.all([
     db
       .select({
         name: user.name,
@@ -147,6 +148,11 @@ export async function getPublicEventByToken(
       })
       .from(eventSong)
       .where(eq(eventSong.eventId, row.eventId)),
+    db
+      .select({ snapshot: eventSetlistReview.snapshot })
+      .from(eventSetlistReview)
+      .where(eq(eventSetlistReview.eventId, row.eventId))
+      .limit(1),
   ]);
 
   const order: Record<string, number> = {
@@ -155,7 +161,23 @@ export async function getPublicEventByToken(
     communion: 2,
     post_word: 3,
   };
-  songs.sort((left, right) => {
+  const approvedSnapshot = reviewRows[0]?.snapshot;
+  const visibleSongs = approvedSnapshot
+    ? approvedSnapshot.map((item) => ({
+        id: item.id,
+        slot: item.slot,
+        category: item.category,
+        position: item.position,
+        title: item.title,
+        mainArtist: item.mainArtist,
+        versionLabel: item.versionLabel,
+        versionPerformer: item.versionPerformer,
+        versionUrl: item.versionUrl,
+        musicalKey: item.musicalKey,
+        bpm: item.bpm,
+      }))
+    : songs;
+  visibleSongs.sort((left, right) => {
     const categoryDiff = order[left.category] - order[right.category];
     if (categoryDiff !== 0) return categoryDiff;
     return (left.position ?? 0) - (right.position ?? 0);
@@ -178,7 +200,7 @@ export async function getPublicEventByToken(
       assignment: item.assignment,
       isMinister: item.isMinister,
     })),
-    songs,
+    songs: visibleSongs,
   };
 }
 

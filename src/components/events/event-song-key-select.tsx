@@ -34,7 +34,7 @@ export function EventSongKeySelect({
       setValue(previous);
       return;
     }
-    toast.success("Tom atualizado.", { duration: 1500 });
+    toast.success(result?.success ?? "Tom atualizado.", { duration: 1500 });
   }
 
   return (

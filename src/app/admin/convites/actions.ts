@@ -10,7 +10,7 @@ import {
   normalizeEmail,
   type CreateInviteInput,
 } from "@/lib/auth/policy";
-import { requireAdmin } from "@/lib/auth/session";
+import { requireLeader } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { invitation, organizationMember, user } from "@/lib/db/schema";
 import { legacyRoleToOrganizationRole } from "@/lib/auth/policy";
@@ -23,10 +23,17 @@ export type InviteActionState = { error?: string; success?: string };
 export async function createInvitationAction(
   input: CreateInviteInput,
 ): Promise<InviteActionState> {
-  const admin = await requireAdmin();
+  const admin = await requireLeader();
   const parsed = createInviteSchema.safeParse(input);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+  }
+  if (
+    parsed.data.role === "admin" &&
+    admin.role !== "admin" &&
+    admin.role !== "master"
+  ) {
+    return { error: "Só administradores podem convidar administradores." };
   }
 
   const email = normalizeEmail(parsed.data.email);
@@ -134,7 +141,7 @@ export async function createInvitationAction(
 export async function revokeInvitationAction(
   formData: FormData,
 ): Promise<{ ok?: true; error?: string }> {
-  const admin = await requireAdmin();
+  const admin = await requireLeader();
   const id = formData.get("invitationId");
   const parsed = z.uuid().safeParse(typeof id === "string" ? id.trim() : "");
   if (!parsed.success) return { error: "Convite inválido." };
@@ -168,7 +175,7 @@ export async function clearRecentInvitationsAction(): Promise<{
   count?: number;
   error?: string;
 }> {
-  const admin = await requireAdmin();
+  const admin = await requireLeader();
   const deleted = await getDb()
     .delete(invitation)
     .where(eq(invitation.organizationId, admin.organizationId))
