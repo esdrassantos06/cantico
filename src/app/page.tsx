@@ -18,6 +18,7 @@ import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
 import { requireUser } from "@/lib/auth/session";
 import { parseServerEnv } from "@/lib/env";
 import {
+  EVENT_STATUS_LABELS,
   formatEventDate,
   SETLIST_CATEGORY_LABELS,
   SPECIAL_CATEGORIES,
@@ -99,9 +100,7 @@ async function HomeContent() {
                     className="size-1.5 rounded-full bg-primary"
                     aria-hidden="true"
                   />
-                  {nextEvent.status === "finalized"
-                    ? "Publicado"
-                    : "Rascunho"}
+                  {EVENT_STATUS_LABELS[nextEvent.status]}
                 </span>
               )}
               {nextEvent.isMinister ? <MinisterBadge /> : null}
@@ -299,7 +298,7 @@ async function HomeContent() {
                   </div>
                 ) : (
                   <span className="shrink-0 text-xs text-muted-foreground">
-                    {item.status === "finalized" ? "Publicado" : "Rascunho"}
+                    {EVENT_STATUS_LABELS[item.status]}
                   </span>
                 )}
               </Link>

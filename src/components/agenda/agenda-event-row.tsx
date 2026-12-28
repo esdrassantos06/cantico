@@ -16,7 +16,7 @@ import {
   MinisterBadge,
 } from "@/components/events/assignment-badges";
 import type { AgendaItem } from "@/lib/events/queries";
-import { formatEventDate } from "@/lib/events/policy";
+import { EVENT_STATUS_LABELS, formatEventDate } from "@/lib/events/policy";
 import { runViewTransition } from "@/lib/motion/view-transition";
 import { cn } from "@/lib/utils";
 
@@ -75,11 +75,25 @@ export function AgendaEventRow({ item, todayKey }: AgendaEventRowProps) {
                 {item.isMinister ? <MinisterBadge /> : null}
               </>
             ) : !isPast ? (
-              <span className="chip shrink-0">
-                {item.status === "finalized" ? "Publicado" : "Rascunho"}
+              <span
+                className={
+                  item.status === "cancelled"
+                    ? "chip shrink-0 bg-destructive/10 text-destructive"
+                    : "chip shrink-0"
+                }
+              >
+                {EVENT_STATUS_LABELS[item.status]}
               </span>
-            ) : item.status === "draft" ? (
-              <span className="chip shrink-0">Rascunho</span>
+            ) : item.status === "draft" || item.status === "cancelled" ? (
+              <span
+                className={
+                  item.status === "cancelled"
+                    ? "chip shrink-0 bg-destructive/10 text-destructive"
+                    : "chip shrink-0"
+                }
+              >
+                {EVENT_STATUS_LABELS[item.status]}
+              </span>
             ) : null}
           </div>
         </Link>
@@ -147,9 +161,7 @@ export function AgendaEventRow({ item, todayKey }: AgendaEventRowProps) {
               />
               <dt className="sr-only">Estado</dt>
               <dd>
-                {item.status === "finalized"
-                  ? "Publicado"
-                  : "Rascunho"}
+                {EVENT_STATUS_LABELS[item.status]}
                 {item.assignment ? ` · ${item.assignment}` : ""}
               </dd>
             </div>

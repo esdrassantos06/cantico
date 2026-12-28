@@ -51,6 +51,10 @@ pnpm test:watch
 - `src/proxy.test.ts`: limites por IP em mutações, prioridade de `x-vercel-forwarded-for`, limite mais apertado em convites, isolamento entre IPs e exclusão do Better Auth do limite do proxy.
 - `src/lib/env.test.ts`: validação de `rediss://`, prefixo de chaves, retenções, override controlado de `BREVO_API_URL` e fallbacks.
 - `worker/src/retention.test.ts`: limites de retenção e limpeza apenas de jobs terminais, logs e auditoria.
+- `src/lib/sharing/ics.test.ts`: RFC 5545, CRLF, dobra a 75 octetos, escape, dia inteiro, UID/SEQUENCE e mudança de hora em março e outubro.
+- `src/lib/sharing/qr.test.ts`: geração local do QR em SVG.
+- `worker/src/notifications.test.ts`: payloads de alteração, cancelamento e indisponibilidade com deep link.
+- `src/integration/database.test.ts`: agrupamento de `event_updated`, recálculo de lembretes e cancelamento idempotente.
 - `src/app/admin/membros/actions.test.ts`: confirmação explícita, permissões e limpeza de dados na anonimização; criação, remoção e atribuição de ministérios com resultados para toast.
 - `src/app/eventos/actions.test.ts`: resultados das ações de estado, edição, duplicação, exclusão e gestão de equipe de eventos.
 - `src/app/repertorio/actions.test.ts`: criação, atualização e exclusão de músicas e versões com limpeza de cache.
@@ -85,7 +89,7 @@ pnpm build
 pnpm test:e2e
 ```
 
-O Playwright sobe a app de produção na porta `3100` e um servidor local de email na porta `4010` (`scripts/e2e-email-server.ts`). O seed (`scripts/e2e-seed.ts`) cria um administrador e um membro de teste. O fluxo cobre login, criação e finalização de evento, partilha pública, página pública, expansão de eventos na Agenda, recuperação de senha com extração do link no email capturado, headers `no-store`/`no-referrer`/CSP, e axe nas páginas de login, evento, partilha pública, repertório, agenda, administração, offline e privacidade.
+O Playwright sobe a app de produção na porta `3100` e um servidor local de email na porta `4010` (`scripts/e2e-email-server.ts`). O seed (`scripts/e2e-seed.ts`) cria um administrador e um membro de teste. O fluxo cobre login, criação e finalização de evento, partilha pública com QR e ICS, página pública, expansão de eventos na Agenda, recuperação de senha com extração do link no email capturado, headers `no-store`/`no-referrer`/CSP, e axe nas páginas de login, evento, partilha pública, repertório, agenda, administração, offline e privacidade.
 
 Para a recuperação de senha em E2E, `BREVO_API_URL` aponta para o servidor local com `BREVO_API_URL_ALLOW_OVERRIDE=true`, `BETTER_AUTH_URL` e `NEXT_PUBLIC_APP_URL` apontam para a origem de teste e as chaves são fictícias. Fora de produção o override de `BREVO_API_URL` é permitido; em produção exige a flag explícita.
 

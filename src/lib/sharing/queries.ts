@@ -36,9 +36,13 @@ export type PublicEventSong = {
 };
 
 export type PublicEvent = {
+  id: string;
   name: string;
   eventDate: string;
   startTime: string | null;
+  status: "draft" | "finalized" | "cancelled";
+  calendarSequence: number;
+  updatedAt: Date;
   responsibleName: string | null;
   ministers: PublicEventMinister[];
   songs: PublicEventSong[];
@@ -88,6 +92,8 @@ export async function getPublicEventByToken(
       eventDate: event.eventDate,
       startTime: event.startTime,
       status: event.status,
+      calendarSequence: event.calendarSequence,
+      updatedAt: event.updatedAt,
       revokedAt: eventShare.revokedAt,
       responsibleName: user.name,
     })
@@ -140,9 +146,13 @@ export async function getPublicEventByToken(
   });
 
   return {
+    id: row.eventId,
     name: row.name,
     eventDate: row.eventDate,
     startTime: row.startTime,
+    status: row.status,
+    calendarSequence: row.calendarSequence,
+    updatedAt: row.updatedAt,
     responsibleName: row.responsibleName,
     ministers,
     songs,

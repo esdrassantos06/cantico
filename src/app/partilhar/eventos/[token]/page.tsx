@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Music2 } from "lucide-react";
+import { CalendarPlus, Music2 } from "lucide-react";
+import { PrintButton } from "@/components/sharing/print-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { EventSchedule } from "@/components/events/event-schedule";
 import { PageHeader } from "@/components/ui/page-header";
@@ -8,6 +9,7 @@ import { PublicPageSkeleton } from "@/components/ui/skeletons";
 import { PublicShell } from "@/components/sharing/public-shell";
 import { formatEventDate } from "@/lib/events/policy";
 import { getPublicEventByToken } from "@/lib/sharing/queries";
+import { publicEventPath } from "@/lib/sharing/policy";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata({
@@ -69,6 +71,18 @@ async function PublicEventContent({
                 ? ` · Resp. ${event.responsibleName}`
                 : ""}
             </p>
+          }
+          actions={
+            <>
+              <a
+                href={`${publicEventPath(token)}/calendario.ics`}
+                className="btn btn-secondary btn-sm no-print"
+              >
+                <CalendarPlus className="size-3.5" aria-hidden="true" />
+                Adicionar ao calendário
+              </a>
+              <PrintButton />
+            </>
           }
         />
         <EventSchedule

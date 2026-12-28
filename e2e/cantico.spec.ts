@@ -63,6 +63,7 @@ test("login acessível e criação, finalização e partilha de evento", async (
   await page.goto("/eventos/novo");
   await page.getByLabel("Nome do evento").fill(eventName);
   await page.getByLabel("Data").fill("2027-06-15");
+  await page.getByLabel("Hora (opcional)").fill("10:00");
   await page.getByRole("button", { name: "Criar evento" }).click();
   await expect(page).toHaveURL(/\/eventos\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { name: eventName })).toBeVisible();
@@ -79,6 +80,22 @@ test("login acessível e criação, finalização e partilha de evento", async (
   await expect(shareInput).toBeVisible();
   const shareUrl = await shareInput.inputValue();
   expect(shareUrl).toMatch(/\/partilhar\/eventos\/[A-Za-z0-9_-]{43}$/);
+  await expect(
+    shareSection.getByRole("img", {
+      name: `QR code do link público de ${eventName}`,
+    }),
+  ).toBeVisible();
+
+  const icsResponse = await request.get(`${shareUrl}/calendario.ics`);
+  expect(icsResponse.status()).toBe(200);
+  expect(icsResponse.headers()["content-type"]).toContain("text/calendar");
+  expect(icsResponse.headers()["cache-control"]).toContain("no-store");
+  const icsBody = await icsResponse.text();
+  expect(icsBody).toContain("BEGIN:VCALENDAR");
+  expect(icsBody).toContain("METHOD:PUBLISH");
+  expect(icsBody).toContain("UID:evento-");
+  expect(icsBody).toContain("DTSTART;TZID=Europe/Lisbon:");
+  expect(icsBody).toContain("SEQUENCE:0");
 
   const headers = await request.get(shareUrl);
   expect(headers.status()).toBe(200);
@@ -90,6 +107,10 @@ test("login acessível e criação, finalização e partilha de evento", async (
 
   await page.goto(shareUrl);
   await expect(page.getByRole("heading", { name: eventName })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Adicionar ao calendário" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Imprimir" })).toBeVisible();
   await expectNoAxeViolations(page);
 });
 

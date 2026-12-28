@@ -85,6 +85,13 @@
       "when": 1798471519738,
       "tag": "0011_audit_log_and_retention_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798474422867,
+      "tag": "0012_event_calendar_sequence",
+      "breakpoints": true
     }
   ]
 }

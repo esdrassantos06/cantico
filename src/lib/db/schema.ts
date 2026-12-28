@@ -226,9 +226,10 @@ export const event = pgTable(
     responsibleId: text("responsible_id").references(() => user.id, {
       onDelete: "set null",
     }),
-    status: text("status", { enum: ["draft", "finalized"] })
+    status: text("status", { enum: ["draft", "finalized", "cancelled"] })
       .default("draft")
       .notNull(),
+    calendarSequence: integer("calendar_sequence").default(0).notNull(),
     createdBy: text("created_by").references(() => user.id, {
       onDelete: "set null",
     }),
@@ -395,7 +396,15 @@ export const notificationJob = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     notificationType: text("notification_type", {
-      enum: ["event_published", "reminder_24h", "reminder_day"],
+      enum: [
+        "event_published",
+        "reminder_24h",
+        "reminder_day",
+        "event_updated",
+        "event_cancelled",
+        "member_unavailable",
+        "member_available",
+      ],
     }).notNull(),
     scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
     status: text("status", {
@@ -448,7 +457,15 @@ export const notificationLog = pgTable(
       .notNull()
       .references(() => event.id, { onDelete: "cascade" }),
     notificationType: text("notification_type", {
-      enum: ["event_published", "reminder_24h", "reminder_day"],
+      enum: [
+        "event_published",
+        "reminder_24h",
+        "reminder_day",
+        "event_updated",
+        "event_cancelled",
+        "member_unavailable",
+        "member_available",
+      ],
     }).notNull(),
     subscriptionId: uuid("subscription_id").references(
       () => pushSubscription.id,

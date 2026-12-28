@@ -10,8 +10,11 @@
 1. `event_published`: quando o administrador finaliza a escala pela primeira vez, para cada membro escalado. Título: "Nova escala publicada".
 2. `reminder_24h`: 24 horas antes do instante do evento. Título: "Lembrete de escala".
 3. `reminder_day`: no instante do evento. Título: "Hoje tem escala".
+4. `event_updated`: após edição de um evento finalizado (nome, data, hora, músicas ou atribuições), para os membros atualmente escalados. Agrupado numa janela de 2 minutos, mantendo apenas o job mais recente por evento e utilizador.
+5. `event_cancelled`: ao cancelar um evento finalizado, para cada membro atualmente escalado, com chave idempotente por evento e utilizador.
+6. `member_unavailable` e `member_available`: reservados para indisponibilidade de membros (Bloco E), enviados apenas a administradores ativos com push.
 
-Instantes calculados em `src/lib/notifications/policy.ts` usando `APP_TIMEZONE` e `DEFAULT_EVENT_TIME` para eventos sem hora.
+Instantes calculados em `src/lib/notifications/policy.ts` usando `APP_TIMEZONE` e `DEFAULT_EVENT_TIME` para eventos sem hora. Todos os payloads incluem deep link para `/eventos/[id]` e evitam dados pessoais desnecessários.
 
 ## Banner de lembretes da home
 - O banner aparece enquanto o utilizador não tiver permissão concedida e inscrição push ativa.
@@ -20,13 +23,15 @@ Instantes calculados em `src/lib/notifications/policy.ts` usando `APP_TIMEZONE` 
 
 ## Regras e ressincronização
 - Ao finalizar: criar `event_published` uma única vez (chave `event_published:eventId:userId`) e lembretes com chave que inclui o instante do evento.
+- Ao alterar um evento finalizado: criar `event_updated` para os membros atuais, agrupando edições seguidas numa janela de 2 minutos. Membros removidos não recebem dados do evento.
 - Ao alterar data/hora: lembretes pendentes antigos são cancelados e criados novos com o novo instante.
+- Ao cancelar um evento finalizado: marcar `cancelled`, cancelar jobs pendentes de lembretes e alterações e criar `event_cancelled` para os membros atualmente escalados. Um evento cancelado deixa de aparecer na partilha pública.
 - Ao remover um membro da equipe: os jobs pendentes desse membro são cancelados.
 - Ao voltar para rascunho: todos os jobs pendentes/falhados do evento são cancelados.
 - Evento excluído remove jobs e logs por cascata.
 - Evento duplicado não copia jobs nem logs.
-- Antes do envio, o worker confirma que o evento continua finalizado e que o membro continua escalado.
-- Séries no máximo com `WORKER_MAX_ATTEMPTS` tentativas e backoff exponencial (60s até 3600s).
+- Antes do envio, o worker confirma que o evento continua finalizado (ou cancelado, no caso de `event_cancelled`) e que o membro continua escalado. Para indisponibilidade, confirma que o destinatário continua administrador ativo e que o evento continua finalizado e futuro.
+- Séries no máximo com `WORKER_MAX_ATTEMPTS` tentativas e backoff exponencial (60s até 3600s). No fim de cada tick o worker aplica a retenção configurada.
 
 ## Worker
 - Ficheiro: `worker/src/index.ts`.
@@ -50,6 +55,7 @@ Consultas úteis no PostgreSQL:
 - `VAPID_PRIVATE_KEY`: chave privada (apenas servidor/worker).
 - `VAPID_SUBJECT`: ex. `mailto:admin@dominio`.
 - `WORKER_BATCH_SIZE`, `WORKER_MAX_ATTEMPTS`, `WORKER_LOG_LEVEL`.
+- `NOTIFICATION_RETENTION_DAYS` (90 por omissão) e `AUDIT_RETENTION_DAYS` (365 por omissão).
 
 Gerar chaves com `npx web-push generate-vapid-keys`. Nunca expor a chave privada ao cliente.
 

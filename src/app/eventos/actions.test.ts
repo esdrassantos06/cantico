@@ -81,7 +81,12 @@ describe("event form actions", () => {
   });
 
   it("finaliza a escala e devolve o resultado para o toast", async () => {
+    const limit = vi.fn().mockResolvedValue([{ status: "draft" }]);
+    const selectWhere = vi.fn().mockReturnValue({ limit });
+    const from = vi.fn().mockReturnValue({ where: selectWhere });
+    const select = vi.fn().mockReturnValue({ from });
     const db = mockUpdateDb();
+    mocks.getDb.mockReturnValue({ select, update: db.update });
 
     const result = await setEventStatusAction({
       eventId,
@@ -192,7 +197,9 @@ describe("event form actions", () => {
     expect(updateSet).toHaveBeenCalledWith(
       expect.objectContaining({ userId: "user-2" }),
     );
-    expect(mocks.syncEventNotifications).toHaveBeenCalledWith(eventId);
+    expect(mocks.syncEventNotifications).toHaveBeenCalledWith(eventId, {
+      notifyUpdate: true,
+    });
     expect(mocks.revalidateEventViews).toHaveBeenCalledWith(eventId);
 
     expect(
@@ -215,7 +222,9 @@ describe("event form actions", () => {
 
     expect(result).toEqual({ success: "Membro removido da equipe." });
     expect(db.delete).toHaveBeenCalled();
-    expect(mocks.syncEventNotifications).toHaveBeenCalledWith(eventId);
+    expect(mocks.syncEventNotifications).toHaveBeenCalledWith(eventId, {
+      notifyUpdate: true,
+    });
     expect(mocks.revalidateEventViews).toHaveBeenCalledWith(eventId);
 
     mockDeleteDb([]);

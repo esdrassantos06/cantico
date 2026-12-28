@@ -2,8 +2,14 @@ export const NOTIFICATION_TYPES = [
   "event_published",
   "reminder_24h",
   "reminder_day",
+  "event_updated",
+  "event_cancelled",
+  "member_unavailable",
+  "member_available",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
+export const EVENT_UPDATE_GROUPING_MS = 2 * 60 * 1000;
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -73,7 +79,7 @@ export function notificationJobKey(
   userId: string,
   eventInstantMs?: number,
 ): string {
-  if (type === "event_published") {
+  if (type === "event_published" || type === "event_cancelled") {
     return `${type}:${eventId}:${userId}`;
   }
   return `${type}:${eventId}:${userId}:${eventInstantMs ?? 0}`;

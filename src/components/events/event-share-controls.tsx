@@ -12,31 +12,33 @@ import { runViewTransition } from "@/lib/motion/view-transition";
 
 interface EventShareControlsProps {
   eventId: string;
-  appUrl: string;
+  eventName: string;
   hasActiveShare: boolean;
 }
 
 export function EventShareControls({
   eventId,
-  appUrl,
+  eventName,
   hasActiveShare,
 }: EventShareControlsProps) {
   const [active, setActive] = useState(hasActiveShare);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [qrSvg, setQrSvg] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   async function handleCreate() {
     setPending(true);
     try {
       const result = await createEventShareAction(eventId);
-      if (result.error || !result.token) {
+      if (result.error || !result.token || !result.shareUrl) {
         toast.error(result.error ?? "Não foi possível criar o link público.");
         return;
       }
       await runViewTransition(() => {
         flushSync(() => {
           setActive(true);
-          setShareUrl(`${appUrl}/partilhar/eventos/${result.token}`);
+          setShareUrl(result.shareUrl ?? null);
+          setQrSvg(result.qrSvg ?? null);
         });
       });
       toast.success("Link público criado. Copie-o agora: não será mostrado novamente.");
@@ -59,6 +61,7 @@ export function EventShareControls({
         flushSync(() => {
           setActive(false);
           setShareUrl(null);
+          setQrSvg(null);
         });
       });
       toast.success("Link público revogado.");
@@ -86,17 +89,30 @@ export function EventShareControls({
     >
       {shareUrl ? (
         <>
-          <input
-            readOnly
-            aria-label="Link público do evento"
-            value={shareUrl}
-            onFocus={(event) => event.currentTarget.select()}
-            className="h-11 w-full rounded-lg border border-input bg-background px-3.5 font-mono text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          />
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Guarde este endereço agora. Por segurança, apenas o hash fica
-            guardado e o link não volta a ser mostrado.
-          </p>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+            {qrSvg ? (
+              <div
+                role="img"
+                aria-label={`QR code do link público de ${eventName}`}
+                dangerouslySetInnerHTML={{ __html: qrSvg }}
+                className="size-33 shrink-0 overflow-hidden rounded-xl border border-border bg-white p-2 [&_svg]:size-full"
+              />
+            ) : null}
+            <div className="min-w-0 flex-1 space-y-2">
+              <p className="text-xs font-medium text-foreground">{eventName}</p>
+              <input
+                readOnly
+                aria-label="Link público do evento"
+                value={shareUrl}
+                onFocus={(event) => event.currentTarget.select()}
+                className="h-11 w-full rounded-lg border border-input bg-background px-3.5 font-mono text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Guarde este endereço e o QR code agora. Por segurança, apenas o
+                hash fica guardado e o link não volta a ser mostrado.
+              </p>
+            </div>
+          </div>
         </>
       ) : active ? (
         <p className="text-sm text-muted-foreground">

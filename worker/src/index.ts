@@ -151,10 +151,20 @@ async function retryOrFailJob(
   return status;
 }
 
+function todayInTimeZone(timeZone: string): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
 async function processJob(
   pool: Pool,
   job: JobRow,
   maxAttempts: number,
+  timeZone: string,
 ): Promise<string> {
   const detail = await pool.query<EventRow>(
     `SELECT e.status,
@@ -168,12 +178,42 @@ async function processJob(
     [job.event_id, job.user_id],
   );
   const event = detail.rows[0];
-  if (!event || event.status !== "finalized" || !event.minister_id) {
+  const isAvailability =
+    job.notification_type === "member_unavailable" ||
+    job.notification_type === "member_available";
+  const isCancellation = job.notification_type === "event_cancelled";
+
+  if (isAvailability) {
+    const recipient = await pool.query<{ role: string }>(
+      'SELECT role FROM "user" WHERE id = $1',
+      [job.user_id],
+    );
+    if (
+      !event ||
+      event.status !== "finalized" ||
+      event.event_date < todayInTimeZone(timeZone) ||
+      recipient.rows[0]?.role !== "admin"
+    ) {
+      await completeJob(
+        pool,
+        job,
+        "cancelled",
+        "Destinatário não autorizado ou evento em estado inválido",
+      );
+      return "cancelled";
+    }
+  } else if (
+    !event ||
+    !event.minister_id ||
+    (isCancellation
+      ? event.status !== "cancelled"
+      : event.status !== "finalized")
+  ) {
     await completeJob(
       pool,
       job,
       "cancelled",
-      "Destinatário não autorizado ou evento não finalizado",
+      "Destinatário não autorizado ou evento em estado inválido",
     );
     return "cancelled";
   }
@@ -300,7 +340,12 @@ async function runWorkerTick(): Promise<void> {
     const jobs = await claimJobs(pool, env.WORKER_BATCH_SIZE);
     const counts = { sent: 0, skipped: 0, cancelled: 0, pending: 0, failed: 0 };
     for (const job of jobs) {
-      const outcome = await processJob(pool, job, env.WORKER_MAX_ATTEMPTS);
+      const outcome = await processJob(
+        pool,
+        job,
+        env.WORKER_MAX_ATTEMPTS,
+        env.APP_TIMEZONE,
+      );
       if (outcome in counts) {
         counts[outcome as keyof typeof counts] += 1;
       }

@@ -48,6 +48,9 @@
 ## Partilha pública e privacidade
 - O link público só pode ser criado para eventos finalizados e é revogável de imediato.
 - O token em claro é mostrado apenas uma vez na criação. A base de dados guarda apenas o respetivo hash SHA-256; ao recarregar a página o administrador só pode revogar ou gerar um novo link.
+- O QR code é gerado localmente a partir de `NEXT_PUBLIC_APP_URL` e só aparece no momento da criação do link.
+- O endpoint `/partilhar/eventos/[token]/calendario.ics` devolve 404 para token inválido, evento não finalizado, cancelado ou partilha revogada. Eventos sem hora são exportados como dia inteiro e o fuso é `Europe/Lisbon`.
+- Um evento finalizado pode ser cancelado, mas não reaberto. O cancelamento remove-o da partilha pública, cancela lembretes e alterações pendentes e notifica os membros atualmente escalados.
 - Ações administrativas sensíveis ficam registadas em `audit_log`, sem tokens, senhas, chaves, corpos de email ou dados de push. A retenção por omissão é de 365 dias.
 - Os registos de notificações e jobs em estados terminais são apagados após 90 dias por omissão; jobs pendentes ou em processamento nunca são apagados.
 - Cada membro pode exportar os seus dados pessoais em JSON em `/perfil`. A anonimização administrativa exige confirmação explícita e mantém apenas o ID para integridade do histórico e da auditoria.

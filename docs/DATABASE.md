@@ -33,14 +33,14 @@ Registo de ações sensíveis: `actor_user_id` (FK `user.id`, set null), `action
 ### `push_subscription`, `notification_job`, `notification_log`
 
 - `push_subscription`: inscrição por dispositivo (`endpoint` único, `p256dh`, `auth`, `device_label`, `user_agent`, `revoked_at`).
-- `notification_job`: agendamento (`event_id`, `user_id`, `notification_type`, `scheduled_at`, `status`, `idempotency_key` único, `attempts`, `next_attempt_at`, `locked_at`, `sent_at`, `error_message`).
+- `notification_job`: agendamento (`event_id`, `user_id`, `notification_type`, `scheduled_at`, `status`, `idempotency_key` único, `attempts`, `next_attempt_at`, `locked_at`, `sent_at`, `error_message`). Tipos: `event_published`, `reminder_24h`, `reminder_day`, `event_updated`, `event_cancelled`, `member_unavailable`, `member_available`.
 - `notification_log`: histórico de envio por subscrição (`status`, `sent_at`, `error_message`), com índice em `created_at` para retenção.
 - `notification_job`: índice composto em `(updated_at, status)` para a limpeza de jobs terminais.
 
 
 ### `event`, `event_minister`, `event_song`
 
-- `event`: nome, `event_date` obrigatória, `start_time` opcional, responsável, estado (`draft`/`finalized`) e auditoria.
+- `event`: nome, `event_date` obrigatória, `start_time` opcional, responsável, estado (`draft`/`finalized`/`cancelled`), `calendar_sequence` (incrementado quando o evento finalizado muda, para `SEQUENCE` do ICS) e auditoria.
 - `event_minister`: membro escalado por evento (`assignment`, `is_minister`), único por `(event_id, user_id)`.
 - `event_song`: snapshot imutável do item de setlist (`slot` único por evento, categoria, posição, música/versão de origem opcionais, título, artista, versão, intérprete, URL, tom, BPM e banco).
 
@@ -100,6 +100,7 @@ Armazena configurações globais desta instalação independente (sem multi-tena
 - `drizzle/0009_share_token_hash.sql`: Fase 1 da partilha, adiciona `event_share.token_hash`, preenche com SHA-256 dos tokens existentes e cria restrição única.
 - `drizzle/0010_share_token_cleanup.sql`: Fase 2 da partilha, remove `NOT NULL` de `event_share.token` e limpa os tokens em claro.
 - `drizzle/0011_audit_log_and_retention_indexes.sql`: Cria `audit_log` e índices de retenção em `notification_job` e `notification_log`.
+- `drizzle/0012_event_calendar_sequence.sql`: Adiciona `event.calendar_sequence` para o `SEQUENCE` do calendário ICS.
 
 ### Como aplicar
 

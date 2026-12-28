@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import {
+  EventCancelForm,
   EventDeleteForm,
   EventDuplicateForm,
   EventStatusForm,
@@ -26,12 +27,13 @@ import { PageHeader } from "@/components/ui/page-header";
 import { EventDetailPageSkeleton } from "@/components/ui/skeletons";
 import { EventShareControls } from "@/components/events/event-share-controls";
 import { requireUser } from "@/lib/auth/session";
-import { parsePublicEnv } from "@/lib/env";
+import { PrintButton } from "@/components/sharing/print-button";
 import {
   canManageEventSetlist,
   canViewEventStatus,
 } from "@/lib/events/access";
 import {
+  EVENT_STATUS_LABELS,
   formatEventDate,
   SETLIST_CATEGORY_LABELS,
   SPECIAL_CATEGORIES,
@@ -119,7 +121,6 @@ async function EventDetailView({ id }: { id: string }) {
       getUserPreferredKeys(currentUser.id),
       isAdmin ? getActiveEventShare(event.id) : Promise.resolve(null),
     ]);
-  const appUrl = parsePublicEnv().NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   const allSongs = [...officialSongs, ...externalSongs];
   const numbered = event.songs.filter((item) => item.category === "numbered");
   const special = (category: (typeof SPECIAL_CATEGORIES)[number]) =>
@@ -134,10 +135,12 @@ async function EventDetailView({ id }: { id: string }) {
             className={
               event.status === "finalized"
                 ? "chip bg-accent text-accent-foreground"
-                : "chip"
+                : event.status === "cancelled"
+                  ? "chip bg-destructive/10 text-destructive"
+                  : "chip"
             }
           >
-            {event.status === "finalized" ? "Publicado" : "Rascunho"}
+            {EVENT_STATUS_LABELS[event.status]}
           </span>
         }
         title={event.name}
@@ -151,18 +154,31 @@ async function EventDetailView({ id }: { id: string }) {
         actions={
           isAdmin ? (
             <>
-              <Link
-                href={`/eventos/${event.id}/editar`}
-                prefetch
-                className="btn btn-outline btn-sm"
-              >
-                <Pencil className="size-3.5" aria-hidden="true" />
-                Editar dados
-              </Link>
-              <EventDuplicateForm eventId={event.id} />
-              <EventStatusForm eventId={event.id} status={event.status} />
+              {event.status !== "cancelled" ? (
+                <>
+                  <Link
+                    href={`/eventos/${event.id}/editar`}
+                    prefetch
+                    className="btn btn-outline btn-sm"
+                  >
+                    <Pencil className="size-3.5" aria-hidden="true" />
+                    Editar dados
+                  </Link>
+                  <EventDuplicateForm eventId={event.id} />
+                  <EventStatusForm eventId={event.id} status={event.status} />
+                  {event.status === "finalized" ? (
+                    <EventCancelForm
+                      eventId={event.id}
+                      eventName={event.name}
+                    />
+                  ) : null}
+                </>
+              ) : null}
+              <PrintButton label="Imprimir evento" />
             </>
-          ) : undefined
+          ) : (
+            <PrintButton label="Imprimir evento" />
+          )
         }
       />
 
@@ -179,14 +195,18 @@ async function EventDetailView({ id }: { id: string }) {
               </span>
             ) : null}
           </div>
-          {event.status !== "finalized" ? (
+          {event.status === "cancelled" ? (
+            <p className="text-sm text-muted-foreground">
+              Evento cancelado. O link público não está disponível.
+            </p>
+          ) : event.status !== "finalized" ? (
             <p className="text-sm text-muted-foreground">
               Finalize a escala para criar o link público.
             </p>
           ) : (
             <EventShareControls
               eventId={event.id}
-              appUrl={appUrl}
+              eventName={event.name}
               hasActiveShare={Boolean(activeShare)}
             />
           )}

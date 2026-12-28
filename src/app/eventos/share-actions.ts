@@ -6,14 +6,26 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { event, eventShare } from "@/lib/db/schema";
+import { parsePublicEnv } from "@/lib/env";
 import { recordAudit } from "@/lib/security/audit";
-import { generateShareToken, hashShareToken } from "@/lib/sharing/policy";
+import {
+  generateShareToken,
+  hashShareToken,
+  publicEventPath,
+} from "@/lib/sharing/policy";
+import { buildShareQrSvg } from "@/lib/sharing/qr";
 
 const eventIdSchema = z.uuid();
 
 export async function createEventShareAction(
   eventId: string,
-): Promise<{ ok?: boolean; token?: string; error?: string }> {
+): Promise<{
+  ok?: boolean;
+  token?: string;
+  shareUrl?: string;
+  qrSvg?: string;
+  error?: string;
+}> {
   const admin = await requireAdmin();
   const parsed = eventIdSchema.safeParse(eventId);
   if (!parsed.success) return { error: "Evento inválido." };
@@ -53,6 +65,15 @@ export async function createEventShareAction(
     shareId = created.id;
   });
 
+  const appUrl = parsePublicEnv().NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+  const shareUrl = `${appUrl}${publicEventPath(token)}`;
+  let qrSvg: string | undefined;
+  try {
+    qrSvg = await buildShareQrSvg(shareUrl);
+  } catch {
+    qrSvg = undefined;
+  }
+
   await recordAudit({
     actorUserId: admin.id,
     action: "event_share.create",
@@ -61,7 +82,7 @@ export async function createEventShareAction(
     metadata: { eventId: parsed.data },
   });
   revalidatePath(`/eventos/${parsed.data}`);
-  return { ok: true, token };
+  return { ok: true, token, shareUrl, qrSvg };
 }
 
 export async function revokeEventShareAction(

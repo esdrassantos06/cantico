@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
   event,
@@ -7,13 +7,30 @@ import {
 } from "@/lib/db/schema";
 import { parseServerEnv } from "@/lib/env";
 import {
+  EVENT_UPDATE_GROUPING_MS,
   getReminderSchedule,
   notificationJobKey,
+  type NotificationType,
 } from "./policy";
 
-export async function syncEventNotifications(eventId: string): Promise<void> {
+export type SyncEventNotificationsOptions = {
+  notifyUpdate?: boolean;
+  now?: Date;
+};
+
+type DesiredJob = {
+  userId: string;
+  type: NotificationType;
+  scheduledAt: Date;
+};
+
+export async function syncEventNotifications(
+  eventId: string,
+  options: SyncEventNotificationsOptions = {},
+): Promise<void> {
   const env = parseServerEnv();
   const db = getDb();
+  const now = options.now ?? new Date();
 
   await db.transaction(async (tx) => {
     const [currentEvent] = await tx
@@ -28,7 +45,10 @@ export async function syncEventNotifications(eventId: string): Promise<void> {
       .limit(1);
     if (!currentEvent) return;
 
-    if (currentEvent.status !== "finalized") {
+    if (
+      currentEvent.status !== "finalized" &&
+      currentEvent.status !== "cancelled"
+    ) {
       await tx
         .update(notificationJob)
         .set({ status: "cancelled", updatedAt: new Date() })
@@ -41,54 +61,17 @@ export async function syncEventNotifications(eventId: string): Promise<void> {
       return;
     }
 
+    if (currentEvent.status === "finalized" && options.notifyUpdate) {
+      await tx
+        .update(event)
+        .set({ calendarSequence: sql`${event.calendarSequence} + 1` })
+        .where(eq(event.id, eventId));
+    }
+
     const ministers = await tx
       .select({ userId: eventMinister.userId })
       .from(eventMinister)
       .where(eq(eventMinister.eventId, eventId));
-    const schedule = getReminderSchedule(
-      currentEvent.eventDate,
-      currentEvent.startTime,
-      env.APP_TIMEZONE,
-      env.DEFAULT_EVENT_TIME,
-    );
-    const now = new Date();
-    const desired = new Map<
-      string,
-      {
-        userId: string;
-        type: "event_published" | "reminder_24h" | "reminder_day";
-        scheduledAt: Date;
-      }
-    >();
-
-    for (const minister of ministers) {
-      const publishedKey = notificationJobKey(
-        "event_published",
-        eventId,
-        minister.userId,
-      );
-      desired.set(publishedKey, {
-        userId: minister.userId,
-        type: "event_published",
-        scheduledAt: now,
-      });
-      for (const [type, scheduledAt] of [
-        ["reminder_24h", schedule.reminder24hAt],
-        ["reminder_day", schedule.reminderDayAt],
-      ] as const) {
-        const key = notificationJobKey(
-          type,
-          eventId,
-          minister.userId,
-          schedule.eventInstant.getTime(),
-        );
-        desired.set(key, {
-          userId: minister.userId,
-          type,
-          scheduledAt,
-        });
-      }
-    }
 
     const existing = await tx
       .select({
@@ -99,6 +82,77 @@ export async function syncEventNotifications(eventId: string): Promise<void> {
       })
       .from(notificationJob)
       .where(eq(notificationJob.eventId, eventId));
+
+    const desired = new Map<string, DesiredJob>();
+
+    if (currentEvent.status === "cancelled") {
+      for (const minister of ministers) {
+        const key = notificationJobKey(
+          "event_cancelled",
+          eventId,
+          minister.userId,
+        );
+        desired.set(key, {
+          userId: minister.userId,
+          type: "event_cancelled",
+          scheduledAt: now,
+        });
+      }
+    } else {
+      const schedule = getReminderSchedule(
+        currentEvent.eventDate,
+        currentEvent.startTime,
+        env.APP_TIMEZONE,
+        env.DEFAULT_EVENT_TIME,
+      );
+      const updateBucket = Math.floor(now.getTime() / EVENT_UPDATE_GROUPING_MS);
+
+      for (const minister of ministers) {
+        const publishedKey = notificationJobKey(
+          "event_published",
+          eventId,
+          minister.userId,
+        );
+        desired.set(publishedKey, {
+          userId: minister.userId,
+          type: "event_published",
+          scheduledAt: now,
+        });
+
+        for (const [type, scheduledAt] of [
+          ["reminder_24h", schedule.reminder24hAt],
+          ["reminder_day", schedule.reminderDayAt],
+        ] as const) {
+          const key = notificationJobKey(
+            type,
+            eventId,
+            minister.userId,
+            schedule.eventInstant.getTime(),
+          );
+          desired.set(key, {
+            userId: minister.userId,
+            type,
+            scheduledAt,
+          });
+        }
+
+        if (options.notifyUpdate) {
+          const key = notificationJobKey(
+            "event_updated",
+            eventId,
+            minister.userId,
+            updateBucket,
+          );
+          desired.set(key, {
+            userId: minister.userId,
+            type: "event_updated",
+            scheduledAt: new Date(
+              now.getTime() + EVENT_UPDATE_GROUPING_MS,
+            ),
+          });
+        }
+      }
+    }
 
     for (const job of existing) {
       if (desired.has(job.idempotencyKey)) continue;

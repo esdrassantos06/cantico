@@ -3,14 +3,16 @@
 import { useState, useTransition, type SubmitEvent } from "react";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Copy, Trash2 } from "lucide-react";
+import { Ban, Copy, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
+  cancelEventAction,
   deleteEventAction,
   duplicateEventAction,
   setEventStatusAction,
   substituteEventMinisterAction,
 } from "@/app/eventos/actions";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { runViewTransition } from "@/lib/motion/view-transition";
 
 export function EventDuplicateForm({ eventId }: { eventId: string }) {
@@ -104,6 +106,58 @@ export function EventStatusForm({ eventId, status }: EventStatusFormProps) {
           : "Finalizar escala"}
       </button>
     </form>
+  );
+}
+
+export function EventCancelForm({
+  eventId,
+  eventName,
+}: {
+  eventId: string;
+  eventName: string;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  function handleConfirm() {
+    if (pending) return;
+    startTransition(async () => {
+      const result = await cancelEventAction({ eventId });
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      setOpen(false);
+      toast.success(result.success ?? "Evento cancelado.");
+      router.refresh();
+    });
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        disabled={pending}
+        className="btn btn-danger btn-sm"
+      >
+        <Ban className="size-3.5" aria-hidden="true" />
+        {pending ? "Cancelando..." : "Cancelar evento"}
+      </button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={`Cancelar ${eventName}?`}
+        description="O evento deixa de aparecer na partilha pública e na agenda dos membros. Os membros escalados recebem uma notificação de cancelamento e os lembretes pendentes são cancelados. Esta ação não pode ser anulada."
+        confirmLabel="Cancelar evento"
+        pendingLabel="Cancelando..."
+        cancelLabel="Manter evento"
+        onConfirm={handleConfirm}
+        pending={pending}
+        icon={<Ban className="size-4.5" aria-hidden="true" />}
+      />
+    </>
   );
 }
 

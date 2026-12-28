@@ -26,8 +26,14 @@ export const SETLIST_CATEGORY_LABELS: Record<SetlistCategory, string> = {
   post_word: "Pós Palavra",
 };
 
-export const EVENT_STATUSES = ["draft", "finalized"] as const;
+export const EVENT_STATUSES = ["draft", "finalized", "cancelled"] as const;
 export type EventStatus = (typeof EVENT_STATUSES)[number];
+
+export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
+  draft: "Rascunho",
+  finalized: "Publicado",
+  cancelled: "Cancelado",
+};
 
 export const INSTRUMENT_TAGS = [
   "Bateria",

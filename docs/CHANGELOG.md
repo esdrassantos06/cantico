@@ -2,6 +2,15 @@
 
 ## [Não lançado]
 
+### Adicionado (Bloco B: partilha pública e notificações)
+- QR code local em SVG no momento da criação do link público, com texto alternativo, nome do evento e link copiável, gerado a partir de `NEXT_PUBLIC_APP_URL`.
+- Botões de impressão na página pública e na vista administrativa do evento, com folha de estilos de impressão sem menus, botões ou controlos.
+- Endpoint `/partilhar/eventos/[token]/calendario.ics` conforme RFC 5545: CRLF, dobra a 75 octetos, texto escapado, `UID` estável, `DTSTAMP` em UTC, `TZID=Europe/Lisbon` com `VTIMEZONE`, `SEQUENCE` incrementado e `METHOD:PUBLISH`; eventos sem hora saem como dia inteiro.
+- Estado `cancelled` para eventos, com cancelamento confirmado por dialog, remoção da partilha pública, cancelamento de jobs pendentes e notificação `event_cancelled`.
+- Notificações `event_updated` (agrupadas numa janela de 2 minutos por evento e utilizador), `event_cancelled`, `member_unavailable` e `member_available`; o worker revalida estado do evento, escalação e administrador ativo antes do envio.
+- Testes de ICS (mudança de hora, dia inteiro, caracteres especiais, linhas longas), QR, chaves de notificação, worker, integração de agrupamento/cancelamento e E2E do ICS e do QR.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.6.0.
+
 ### Adicionado (Bloco A: infraestrutura, segurança e CI)
 - Rate limit partilhado em Redis: cliente TLS estrito em `src/lib/security/redis.ts`, script Lua atómico com `INCR`, `PEXPIRE` e `PTTL`, chaves com prefixo e hash SHA-256, fallback em memória em erro ou timeout, prioridade a `x-vercel-forwarded-for` e integração no Better Auth via `rateLimit.customStorage.consume`.
 - CSP estática sem nonce compatível com `cacheComponents` e PPR, HSTS em produção, `Cache-Control: no-store` e `Referrer-Policy: no-referrer` nas páginas de partilha.

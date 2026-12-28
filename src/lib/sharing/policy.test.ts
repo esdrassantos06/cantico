@@ -29,6 +29,7 @@ describe("public sharing policy", () => {
   it("só permite ver eventos finalizados com link ativo", () => {
     expect(canViewPublicEvent("finalized", null)).toBe(true);
     expect(canViewPublicEvent("draft", null)).toBe(false);
+    expect(canViewPublicEvent("cancelled", null)).toBe(false);
     expect(canViewPublicEvent("finalized", new Date())).toBe(false);
   });
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Check, ChevronRight } from "lucide-react";
 import { EscaladoBadge, MinisterBadge } from "@/components/events/assignment-badges";
 import { isPastEvent } from "@/lib/events/agenda";
-import { formatEventDate } from "@/lib/events/policy";
+import { EVENT_STATUS_LABELS, formatEventDate } from "@/lib/events/policy";
 import type { AgendaItem } from "@/lib/events/queries";
 import { cn } from "@/lib/utils";
 
@@ -15,11 +15,11 @@ export function EventListRow({
   todayKey: string;
   isAdmin: boolean;
 }) {
-  const isPast = isPastEvent(item, todayKey);
+  const isPast = isPastEvent(item, todayKey) && item.status !== "cancelled";
   const href = isPast ? `/historico/${item.id}` : `/eventos/${item.id}`;
   const showStatus = !isPast
     ? !item.assignment || isAdmin
-    : isAdmin && item.status === "draft";
+    : isAdmin && (item.status === "draft" || item.status === "cancelled");
 
   return (
     <Link
@@ -60,10 +60,12 @@ export function EventListRow({
               className={
                 item.status === "finalized"
                   ? "chip bg-accent text-accent-foreground"
-                  : "chip"
+                  : item.status === "cancelled"
+                    ? "chip bg-destructive/10 text-destructive"
+                    : "chip"
               }
             >
-              {item.status === "finalized" ? "Publicado" : "Rascunho"}
+              {EVENT_STATUS_LABELS[item.status]}
             </span>
           ) : null}
         </div>
