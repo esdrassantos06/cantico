@@ -4,6 +4,7 @@
 
 ### Alterado
 - Nomes do menu da conta clarificados: `Organização e módulos`, `Convites e adesões`, `Estatísticas da organização`, `Configurações da organização`, `Painel do admin master` e `Gerir todas as organizações`. Versão `1.22.1`.
+- Link de convite deixa de ser mostrado após revogação, expiração ou remoção da lista de links ativos. Versão `1.22.2`.
 
 
 ### Adicionado (Bloco K: convite de membros por link)

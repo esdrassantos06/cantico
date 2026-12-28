@@ -29,6 +29,7 @@ import {
 
 export type InviteLinkActionState = {
   ok?: true;
+  linkId?: string;
   url?: string;
   error?: string;
 };
@@ -65,7 +66,7 @@ export async function createMemberInviteLinkAction(): Promise<InviteLinkActionSt
   });
   revalidatePath("/admin/convites");
   const appUrl = parsePublicEnv().NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
-  return { ok: true, url: `${appUrl}/convite/link/${token}` };
+  return { ok: true, linkId: created.id, url: `${appUrl}/convite/link/${token}` };
 }
 
 export async function revokeMemberInviteLinkAction(input: {

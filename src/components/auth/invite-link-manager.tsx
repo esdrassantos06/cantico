@@ -21,7 +21,10 @@ export function InviteLinkManager({
 }) {
   const router = useRouter();
   const [pendingAction, startTransition] = useTransition();
-  const [generatedUrl, setGeneratedUrl] = useState<string | null>(null);
+  const [generated, setGenerated] = useState<{
+    id: string;
+    url: string;
+  } | null>(null);
   const [copied, setCopied] = useState(false);
   const [revokeId, setRevokeId] = useState<string | null>(null);
   const [rejectId, setRejectId] = useState<string | null>(null);
@@ -30,11 +33,11 @@ export function InviteLinkManager({
     if (pendingAction) return;
     startTransition(async () => {
       const result = await createMemberInviteLinkAction();
-      if (result.error || !result.url) {
+      if (result.error || !result.url || !result.linkId) {
         toast.error(result.error ?? "Não foi possível criar o link.");
         return;
       }
-      setGeneratedUrl(result.url);
+      setGenerated({ id: result.linkId, url: result.url });
       setCopied(false);
       toast.success("Link criado. Válido por 1 hora.");
       router.refresh();
@@ -42,9 +45,9 @@ export function InviteLinkManager({
   }
 
   async function copyLink() {
-    if (!generatedUrl) return;
+    if (!generated) return;
     try {
-      await navigator.clipboard.writeText(generatedUrl);
+      await navigator.clipboard.writeText(generated.url);
       setCopied(true);
       toast.success("Link copiado.");
       window.setTimeout(() => setCopied(false), 2000);
@@ -62,6 +65,7 @@ export function InviteLinkManager({
         return;
       }
       setRevokeId(null);
+      if (generated?.id === revokeId) setGenerated(null);
       toast.success("Link revogado.");
       router.refresh();
     });
@@ -93,6 +97,11 @@ export function InviteLinkManager({
       router.refresh();
     });
   }
+
+  const generatedUrl =
+    generated && links.some((link) => link.id === generated.id)
+      ? generated.url
+      : null;
 
   return (
     <div className="space-y-4">
