@@ -20,7 +20,12 @@ export type MemberAdminView = {
 export async function getAdminMembersData(organizationId: string) {
   const db = getDb();
   const suborganizations = await db
-    .select({ id: organization.id, name: organization.name })
+    .select({
+      id: organization.id,
+      name: organization.name,
+      ministryType: organization.ministryType,
+      ministryIcon: organization.ministryIcon,
+    })
     .from(organization)
     .where(eq(organization.parentId, organizationId))
     .orderBy(asc(organization.name));
