@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
+import { toast } from "sonner";
 import {
   ChevronUp,
   LogOut,
@@ -115,6 +116,7 @@ export function UserMenu({ variant }: UserMenuProps) {
     try {
       await signOutAndRedirect();
     } catch {
+      toast.error("Não foi possível sair. Tente novamente.");
       setPending(false);
     }
   }
@@ -184,6 +186,7 @@ export function UserMenu({ variant }: UserMenuProps) {
           ) : null}
           <Link
             href="/perfil"
+            prefetch
             role="menuitem"
             onClick={() => setOpen(false)}
             className={itemClassName}
@@ -201,6 +204,7 @@ export function UserMenu({ variant }: UserMenuProps) {
               </p>
               <Link
                 href="/admin/membros"
+                prefetch
                 role="menuitem"
                 onClick={() => setOpen(false)}
                 className={itemClassName}
@@ -213,6 +217,7 @@ export function UserMenu({ variant }: UserMenuProps) {
               </Link>
               <Link
                 href="/admin/convites"
+                prefetch
                 role="menuitem"
                 onClick={() => setOpen(false)}
                 className={itemClassName}

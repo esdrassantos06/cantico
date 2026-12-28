@@ -9,10 +9,10 @@ export default function NotFound() {
       description="O endereço pode estar incompleto ou a página já não existe. Volta ao início para continuares de onde estavas."
       actions={
         <>
-          <Link href="/" className="btn btn-primary">
+          <Link href="/" prefetch className="btn btn-primary">
             Voltar ao início
           </Link>
-          <Link href="/repertorio" className="btn btn-outline">
+          <Link href="/repertorio" prefetch className="btn btn-outline">
             Abrir repertório
           </Link>
         </>

@@ -86,7 +86,7 @@ async function HomeContent() {
       }) ?? [];
 
   return (
-    <div className="stagger-enter space-y-8">
+    <div className="space-y-8">
       {nextEvent ? (
         <section aria-label="Próxima escala" className="surface p-5 sm:p-6">
           <div className="space-y-3.5">
@@ -154,6 +154,7 @@ async function HomeContent() {
             action={
               <Link
                 href={user.role === "admin" ? "/eventos/novo" : "/agenda"}
+                prefetch
                 className="btn btn-brand btn-sm"
               >
                 {user.role === "admin" ? "Criar evento" : "Abrir agenda"}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
+import { toast } from "sonner";
 import { ClipboardPaste, ListMusic, LoaderCircle, Trash2, Upload } from "lucide-react";
 import {
   importSongsAction,
@@ -10,7 +11,7 @@ import {
   verifyImportItemsAction,
   type PreviewImportItem,
 } from "@/app/repertorio/import-actions";
-import { FormMessage, fieldClassName } from "@/components/ui/form-field";
+import { fieldClassName } from "@/components/ui/form-field";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { TRANSITION_BASE } from "@/lib/motion";
 import { MUSICAL_KEYS, SONG_BANKS } from "@/lib/repertoire/policy";
@@ -57,19 +58,15 @@ export function PlaylistImportClient() {
     imported: number;
     total: number;
   } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
   const prefersReduced = Boolean(useReducedMotion());
   const loading = action !== null;
 
   async function analyzeLink() {
-    setError(null);
-    setMessage(null);
     setAction("analyzing");
     try {
       const result = await previewImportAction({ url });
       if ("error" in result) {
-        setError(result.error);
+        toast.error(result.error);
         setItems([]);
       } else {
         setItems(result.items);
@@ -81,19 +78,17 @@ export function PlaylistImportClient() {
   }
 
   async function verifyManual() {
-    setError(null);
-    setMessage(null);
     setAction("verifying");
     try {
       const parsed = parseManualLines(manualText);
       if (parsed.length === 0) {
-        setError(
+        toast.error(
           "Cole pelo menos uma linha no formato Título | Artista | URL | Tom (opcional) | Cifra (opcional).",
         );
         return;
       }
       const result = await verifyImportItemsAction({ items: parsed });
-      if ("error" in result) setError(result.error);
+      if ("error" in result) toast.error(result.error);
       else {
         setItems(result.items);
         setVisibleCount(20);
@@ -124,8 +119,6 @@ export function PlaylistImportClient() {
   async function handleImport() {
     if (loading || items.length === 0) return;
     const total = items.length;
-    setError(null);
-    setMessage(null);
     setAction("importing");
     setImportProgress({ imported: 0, total });
     try {
@@ -134,7 +127,7 @@ export function PlaylistImportClient() {
         const batch = items.slice(start, start + IMPORT_BATCH_SIZE);
         const result = await importSongsAction({ bank, items: batch });
         if ("error" in result) {
-          setError(
+          toast.error(
             imported > 0
               ? `${result.error} (${formatImportedCount(imported)}.)`
               : result.error,
@@ -153,7 +146,7 @@ export function PlaylistImportClient() {
         imported += batch.length;
         setImportProgress({ imported, total });
       }
-      setMessage(`Importação concluída: ${formatImportedCount(imported)}.`);
+      toast.success(`Importação concluída: ${formatImportedCount(imported)}.`);
       setItems([]);
       setManualText("");
       setUrl("");
@@ -301,8 +294,6 @@ export function PlaylistImportClient() {
         )}
         </div>
 
-        <FormMessage message={error ?? undefined} />
-        {message ? <FormMessage message={message} tone="success" /> : null}
       </div>
 
       {items.length > 0 ? (
@@ -492,7 +483,7 @@ export function PlaylistImportClient() {
           )}
           <p className="text-xs leading-relaxed text-muted-foreground">
             Depois de importar podes continuar a editar versões em{" "}
-            <Link href="/repertorio" className="font-medium text-primary hover:underline">
+            <Link href="/repertorio" prefetch className="font-medium text-primary hover:underline">
               Repertório
             </Link>
             .

@@ -37,7 +37,7 @@ async function HistoryDetailView({ id }: { id: string }) {
   if (!event || event.status !== "finalized") notFound();
 
   return (
-    <div className="stagger-enter space-y-8">
+    <div className="space-y-8">
       <PageHeader
         back={{ href: "/historico", label: "Histórico" }}
         badge={

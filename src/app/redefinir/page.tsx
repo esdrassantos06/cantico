@@ -38,7 +38,7 @@ async function ResetPasswordContent({
               Peça a um administrador que envie um novo email de recuperação de
               senha.
             </p>
-            <Link href="/login" className="btn btn-outline w-full">
+            <Link href="/login" prefetch className="btn btn-outline w-full">
               Voltar para o login
             </Link>
           </div>

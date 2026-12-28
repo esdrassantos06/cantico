@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useTransition, type  SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { deleteMemberAction } from "@/app/admin/membros/actions";
-import { FormMessage } from "@/components/ui/form-field";
 
 interface MemberDeleteFormProps {
   userId: string;
@@ -16,10 +16,9 @@ export function MemberDeleteForm({
   memberName,
 }: MemberDeleteFormProps) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event:  SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     if (
@@ -32,32 +31,29 @@ export function MemberDeleteForm({
 
     const form = event.currentTarget;
     const data = new FormData(form);
-    setError(null);
     startTransition(async () => {
       const result = await deleteMemberAction(data);
       if (result.error) {
-        setError(result.error);
+        toast.error(result.error);
         return;
       }
+      toast.success(`${memberName} foi apagado.`);
       router.refresh();
     });
   }
 
   return (
-    <div className="space-y-1.5">
-      <form onSubmit={handleSubmit} className="flex items-center gap-2">
-        <input type="hidden" name="userId" value={userId} />
-        <button
-          type="submit"
-          disabled={pending}
-          aria-label={`Apagar ${memberName}`}
-          className="btn btn-danger btn-sm"
-        >
-          <Trash2 className="size-3.5" aria-hidden="true" />
-          {pending ? "Apagando..." : "Apagar membro"}
-        </button>
-      </form>
-      <FormMessage message={error ?? undefined} />
-    </div>
+    <form onSubmit={handleSubmit} className="flex items-center gap-2">
+      <input type="hidden" name="userId" value={userId} />
+      <button
+        type="submit"
+        disabled={pending}
+        aria-label={`Apagar ${memberName}`}
+        className="btn btn-danger btn-sm"
+      >
+        <Trash2 className="size-3.5" aria-hidden="true" />
+        {pending ? "Apagando..." : "Apagar membro"}
+      </button>
+    </form>
   );
 }

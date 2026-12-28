@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { deleteEventSongAction } from "@/app/eventos/actions";
 
 interface EventSongActionsProps {
@@ -19,8 +20,10 @@ export function EventSongActions({
 
   async function remove() {
     setPending(true);
-    await deleteEventSongAction({ eventId, eventSongId });
+    const result = await deleteEventSongAction({ eventId, eventSongId });
     setPending(false);
+    if (result?.error) toast.error(result.error);
+    else toast.success(result?.success ?? "Música removida do setlist.");
   }
 
   return (

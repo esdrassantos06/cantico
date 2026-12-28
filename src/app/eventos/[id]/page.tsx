@@ -132,7 +132,7 @@ async function EventDetailView({ id }: { id: string }) {
     event.songs.find((item) => item.category === category) ?? null;
 
   return (
-    <div className="stagger-enter space-y-8">
+    <div className="space-y-8">
       <PageHeader
         back={{ href: "/eventos", label: "Eventos" }}
         badge={

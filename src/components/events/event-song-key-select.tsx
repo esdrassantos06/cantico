@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { updateEventSongKeyAction } from "@/app/eventos/actions";
 import { MUSICAL_KEYS } from "@/lib/repertoire/policy";
 
@@ -27,7 +28,12 @@ export function EventSongKeySelect({
       musicalKey: nextValue,
     });
     setPending(false);
-    if (result?.error) setValue(previous);
+    if (result?.error) {
+      toast.error(result.error);
+      setValue(previous);
+      return;
+    }
+    toast.success("Tom atualizado.", { duration: 1500 });
   }
 
   return (

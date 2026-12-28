@@ -32,7 +32,7 @@ pnpm test:watch
 - `src/components/layout/theme-toggle.test.tsx`: label estável e ícones do alternador de tema.
 - `src/lib/metadata.test.ts`: metadados de página e Open Graph/Twitter.
 - `src/lib/notifications/policy.test.ts`: fusos horários, horário padrão, lembretes, chaves de idempotência e backoff.
-- `src/lib/notifications/permission.test.ts`: rótulos e tons do estado de permissão de notificações (autorizada, negada, não solicitada, indisponível).
+- `src/lib/notifications/permission.test.ts`: rótulos e tons do estado de permissão de notificações (autorizada, negada, não solicitada, indisponível) e cópia do banner de lembretes para celular e computador.
 - `src/lib/pwa/install-tutorial.test.ts`: deteção de plataforma/navegador, exibição só no celular fora do modo standalone e passos do tour por navegador.
 - `src/components/pwa/install-tour-dialog.test.tsx`: diálogo modal acessível, primeiro passo, fecho e cópia do endereço no iPhone fora do Safari.
 - `worker/src/notifications.test.ts`: mensagens de publicação/lembrete e revogação de inscrições 404/410.

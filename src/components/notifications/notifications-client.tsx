@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Smartphone, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { InstallStepsGuide } from "@/components/pwa/install-steps-guide";
 import { PageHeader } from "@/components/ui/page-header";
 import {
@@ -26,7 +27,6 @@ import {
   type InstallBrowser,
   type InstallContext,
 } from "@/lib/pwa/install-tutorial";
-import { cn } from "@/lib/utils";
 
 type Platform = "ios" | "android" | "desktop";
 
@@ -155,8 +155,6 @@ export function NotificationsClient({
     NotificationPermission | null
   >(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
   const cleanupInFlight = useRef(false);
 
   const resetStaleSubscription = useCallback(async () => {
@@ -174,12 +172,12 @@ export function NotificationsClient({
       );
       await subscription.unsubscribe();
       setCurrentEndpoint(null);
-      setMessage(
+      toast.info(
         "Notificações desativadas porque a permissão foi revogada no dispositivo.",
       );
       router.refresh();
     } catch {
-      setError("Não foi possível limpar a inscrição deste dispositivo.");
+      toast.error("Não foi possível limpar a inscrição deste dispositivo.");
     } finally {
       cleanupInFlight.current = false;
     }
@@ -257,8 +255,6 @@ export function NotificationsClient({
 
   async function handleActivate() {
     if (!device) return;
-    setError(null);
-    setMessage(null);
     setBusy(true);
     try {
       if (!activationAllowed) {
@@ -301,10 +297,10 @@ export function NotificationsClient({
       });
       if (result?.error) throw new Error(result.error);
       setCurrentEndpoint(subscription.endpoint);
-      setMessage("Notificações ativadas neste dispositivo.");
+      toast.success("Notificações ativadas neste dispositivo.");
       router.refresh();
     } catch (caught) {
-      setError(
+      toast.error(
         caught instanceof Error
           ? caught.message
           : "Não foi possível ativar as notificações.",
@@ -315,8 +311,6 @@ export function NotificationsClient({
   }
 
   async function handleDeactivateCurrent() {
-    setError(null);
-    setMessage(null);
     setBusy(true);
     try {
       const registration = await navigator.serviceWorker.getRegistration();
@@ -326,26 +320,24 @@ export function NotificationsClient({
         await subscription.unsubscribe();
       }
       setCurrentEndpoint(null);
-      setMessage("Notificações desativadas neste dispositivo.");
+      toast.success("Notificações desativadas neste dispositivo.");
       router.refresh();
     } catch {
-      setError("Não foi possível desativar as notificações.");
+      toast.error("Não foi possível desativar as notificações.");
     } finally {
       setBusy(false);
     }
   }
 
   async function handleRemoveSubscription(id: string) {
-    setError(null);
-    setMessage(null);
     setBusy(true);
     try {
       const result = await removePushSubscriptionAction(id);
       if (result?.error) throw new Error(result.error);
-      setMessage("Dispositivo removido.");
+      toast.success("Dispositivo removido.");
       router.refresh();
     } catch (caught) {
-      setError(
+      toast.error(
         caught instanceof Error ? caught.message : "Não foi possível remover.",
       );
     } finally {
@@ -385,7 +377,7 @@ export function NotificationsClient({
         : "text-foreground";
 
   return (
-    <div className="stagger-enter space-y-8">
+    <div className="space-y-8">
       <PageHeader
         title="Instalar aplicação e ativar notificações"
         description={`${device.platformLabel} · ${device.browser} · ${
@@ -498,15 +490,6 @@ export function NotificationsClient({
             </button>
           ) : null}
         </div>
-        <p
-          role={error ? "alert" : "status"}
-          className={cn(
-            "text-sm",
-            error ? "text-destructive" : "text-primary",
-          )}
-        >
-          {error ?? message ?? ""}
-        </p>
       </section>
 
       <section aria-label="Dispositivos inscritos" className="surface space-y-4 p-5 sm:p-6">
@@ -521,7 +504,7 @@ export function NotificationsClient({
             Nenhum dispositivo inscrito.
           </p>
         ) : (
-          <div className="stagger-enter divide-y divide-border">
+          <div className="divide-y divide-border">
             {initialSubscriptions.map((subscription) => (
               <div
                 key={subscription.id}

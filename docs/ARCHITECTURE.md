@@ -50,7 +50,9 @@ O Next.js 16 está configurado com `cacheComponents: true`. As tags em `src/lib/
 
 Sessões, permissões, preferências individuais, eventos em edição, escalas e inscrições push privadas estão explicitamente excluídos de cache compartilhado.
 
-As telas autenticadas usam `"use cache: private"` com `cacheLife("minutes")`, incluindo `getCurrentUser` em `src/lib/auth/session.ts`. Esta cache vive apenas na memória do cliente por sessão, não é persistida no servidor entre pedidos e permite que o App Shell prefetched apresente o conteúdo na navegação sem repetir skeletons. Rotas dependentes de URL usam `prefetch` nos links. As mutações limpam a cache de cliente das telas afetadas via `revalidatePath` e helpers como `revalidateEventViews` em `src/lib/cache/index.ts`; alterações externas refrescam na navegação após a janela de stale.
+As telas autenticadas usam `"use cache: private"` com `cacheLife("minutes")`, incluindo `getCurrentUser` em `src/lib/auth/session.ts`. Esta cache vive apenas na memória do cliente por sessão, não é persistida no servidor entre pedidos e permite que o App Shell prefetched apresente o conteúdo na navegação sem repetir skeletons. Todos os links internos usam `prefetch` (incluindo o App Shell, navegação lateral/inferior e rotas dinâmicas), e a troca de rota não usa animações de entrada com opacidade ou atraso para o conteúdo aparecer no primeiro frame. As mutações limpam a cache de cliente das telas afetadas via `revalidatePath` e helpers como `revalidateEventViews` em `src/lib/cache/index.ts`; alterações externas refrescam na navegação após a janela de stale.
+
+O feedback de ações no cliente usa toasts do shadcn (Sonner) montados no layout raiz (`Toaster` em `src/components/ui/sonner.tsx`), mantendo erros de validação de campo inline junto aos formulários.
 
 ## Estados de Erro e 404
 

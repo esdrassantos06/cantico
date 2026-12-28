@@ -77,7 +77,7 @@ async function EventsView({ page }: { page: number }) {
         />
       ) : (
         <div className="space-y-4">
-          <div className="stagger-enter surface divide-y divide-border overflow-hidden">
+          <div className="surface divide-y divide-border overflow-hidden">
             {result.items.map((item) => (
               <Link
                 key={item.id}

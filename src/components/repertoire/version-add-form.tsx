@@ -3,11 +3,9 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import {
-  addVersionAction,
-  type SongFormState,
-} from "@/app/repertorio/actions";
-import { FormField, FormMessage } from "@/components/ui/form-field";
+import { toast } from "sonner";
+import { addVersionAction } from "@/app/repertorio/actions";
+import { FormField } from "@/components/ui/form-field";
 import {
   createVersionSchema,
   type CreateVersionInput,
@@ -18,7 +16,6 @@ interface VersionAddFormProps {
 }
 
 export function VersionAddForm({ songId }: VersionAddFormProps) {
-  const [result, setResult] = useState<SongFormState | null>(null);
   const [justAdded, setJustAdded] = useState(false);
   const {
     register,
@@ -32,11 +29,14 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
   });
 
   async function onSubmit(values: CreateVersionInput) {
-    setResult(null);
     setJustAdded(false);
     const response = await addVersionAction(values);
-    setResult(response);
+    if (response?.error) {
+      toast.error(response.error);
+      return;
+    }
     if (response?.success) {
+      toast.success(response.success);
       setJustAdded(true);
       reset({ songId, label: "", performer: "", url: "" });
     }
@@ -82,11 +82,6 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
         suppressInvalid={justAdded}
         error={errors.url?.message}
         {...register("url")}
-      />
-
-      <FormMessage
-        message={result?.error ?? result?.success}
-        tone={result?.error ? "error" : "success"}
       />
 
       <button

@@ -9,7 +9,7 @@ export function AdminLink() {
   if (role !== "admin") return null;
 
   return (
-    <Link href="/admin/convites" className="btn btn-secondary btn-sm">
+    <Link href="/admin/convites" prefetch className="btn btn-secondary btn-sm">
       Convites
     </Link>
   );

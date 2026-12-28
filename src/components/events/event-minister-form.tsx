@@ -3,11 +3,9 @@
 import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
-import {
-  upsertEventMinisterAction,
-  type EventFormState,
-} from "@/app/eventos/actions";
-import { FormField, FormMessage } from "@/components/ui/form-field";
+import { toast } from "sonner";
+import { upsertEventMinisterAction } from "@/app/eventos/actions";
+import { FormField } from "@/components/ui/form-field";
 import {
   eventMinisterSchema,
   type EventMinisterInput,
@@ -24,7 +22,6 @@ interface EventMinisterFormProps {
 }
 
 export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
-  const [result, setResult] = useState<EventFormState | null>(null);
   const [memberQuery, setMemberQuery] = useState("");
   const debouncedQuery = useDebouncedValue(memberQuery);
   const normalizedQuery = debouncedQuery.trim();
@@ -61,9 +58,9 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
   }, [users, userSearchIndex, normalizedQuery]);
 
   async function onSubmit(values: EventMinisterInput) {
-    setResult(null);
     const response = await upsertEventMinisterAction(values);
-    if (response?.error || response?.success) setResult(response);
+    if (response?.error) toast.error(response.error);
+    else if (response?.success) toast.success(response.success);
   }
 
   return (
@@ -186,11 +183,6 @@ export function EventMinisterForm({ eventId, users }: EventMinisterFormProps) {
           Autorizar como ministro neste evento
         </label>
       </div>
-
-      <FormMessage
-        message={result?.error ?? result?.success}
-        tone={result?.error ? "error" : "success"}
-      />
 
       <div>
         <button

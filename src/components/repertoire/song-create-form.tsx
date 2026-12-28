@@ -1,16 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import {
-  createSongAction,
-  type SongFormState,
-} from "@/app/repertorio/actions";
+import { toast } from "sonner";
+import { createSongAction } from "@/app/repertorio/actions";
 import {
   FieldLabelRow,
   FormField,
-  FormMessage,
   fieldClassName,
 } from "@/components/ui/form-field";
 import {
@@ -21,7 +17,6 @@ import {
 import { cn } from "@/lib/utils";
 
 export function SongCreateForm() {
-  const [result, setResult] = useState<SongFormState | null>(null);
   const {
     register,
     handleSubmit,
@@ -41,9 +36,8 @@ export function SongCreateForm() {
   });
 
   async function onSubmit(values: CreateSongInput) {
-    setResult(null);
     const response = await createSongAction(values);
-    if (response?.error) setResult(response);
+    if (response?.error) toast.error(response.error);
   }
 
   return (
@@ -154,8 +148,6 @@ export function SongCreateForm() {
           {...register("versionUrl")}
         />
       </div>
-
-      <FormMessage message={result?.error} />
 
       <button
         type="submit"

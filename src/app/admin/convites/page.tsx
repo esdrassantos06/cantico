@@ -113,7 +113,7 @@ async function AdminView({
           </div>
         ) : (
           <>
-            <div className="stagger-enter surface divide-y divide-border overflow-hidden">
+            <div className="surface divide-y divide-border overflow-hidden">
               {invitesResult.items.map((invite) => (
                 <div
                   key={invite.id}
@@ -173,7 +173,7 @@ async function AdminView({
           </h2>
           <span className="chip font-mono tabular-nums">{users.length}</span>
         </div>
-        <div className="stagger-enter surface divide-y divide-border overflow-hidden">
+        <div className="surface divide-y divide-border overflow-hidden">
           {usersResult.items.map((member) => (
             <div
               key={member.id}

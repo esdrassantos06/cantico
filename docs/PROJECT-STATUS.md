@@ -1,11 +1,14 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.1.0
+- **Versão atual**: 1.2.0
 - **Fase atual**: Fase 8 concluída; rate limiting local, documentação de contribuição, endurecimento do CI, acessibilidade e performance aplicados
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
 ## Funcionalidades Concluídas
+- Toasts do shadcn (Sonner) para feedback de ações em todo o app, com `Toaster` no layout raiz.
+- Banner de lembretes da home com texto próprio para computador (ativar notificações no navegador) e celular (instalar app).
+- Troca de rotas sem animações de entrada bloqueantes e com prefetch em todos os links internos, apoiada no cache privado e no Partial Prefetching.
 - Recuperação de senha iniciada apenas por administradores em `/admin/membros`, com página pública `/redefinir`, token de 1 hora, cooldown de envio, revogação de sessões e endpoint público de pedido desativado.
 - Fase 1: fundação Next.js 16, Tailwind, shadcn/ui, Impeccable, ambiente, Drizzle + PostgreSQL, cache, PWA base, health check, worker, CI e Vitest.
 - Fase 2: Better Auth, papéis `admin`/`user`, convites via Brevo, login email/senha e Google, proteção de rotas e `/admin/convites`.

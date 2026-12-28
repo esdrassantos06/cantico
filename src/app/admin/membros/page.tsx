@@ -105,7 +105,7 @@ async function MembersView({ page }: { page: number }) {
           </h2>
           <span className="chip font-mono tabular-nums">{members.length}</span>
         </div>
-        <div className="stagger-enter space-y-3">
+        <div className="space-y-3">
           {result.items.map((member) => {
             const availableMinistries = allMinistries.filter(
               (item) =>

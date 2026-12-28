@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getNotificationPermissionMeta,
+  getReminderBannerCopy,
   shouldHideReminderBanner,
   shouldResetPushSubscription,
 } from "./permission";
@@ -51,5 +52,26 @@ describe("shouldHideReminderBanner", () => {
     expect(shouldHideReminderBanner("default", true)).toBe(false);
     expect(shouldHideReminderBanner("denied", true)).toBe(false);
     expect(shouldHideReminderBanner("unsupported", false)).toBe(false);
+  });
+});
+
+describe("getReminderBannerCopy", () => {
+  it("pede para instalar o app no celular", () => {
+    expect(getReminderBannerCopy("ios")).toEqual({
+      ariaLabel: "Lembretes no celular",
+      title: "Lembretes no celular",
+      description: "Instale o app e ative avisos 24h antes da escala.",
+    });
+    expect(getReminderBannerCopy("android")).toEqual(
+      getReminderBannerCopy("ios"),
+    );
+  });
+
+  it("pede para ativar notificações no navegador do computador", () => {
+    expect(getReminderBannerCopy("desktop")).toEqual({
+      ariaLabel: "Ativar notificações no computador",
+      title: "Ativar notificações no computador",
+      description: "Receba avisos 24h antes da escala direto neste navegador.",
+    });
   });
 });

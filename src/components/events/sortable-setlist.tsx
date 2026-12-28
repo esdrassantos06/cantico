@@ -20,6 +20,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
+import { toast } from "sonner";
 import { reorderEventSongsAction } from "@/app/eventos/actions";
 import { EventSongRow } from "@/components/events/event-song-row";
 import { cn } from "@/lib/utils";
@@ -85,8 +86,6 @@ interface SortableSetlistProps {
 
 export function SortableSetlist({ eventId, items }: SortableSetlistProps) {
   const [optimisticIds, setOptimisticIds] = useState<string[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [statusMessage, setStatusMessage] = useState("");
   const byId = new Map(items.map((item) => [item.id, item]));
   const orderedItems =
     optimisticIds &&
@@ -116,17 +115,15 @@ export function SortableSetlist({ eventId, items }: SortableSetlistProps) {
 
     const reordered = arrayMove(orderedItems, oldIndex, newIndex);
     setOptimisticIds(reordered.map((item) => item.id));
-    setError(null);
-    setStatusMessage("");
     const result = await reorderEventSongsAction({
       eventId,
       orderedIds: reordered.map((item) => item.id),
     });
     if (result?.error) {
-      setError(result.error);
+      toast.error(result.error);
       setOptimisticIds(null);
     } else {
-      setStatusMessage("Ordem do setlist atualizada.");
+      toast.success("Ordem do setlist atualizada.");
     }
   }
 
@@ -153,14 +150,6 @@ export function SortableSetlist({ eventId, items }: SortableSetlistProps) {
           </div>
         </SortableContext>
       </DndContext>
-      <p role="status" aria-live="polite" className="sr-only">
-        {statusMessage}
-      </p>
-      {error ? (
-        <p role="alert" className="text-xs text-destructive mt-2">
-          {error}
-        </p>
-      ) : null}
     </div>
   );
 }
