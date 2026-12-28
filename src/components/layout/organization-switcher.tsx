@@ -119,6 +119,14 @@ export function OrganizationSwitcher({
   const activeOrganization = data.organizations.find(
     (organization) => organization.id === data.activeOrganizationId,
   );
+  const activeParent = activeOrganization?.parentId
+    ? data.organizations.find(
+        (organization) => organization.id === activeOrganization.parentId,
+      )
+    : null;
+  const activeLabel = activeParent
+    ? `${activeParent.name} · ${activeOrganization?.name ?? ""}`
+    : (activeOrganization?.name ?? "Organização");
 
   return (
     <div className={cn("flex items-center gap-1.5", className)}>
@@ -128,7 +136,8 @@ export function OrganizationSwitcher({
         disabled={pending}
       >
         <Select.Trigger
-          aria-label="Trocar de organização"
+          aria-label={`Organização ativa: ${activeLabel}. Mudar de organização`}
+          title={activeLabel}
           className="relative flex h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl border border-border bg-card pr-8 pl-9 text-left text-xs font-semibold text-foreground shadow-sm transition-[border-color,box-shadow,background-color] hover:border-primary/40 hover:bg-accent/40 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 data-popup-open:border-ring data-popup-open:ring-2 data-popup-open:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Building2
@@ -136,7 +145,7 @@ export function OrganizationSwitcher({
             aria-hidden="true"
           />
           <Select.Value className="min-w-0 flex-1 truncate">
-            {activeOrganization?.name ?? "Organização"}
+            {activeLabel}
           </Select.Value>
           <Select.Icon className="pointer-events-none absolute right-2.5 top-1/2 flex -translate-y-1/2 text-muted-foreground">
             <ChevronDown className="size-4" aria-hidden="true" />

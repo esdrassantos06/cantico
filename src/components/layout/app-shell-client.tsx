@@ -111,6 +111,17 @@ export function AppShellClient({ children, context }: AppShellProps) {
       modules.includes(item.module),
   );
   const notificationsEnabled = modules.includes("notifications");
+  const activeOrganization = context.organizations.find(
+    (organization) => organization.id === context.activeOrganizationId,
+  );
+  const parentOrganization = activeOrganization?.parentId
+    ? context.organizations.find(
+        (organization) => organization.id === activeOrganization.parentId,
+      )
+    : null;
+  const activeContextLabel = parentOrganization
+    ? `${parentOrganization.name} · ${activeOrganization?.name ?? context.activeOrganizationName}`
+    : context.activeOrganizationName;
   const organizationData: OrganizationSwitcherData = {
     activeOrganizationId: context.activeOrganizationId,
     role: context.role,
@@ -173,8 +184,11 @@ export function AppShellClient({ children, context }: AppShellProps) {
           <p className="px-3 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
             Navegação
           </p>
-          <p className="truncate px-3 pb-2 text-[11px] text-muted-foreground">
-            {context.activeOrganizationName}
+          <p
+            className="truncate px-3 pb-2 text-[11px] text-muted-foreground"
+            title={activeContextLabel}
+          >
+            {activeContextLabel}
           </p>
           <div className="space-y-0.5">
             {visibleSidebar.map((item) => {
