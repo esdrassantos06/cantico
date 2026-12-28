@@ -6,6 +6,7 @@
 - Todos os selects nativos do repertório, eventos, ensaios, administração, convites e importação foram substituídos pelo `SelectMenu` customizado, com integração em formulários (React Hook Form e FormData), estados de erro e acessibilidade.
 - Menus padronizados com estilos partilhados (`MENU_POPUP_CLASS`, `MENU_ITEM_CLASS`, `MENU_SECTION_LABEL_CLASS`) no menu da conta, switcher de organização e selects; bottom sheet mobile mantém altura de toque e legibilidade.
 - Versão `1.19.0` em `package.json` e `worker/package.json`.
+- Corrigido alinhamento dos itens do menu da conta: ícones e texto voltam a ficar alinhados à esquerda. Versão `1.19.1`.
 
 
 ### Adicionado
