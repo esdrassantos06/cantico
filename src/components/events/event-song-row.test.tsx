@@ -24,12 +24,7 @@ const item: EventSongDto = {
 describe("EventSongRow", () => {
   it("mostra tom e BPM em setlist editável", () => {
     const html = renderToStaticMarkup(
-      <EventSongRow
-        eventId={item.eventId}
-        item={item}
-        label="1"
-        canEdit
-      />,
+      <EventSongRow eventId={item.eventId} item={item} label="1" canEdit />,
     );
 
     expect(html).toContain("Tom de Música de teste neste evento");

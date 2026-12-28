@@ -46,46 +46,55 @@ async function ConfiguracoesView() {
   const env = parseServerEnv();
   const publicEnv = parsePublicEnv();
   const db = getDb();
-  const [settings, homeSettings, brandRows, tags, memberCount, songCount, eventCount, subCount, inviteCount] =
-    await Promise.all([
-      getOrganizationSettings(admin.organizationId),
-      getHomeSettings(admin.organizationId),
-      db
-        .select({
-          name: organization.name,
-          logoUrl: organization.logoUrl,
-          faviconUrl: organization.faviconUrl,
-        })
-        .from(organization)
-        .where(eq(organization.id, admin.organizationId))
-        .limit(1),
-      getSongTags(admin.organizationId),
-      db
-        .select({ value: count() })
-        .from(organizationMember)
-        .where(eq(organizationMember.organizationId, admin.organizationId)),
-      db
-        .select({ value: count() })
-        .from(song)
-        .where(eq(song.organizationId, admin.organizationId)),
-      db
-        .select({ value: count() })
-        .from(event)
-        .where(eq(event.organizationId, admin.organizationId)),
-      db
-        .select({ value: count() })
-        .from(organization)
-        .where(eq(organization.parentId, admin.organizationId)),
-      db
-        .select({ value: count() })
-        .from(invitation)
-        .where(
-          and(
-            eq(invitation.organizationId, admin.organizationId),
-            isNotNull(invitation.acceptedAt),
-          ),
+  const [
+    settings,
+    homeSettings,
+    brandRows,
+    tags,
+    memberCount,
+    songCount,
+    eventCount,
+    subCount,
+    inviteCount,
+  ] = await Promise.all([
+    getOrganizationSettings(admin.organizationId),
+    getHomeSettings(admin.organizationId),
+    db
+      .select({
+        name: organization.name,
+        logoUrl: organization.logoUrl,
+        faviconUrl: organization.faviconUrl,
+      })
+      .from(organization)
+      .where(eq(organization.id, admin.organizationId))
+      .limit(1),
+    getSongTags(admin.organizationId),
+    db
+      .select({ value: count() })
+      .from(organizationMember)
+      .where(eq(organizationMember.organizationId, admin.organizationId)),
+    db
+      .select({ value: count() })
+      .from(song)
+      .where(eq(song.organizationId, admin.organizationId)),
+    db
+      .select({ value: count() })
+      .from(event)
+      .where(eq(event.organizationId, admin.organizationId)),
+    db
+      .select({ value: count() })
+      .from(organization)
+      .where(eq(organization.parentId, admin.organizationId)),
+    db
+      .select({ value: count() })
+      .from(invitation)
+      .where(
+        and(
+          eq(invitation.organizationId, admin.organizationId),
+          isNotNull(invitation.acceptedAt),
         ),
-    ]);
+      ),
+  ]);
 
   const organizationName =
     admin.organizations.find((item) => item.id === admin.organizationId)
@@ -109,7 +118,8 @@ async function ConfiguracoesView() {
       label: "Adicionar membros",
       description: "Convide a equipa por email ou aprove novos membros.",
       href: "/admin/membros",
-      done: (memberCount[0]?.value ?? 0) > 1 || (inviteCount[0]?.value ?? 0) > 0,
+      done:
+        (memberCount[0]?.value ?? 0) > 1 || (inviteCount[0]?.value ?? 0) > 0,
     },
     {
       label: "Adicionar músicas",
@@ -129,7 +139,10 @@ async function ConfiguracoesView() {
   const envRows = [
     { label: "Fuso horário", value: env.APP_TIMEZONE },
     { label: "Horário padrão do ambiente", value: env.DEFAULT_EVENT_TIME },
-    { label: "Retenção de auditoria", value: `${env.AUDIT_RETENTION_DAYS} dias` },
+    {
+      label: "Retenção de auditoria",
+      value: `${env.AUDIT_RETENTION_DAYS} dias`,
+    },
     {
       label: "Retenção de notificações",
       value: `${env.NOTIFICATION_RETENTION_DAYS} dias`,
@@ -168,13 +181,14 @@ async function ConfiguracoesView() {
         doneSteps={doneSteps}
         completed={completed}
         shouldAutoComplete={
-          !completed &&
-          !settings.onboardingManual &&
-          doneSteps === steps.length
+          !completed && !settings.onboardingManual && doneSteps === steps.length
         }
       />
 
-      <section aria-label="Identidade da organização" className="surface space-y-4 p-5 sm:p-6">
+      <section
+        aria-label="Identidade da organização"
+        className="surface space-y-4 p-5 sm:p-6"
+      >
         <div>
           <h2 className="section-title">Identidade da organização</h2>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -188,17 +202,25 @@ async function ConfiguracoesView() {
         />
       </section>
 
-      <section aria-label="Definições da organização" className="surface space-y-4 p-5 sm:p-6">
+      <section
+        aria-label="Definições da organização"
+        className="surface space-y-4 p-5 sm:p-6"
+      >
         <div>
           <h2 className="section-title">Definições da organização</h2>
           <p className="mt-1 text-xs text-muted-foreground">
             Parâmetros operacionais editáveis para {organizationName}.
           </p>
         </div>
-        <InstallationSettingsForm defaultEventTime={settings.defaultEventTime} />
+        <InstallationSettingsForm
+          defaultEventTime={settings.defaultEventTime}
+        />
       </section>
 
-      <section aria-label="Dízimos e ofertas" className="surface space-y-4 p-5 sm:p-6">
+      <section
+        aria-label="Dízimos e ofertas"
+        className="surface space-y-4 p-5 sm:p-6"
+      >
         <div>
           <h2 className="section-title">Dízimos e ofertas</h2>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -209,7 +231,10 @@ async function ConfiguracoesView() {
         <GivingSettingsForm initialOptions={homeSettings.givingOptions} />
       </section>
 
-      <section aria-label="Tags do repertório" className="surface space-y-4 p-5 sm:p-6">
+      <section
+        aria-label="Tags do repertório"
+        className="surface space-y-4 p-5 sm:p-6"
+      >
         <div className="flex items-center gap-2">
           <Tags className="size-4 text-primary" aria-hidden="true" />
           <div>
@@ -222,7 +247,10 @@ async function ConfiguracoesView() {
         <TagManager tags={tags} />
       </section>
 
-      <section aria-label="Ambiente da instalação" className="surface space-y-4 p-5 sm:p-6">
+      <section
+        aria-label="Ambiente da instalação"
+        className="surface space-y-4 p-5 sm:p-6"
+      >
         <div>
           <h2 className="section-title">Ambiente da instalação</h2>
           <p className="mt-1 text-xs text-muted-foreground">

@@ -8,10 +8,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("next/headers", () => ({ cookies: mocks.cookies }));
 vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
 
-import {
-  getActiveOrganizationForUser,
-  getUserOrganizations,
-} from "./context";
+import { getActiveOrganizationForUser, getUserOrganizations } from "./context";
 
 const modules = [
   "home",
@@ -106,8 +103,12 @@ function mockOrganizations({
     return {
       from: () => ({
         where: () => {
-          const result = Promise.resolve(children) as Promise<typeof children> & {
-            limit?: (count: number) => Promise<{ name: string; logoUrl: null; faviconUrl: null }[]>;
+          const result = Promise.resolve(children) as Promise<
+            typeof children
+          > & {
+            limit?: (
+              count: number,
+            ) => Promise<{ name: string; logoUrl: null; faviconUrl: null }[]>;
           };
           result.limit = async () => [
             { name: "Igreja A", logoUrl: null, faviconUrl: null },

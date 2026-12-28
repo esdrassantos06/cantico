@@ -41,7 +41,9 @@ export function EventShareControls({
           setQrSvg(result.qrSvg ?? null);
         });
       });
-      toast.success("Link público criado. Copie-o agora: não será mostrado novamente.");
+      toast.success(
+        "Link público criado. Copie-o agora: não será mostrado novamente.",
+      );
     } catch {
       toast.error("Não foi possível criar o link público.");
     } finally {
@@ -116,8 +118,8 @@ export function EventShareControls({
         </>
       ) : active ? (
         <p className="text-sm text-muted-foreground">
-          Existe um link público ativo. Por segurança, o endereço não é
-          mostrado novamente. Pode revogá-lo ou gerar um novo.
+          Existe um link público ativo. Por segurança, o endereço não é mostrado
+          novamente. Pode revogá-lo ou gerar um novo.
         </p>
       ) : (
         <p className="text-sm text-muted-foreground">

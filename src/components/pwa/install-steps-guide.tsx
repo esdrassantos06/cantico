@@ -19,7 +19,9 @@ export function InstallStepsGuide({ steps }: { steps: InstallStep[] }) {
   if (done) {
     return (
       <div className="space-y-3">
-        <p className="text-sm font-medium text-primary">Instruções concluídas.</p>
+        <p className="text-sm font-medium text-primary">
+          Instruções concluídas.
+        </p>
         <button
           type="button"
           onClick={() => {

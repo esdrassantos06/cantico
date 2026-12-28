@@ -63,7 +63,9 @@ export function RemindersBanner() {
       }
 
       if (!active) return;
-      setHidden(shouldHideReminderBanner(Notification.permission, hasSubscription));
+      setHidden(
+        shouldHideReminderBanner(Notification.permission, hasSubscription),
+      );
     }
 
     function handleVisibility() {

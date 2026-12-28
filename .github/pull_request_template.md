@@ -19,6 +19,7 @@ Passos para reproduzir ou validar a alteração.
 - [ ] Testes adicionados ou atualizados e `pnpm test` passa
 - [ ] `pnpm typecheck` passa
 - [ ] `pnpm lint` passa
+- [ ] `pnpm format:check` passa
 - [ ] `pnpm check:secrets` passa
 - [ ] Migrations revistas (se aplicável) e `pnpm test:integration` passa
 - [ ] Documentação em `docs/` e `README.md` atualizada

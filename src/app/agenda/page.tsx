@@ -41,7 +41,9 @@ function getCurrentMonth(): string {
     year: "numeric",
     month: "2-digit",
   }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value]),
+  );
   return `${values.year}-${values.month}`;
 }
 
@@ -74,9 +76,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
   const startDate = `${month}-01`;
   const endDate = `${month}-${String(daysInMonth).padStart(2, "0")}`;
   const isAdmin =
-    user.role === "master" ||
-    user.role === "admin" ||
-    user.role === "leader";
+    user.role === "master" || user.role === "admin" || user.role === "leader";
   const scope = user.isSuborganization ? user.activeOrganizationId : null;
   const events = await getAgendaEventsForRange(
     user.id,
@@ -160,7 +160,10 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
         }
       />
 
-      <section aria-label="Calendário mensal" className="surface space-y-1 p-3 sm:p-4">
+      <section
+        aria-label="Calendário mensal"
+        className="surface space-y-1 p-3 sm:p-4"
+      >
         <div className="grid grid-cols-7 gap-1 border-b border-border pb-2 text-center text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
           {["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((day) => (
             <span key={day} className="py-1">
@@ -189,8 +192,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
                 }
                 className={cn(
                   "flex h-14 flex-col items-center justify-between rounded-xl p-1.5 transition-colors sm:h-16 sm:p-2",
-                  hasEvents &&
-                    (isPastDay ? "bg-secondary/60" : "bg-accent"),
+                  hasEvents && (isPastDay ? "bg-secondary/60" : "bg-accent"),
                   !hasEvents && "bg-transparent",
                   isToday && "ring-1 ring-primary/60 ring-inset",
                 )}
@@ -199,12 +201,14 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
                   aria-hidden="true"
                   className={cn(
                     "inline-flex size-6 items-center justify-center rounded-full font-mono text-xs tabular-nums",
-                    isToday && "bg-primary font-semibold text-primary-foreground",
+                    isToday &&
+                      "bg-primary font-semibold text-primary-foreground",
                     !isToday &&
                       hasEvents &&
                       !isPastDay &&
                       "font-semibold text-accent-foreground",
-                    (!isToday && (!hasEvents || isPastDay)) &&
+                    !isToday &&
+                      (!hasEvents || isPastDay) &&
                       "text-muted-foreground",
                   )}
                 >
@@ -235,9 +239,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
                       <span
                         className={cn(
                           "font-mono text-[9px] font-semibold tabular-nums",
-                          isPastDay
-                            ? "text-muted-foreground"
-                            : "text-primary",
+                          isPastDay ? "text-muted-foreground" : "text-primary",
                         )}
                       >
                         +{dayEvents.length - 3}
@@ -255,9 +257,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
         <div className="flex items-center justify-between gap-2">
           <h2 className="section-title flex items-center gap-2">
             <CalendarRange className="size-4 text-primary" aria-hidden="true" />
-            {isAdmin
-              ? "Todos os eventos do mês"
-              : "Escalas publicadas no mês"}
+            {isAdmin ? "Todos os eventos do mês" : "Escalas publicadas no mês"}
           </h2>
           <span className="chip font-mono">
             <AnimatedNumber value={events.length} />
@@ -286,12 +286,19 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
         <section aria-label="Próximas escalas" className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="section-title flex items-center gap-2">
-              <CalendarClock className="size-4 text-primary" aria-hidden="true" />
+              <CalendarClock
+                className="size-4 text-primary"
+                aria-hidden="true"
+              />
               {isAdmin ? "Próximos eventos" : "Próximas escalas"}
             </h2>
             <div className="flex items-center gap-2">
               {month !== currentMonth ? (
-                <Link href="/agenda" prefetch className="btn btn-outline btn-sm">
+                <Link
+                  href="/agenda"
+                  prefetch
+                  className="btn btn-outline btn-sm"
+                >
                   Mês atual
                 </Link>
               ) : null}
@@ -303,9 +310,7 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
           {upcomingEvents.length === 0 ? (
             <EmptyState
               icon={CalendarClock}
-              title={
-                isAdmin ? "Sem eventos futuros" : "Sem escalas futuras"
-              }
+              title={isAdmin ? "Sem eventos futuros" : "Sem escalas futuras"}
               description={
                 isAdmin
                   ? "Crie um evento para ver a próxima data aqui."

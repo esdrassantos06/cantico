@@ -17,9 +17,7 @@ export function AnimatedNumber({ value, className }: AnimatedNumberProps) {
     previous.current = value;
     if (from === value) return;
 
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const frame = requestAnimationFrame(() => setDisplay(value));
       return () => cancelAnimationFrame(frame);
     }

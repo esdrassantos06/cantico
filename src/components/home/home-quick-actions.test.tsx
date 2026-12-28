@@ -5,10 +5,7 @@ import { HomeQuickActions } from "./home-quick-actions";
 describe("HomeQuickActions", () => {
   it("mostra apenas ações dos módulos ativos", () => {
     const html = renderToStaticMarkup(
-      <HomeQuickActions
-        modules={["repertoire", "events"]}
-        canManage={false}
-      />,
+      <HomeQuickActions modules={["repertoire", "events"]} canManage={false} />,
     );
 
     expect(html).toContain("Repertório");

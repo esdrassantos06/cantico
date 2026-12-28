@@ -64,8 +64,7 @@ export default defineConfig({
         APP_TIMEZONE: "Europe/Lisbon",
         NEXT_PUBLIC_APP_URL: baseURL,
         NEXT_PUBLIC_APP_NAME: "Cântico",
-        BETTER_AUTH_SECRET:
-          "e2e-only-secret-not-used-in-production-32chars",
+        BETTER_AUTH_SECRET: "e2e-only-secret-not-used-in-production-32chars",
         BETTER_AUTH_URL: baseURL,
         BREVO_API_KEY: "e2e-only-brevo-key",
         BREVO_API_URL: `http://127.0.0.1:${EMAIL_PORT}/v3/smtp/email`,

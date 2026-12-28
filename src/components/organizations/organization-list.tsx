@@ -25,9 +25,8 @@ import { cn } from "@/lib/utils";
 
 function roleLabel(role: string): string {
   return (
-    ORGANIZATION_ROLE_LABELS[
-      role as keyof typeof ORGANIZATION_ROLE_LABELS
-    ] ?? role
+    ORGANIZATION_ROLE_LABELS[role as keyof typeof ORGANIZATION_ROLE_LABELS] ??
+    role
   );
 }
 
@@ -81,9 +80,7 @@ export function OrganizationList({
           (group) =>
             group.children.length > 0 &&
             group.root.id !== activeOrganizationId &&
-            !group.children.some(
-              (child) => child.id === activeOrganizationId,
-            ),
+            !group.children.some((child) => child.id === activeOrganizationId),
         )
         .map((group) => group.root.id),
     );
@@ -118,7 +115,11 @@ export function OrganizationList({
       (group) =>
         !normalizedQuery ||
         group.children.length > 0 ||
-        [group.root.name, kindLabel(group.root.kind), roleLabel(group.root.role)]
+        [
+          group.root.name,
+          kindLabel(group.root.kind),
+          roleLabel(group.root.role),
+        ]
           .join(" ")
           .toLowerCase()
           .includes(normalizedQuery),
@@ -283,9 +284,7 @@ export function OrganizationList({
                 {filteredGroups.map(({ root, children }) => {
                   const groupContainsActive =
                     root.id === activeOrganizationId ||
-                    children.some(
-                      (child) => child.id === activeOrganizationId,
-                    );
+                    children.some((child) => child.id === activeOrganizationId);
                   const isCollapsed =
                     !normalizedQuery && collapsed.has(root.id);
                   const panelId = `suborganizations-${root.id}`;

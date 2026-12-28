@@ -44,8 +44,7 @@ export function buildMasterOverview(input: {
         (child) => child.parentId === root.id,
       );
       const members = [root, ...children].reduce(
-        (total, item) =>
-          total + (memberCountByOrganization.get(item.id) ?? 0),
+        (total, item) => total + (memberCountByOrganization.get(item.id) ?? 0),
         0,
       );
       return {

@@ -13,12 +13,7 @@ import {
 } from "@/lib/auth/policy";
 import { getAuth } from "@/lib/auth/server";
 import { getDb } from "@/lib/db";
-import {
-  account,
-  invitation,
-  organizationMember,
-  user,
-} from "@/lib/db/schema";
+import { account, invitation, organizationMember, user } from "@/lib/db/schema";
 import { ACTIVE_ORGANIZATION_COOKIE } from "@/lib/organizations/context";
 
 export type AcceptInviteState = { error?: string; success?: string };

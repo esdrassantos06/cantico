@@ -75,7 +75,6 @@ No telemóvel, a app instalada guarda a última aba principal em `localStorage` 
 
 O script `build` executa `drizzle-kit migrate && next build`. Em produção na Vercel, o `ignoreCommand` de `vercel.json` só permite o build de produção, aplicando migrations pendentes antes de publicar a aplicação. `drizzle.config.ts` reutiliza a configuração SSL de `src/lib/db/ssl.ts` (`DATABASE_SSL`, `DATABASE_SSL_CA`, `DATABASE_SSL_REJECT_UNAUTHORIZED`).
 
-
 ## Internacionalização
 
 A interface, emails, notificações e erros usam português europeu (PT-PT). O plano para adicionar inglês no futuro com `next-intl` e ficheiros de mensagens está em `docs/I18N.md`.

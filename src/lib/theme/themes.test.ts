@@ -58,7 +58,6 @@ describe("themes", () => {
   });
 });
 
-
 describe("themes edge cases", () => {
   it("lida com valores nulos, arrays e tipos inválidos", () => {
     expect(parseUserThemeSelection("null")).toEqual(DEFAULT_THEME_SELECTION);

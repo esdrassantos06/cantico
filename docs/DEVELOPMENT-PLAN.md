@@ -1,4 +1,5 @@
 # PLANO COMPLETO DE DESENVOLVIMENTO
+
 ## Aplicação de repertório musical, eventos, escalas e notificações
 
 ## 1. Objetivo do projeto
@@ -64,6 +65,7 @@ A arquitetura deverá separar a aplicação web, a base de dados e o processamen
 Criar um worker independente da aplicação web.
 
 Responsabilidades:
+
 - Procurar notificações pendentes.
 - Processar agendamentos vencidos.
 - Enviar notificações push.
@@ -87,6 +89,7 @@ Frequência inicial: a cada minuto.
 O mecanismo deverá ser persistente, recuperável e independente de utilizadores estarem com a aplicação aberta.
 
 O GitHub Actions será utilizado apenas para:
+
 - Executar testes.
 - Verificar TypeScript.
 - Executar lint.
@@ -139,6 +142,7 @@ Não deixar a segurança apenas para uma revisão no final.
 As variáveis sensíveis deverão ser armazenadas nos mecanismos seguros de configuração dos serviços.
 
 Exemplos:
+
 - Credenciais PostgreSQL.
 - Segredos do Better Auth.
 - Chaves Google OAuth.
@@ -147,6 +151,7 @@ Exemplos:
 - Segredos de integração entre serviços.
 
 Nunca:
+
 - Colocar segredos no GitHub.
 - Cometer ficheiros `.env` com credenciais reais.
 - Expor chaves privadas ao navegador.
@@ -197,6 +202,7 @@ Criar um `.env.example` sem valores reais.
 ### 4.7. Revisão contínua
 
 Em cada fase, avaliar:
+
 - Riscos de acesso indevido.
 - Falhas de autorização.
 - Exposição de dados.
@@ -218,12 +224,14 @@ A aplicação terá dois papéis globais:
 Não haverá registo público. Os utilizadores serão convidados por administradores.
 
 Formas de autenticação:
+
 - Email e palavra-passe.
 - Login com Google.
 - Recuperação de palavra-passe por email.
 - Convites enviados por email através do Brevo (plano gratuito, sem domínio próprio).
 
 Sessões:
+
 - Duração desejada de 90 dias para membros.
 - Duração desejada de 30 dias para administradores.
 - Implementar respeitando as possibilidades e os limites reais do Better Auth.
@@ -261,6 +269,7 @@ As tags pessoais de instrumentos não concedem automaticamente permissões nem d
 Cada membro poderá selecionar no próprio perfil as suas tags de instrumentos e habilidades.
 
 Exemplos:
+
 - Bateria.
 - Baixo.
 - Teclado.
@@ -277,6 +286,7 @@ Essas tags representam as capacidades e preferências do membro.
 Exemplo: um membro possui as tags bateria e teclado, mas o administrador poderá escalá-lo como baterista num evento e como tecladista noutro.
 
 Guardar separadamente:
+
 - Tags de instrumentos e habilidades do perfil.
 - Atribuições efetivas por evento.
 - Permissão contextual de ministro em cada evento.
@@ -290,6 +300,7 @@ Existirão dois bancos independentes.
 Banco principal de músicas da igreja.
 
 Cada música poderá ter:
+
 - Título.
 - Artista principal.
 - Informações gerais.
@@ -302,6 +313,7 @@ Banco permanente de músicas que não fazem parte do repertório oficial.
 Não significa necessariamente músicas novas ou temporárias. São músicas registadas para utilização eventual e reutilização futura.
 
 Cada música externa poderá ter:
+
 - Título.
 - Artista principal.
 - Uma ou várias versões/gravações.
@@ -313,6 +325,7 @@ Uma música poderá possuir várias gravações ou versões.
 Exemplo: uma música pode ter uma versão gravada por determinado artista e outra versão gravada por outro intérprete.
 
 Cada versão deverá possuir:
+
 - Identificação ou nome da versão.
 - Artista/intérprete daquela gravação.
 - Link obrigatório para a gravação específica.
@@ -329,6 +342,7 @@ O evento deverá guardar a versão exata escolhida, não apenas a música princi
 ### 7.4. Pesquisa
 
 Utilizar MiniSearch para pesquisar:
+
 - Título da música.
 - Artista principal.
 - Intérprete da versão.
@@ -353,6 +367,7 @@ O tom escolhido para o evento será guardado na respetiva música do setlist.
 ## 9. Eventos e setlists
 
 Cada evento terá:
+
 - Nome.
 - Data obrigatória.
 - Hora opcional.
@@ -430,6 +445,7 @@ Alterações ou exclusões posteriores no registo original não poderão modific
 Permitir duplicar um evento existente.
 
 A duplicação deverá copiar:
+
 - Nome.
 - Responsável.
 - Ministros.
@@ -455,6 +471,7 @@ Não copiar notificações enviadas, agendamentos antigos, tokens públicos ou o
 A aplicação deverá funcionar como uma Progressive Web App instalável, oferecendo uma experiência próxima à de uma aplicação nativa.
 
 O objetivo é que os membros:
+
 - Adicionem a aplicação ao ecrã inicial.
 - Abram a aplicação pelo ícone do telemóvel.
 - Recebam notificações mesmo quando não estiverem com a aplicação aberta.
@@ -466,6 +483,7 @@ Não desenvolver aplicações nativas separadas para Android e iPhone nesta fase
 ### 11.1. Estrutura técnica
 
 Implementar:
+
 - Web App Manifest.
 - Nome e nome curto da aplicação.
 - Ícones adequados para Android e iOS.
@@ -538,6 +556,7 @@ Não solicitar permissão de notificações enquanto o utilizador está simplesm
 Criar uma área chamada `Instalar aplicação e ativar notificações`.
 
 O sistema deverá identificar, tanto quanto possível:
+
 - Android ou iOS.
 - Navegador utilizado.
 - Se a aplicação está instalada em modo standalone.
@@ -548,6 +567,7 @@ O sistema deverá identificar, tanto quanto possível:
 Com essas informações, apresentar o tutorial correto.
 
 O tutorial deverá ter:
+
 - Instruções passo a passo.
 - Ícones ou ilustrações simples das ações.
 - Botão para avançar entre as etapas.
@@ -558,17 +578,20 @@ O tutorial deverá ter:
 O tutorial não deverá ser igual para Android e iPhone.
 
 **Android:**
+
 - Mostrar instruções de instalação compatíveis com o navegador.
 - Depois da instalação, orientar a ativação das notificações.
 - Permitir solicitar autorização através de um botão explícito.
 
 **iPhone:**
+
 - Explicar primeiro a instalação pelo Safari.
 - Explicar como adicionar ao ecrã inicial.
 - Informar que o utilizador deve abrir a aplicação pelo ícone criado.
 - Só depois apresentar a ativação das notificações.
 
 **Desktop ou navegador incompatível:**
+
 - Mostrar informação adequada.
 - Permitir utilizar a aplicação normalmente.
 - Não apresentar instruções de instalação mobile que não se aplicam.
@@ -586,6 +609,7 @@ Esta funcionalidade é obrigatória na primeira versão.
 Criar uma área nas configurações do perfil chamada `Notificações`.
 
 O membro poderá:
+
 - Ativar notificações.
 - Desativar notificações.
 - Consultar o estado da autorização.
@@ -673,6 +697,7 @@ Não utilizar `setTimeout`, timers em memória ou tarefas dependentes de uma ses
 ### 12.5. Processamento seguro das tarefas
 
 O worker deverá:
+
 - Processar notificações em lotes.
 - Evitar que dois processos enviem a mesma notificação.
 - Utilizar transações e bloqueios de registos.
@@ -695,6 +720,7 @@ Considerar que uma notificação poderá ser entregue ao serviço push sem que s
 ### 12.6. Monitorização do worker
 
 Permitir identificar:
+
 - Última execução do worker.
 - Quantidade de notificações pendentes.
 - Notificações enviadas.
@@ -714,6 +740,7 @@ Permitir links públicos de eventos, sem necessidade de login.
 O link deverá utilizar token aleatório seguro, ser somente de leitura e poder ser revogado pelo administrador.
 
 Exibir:
+
 - Nome do evento.
 - Data e hora.
 - Responsável.
@@ -764,6 +791,7 @@ O modelo final deverá preservar snapshots históricos e impedir que alteraçõe
 ### 14.1. Inscrições push
 
 `push_subscription`:
+
 - id
 - user_id
 - endpoint
@@ -779,6 +807,7 @@ O modelo final deverá preservar snapshots históricos e impedir que alteraçõe
 ### 14.2. Agendamentos
 
 `notification_job`:
+
 - id
 - event_id
 - user_id
@@ -792,6 +821,7 @@ O modelo final deverá preservar snapshots históricos e impedir que alteraçõe
 - updated_at
 
 `notification_log`:
+
 - id
 - user_id
 - event_id
@@ -814,12 +844,14 @@ Utilizar cache quando houver benefício real, sem comprometer segurança ou atua
 Antes da implementação, pesquisar a documentação atual do Next.js correspondente à versão instalada.
 
 Candidatos a cache:
+
 - Listas do repertório oficial.
 - Listas de músicas externas.
 - Dados estáveis das músicas e versões.
 - Páginas públicas de músicas.
 
 Evitar cache partilhado ou persistente inadequado para:
+
 - Sessões.
 - Permissões.
 - Preferências pessoais.
@@ -842,6 +874,7 @@ O MiniSearch poderá utilizar um índice em memória no cliente ou um índice co
 A interface deverá ser pensada primeiro para telemóvel e depois adaptada a tablets e computadores.
 
 Utilizar:
+
 - Tailwind CSS.
 - shadcn/ui.
 - Impeccable.
@@ -856,6 +889,7 @@ Utilizar:
 Criar uma experiência de instalação e ativação de notificações que seja fácil de compreender, especialmente para utilizadores que não tenham conhecimentos técnicos.
 
 O utilizador deverá conseguir consultar rapidamente:
+
 - Próxima escala.
 - Data e hora.
 - Instrumento ou atribuição.
@@ -881,6 +915,7 @@ As mensagens de erro deverão respeitar os estados de validação do React Hook 
 Estrutura sugerida:
 
 `src/`
+
 - `app/`
   - `(auth)/`
   - `(dashboard)/`
@@ -913,6 +948,7 @@ Estrutura sugerida:
 Criar também uma estrutura específica para o worker, caso seja necessário, mantendo a separação de responsabilidades.
 
 Separar claramente:
+
 - Interface.
 - Validações.
 - Regras de negócio.
@@ -940,6 +976,7 @@ Utilizar comentários com moderação.
 O objetivo dos comentários é explicar aquilo que não é evidente pela leitura do código, e não descrever cada instrução.
 
 **Comentar quando:**
+
 - Existir uma regra de negócio complexa ou pouco óbvia.
 - Uma decisão arquitetural precisar de justificação.
 - Existir uma solução alternativa devido a uma limitação técnica.
@@ -951,6 +988,7 @@ O objetivo dos comentários é explicar aquilo que não é evidente pela leitura
 - Um algoritmo ou processo complexo precisar de explicação.
 
 **Não comentar quando:**
+
 - A função tiver um nome que já explique claramente o que faz.
 - O código for simples e direto.
 - O nome de uma variável ou propriedade já for suficientemente descritivo.
@@ -1031,6 +1069,7 @@ Cada documento deverá conter:
 ### 18.4. Documentação de APIs e serviços
 
 Para cada Route Handler, integração ou serviço relevante, documentar:
+
 - Finalidade.
 - Método HTTP, quando aplicável.
 - Parâmetros recebidos.
@@ -1050,6 +1089,7 @@ Quando fizer sentido, utilizar especificações OpenAPI para documentar endpoint
 Cada alteração na base de dados deverá possuir uma migration versionada.
 
 Documentar:
+
 - O que mudou.
 - Por que mudou.
 - Quais tabelas foram afetadas.
@@ -1074,6 +1114,7 @@ A documentação deverá corresponder à implementação real. Nunca afirmar que
 ### 18.7. Estado do projeto
 
 O ficheiro `docs/PROJECT-STATUS.md` deverá conter:
+
 - Fase atual.
 - Última fase concluída.
 - Funcionalidades concluídas.
@@ -1090,6 +1131,7 @@ Atualizar esse ficheiro ao final de cada sessão de desenvolvimento relevante.
 ### 18.8. Critério de conclusão de cada fase
 
 Uma fase só poderá ser considerada concluída quando:
+
 - O código estiver implementado.
 - As validações estiverem funcionando.
 - Os testes relevantes estiverem executados.

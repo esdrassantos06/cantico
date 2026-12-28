@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+build
+coverage
+.vitest
+test-results
+playwright-report
+graphify-out
+public/sw-precache.js
+pnpm-lock.yaml
+next-env.d.ts
+*.tsbuildinfo
+.env*

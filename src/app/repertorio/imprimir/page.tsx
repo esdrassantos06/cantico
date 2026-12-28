@@ -81,7 +81,7 @@ async function PrintView() {
   if (!limit.allowed) {
     return (
       <div className="surface p-6 text-sm text-muted-foreground">
-        {rateLimitErrorMessage((limit.retryAfterSeconds ?? 60))}
+        {rateLimitErrorMessage(limit.retryAfterSeconds ?? 60)}
       </div>
     );
   }
@@ -105,7 +105,11 @@ async function PrintView() {
         actions={
           <div className="flex items-center gap-2 no-print">
             <PrintButton label="Imprimir ou guardar em PDF" />
-            <Link href="/repertorio" prefetch className="btn btn-outline btn-sm">
+            <Link
+              href="/repertorio"
+              prefetch
+              className="btn btn-outline btn-sm"
+            >
               Voltar
             </Link>
           </div>
@@ -124,8 +128,8 @@ async function PrintView() {
         />
       </div>
       <p className="no-print flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Printer className="size-3.5" aria-hidden="true" />
-        A rota de impressão esconde navegação, botões e campos.
+        <Printer className="size-3.5" aria-hidden="true" />A rota de impressão
+        esconde navegação, botões e campos.
       </p>
     </div>
   );

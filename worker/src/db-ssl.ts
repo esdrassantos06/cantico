@@ -15,9 +15,7 @@ function decodeCaCertificate(raw: string): string {
     !candidate.includes("BEGIN CERTIFICATE") ||
     !candidate.includes("END CERTIFICATE")
   ) {
-    throw new Error(
-      "DATABASE_SSL_CA deve conter um certificado PEM em base64",
-    );
+    throw new Error("DATABASE_SSL_CA deve conter um certificado PEM em base64");
   }
 
   return `${candidate.trim()}\n`;

@@ -20,9 +20,7 @@ export function StatusScreen({
   reference,
   standalone = false,
 }: StatusScreenProps) {
-  const brand = (
-    <Logo size={30} wordmarkClassName="text-lg" />
-  );
+  const brand = <Logo size={30} wordmarkClassName="text-lg" />;
 
   return (
     <main className="flex min-h-dvh flex-col bg-background text-foreground">
@@ -59,7 +57,9 @@ export function StatusScreen({
             {reference ? (
               <p className="mt-4 font-mono text-[11px] text-muted-foreground">
                 Referência{" "}
-                <span className="break-all text-foreground/80">{reference}</span>
+                <span className="break-all text-foreground/80">
+                  {reference}
+                </span>
               </p>
             ) : null}
           </div>

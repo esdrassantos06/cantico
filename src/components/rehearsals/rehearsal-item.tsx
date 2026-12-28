@@ -71,7 +71,10 @@ export function RehearsalItem({
       <article className="surface space-y-4 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">
-            Editar {rehearsal.kind === "fixed" ? "ensaio fixo" : "ensaio extraordinário"}
+            Editar{" "}
+            {rehearsal.kind === "fixed"
+              ? "ensaio fixo"
+              : "ensaio extraordinário"}
           </h3>
           <button
             type="button"

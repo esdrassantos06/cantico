@@ -7,7 +7,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { FormField, FormMessage } from "@/components/ui/form-field";
 import { authClient } from "@/lib/auth/client";
-import { resetPasswordSchema, type ResetPasswordInput } from "@/lib/auth/policy";
+import {
+  resetPasswordSchema,
+  type ResetPasswordInput,
+} from "@/lib/auth/policy";
 
 interface ResetPasswordFormProps {
   token: string;
@@ -41,7 +44,9 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       return;
     }
 
-    toast.success("Palavra-passe redefinida. Já pode entrar com a nova palavra-passe.");
+    toast.success(
+      "Palavra-passe redefinida. Já pode entrar com a nova palavra-passe.",
+    );
     setDone(true);
   }
 

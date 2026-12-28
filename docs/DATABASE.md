@@ -37,7 +37,6 @@
 - `chords_verified`: indica se a cifra foi verificada manualmente.
 - `bpm`: andamento opcional em batidas por minuto (inteiro entre 20 e 400).
 
-
 ### `member_unavailability`
 
 Indisponibilidade por evento: `event_id` (cascade), `user_id` (cascade), `created_at`, `updated_at` e `substituted_at` (preenchido quando o admin substitui o membro). Único por `(event_id, user_id)`, com índices em `event_id` e `user_id`. Não existem intervalos de datas nem motivos clínicos.
@@ -65,14 +64,12 @@ Link público de evento: `event_id` (cascade), `token` nullable e vazio (coluna 
 
 Registo de ações sensíveis: `actor_user_id` (FK `user.id`, set null), `action`, `entity_type`, `entity_id`, `metadata` jsonb sanitizado, `ip`, `created_at`. Índices por `created_at` e por `(entity_type, entity_id)`. A retenção é limpa pelo worker conforme `AUDIT_RETENTION_DAYS`.
 
-
 ### `push_subscription`, `notification_job`, `notification_log`
 
 - `push_subscription`: inscrição por dispositivo (`endpoint` único, `p256dh`, `auth`, `device_label`, `user_agent`, `revoked_at`).
 - `notification_job`: agendamento (`event_id`, `user_id`, `notification_type`, `scheduled_at`, `status`, `idempotency_key` único, `attempts`, `next_attempt_at`, `locked_at`, `sent_at`, `error_message`). Tipos: `event_published`, `reminder_24h`, `reminder_day`, `event_updated`, `event_cancelled`, `member_unavailable`, `member_available`.
 - `notification_log`: histórico de envio por subscrição (`status`, `sent_at`, `error_message`), com índice em `created_at` para retenção.
 - `notification_job`: índice composto em `(updated_at, status)` para a limpeza de jobs terminais.
-
 
 ### `event`, `event_minister`, `event_song`
 
@@ -108,29 +105,29 @@ Tabelas do Better Auth. `user` inclui `role` (`admin`/`user`, predefinido `user`
 
 Convites de acesso criados por administradores.
 
-| Coluna | Tipo | Restrições | Descrição |
-|---|---|---|---|
-| `id` | `uuid` | PK, `defaultRandom()` | Identificador único |
-| `email` | `text` | `not null` | Email convidado (normalizado) |
-| `role` | `text` | `not null`, `default 'user'` | Papel atribuído no aceite |
-| `token` | `text` | `not null`, `unique` | Token aleatório do link |
-| `invited_by` | `text` | FK `user.id`, `set null` | Administrador que convidou |
-| `expires_at` | `timestamptz` | `not null` | Expiração (7 dias) |
-| `accepted_at` | `timestamptz` | nullable | Momento do aceite |
-| `created_at` | `timestamptz` | `defaultNow()`, `not null` | Criação |
+| Coluna        | Tipo          | Restrições                   | Descrição                     |
+| ------------- | ------------- | ---------------------------- | ----------------------------- |
+| `id`          | `uuid`        | PK, `defaultRandom()`        | Identificador único           |
+| `email`       | `text`        | `not null`                   | Email convidado (normalizado) |
+| `role`        | `text`        | `not null`, `default 'user'` | Papel atribuído no aceite     |
+| `token`       | `text`        | `not null`, `unique`         | Token aleatório do link       |
+| `invited_by`  | `text`        | FK `user.id`, `set null`     | Administrador que convidou    |
+| `expires_at`  | `timestamptz` | `not null`                   | Expiração (7 dias)            |
+| `accepted_at` | `timestamptz` | nullable                     | Momento do aceite             |
+| `created_at`  | `timestamptz` | `defaultNow()`, `not null`   | Criação                       |
 
 ### `installation_setting`
 
 Armazena configurações por organização (avisos, dízimos/ofertas, horário padrão e onboarding), únicas por `(organization_id, key)`.
 
-| Coluna | Tipo | Restrições | Descrição |
-|---|---|---|---|
-| `id` | `uuid` | PK, `defaultRandom()` | Identificador único |
-| `key` | `text` | `not null`, `unique` | Chave da configuração |
-| `value` | `text` | `not null` | Valor serializado |
-| `description` | `text` | nullable | Descrição legível |
-| `created_at` | `timestamptz` | `defaultNow()`, `not null` | Criação |
-| `updated_at` | `timestamptz` | `defaultNow()`, `not null` | Última atualização |
+| Coluna        | Tipo          | Restrições                 | Descrição             |
+| ------------- | ------------- | -------------------------- | --------------------- |
+| `id`          | `uuid`        | PK, `defaultRandom()`      | Identificador único   |
+| `key`         | `text`        | `not null`, `unique`       | Chave da configuração |
+| `value`       | `text`        | `not null`                 | Valor serializado     |
+| `description` | `text`        | nullable                   | Descrição legível     |
+| `created_at`  | `timestamptz` | `defaultNow()`, `not null` | Criação               |
+| `updated_at`  | `timestamptz` | `defaultNow()`, `not null` | Última atualização    |
 
 ## Migrations
 

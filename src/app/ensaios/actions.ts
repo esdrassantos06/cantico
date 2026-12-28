@@ -115,11 +115,7 @@ export async function saveRehearsalAction(
       : { ids: [] as string[] };
   if ("error" in participants) return { error: participants.error };
   const db = getDb();
-  if (
-    data.kind === "extraordinary" &&
-    data.replacesRehearsalId &&
-    !data.id
-  ) {
+  if (data.kind === "extraordinary" && data.replacesRehearsalId && !data.id) {
     const [fixed] = await db
       .select({ id: rehearsal.id })
       .from(rehearsal)
@@ -239,7 +235,9 @@ export async function saveRehearsalAction(
       startTime: data.startTime,
       description: data.description || null,
       replacesRehearsalId:
-        data.kind === "extraordinary" ? (data.replacesRehearsalId ?? null) : null,
+        data.kind === "extraordinary"
+          ? (data.replacesRehearsalId ?? null)
+          : null,
       createdBy: user.id,
     })
     .returning({ id: rehearsal.id });

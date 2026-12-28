@@ -113,8 +113,12 @@ describe("events policy", () => {
         orderedIds: ["not-uuid"],
       }).success,
     ).toBe(false);
-    expect(instrumentTagsSchema.safeParse(["Violão", "Vocal"]).success).toBe(true);
-    expect(instrumentTagsSchema.safeParse(["Violão", "Violão"]).success).toBe(false);
+    expect(instrumentTagsSchema.safeParse(["Violão", "Vocal"]).success).toBe(
+      true,
+    );
+    expect(instrumentTagsSchema.safeParse(["Violão", "Violão"]).success).toBe(
+      false,
+    );
     expect(instrumentTagsSchema.safeParse(["Piano"]).success).toBe(false);
   });
 

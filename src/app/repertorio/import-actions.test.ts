@@ -32,11 +32,9 @@ function mockImportDb() {
   const leftJoin = vi.fn().mockReturnValue({ where });
   const from = vi.fn().mockReturnValue({ leftJoin });
   const select = vi.fn().mockReturnValue({ from });
-  const songValues = vi
-    .fn()
-    .mockReturnValue({
-      returning: vi.fn().mockResolvedValue([{ id: songId }]),
-    });
+  const songValues = vi.fn().mockReturnValue({
+    returning: vi.fn().mockResolvedValue([{ id: songId }]),
+  });
   const versionValues = vi.fn().mockResolvedValue(undefined);
   let insertCount = 0;
   const insert = vi.fn(() => {
@@ -70,8 +68,14 @@ function importItem(overrides: Record<string, unknown> = {}) {
 describe("importSongsAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
-    mocks.requireLeader.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireAdmin.mockResolvedValue({
+      id: "admin-1",
+      organizationId: "org-1",
+    });
+    mocks.requireLeader.mockResolvedValue({
+      id: "admin-1",
+      organizationId: "org-1",
+    });
   });
 
   it("guarda o estado de cifra verificada de cada música importada", async () => {

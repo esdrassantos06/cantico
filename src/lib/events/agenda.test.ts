@@ -15,10 +15,7 @@ describe("agenda helpers", () => {
 
   it("não considera rascunho como evento passado", () => {
     expect(
-      isPastEvent(
-        { eventDate: "2026-12-20", status: "draft" },
-        "2026-12-28",
-      ),
+      isPastEvent({ eventDate: "2026-12-20", status: "draft" }, "2026-12-28"),
     ).toBe(false);
     expect(
       isPastEvent(

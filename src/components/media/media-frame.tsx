@@ -37,10 +37,7 @@ export function MediaFrame({
       <iframe
         src={preview.embedUrl}
         title={`Preview Spotify de ${title}`}
-        className={cn(
-          "h-88 w-full rounded-xl border border-border",
-          className,
-        )}
+        className={cn("h-88 w-full rounded-xl border border-border", className)}
         allow="encrypted-media; clipboard-write; fullscreen; picture-in-picture"
         loading="lazy"
       />

@@ -105,9 +105,15 @@ describe("rate limit", () => {
   it("faz fallback em memória quando o Redis falha ou excede o timeout", async () => {
     mocks.getRedisClient.mockRejectedValue(new Error("connect timeout"));
 
-    expect((await checkRateLimit("segredo-ip", rule, 1_000)).allowed).toBe(true);
-    expect((await checkRateLimit("segredo-ip", rule, 1_000)).allowed).toBe(true);
-    expect((await checkRateLimit("segredo-ip", rule, 1_000)).allowed).toBe(false);
+    expect((await checkRateLimit("segredo-ip", rule, 1_000)).allowed).toBe(
+      true,
+    );
+    expect((await checkRateLimit("segredo-ip", rule, 1_000)).allowed).toBe(
+      true,
+    );
+    expect((await checkRateLimit("segredo-ip", rule, 1_000)).allowed).toBe(
+      false,
+    );
     expect(mocks.logRedisEvent).toHaveBeenCalledWith(
       "redis_command_error",
       expect.any(Error),

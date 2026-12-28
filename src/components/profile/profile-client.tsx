@@ -158,12 +158,12 @@ export function ProfileClient({
           user.role === "master"
             ? "Admin master"
             : user.role === "admin"
-            ? "Administrador"
-            : user.role === "leader"
-              ? "Líder"
-              : user.role === "minister"
-                ? "Ministro"
-                : "Membro"
+              ? "Administrador"
+              : user.role === "leader"
+                ? "Líder"
+                : user.role === "minister"
+                  ? "Ministro"
+                  : "Membro"
         }`}
         badge={
           ministries.length > 0 ? (
@@ -275,7 +275,10 @@ export function ProfileClient({
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="space-y-1">
             <h2 className="section-title flex items-center gap-2">
-              <SlidersHorizontal className="size-4 text-primary" aria-hidden="true" />
+              <SlidersHorizontal
+                className="size-4 text-primary"
+                aria-hidden="true"
+              />
               Instrumentos e habilidades
             </h2>
             <p className="text-xs leading-relaxed text-muted-foreground">
@@ -309,14 +312,16 @@ export function ProfileClient({
                 {active ? (
                   <Check className="size-3.5" aria-hidden="true" />
                 ) : (
-                  <Icon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                  <Icon
+                    className="size-3.5 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                 )}
                 {tag}
               </motion.button>
             );
           })}
         </div>
-
       </section>
 
       <section
@@ -329,7 +334,11 @@ export function ProfileClient({
             <KeyRound className="size-4 text-primary" aria-hidden="true" />
             Meus tons preferidos
           </h2>
-          <Link href="/repertorio" prefetch className="btn btn-secondary btn-sm">
+          <Link
+            href="/repertorio"
+            prefetch
+            className="btn btn-secondary btn-sm"
+          >
             <Tags className="size-3.5" aria-hidden="true" />
             Abrir repertório
           </Link>

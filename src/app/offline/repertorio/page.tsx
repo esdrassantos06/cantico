@@ -65,10 +65,7 @@ function SongList({
                         className="inline-flex items-center gap-1.5 text-xs font-medium text-primary underline-offset-4 hover:underline"
                       >
                         {version.label ?? version.performer ?? "Ouvir versão"}
-                        <ExternalLink
-                          className="size-3"
-                          aria-hidden="true"
-                        />
+                        <ExternalLink className="size-3" aria-hidden="true" />
                       </a>
                     </li>
                   ))}

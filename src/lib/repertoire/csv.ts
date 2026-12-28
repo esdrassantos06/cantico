@@ -20,7 +20,9 @@ export type CsvSongItem = ImportedTrack & {
   issues: string[];
 };
 
-function escapeCsvCell(value: string | number | boolean | null | undefined): string {
+function escapeCsvCell(
+  value: string | number | boolean | null | undefined,
+): string {
   const text = value === null || value === undefined ? "" : String(value);
   if (/[",\r\n]/.test(text)) {
     return `"${text.replaceAll('"', '""')}"`;
@@ -107,15 +109,18 @@ function normalizeHeader(value: string): string {
 
 const HEADER_ALIASES: Record<string, string[]> = {
   title: ["titulo", "title", "nome", "musica"],
-  mainArtist: ["artista", "artista_principal", "artist", "main_artist", "intérprete", "interprete"],
+  mainArtist: [
+    "artista",
+    "artista_principal",
+    "artist",
+    "main_artist",
+    "intérprete",
+    "interprete",
+  ],
   versionUrl: ["versao_url", "version_url", "url", "link", "gravacao_url"],
   originalKey: ["tom_original", "tom", "original_key"],
   chordsUrl: ["cifra_url", "cifra", "chords_url"],
-  chordsVerified: [
-    "cifra_verificada",
-    "verificada",
-    "chords_verified",
-  ],
+  chordsVerified: ["cifra_verificada", "verificada", "chords_verified"],
 };
 
 export function parseSongsCsv(text: string): {
@@ -137,7 +142,11 @@ export function parseSongsCsv(text: string): {
     const index = columns.get(field);
     return index === undefined ? "" : (row[index] ?? "").trim();
   };
-  if (!columns.has("title") || !columns.has("mainArtist") || !columns.has("versionUrl")) {
+  if (
+    !columns.has("title") ||
+    !columns.has("mainArtist") ||
+    !columns.has("versionUrl")
+  ) {
     return {
       items: [],
       errors: [

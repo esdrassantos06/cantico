@@ -1,10 +1,12 @@
 # DESIGN.md · Minimalismo Editorial (Cântico)
 
 ## Mundo Visual Escolhido
+
 - **Direção**: `Minimalismo Editorial` (Architectural rehearsal sheets & Swiss modernist typography)
 - **Modo**: `Operate` (leitura rápida em smartphone durante preparação, ensaio e culto).
 
 ## Paleta
+
 - **Claro (Alabastro)**:
   - Fundo (`--background`): `#fcfcfa`
   - Superfície (`--card`): `#ffffff`
@@ -26,6 +28,7 @@
 - **Estados**: `--destructive`, `--warning`, `--success`, `--info` com variantes claras/escuras para contraste AA.
 
 ## Tipografia e Ritmo
+
 - **Interface e Títulos**: `Plus Jakarta Sans` (`--font-sans`), títulos principais com `tracking-[-0.03em]`.
 - **Tons, Horários e Posições**: `JetBrains Mono` (`--font-mono`) com `tabular-nums`.
 - **Hierarquia sem caixas pesadas**: Evitar cartões aninhados e bordas redundantes; estruturar listas e blocos com divisores `1px` (`divide-y`) e respiro generoso.
@@ -33,6 +36,7 @@
 - **Alvos táteis**: Mínimo `44px` (`min-h-11`) em links, botões, tabs e itens de navegação móvel.
 
 ## Componentes e Padrões
+
 - **PageHeader**: cabeçalho consistente com `back`, `badge`, `title`, `meta`, `description` e `actions`; usado em todas as páginas autenticadas e públicas.
 - **AuthShell / PublicShell**: login/convite com painel editorial em desktop e marca no topo; páginas públicas com `Logo`, selo "Somente leitura" e conteúdo centrado.
 - **Superfícies (`.surface`)**: `rounded-2xl border border-border/80 bg-card` com sombra subtil (`--shadow-color`) e padding gerado por página; listas internas usam `divide-y`.
@@ -56,6 +60,7 @@
 - **Movimento**: animações sutis (`page-enter`, shimmer) desativadas ou reduzidas em `prefers-reduced-motion`; `scroll-smooth` desligado nesse modo.
 
 ## Marca
+
 - **Símbolo**: arco "C" aberto com três barras verticais de louvor; wordmark "Cântico" em Plus Jakarta Sans.
 - **Ficheiros**: `public/brand/logo-primary-{light,dark}.svg`, `logo-icon-{light,dark}.svg`, `logo-mono-{light,dark}.svg`, `logo-mono-mark.svg`, `icon-tile.svg`, `icon-maskable.svg`.
 - **Uso**: componente `Logo`/`LogoMark` (`tone`: `brand`, `mono`, `inverse`), ícone de app em `src/app/icon.svg`, ícones PWA em `public/icons/` e favicon/manifest alinhados.

@@ -67,7 +67,11 @@ export function ThemeSchemeSettings() {
   }
 
   return (
-    <section id="tema" aria-label="Esquema de cores" className="surface scroll-mt-24 space-y-5 p-5 sm:p-6">
+    <section
+      id="tema"
+      aria-label="Esquema de cores"
+      className="surface scroll-mt-24 space-y-5 p-5 sm:p-6"
+    >
       <div className="space-y-1">
         <h2 className="section-title flex items-center gap-2">
           <Palette className="size-4 text-primary" aria-hidden="true" />
@@ -147,11 +151,7 @@ export function ThemeSchemeSettings() {
         })}
       </div>
 
-      <button
-        type="button"
-        onClick={reset}
-        className="btn btn-outline btn-sm"
-      >
+      <button type="button" onClick={reset} className="btn btn-outline btn-sm">
         <RotateCcw className="size-3.5" aria-hidden="true" />
         Repor esquema predefinido
       </button>

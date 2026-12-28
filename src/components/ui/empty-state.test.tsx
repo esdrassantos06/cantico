@@ -10,6 +10,6 @@ describe("EmptyState", () => {
 
     expect(html).toContain("<h1");
     expect(html).toContain("Nada encontrado");
-    expect(html).not.toContain("<p class=\"text-sm font-medium");
+    expect(html).not.toContain('<p class="text-sm font-medium');
   });
 });

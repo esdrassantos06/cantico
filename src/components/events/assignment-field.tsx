@@ -2,10 +2,7 @@
 
 import { useState } from "react";
 import { Check } from "lucide-react";
-import {
-  formatAssignment,
-  parseAssignment,
-} from "@/lib/events/assignment";
+import { formatAssignment, parseAssignment } from "@/lib/events/assignment";
 import { INSTRUMENT_TAGS, type InstrumentTag } from "@/lib/events/policy";
 import { cn } from "@/lib/utils";
 
@@ -28,9 +25,7 @@ export function AssignmentField({
 }) {
   const initial = parseAssignment(value);
   const [tags, setTags] = useState<InstrumentTag[]>(initial.tags);
-  const [otherEnabled, setOtherEnabled] = useState(
-    initial.other.length > 0,
-  );
+  const [otherEnabled, setOtherEnabled] = useState(initial.other.length > 0);
   const [other, setOther] = useState(initial.other);
   const errorId = `${id}-error`;
 

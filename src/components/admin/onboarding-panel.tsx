@@ -101,7 +101,12 @@ export function OnboardingPanel({
   const autoEligible = completed || shouldAutoComplete;
   const collapsed = phase === "collapsed" && autoEligible;
   const collapsing = phase === "collapsing" && autoEligible;
-  const spring = { type: "spring" as const, stiffness: 250, damping: 28, mass: 0.9 };
+  const spring = {
+    type: "spring" as const,
+    stiffness: 250,
+    damping: 28,
+    mass: 0.9,
+  };
 
   return (
     <motion.section
@@ -259,7 +264,10 @@ export function OnboardingPanel({
             </motion.ol>
             {shouldAutoComplete ? (
               <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+                <Sparkles
+                  className="size-3.5 text-primary"
+                  aria-hidden="true"
+                />
                 Todos os passos estão concluídos. A configuração fecha
                 automaticamente.
               </p>

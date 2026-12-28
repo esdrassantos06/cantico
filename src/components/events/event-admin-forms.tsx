@@ -250,10 +250,10 @@ export function EventSubstituteForm({
       <div className="space-y-1">
         <h3 className="text-sm font-semibold">Substituir membro da equipa</h3>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Troca o membro escalado mantendo o instrumento/funções e a condição
-          de ministro. Use quando alguém não pode comparecer. Membros
-          indisponíveis aparecem primeiro e ficam marcados como substituídos,
-          sem poderem voltar a marcar disponibilidade.
+          Troca o membro escalado mantendo o instrumento/funções e a condição de
+          ministro. Use quando alguém não pode comparecer. Membros indisponíveis
+          aparecem primeiro e ficam marcados como substituídos, sem poderem
+          voltar a marcar disponibilidade.
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
@@ -295,7 +295,11 @@ export function EventSubstituteForm({
             }))}
           />
         </div>
-        <button type="submit" disabled={pending} className="btn btn-secondary btn-sm">
+        <button
+          type="submit"
+          disabled={pending}
+          className="btn btn-secondary btn-sm"
+        >
           Substituir
         </button>
       </div>

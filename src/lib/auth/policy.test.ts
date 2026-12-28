@@ -109,9 +109,13 @@ describe("auth policy", () => {
   });
 
   it("valida atualização do próprio nome", () => {
-    expect(updateNameSchema.safeParse({ name: "Ana Paula" }).success).toBe(true);
+    expect(updateNameSchema.safeParse({ name: "Ana Paula" }).success).toBe(
+      true,
+    );
     expect(updateNameSchema.safeParse({ name: "A" }).success).toBe(false);
-    expect(updateNameSchema.safeParse({ name: "a".repeat(121) }).success).toBe(false);
+    expect(updateNameSchema.safeParse({ name: "a".repeat(121) }).success).toBe(
+      false,
+    );
   });
 
   it("limita o tamanho dos campos de autenticação", () => {

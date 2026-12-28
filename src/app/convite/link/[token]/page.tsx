@@ -4,7 +4,10 @@ import { eq, and, isNull, gt } from "drizzle-orm";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { InviteLinkRegisterForm } from "@/components/auth/invite-link-register-form";
 import { InvitePageSkeleton } from "@/components/ui/skeletons";
-import { hashInviteLinkToken, isInviteLinkUsable } from "@/lib/auth/invite-links";
+import {
+  hashInviteLinkToken,
+  isInviteLinkUsable,
+} from "@/lib/auth/invite-links";
 import { getDb } from "@/lib/db";
 import { inviteLink, organization } from "@/lib/db/schema";
 import { buildPageMetadata } from "@/lib/metadata";

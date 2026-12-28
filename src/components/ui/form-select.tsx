@@ -112,11 +112,17 @@ export function SelectFieldLabel({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <label htmlFor={htmlFor} className="text-xs font-medium text-muted-foreground">
+      <label
+        htmlFor={htmlFor}
+        className="text-xs font-medium text-muted-foreground"
+      >
         {children}
       </label>
       {error ? (
-        <p role="alert" className="text-right text-[11px] leading-4 font-medium text-destructive">
+        <p
+          role="alert"
+          className="text-right text-[11px] leading-4 font-medium text-destructive"
+        >
           {error}
         </p>
       ) : null}

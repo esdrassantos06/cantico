@@ -110,7 +110,11 @@ export async function setUserRoleAction(
   }
 
   const db = getDb();
-  if (parsed.data.role !== "admin" && parsed.data.role !== "master" && admin.role !== "master") {
+  if (
+    parsed.data.role !== "admin" &&
+    parsed.data.role !== "master" &&
+    admin.role !== "master"
+  ) {
     const otherAdmins = await db
       .select({ userId: organizationMember.userId })
       .from(organizationMember)
@@ -235,10 +239,7 @@ export async function anonymizeMemberAction(
   const [member] = await db
     .select({ id: user.id, name: user.name })
     .from(user)
-    .innerJoin(
-      organizationMember,
-      eq(organizationMember.userId, user.id),
-    )
+    .innerJoin(organizationMember, eq(organizationMember.userId, user.id))
     .where(
       and(
         eq(user.id, parsed.data.userId),
@@ -307,10 +308,7 @@ export async function sendPasswordResetAction(
   const [member] = await getDb()
     .select({ email: user.email })
     .from(user)
-    .innerJoin(
-      organizationMember,
-      eq(organizationMember.userId, user.id),
-    )
+    .innerJoin(organizationMember, eq(organizationMember.userId, user.id))
     .where(
       and(
         eq(user.id, parsed.data.userId),

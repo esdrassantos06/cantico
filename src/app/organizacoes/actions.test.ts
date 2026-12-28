@@ -53,11 +53,7 @@ describe("setActiveOrganizationAction", () => {
   it("aceita o id fixo da organização principal", async () => {
     const result = await setActiveOrganizationAction(rootId);
     expect(result).toEqual({ ok: true });
-    expect(set).toHaveBeenCalledWith(
-      "cantico_org",
-      rootId,
-      expect.any(Object),
-    );
+    expect(set).toHaveBeenCalledWith("cantico_org", rootId, expect.any(Object));
   });
 
   it("rejeita organização onde o utilizador não é membro", async () => {

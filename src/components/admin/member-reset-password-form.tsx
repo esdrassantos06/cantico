@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition, type  SubmitEvent } from "react";
+import { useTransition, type SubmitEvent } from "react";
 import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { sendPasswordResetAction } from "@/app/admin/membros/actions";
@@ -16,7 +16,7 @@ export function MemberResetPasswordForm({
 }: MemberResetPasswordFormProps) {
   const [pending, startTransition] = useTransition();
 
-  function handleSubmit(event:  SubmitEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
 

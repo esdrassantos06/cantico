@@ -162,9 +162,7 @@ export function EventMinisterRow({
                 <span
                   className={cn(
                     "inline-block size-4 rounded-full bg-background shadow-sm transition-transform",
-                    isMinister
-                      ? "translate-x-4.5"
-                      : "translate-x-0.5",
+                    isMinister ? "translate-x-4.5" : "translate-x-0.5",
                   )}
                 />
               </span>

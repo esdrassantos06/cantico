@@ -324,17 +324,14 @@ export const addNewExternalEventSongSchema = z.object({
     .string()
     .url("Informe uma URL válida")
     .max(2048, "URL muito longa.")
-    .refine(
-      (value) => {
-        try {
-          const url = new URL(value);
-          return url.protocol === "http:" || url.protocol === "https:";
-        } catch {
-          return false;
-        }
-      },
-      "Informe uma URL http(s) válida",
-    ),
+    .refine((value) => {
+      try {
+        const url = new URL(value);
+        return url.protocol === "http:" || url.protocol === "https:";
+      } catch {
+        return false;
+      }
+    }, "Informe uma URL http(s) válida"),
   category: z.enum(SETLIST_CATEGORIES),
   musicalKey: musicalKeyInputSchema,
   bpm: optionalBpmInputSchema,

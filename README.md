@@ -75,7 +75,10 @@ pnpm dev
 - `pnpm build`: Aplica migrations pendentes e gera o build de produção
 - `pnpm start`: Inicia o servidor de produção
 - `pnpm typecheck`: Verifica tipos TypeScript (`tsc --noEmit`)
-- `pnpm lint`: Executa o ESLint
+- `pnpm lint`: Executa o ESLint sem avisos
+- `pnpm lint:fix`: Corrige automaticamente problemas de ESLint
+- `pnpm format`: Formata o repositório com Prettier
+- `pnpm format:check`: Verifica a formatação com Prettier
 - `pnpm test`: Executa os testes automatizados com Vitest
 - `pnpm test:e2e`: Executa os testes Playwright com base de dados temporária
 - `pnpm test:integration`: Executa os testes de integração contra PostgreSQL
@@ -120,7 +123,7 @@ pnpm dev
 O repositório está aberto a contribuições. Lê o [CONTRIBUTING.md](CONTRIBUTING.md), o [Código de Conduta](CODE_OF_CONDUCT.md) e o [AGENTS.md](AGENTS.md) antes de abrir uma issue ou Pull Request.
 
 - Usa os templates em `.github/ISSUE_TEMPLATE/` para bugs e sugestões.
-- Corre `pnpm test`, `pnpm typecheck`, `pnpm lint` e `pnpm check:secrets` antes de submeter.
+- Corre `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format:check` e `pnpm check:secrets` antes de submeter.
 - Atualiza a documentação em `docs/`, o `docs/CHANGELOG.md` e a versão em `package.json` e `worker/package.json`.
 - Para vulnerabilidades, segue o [SECURITY.md](SECURITY.md) e não abras uma issue pública.
 

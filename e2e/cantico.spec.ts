@@ -1,13 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const AXE_TAGS = [
-  "wcag2a",
-  "wcag2aa",
-  "wcag21a",
-  "wcag21aa",
-  "wcag22aa",
-];
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 const ADMIN = {
   email: "admin@example.test",
@@ -28,9 +22,7 @@ async function expectNoAxeViolations(page: Page) {
     });
     await Promise.allSettled(finite.map((animation) => animation.finished));
   });
-  const results = await new AxeBuilder({ page })
-    .withTags(AXE_TAGS)
-    .analyze();
+  const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
   expect(
     results.violations.map((violation) => ({
       id: violation.id,
@@ -75,7 +67,9 @@ test("login acessível e criação, finalização e partilha de evento", async (
   await expectNoAxeViolations(page);
 
   const shareSection = page.getByRole("region", { name: "Link público" });
-  await shareSection.getByRole("button", { name: "Criar link público" }).click();
+  await shareSection
+    .getByRole("button", { name: "Criar link público" })
+    .click();
   const shareInput = shareSection.getByLabel("Link público do evento");
   await expect(shareInput).toBeVisible();
   const shareUrl = await shareInput.inputValue();
@@ -125,7 +119,9 @@ test("páginas principais sem violações axe", async ({ page }) => {
     .first();
   if (await expandButton.count()) {
     await expandButton.click();
-    await expect(page.getByRole("link", { name: "Abrir evento" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Abrir evento" }),
+    ).toBeVisible();
     await expectNoAxeViolations(page);
   }
   await page.goto("/admin/membros");
@@ -137,14 +133,14 @@ test("páginas principais sem violações axe", async ({ page }) => {
     .getByRole("button", { name: "Anonimizar dados de Membro E2E" })
     .click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  expect(
-    await page.evaluate(() => document.body.style.overflow),
-  ).toBe("hidden");
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe(
+    "hidden",
+  );
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
-  expect(
-    await page.evaluate(() => document.body.style.overflow),
-  ).not.toBe("hidden");
+  expect(await page.evaluate(() => document.body.style.overflow)).not.toBe(
+    "hidden",
+  );
   await page.goto("/admin/auditoria");
   await expectNoAxeViolations(page);
   await page.goto("/offline");
@@ -173,9 +169,7 @@ test("recuperação de palavra-passe com servidor local de email", async ({
   await expect
     .poll(
       async () => {
-        const response = await request.get(
-          "http://127.0.0.1:4010/messages",
-        );
+        const response = await request.get("http://127.0.0.1:4010/messages");
         const messages = (await response.json()) as {
           to: string;
           text: string;
@@ -197,7 +191,9 @@ test("recuperação de palavra-passe com servidor local de email", async ({
   await page.getByLabel("Nova palavra-passe").fill(MEMBER.newPassword);
   await page.getByLabel("Confirmar palavra-passe").fill(MEMBER.newPassword);
   await page.getByRole("button", { name: "Redefinir palavra-passe" }).click();
-  await expect(page.getByText("Palavra-passe redefinida.").first()).toBeVisible();
+  await expect(
+    page.getByText("Palavra-passe redefinida.").first(),
+  ).toBeVisible();
 
   await page.context().clearCookies();
   await login(page, MEMBER.email, MEMBER.newPassword);
@@ -220,7 +216,6 @@ test("PWA offline com IndexedDB, limpeza no logout e caches antigas", async ({
     Boolean(localStorage.getItem("cantico-offline-user")),
   );
 
-
   await context.setOffline(true);
   await page.evaluate(() => window.dispatchEvent(new Event("offline")));
   await expect(
@@ -240,15 +235,12 @@ test("PWA offline com IndexedDB, limpeza no logout e caches antigas", async ({
   await expect(
     page.getByRole("heading", { name: "Repertório offline" }),
   ).toBeVisible();
-  await expect(
-    page.getByText(/Dados sincronizados em/).first(),
-  ).toBeVisible();
+  await expect(page.getByText(/Dados sincronizados em/).first()).toBeVisible();
 
   await context.setOffline(false);
   await page.evaluate(async () => {
     await caches.open("cantico-cache-antiga");
-    const registrations =
-      await navigator.serviceWorker.getRegistrations();
+    const registrations = await navigator.serviceWorker.getRegistrations();
     await Promise.all(
       registrations.map((registration) => registration.unregister()),
     );
@@ -256,8 +248,10 @@ test("PWA offline com IndexedDB, limpeza no logout e caches antigas", async ({
   await page.goto("/offline");
   await page.waitForFunction(async () => {
     const keys = await caches.keys();
-    return keys.some((key) => key.startsWith("cantico-")) &&
-      !keys.includes("cantico-cache-antiga");
+    return (
+      keys.some((key) => key.startsWith("cantico-")) &&
+      !keys.includes("cantico-cache-antiga")
+    );
   });
 
   await page.goto("/perfil");
@@ -267,7 +261,9 @@ test("PWA offline com IndexedDB, limpeza no logout e caches antigas", async ({
     const databases = await indexedDB.databases();
     return {
       user: localStorage.getItem("cantico-offline-user"),
-      dbExists: databases.some((database) => database.name === "cantico-offline"),
+      dbExists: databases.some(
+        (database) => database.name === "cantico-offline",
+      ),
     };
   });
   expect(cleared).toEqual({ user: null, dbExists: false });

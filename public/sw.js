@@ -53,9 +53,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter(
-              (key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME,
-            )
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
             .map((key) => caches.delete(key)),
         ),
       )
@@ -100,10 +98,13 @@ async function offlineFallback(pathname) {
   const shell = await caches.match("/offline", { ignoreVary: true });
   return (
     shell ??
-    new Response("Sem ligação. Abra a aplicação online para sincronizar dados.", {
-      status: 503,
-      headers: { "content-type": "text/plain; charset=utf-8" },
-    })
+    new Response(
+      "Sem ligação. Abra a aplicação online para sincronizar dados.",
+      {
+        status: 503,
+        headers: { "content-type": "text/plain; charset=utf-8" },
+      },
+    )
   );
 }
 

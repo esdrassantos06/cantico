@@ -64,9 +64,13 @@ describe("repertoire policy", () => {
       mainArtist: "Casa Worship",
       versionUrl: "https://youtube.com/watch?v=1",
     };
-    expect(createSongSchema.safeParse({ ...baseSong, originalKey: "" }).success).toBe(true);
+    expect(
+      createSongSchema.safeParse({ ...baseSong, originalKey: "" }).success,
+    ).toBe(true);
     expect(createSongSchema.safeParse(baseSong).success).toBe(true);
-    expect(createSongSchema.safeParse({ ...baseSong, originalKey: "H" }).success).toBe(false);
+    expect(
+      createSongSchema.safeParse({ ...baseSong, originalKey: "H" }).success,
+    ).toBe(false);
     expect(
       songDetailsSchema.safeParse({
         id: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
@@ -109,12 +113,24 @@ describe("repertoire policy", () => {
       mainArtist: "Casa Worship",
       versionUrl: "https://youtube.com/watch?v=1",
     };
-    expect(createSongSchema.safeParse({ ...baseSong, bpm: "" }).success).toBe(true);
-    expect(createSongSchema.safeParse({ ...baseSong, bpm: "120" }).success).toBe(true);
-    expect(createSongSchema.safeParse({ ...baseSong, bpm: "60.5" }).success).toBe(false);
-    expect(createSongSchema.safeParse({ ...baseSong, bpm: "19" }).success).toBe(false);
-    expect(createSongSchema.safeParse({ ...baseSong, bpm: "401" }).success).toBe(false);
-    expect(createSongSchema.safeParse({ ...baseSong, bpm: "acelerado" }).success).toBe(false);
+    expect(createSongSchema.safeParse({ ...baseSong, bpm: "" }).success).toBe(
+      true,
+    );
+    expect(
+      createSongSchema.safeParse({ ...baseSong, bpm: "120" }).success,
+    ).toBe(true);
+    expect(
+      createSongSchema.safeParse({ ...baseSong, bpm: "60.5" }).success,
+    ).toBe(false);
+    expect(createSongSchema.safeParse({ ...baseSong, bpm: "19" }).success).toBe(
+      false,
+    );
+    expect(
+      createSongSchema.safeParse({ ...baseSong, bpm: "401" }).success,
+    ).toBe(false);
+    expect(
+      createSongSchema.safeParse({ ...baseSong, bpm: "acelerado" }).success,
+    ).toBe(false);
     expect(
       songDetailsSchema.safeParse({
         id: "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
@@ -137,9 +153,9 @@ describe("repertoire policy", () => {
       mainArtist: "Artista",
       versionUrl: `https://youtube.com/watch?v=${index}`,
     }));
-    expect(bulkImportSchema.safeParse({ bank: "official", items }).success).toBe(
-      true,
-    );
+    expect(
+      bulkImportSchema.safeParse({ bank: "official", items }).success,
+    ).toBe(true);
   });
 
   it("valida versão adicional e preferência de tom", () => {

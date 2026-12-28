@@ -10,7 +10,10 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
-import { EscaladoBadge, MinisterBadge } from "@/components/events/assignment-badges";
+import {
+  EscaladoBadge,
+  MinisterBadge,
+} from "@/components/events/assignment-badges";
 import { AppShell } from "@/components/layout/app-shell";
 import { HomeExtras } from "@/components/home/home-extras";
 import { HomeQuickActions } from "@/components/home/home-quick-actions";
@@ -30,10 +33,7 @@ import {
   SETLIST_CATEGORY_LABELS,
   SPECIAL_CATEGORIES,
 } from "@/lib/events/policy";
-import {
-  getEventDetail,
-  getUpcomingAgendaEvents,
-} from "@/lib/events/queries";
+import { getEventDetail, getUpcomingAgendaEvents } from "@/lib/events/queries";
 
 export const metadata: Metadata = buildPageMetadata(
   "Início",
@@ -84,8 +84,7 @@ async function HomeContent() {
       ) ?? null;
     const suborganizations = user.organizations
       .filter(
-        (organization) =>
-          organization.parentId === user.activeOrganizationId,
+        (organization) => organization.parentId === user.activeOrganizationId,
       )
       .sort((left, right) => left.name.localeCompare(right.name));
     return (
@@ -95,10 +94,7 @@ async function HomeContent() {
           suborganizations={suborganizations}
           canManage={canManage}
         />
-        <HomeQuickActions
-          modules={user.enabledModules}
-          canManage={canManage}
-        />
+        <HomeQuickActions modules={user.enabledModules} canManage={canManage} />
         <HomeExtras
           organizationId={user.organizationId}
           organizationName={user.organizationName}
@@ -146,7 +142,10 @@ async function HomeContent() {
       }) ?? [];
 
   const firstModuleLink = hasEvents
-    ? { href: canManage ? "/eventos/novo" : "/eventos", label: canManage ? "Criar evento" : "Abrir eventos" }
+    ? {
+        href: canManage ? "/eventos/novo" : "/eventos",
+        label: canManage ? "Criar evento" : "Abrir eventos",
+      }
     : hasRepertoire
       ? { href: "/repertorio", label: "Abrir repertório" }
       : null;
@@ -167,9 +166,7 @@ async function HomeContent() {
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {user.isSuborganization ? (
-            <OrganizationExitButton
-              rootOrganizationId={user.organizationId}
-            />
+            <OrganizationExitButton rootOrganizationId={user.organizationId} />
           ) : null}
           <Link
             href="/organizacoes"
@@ -247,7 +244,9 @@ async function HomeContent() {
             <EmptyState
               icon={CalendarDays}
               titleAs="h1"
-              title={hasRepertoire ? "Sem escalas futuras" : "Sem eventos futuros"}
+              title={
+                hasRepertoire ? "Sem escalas futuras" : "Sem eventos futuros"
+              }
               description={
                 canManage
                   ? "Crie um evento para começar a organizar o próximo encontro."
@@ -280,7 +279,11 @@ async function HomeContent() {
               title="Repertório pronto para consultar"
               description="Esta organização não tem eventos ativos, mas pode consultar músicas, versões e tons no repertório."
               action={
-                <Link href="/repertorio" prefetch className="btn btn-brand btn-sm">
+                <Link
+                  href="/repertorio"
+                  prefetch
+                  className="btn btn-brand btn-sm"
+                >
                   Abrir repertório
                 </Link>
               }
@@ -350,7 +353,7 @@ async function HomeContent() {
                         {song.versionPerformer
                           ? ` · ${song.versionPerformer}`
                           : ""}
-                                                {song.songBank === "external" ? " · Externa" : ""}
+                        {song.songBank === "external" ? " · Externa" : ""}
                       </p>
                     </div>
                   </div>
