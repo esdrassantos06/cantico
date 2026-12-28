@@ -6,11 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { parsePublicEnv } from "@/lib/env";
 import { EARLY_THEME_SELECTION_SCRIPT } from "@/lib/theme/themes";
-import {
-  SITE_DESCRIPTION,
-  SITE_NAME,
-  SITE_TITLE,
-} from "@/lib/metadata";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/lib/metadata";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -89,7 +85,9 @@ export default function RootLayout({
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: EARLY_THEME_SELECTION_SCRIPT }} />
+        <script
+          dangerouslySetInnerHTML={{ __html: EARLY_THEME_SELECTION_SCRIPT }}
+        />
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider

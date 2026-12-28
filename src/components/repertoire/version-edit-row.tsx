@@ -40,7 +40,9 @@ interface VersionEditRowProps {
 function initialMedia(version: VersionEditRowProps["version"]) {
   const url = version.url;
   const isYoutubeMusic = url.includes("music.youtube.com");
-  const isYoutube = !isYoutubeMusic && (url.includes("youtube.com") || url.includes("youtu.be"));
+  const isYoutube =
+    !isYoutubeMusic &&
+    (url.includes("youtube.com") || url.includes("youtu.be"));
   const isSpotify = url.includes("open.spotify.com");
   return {
     youtubeUrl: version.youtubeUrl ?? (isYoutube ? url : ""),
@@ -135,7 +137,9 @@ export function VersionEditRow({
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
             id={`${idPrefix}-label`}
-            label={versionIndex > 0 ? "Nome da versão" : "Nome da versão (opcional)"}
+            label={
+              versionIndex > 0 ? "Nome da versão" : "Nome da versão (opcional)"
+            }
             required={versionIndex > 0}
             maxLength={160}
             placeholder="Ao vivo, acústico..."

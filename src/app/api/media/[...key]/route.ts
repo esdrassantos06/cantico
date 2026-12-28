@@ -1,4 +1,7 @@
-import { getPublicObject, isObjectStorageConfigured } from "@/lib/storage/object-storage";
+import {
+  getPublicObject,
+  isObjectStorageConfigured,
+} from "@/lib/storage/object-storage";
 
 export async function GET(
   _request: Request,

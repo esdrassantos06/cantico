@@ -68,9 +68,7 @@ async function verifyItems(
   }));
 }
 
-export async function previewImportAction(input: {
-  url: string;
-}): Promise<
+export async function previewImportAction(input: { url: string }): Promise<
   | { error: string }
   | {
       provider: "youtube" | "spotify";
@@ -78,9 +76,7 @@ export async function previewImportAction(input: {
     }
 > {
   const admin = await requireLeader();
-  const parsed = z
-    .object({ url: z.url().max(2048) })
-    .safeParse(input);
+  const parsed = z.object({ url: z.url().max(2048) }).safeParse(input);
   if (!parsed.success) {
     return { error: "Informe um link de música ou playlist válido." };
   }
@@ -158,14 +154,17 @@ export async function importSongsAction(input: {
       items,
     };
   }
-  const checkedItems = await verifyItems(parsed.data.items.map((item) => ({
-    title: item.title,
-    mainArtist: item.mainArtist,
-    versionUrl: item.versionUrl,
-    originalKey: item.originalKey ?? "",
-    chordsUrl: item.chordsUrl ?? "",
-    chordsVerified: item.chordsVerified ?? false,
-  })), admin.organizationId);
+  const checkedItems = await verifyItems(
+    parsed.data.items.map((item) => ({
+      title: item.title,
+      mainArtist: item.mainArtist,
+      versionUrl: item.versionUrl,
+      originalKey: item.originalKey ?? "",
+      chordsUrl: item.chordsUrl ?? "",
+      chordsVerified: item.chordsVerified ?? false,
+    })),
+    admin.organizationId,
+  );
   if (checkedItems.some((item) => item.issues.length > 0)) {
     return {
       error: "Corrija os itens assinalados antes de importar.",
@@ -236,7 +235,7 @@ export async function previewCsvAction(input: {
   );
   if (!limit.allowed) {
     return {
-      error: rateLimitErrorMessage((limit.retryAfterSeconds ?? 60)),
+      error: rateLimitErrorMessage(limit.retryAfterSeconds ?? 60),
     };
   }
   const { items: csvItems, errors } = parseSongsCsv(parsed.data.csv);

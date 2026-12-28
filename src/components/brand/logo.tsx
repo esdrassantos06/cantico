@@ -6,7 +6,11 @@ interface LogoMarkProps {
   mono?: boolean;
 }
 
-export function LogoMark({ size = 32, className, mono = false }: LogoMarkProps) {
+export function LogoMark({
+  size = 32,
+  className,
+  mono = false,
+}: LogoMarkProps) {
   return (
     <svg
       viewBox="0 0 64 64"
@@ -50,7 +54,9 @@ export function Logo({
   wordmarkClassName,
 }: LogoProps) {
   return (
-    <span className={cn("inline-flex select-none items-center gap-2.5", className)}>
+    <span
+      className={cn("inline-flex select-none items-center gap-2.5", className)}
+    >
       <LogoMark size={size} mono={tone !== "brand"} />
       {variant === "full" ? (
         <span

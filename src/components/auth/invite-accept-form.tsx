@@ -6,10 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { acceptInviteAction } from "@/app/convite/[token]/actions";
 import { FormField } from "@/components/ui/form-field";
-import {
-  acceptInviteSchema,
-  type AcceptInviteInput,
-} from "@/lib/auth/policy";
+import { acceptInviteSchema, type AcceptInviteInput } from "@/lib/auth/policy";
 
 interface InviteAcceptFormProps {
   token: string;
@@ -42,11 +39,7 @@ export function InviteAcceptForm({ token, email }: InviteAcceptFormProps) {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="space-y-5"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       <input type="hidden" {...register("token")} />
 
       <div className="rounded-lg bg-secondary/70 px-3.5 py-3">

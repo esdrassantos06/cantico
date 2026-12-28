@@ -1,10 +1,6 @@
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import {
-  rehearsal,
-  rehearsalParticipant,
-  user,
-} from "@/lib/db/schema";
+import { rehearsal, rehearsalParticipant, user } from "@/lib/db/schema";
 
 export type RehearsalReplacementView = {
   id: string;
@@ -83,7 +79,10 @@ export async function getRehearsals(
         .where(inArray(rehearsalParticipant.rehearsalId, ids))
         .orderBy(asc(user.name))
     : [];
-  const participantsByRehearsal = new Map<string, { id: string; name: string }[]>();
+  const participantsByRehearsal = new Map<
+    string,
+    { id: string; name: string }[]
+  >();
   for (const row of participantRows) {
     participantsByRehearsal.set(row.rehearsalId, [
       ...(participantsByRehearsal.get(row.rehearsalId) ?? []),

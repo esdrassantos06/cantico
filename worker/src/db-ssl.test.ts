@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
-import {
-  createDatabaseSslConfig,
-  stripSslModeFromUrl,
-} from "./db-ssl";
+import { createDatabaseSslConfig, stripSslModeFromUrl } from "./db-ssl";
 
-const PEM =
-  "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n";
+const PEM = "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n";
 
 describe("worker database SSL config", () => {
   it("devolve false quando SSL está desativado", () => {
@@ -43,8 +39,8 @@ describe("worker database SSL config", () => {
   });
 
   it("mantém ligações sem sslmode inalteradas", () => {
-    expect(
-      stripSslModeFromUrl("postgresql://user:pass@host:5432/db"),
-    ).toBe("postgresql://user:pass@host:5432/db");
+    expect(stripSslModeFromUrl("postgresql://user:pass@host:5432/db")).toBe(
+      "postgresql://user:pass@host:5432/db",
+    );
   });
 });

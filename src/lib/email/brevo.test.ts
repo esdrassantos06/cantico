@@ -14,9 +14,11 @@ describe("Brevo email sender", () => {
   });
 
   it("envia convite pela API do Brevo com remetente sem domínio próprio", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ messageId: "abc" }), { status: 201 }),
-    );
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ messageId: "abc" }), { status: 201 }),
+      );
     vi.stubGlobal("fetch", fetchMock);
 
     await sendInviteEmail({
@@ -58,7 +60,7 @@ describe("Brevo email sender", () => {
     expect(body.htmlContent).toContain('role="presentation"');
     expect(body.htmlContent).toContain("Administrador");
     expect(body.htmlContent).toContain(
-      'https://app.vercel.app/icons/icon-192x192.png',
+      "https://app.vercel.app/icons/icon-192x192.png",
     );
     expect(body.htmlContent).toContain(
       "https://app.vercel.app/convite/tok?a=1&amp;b=2",
@@ -122,13 +124,11 @@ describe("Brevo email sender", () => {
   it("lança erro com a mensagem devolvida pelo Brevo", async () => {
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockResolvedValue(
-          new Response(JSON.stringify({ message: "Sender not valid" }), {
-            status: 400,
-          }),
-        ),
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ message: "Sender not valid" }), {
+          status: 400,
+        }),
+      ),
     );
 
     await expect(

@@ -123,10 +123,8 @@ function readWebpDimensions(bytes: Uint8Array): ImageDimensions | null {
   }
   if (chunk === "VP8X") {
     return {
-      width:
-        1 + (bytes[24] | (bytes[25] << 8) | (bytes[26] << 16)),
-      height:
-        1 + (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16)),
+      width: 1 + (bytes[24] | (bytes[25] << 8) | (bytes[26] << 16)),
+      height: 1 + (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16)),
     };
   }
   return null;
@@ -153,8 +151,9 @@ function parseSvgLength(value: string | undefined): number | null {
 }
 
 function readSvgDimensions(bytes: Uint8Array): ImageDimensions | null {
-  const text = new TextDecoder("utf-8", { fatal: false })
-    .decode(bytes.slice(0, 128 * 1024));
+  const text = new TextDecoder("utf-8", { fatal: false }).decode(
+    bytes.slice(0, 128 * 1024),
+  );
   const svgTag = text.match(/<svg\b[^>]*>/i)?.[0];
   if (!svgTag) return null;
   const widthAttr = svgTag.match(/\bwidth\s*=\s*["']([^"']+)["']/i)?.[1];
@@ -162,9 +161,7 @@ function readSvgDimensions(bytes: Uint8Array): ImageDimensions | null {
   const width = parseSvgLength(widthAttr);
   const height = parseSvgLength(heightAttr);
   if (width && height) return { width, height };
-  const viewBox = svgTag.match(
-    /\bviewBox\s*=\s*["']([^"']+)["']/i,
-  )?.[1];
+  const viewBox = svgTag.match(/\bviewBox\s*=\s*["']([^"']+)["']/i)?.[1];
   if (viewBox) {
     const parts = viewBox
       .trim()

@@ -9,11 +9,7 @@ try {
 
 const result = spawnSync(
   process.execPath,
-  [
-    "./node_modules/vitest/vitest.mjs",
-    "run",
-    "src/integration",
-  ],
+  ["./node_modules/vitest/vitest.mjs", "run", "src/integration"],
   {
     stdio: "inherit",
     env: { ...process.env, RUN_INTEGRATION_TESTS: "1" },

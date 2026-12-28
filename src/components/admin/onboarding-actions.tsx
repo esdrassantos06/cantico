@@ -13,7 +13,10 @@ export function OnboardingActions({ completed }: { completed: boolean }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
-  function run(action: () => Promise<{ ok?: true; error?: string }>, message: string) {
+  function run(
+    action: () => Promise<{ ok?: true; error?: string }>,
+    message: string,
+  ) {
     if (pending) return;
     startTransition(async () => {
       const result = await action();

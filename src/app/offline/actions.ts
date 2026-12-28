@@ -1,15 +1,9 @@
 "use server";
 
 import { requireUser } from "@/lib/auth/session";
-import {
-  getEventDetail,
-  getEventsList,
-} from "@/lib/events/queries";
+import { getEventDetail, getEventsList } from "@/lib/events/queries";
 import type { OfflineSnapshot } from "@/lib/offline/types";
-import {
-  getSongsByBank,
-  getUserPreferredKeys,
-} from "@/lib/repertoire/queries";
+import { getSongsByBank, getUserPreferredKeys } from "@/lib/repertoire/queries";
 
 export async function getOfflineSnapshotAction(): Promise<OfflineSnapshot> {
   const user = await requireUser();
@@ -33,9 +27,7 @@ export async function getOfflineSnapshotAction(): Promise<OfflineSnapshot> {
     isMinister: item.isMinister,
   }));
   const detailRows = await Promise.all(
-    events.map((item) =>
-      getEventDetail(item.id, user.organizationId, scope),
-    ),
+    events.map((item) => getEventDetail(item.id, user.organizationId, scope)),
   );
   const eventDetails: OfflineSnapshot["eventDetails"] = {};
   for (const detail of detailRows) {

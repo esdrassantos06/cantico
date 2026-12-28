@@ -35,38 +35,59 @@ export function VersionMediaFields({
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="space-y-1">
-          <FieldLabelRow id={`${idPrefix}-youtube`} label="YouTube" error={errors.youtubeUrl} />
+          <FieldLabelRow
+            id={`${idPrefix}-youtube`}
+            label="YouTube"
+            error={errors.youtubeUrl}
+          />
           <input
             id={`${idPrefix}-youtube`}
             type="url"
             maxLength={2048}
             placeholder="https://youtube.com/watch?v=..."
             aria-invalid={errors.youtubeUrl ? true : undefined}
-            className={cn(fieldClassName, errors.youtubeUrl && "border-destructive/60")}
+            className={cn(
+              fieldClassName,
+              errors.youtubeUrl && "border-destructive/60",
+            )}
             {...registerYoutube}
           />
         </div>
         <div className="space-y-1">
-          <FieldLabelRow id={`${idPrefix}-youtube-music`} label="YouTube Music" error={errors.youtubeMusicUrl} />
+          <FieldLabelRow
+            id={`${idPrefix}-youtube-music`}
+            label="YouTube Music"
+            error={errors.youtubeMusicUrl}
+          />
           <input
             id={`${idPrefix}-youtube-music`}
             type="url"
             maxLength={2048}
             placeholder="https://music.youtube.com/watch?v=..."
             aria-invalid={errors.youtubeMusicUrl ? true : undefined}
-            className={cn(fieldClassName, errors.youtubeMusicUrl && "border-destructive/60")}
+            className={cn(
+              fieldClassName,
+              errors.youtubeMusicUrl && "border-destructive/60",
+            )}
             {...registerYoutubeMusic}
           />
         </div>
         <div className="space-y-1">
-          <FieldLabelRow id={`${idPrefix}-spotify`} label="Spotify" error={errors.spotifyUrl} />
+          <FieldLabelRow
+            id={`${idPrefix}-spotify`}
+            label="Spotify"
+            error={errors.spotifyUrl}
+          />
           <input
             id={`${idPrefix}-spotify`}
             type="url"
             maxLength={2048}
             placeholder="https://open.spotify.com/track/..."
             aria-invalid={errors.spotifyUrl ? true : undefined}
-            className={cn(fieldClassName, errors.spotifyUrl && "border-destructive/60")}
+            className={cn(
+              fieldClassName,
+              errors.spotifyUrl && "border-destructive/60",
+            )}
             {...registerSpotify}
           />
         </div>
@@ -77,18 +98,29 @@ export function VersionMediaFields({
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <FieldLabelRow id={`${idPrefix}-key`} label="Tom desta versão (opcional)" error={errors.musicalKey} />
+          <FieldLabelRow
+            id={`${idPrefix}-key`}
+            label="Tom desta versão (opcional)"
+            error={errors.musicalKey}
+          />
           {keySelect}
         </div>
         <div className="space-y-1">
-          <FieldLabelRow id={`${idPrefix}-chords`} label="Link da cifra (opcional)" error={errors.chordsUrl} />
+          <FieldLabelRow
+            id={`${idPrefix}-chords`}
+            label="Link da cifra (opcional)"
+            error={errors.chordsUrl}
+          />
           <input
             id={`${idPrefix}-chords`}
             type="url"
             maxLength={2048}
             placeholder="https://www.cifraclub.com.br/..."
             aria-invalid={errors.chordsUrl ? true : undefined}
-            className={cn(fieldClassName, errors.chordsUrl && "border-destructive/60")}
+            className={cn(
+              fieldClassName,
+              errors.chordsUrl && "border-destructive/60",
+            )}
             {...registerChords}
           />
         </div>
@@ -98,7 +130,10 @@ export function VersionMediaFields({
           id={`${idPrefix}-chords-verified`}
           {...registerChordsVerified}
         />
-        <label htmlFor={`${idPrefix}-chords-verified`} className="cursor-pointer text-sm">
+        <label
+          htmlFor={`${idPrefix}-chords-verified`}
+          className="cursor-pointer text-sm"
+        >
           Cifra verificada
         </label>
       </div>

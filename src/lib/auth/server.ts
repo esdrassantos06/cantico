@@ -207,10 +207,7 @@ function createAuth() {
               .update(invitation)
               .set({ acceptedAt: new Date() })
               .where(
-                and(
-                  eq(invitation.email, email),
-                  isNull(invitation.acceptedAt),
-                ),
+                and(eq(invitation.email, email), isNull(invitation.acceptedAt)),
               );
           },
         },

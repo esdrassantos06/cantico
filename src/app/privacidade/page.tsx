@@ -32,7 +32,10 @@ export default function PrivacyPage() {
         />
 
         <article className="surface divide-y divide-border">
-          <section aria-labelledby="finalidade" className="space-y-2 p-5 sm:p-6">
+          <section
+            aria-labelledby="finalidade"
+            className="space-y-2 p-5 sm:p-6"
+          >
             <h2 id="finalidade" className="section-title">
               Finalidade
             </h2>
@@ -88,8 +91,8 @@ export default function PrivacyPage() {
               <li>
                 Dados locais de navegação: cookie de sessão, cookie da
                 organização ativa, tema, última aba e cópias offline de eventos
-                e repertório no IndexedDB. Os dados offline são limpos no
-                logout ou pelo botão próprio em /perfil.
+                e repertório no IndexedDB. Os dados offline são limpos no logout
+                ou pelo botão próprio em /perfil.
               </li>
             </ul>
           </section>
@@ -112,7 +115,9 @@ export default function PrivacyPage() {
                 Redis de rate limiting.
               </li>
               <li>Armazenamento de imagens S3-compatible.</li>
-              <li>Envio de emails de convite e recuperação de palavra-passe.</li>
+              <li>
+                Envio de emails de convite e recuperação de palavra-passe.
+              </li>
             </ul>
           </section>
 

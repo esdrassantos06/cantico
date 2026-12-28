@@ -191,10 +191,7 @@ function hexToRgb(hex: string): [number, number, number] {
   ];
 }
 
-function nearestSchemeForPrimary(
-  hex: string,
-  mode: ThemeMode,
-): ThemeSchemeId {
+function nearestSchemeForPrimary(hex: string, mode: ThemeMode): ThemeSchemeId {
   const [r, g, b] = hexToRgb(hex);
   let best: ThemeSchemeId = DEFAULT_THEME_SELECTION[mode];
   let bestDistance = Number.POSITIVE_INFINITY;
@@ -209,10 +206,7 @@ function nearestSchemeForPrimary(
   return best;
 }
 
-function resolveModeValue(
-  value: unknown,
-  mode: ThemeMode,
-): ThemeSchemeId {
+function resolveModeValue(value: unknown, mode: ThemeMode): ThemeSchemeId {
   if (isThemeSchemeId(value)) return value;
   if (isHexColor(value)) return nearestSchemeForPrimary(value, mode);
   return DEFAULT_THEME_SELECTION[mode];

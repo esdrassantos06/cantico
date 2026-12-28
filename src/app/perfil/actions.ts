@@ -93,79 +93,79 @@ export async function exportPersonalDataAction(): Promise<
     suggestions,
     presenceRows,
   ] = await Promise.all([
-      db
-        .select({ tag: userInstrumentTag.tag })
-        .from(userInstrumentTag)
-        .where(eq(userInstrumentTag.userId, currentUser.id))
-        .orderBy(asc(userInstrumentTag.tag)),
-      db
-        .select({ name: organization.name })
-        .from(organizationMember)
-        .innerJoin(
-          organization,
-          eq(organization.id, organizationMember.organizationId),
-        )
-        .where(
-          and(
-            eq(organizationMember.userId, currentUser.id),
-            eq(organization.parentId, currentUser.organizationId),
-          ),
-        )
-        .orderBy(asc(organization.name)),
-      db
-        .select({
-          songId: userSongPreference.songId,
-          title: song.title,
-          mainArtist: song.mainArtist,
-          preferredKey: userSongPreference.preferredKey,
-          updatedAt: userSongPreference.updatedAt,
-        })
-        .from(userSongPreference)
-        .innerJoin(song, eq(song.id, userSongPreference.songId))
-        .where(eq(userSongPreference.userId, currentUser.id))
-        .orderBy(asc(song.title)),
-      db
-        .select({
-          eventId: event.id,
-          eventName: event.name,
-          eventDate: event.eventDate,
-          status: event.status,
-          assignment: eventMinister.assignment,
-          isMinister: eventMinister.isMinister,
-        })
-        .from(eventMinister)
-        .innerJoin(event, eq(event.id, eventMinister.eventId))
-        .where(eq(eventMinister.userId, currentUser.id))
-        .orderBy(asc(event.eventDate), asc(event.name)),
-      db
-        .select({
-          id: pushSubscription.id,
-          deviceLabel: pushSubscription.deviceLabel,
-          createdAt: pushSubscription.createdAt,
-          lastUsedAt: pushSubscription.lastUsedAt,
-          revokedAt: pushSubscription.revokedAt,
-        })
-        .from(pushSubscription)
-        .where(eq(pushSubscription.userId, currentUser.id))
-        .orderBy(asc(pushSubscription.createdAt)),
-      db
-        .select({
-          id: songSuggestion.id,
-          title: songSuggestion.title,
-          artist: songSuggestion.artist,
-          link: songSuggestion.link,
-          note: songSuggestion.note,
-          createdAt: songSuggestion.createdAt,
-        })
-        .from(songSuggestion)
-        .where(eq(songSuggestion.userId, currentUser.id))
-        .orderBy(asc(songSuggestion.createdAt)),
-      db
-        .select({ lastSeenAt: userPresence.lastSeenAt })
-        .from(userPresence)
-        .where(eq(userPresence.userId, currentUser.id))
-        .limit(1),
-    ]);
+    db
+      .select({ tag: userInstrumentTag.tag })
+      .from(userInstrumentTag)
+      .where(eq(userInstrumentTag.userId, currentUser.id))
+      .orderBy(asc(userInstrumentTag.tag)),
+    db
+      .select({ name: organization.name })
+      .from(organizationMember)
+      .innerJoin(
+        organization,
+        eq(organization.id, organizationMember.organizationId),
+      )
+      .where(
+        and(
+          eq(organizationMember.userId, currentUser.id),
+          eq(organization.parentId, currentUser.organizationId),
+        ),
+      )
+      .orderBy(asc(organization.name)),
+    db
+      .select({
+        songId: userSongPreference.songId,
+        title: song.title,
+        mainArtist: song.mainArtist,
+        preferredKey: userSongPreference.preferredKey,
+        updatedAt: userSongPreference.updatedAt,
+      })
+      .from(userSongPreference)
+      .innerJoin(song, eq(song.id, userSongPreference.songId))
+      .where(eq(userSongPreference.userId, currentUser.id))
+      .orderBy(asc(song.title)),
+    db
+      .select({
+        eventId: event.id,
+        eventName: event.name,
+        eventDate: event.eventDate,
+        status: event.status,
+        assignment: eventMinister.assignment,
+        isMinister: eventMinister.isMinister,
+      })
+      .from(eventMinister)
+      .innerJoin(event, eq(event.id, eventMinister.eventId))
+      .where(eq(eventMinister.userId, currentUser.id))
+      .orderBy(asc(event.eventDate), asc(event.name)),
+    db
+      .select({
+        id: pushSubscription.id,
+        deviceLabel: pushSubscription.deviceLabel,
+        createdAt: pushSubscription.createdAt,
+        lastUsedAt: pushSubscription.lastUsedAt,
+        revokedAt: pushSubscription.revokedAt,
+      })
+      .from(pushSubscription)
+      .where(eq(pushSubscription.userId, currentUser.id))
+      .orderBy(asc(pushSubscription.createdAt)),
+    db
+      .select({
+        id: songSuggestion.id,
+        title: songSuggestion.title,
+        artist: songSuggestion.artist,
+        link: songSuggestion.link,
+        note: songSuggestion.note,
+        createdAt: songSuggestion.createdAt,
+      })
+      .from(songSuggestion)
+      .where(eq(songSuggestion.userId, currentUser.id))
+      .orderBy(asc(songSuggestion.createdAt)),
+    db
+      .select({ lastSeenAt: userPresence.lastSeenAt })
+      .from(userPresence)
+      .where(eq(userPresence.userId, currentUser.id))
+      .limit(1),
+  ]);
 
   const data: PersonalDataExport = {
     exportedAt: new Date().toISOString(),

@@ -38,10 +38,7 @@ function detectPlatform(probe: InstallProbe): InstallPlatform {
   const isIPadDesktopMode =
     (platformHint === "macos" || platformHint === "macintel") &&
     probe.maxTouchPoints > 1;
-  if (
-    /iPad|iPhone|iPod/i.test(probe.userAgent) ||
-    isIPadDesktopMode
-  ) {
+  if (/iPad|iPhone|iPod/i.test(probe.userAgent) || isIPadDesktopMode) {
     return "ios";
   }
   if (/Android/i.test(probe.userAgent) || platformHint === "android") {
@@ -56,8 +53,7 @@ function detectBrowser(
 ): InstallBrowser {
   const ua = probe.userAgent;
   if (platform === "ios") {
-    const isOtherBrowser =
-      /CriOS|FxiOS|EdgiOS|OPiOS|GSA|DuckDuckGo/i.test(ua);
+    const isOtherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|GSA|DuckDuckGo/i.test(ua);
     return /Safari/i.test(ua) && !isOtherBrowser ? "safari" : "other";
   }
   if (/SamsungBrowser/i.test(ua)) return "samsung";

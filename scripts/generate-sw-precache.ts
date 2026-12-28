@@ -42,4 +42,6 @@ const version = createHash("sha256")
 const output = `self.__CANTICO_PRECACHE__ = ${JSON.stringify({ version, assets }, null, 2)};\n`;
 const target = path.join(process.cwd(), "public", "sw-precache.js");
 writeFileSync(target, output);
-console.log(`Precache do service worker gerado: ${assets.length} assets (${version})`);
+console.log(
+  `Precache do service worker gerado: ${assets.length} assets (${version})`,
+);

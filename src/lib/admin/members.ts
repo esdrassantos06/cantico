@@ -60,7 +60,10 @@ export async function getAdminMembersData(organizationId: string) {
 
   const tagsByUser = new Map<string, string[]>();
   for (const row of tags) {
-    tagsByUser.set(row.userId, [...(tagsByUser.get(row.userId) ?? []), row.tag]);
+    tagsByUser.set(row.userId, [
+      ...(tagsByUser.get(row.userId) ?? []),
+      row.tag,
+    ]);
   }
   const ministriesByUser = new Map<string, { id: string; name: string }[]>();
   for (const row of assignments) {
@@ -74,9 +77,7 @@ export async function getAdminMembersData(organizationId: string) {
     id: member.id,
     name: member.name,
     email: member.email,
-    role: (member.isMasterAdmin
-      ? "master"
-      : member.role) as OrganizationRole,
+    role: (member.isMasterAdmin ? "master" : member.role) as OrganizationRole,
     tags: tagsByUser.get(member.id) ?? [],
     ministries: ministriesByUser.get(member.id) ?? [],
   }));

@@ -5,7 +5,10 @@ import { and, asc, eq, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireLeader, requireUser } from "@/lib/auth/session";
-import { invalidateExternalSongsCache, revalidateEventViews } from "@/lib/cache";
+import {
+  invalidateExternalSongsCache,
+  revalidateEventViews,
+} from "@/lib/cache";
 import { getDb } from "@/lib/db";
 import {
   event,
@@ -117,9 +120,7 @@ async function getSetlistRows(tx: Transaction, eventId: string) {
     .where(eq(eventSong.eventId, eventId));
 }
 
-function toPolicyItems(
-  rows: Awaited<ReturnType<typeof getSetlistRows>>,
-) {
+function toPolicyItems(rows: Awaited<ReturnType<typeof getSetlistRows>>) {
   return rows.map((row) => ({
     category: row.category as SetlistCategory,
     isExternal: row.songBank === "external",
@@ -184,7 +185,7 @@ export async function createEventAction(
         eventType: parsed.data.eventType ?? "service",
         meetingType:
           parsed.data.eventType === "meeting"
-            ? ((parsed.data.meetingType || null))
+            ? parsed.data.meetingType || null
             : null,
         createdBy: admin.id,
       })
@@ -276,7 +277,7 @@ export async function updateEventAction(
       eventType: parsed.data.eventType ?? "service",
       meetingType:
         parsed.data.eventType === "meeting"
-          ? ((parsed.data.meetingType || null))
+          ? parsed.data.meetingType || null
           : null,
     })
     .where(
@@ -476,10 +477,7 @@ export async function upsertEventMinisterAction(
       ? db
           .select({ id: user.id })
           .from(user)
-          .innerJoin(
-            organizationMember,
-            eq(organizationMember.userId, user.id),
-          )
+          .innerJoin(organizationMember, eq(organizationMember.userId, user.id))
           .where(
             and(
               eq(user.id, targetUserId),
@@ -603,10 +601,7 @@ export async function substituteEventMinisterAction(
   const [targetUser] = await db
     .select({ id: user.id })
     .from(user)
-    .innerJoin(
-      organizationMember,
-      eq(organizationMember.userId, user.id),
-    )
+    .innerJoin(organizationMember, eq(organizationMember.userId, user.id))
     .where(
       and(
         eq(user.id, parsed.data.toUserId),
@@ -696,7 +691,8 @@ export async function removeEventMinisterAction(
   const eventId = textField(formData, "eventId");
   const userId = textField(formData, "userId");
   const ministerId = textField(formData, "ministerId");
-  if (!eventId || (!userId && !ministerId)) return { error: "Dados inválidos." };
+  if (!eventId || (!userId && !ministerId))
+    return { error: "Dados inválidos." };
   const [eventInOrganization] = await getDb()
     .select({ id: event.id })
     .from(event)
@@ -738,7 +734,11 @@ export async function removeEventMinisterAction(
           .returning({ substitutedAt: memberUnavailability.substitutedAt })
       )[0]
     : undefined;
-  if (removed.userId && removedUnavailability && !removedUnavailability.substitutedAt) {
+  if (
+    removed.userId &&
+    removedUnavailability &&
+    !removedUnavailability.substitutedAt
+  ) {
     await queueMemberAvailabilityNotification({
       eventId,
       subjectUserId: removed.userId,
@@ -785,7 +785,9 @@ export async function setEventAvailabilityAction(input: {
     .limit(1);
   if (!foundEvent) return { error: "Evento não encontrado." };
   if (foundEvent.status !== "finalized") {
-    return { error: "Só eventos publicados permitem indicar indisponibilidade." };
+    return {
+      error: "Só eventos publicados permitem indicar indisponibilidade.",
+    };
   }
   if (foundEvent.eventDate < todayInTimeZone()) {
     return { error: "Este evento já passou." };
@@ -826,7 +828,8 @@ export async function setEventAvailabilityAction(input: {
   } else {
     if (existing?.substitutedAt) {
       return {
-        error: "Já foste substituído neste evento e não podes marcar indisponibilidade.",
+        error:
+          "Já foste substituído neste evento e não podes marcar indisponibilidade.",
       };
     }
     const [assigned] = await db
@@ -897,12 +900,14 @@ export async function addEventSongAction(
 
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
-    if (!(await lockEvent(
-      tx,
-      parsed.data.eventId,
-      currentUser.organizationId,
-      currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
-    ))) {
+    if (
+      !(await lockEvent(
+        tx,
+        parsed.data.eventId,
+        currentUser.organizationId,
+        currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+      ))
+    ) {
       return { error: "Evento não encontrado." } as const;
     }
 
@@ -916,7 +921,9 @@ export async function addEventSongAction(
         return { error: "Só o Ensaio Técnico aceita músicas." } as const;
       }
       if (chosen.bank !== "external") {
-        return { error: "O Ensaio Técnico aceita apenas músicas externas." } as const;
+        return {
+          error: "O Ensaio Técnico aceita apenas músicas externas.",
+        } as const;
       }
     }
     const existingRows = await getSetlistRows(tx, parsed.data.eventId);
@@ -924,7 +931,9 @@ export async function addEventSongAction(
       eventMeta?.meetingType === "technical_rehearsal" &&
       existingRows.filter((row) => row.songBank === "external").length >= 2
     ) {
-      return { error: "O Ensaio Técnico aceita no máximo 2 músicas externas." } as const;
+      return {
+        error: "O Ensaio Técnico aceita no máximo 2 músicas externas.",
+      } as const;
     }
     if (
       isDuplicateSetlistSong(existingRows, {
@@ -949,7 +958,9 @@ export async function addEventSongAction(
         (item) => item.category === "numbered",
       ).length;
       if (numberedCount >= 10) {
-        return { error: "O setlist aceita no máximo 10 músicas numeradas." } as const;
+        return {
+          error: "O setlist aceita no máximo 10 músicas numeradas.",
+        } as const;
       }
       await tx.insert(eventSong).values({
         eventId: parsed.data.eventId,
@@ -1029,12 +1040,14 @@ export async function addNewExternalEventSongAction(
   const externalBpm = parseBpm(parsed.data.bpm);
   let createdSongId = "";
   const outcome = await db.transaction(async (tx) => {
-    if (!(await lockEvent(
-      tx,
-      parsed.data.eventId,
-      currentUser.organizationId,
-      currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
-    ))) {
+    if (
+      !(await lockEvent(
+        tx,
+        parsed.data.eventId,
+        currentUser.organizationId,
+        currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+      ))
+    ) {
       return { error: "Evento não encontrado." } as const;
     }
 
@@ -1054,7 +1067,9 @@ export async function addNewExternalEventSongAction(
       eventMeta?.meetingType === "technical_rehearsal" &&
       existingRows.filter((row) => row.songBank === "external").length >= 2
     ) {
-      return { error: "O Ensaio Técnico aceita no máximo 2 músicas externas." } as const;
+      return {
+        error: "O Ensaio Técnico aceita no máximo 2 músicas externas.",
+      } as const;
     }
     if (
       isDuplicateSetlistSong(existingRows, {
@@ -1178,12 +1193,14 @@ export async function deleteEventSongAction(input: {
 
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
-    if (!(await lockEvent(
-      tx,
-      parsed.data.eventId,
-      currentUser.organizationId,
-      currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
-    ))) {
+    if (
+      !(await lockEvent(
+        tx,
+        parsed.data.eventId,
+        currentUser.organizationId,
+        currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+      ))
+    ) {
       return { error: "Evento não encontrado." } as const;
     }
     const [item] = await tx
@@ -1244,12 +1261,14 @@ export async function moveEventSongAction(input: {
 
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
-    if (!(await lockEvent(
-      tx,
-      parsed.data.eventId,
-      currentUser.organizationId,
-      currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
-    ))) {
+    if (
+      !(await lockEvent(
+        tx,
+        parsed.data.eventId,
+        currentUser.organizationId,
+        currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+      ))
+    ) {
       return { error: "Evento não encontrado." } as const;
     }
     const numbered = await tx
@@ -1307,12 +1326,14 @@ export async function reorderEventSongsAction(input: {
 
   const db = getDb();
   const outcome = await db.transaction(async (tx) => {
-    if (!(await lockEvent(
-      tx,
-      parsed.data.eventId,
-      currentUser.organizationId,
-      currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
-    ))) {
+    if (
+      !(await lockEvent(
+        tx,
+        parsed.data.eventId,
+        currentUser.organizationId,
+        currentUser.isSuborganization ? currentUser.activeOrganizationId : null,
+      ))
+    ) {
       return { error: "Evento não encontrado." } as const;
     }
     const numbered = await tx
@@ -1400,4 +1421,3 @@ export async function updateEventSongKeyAction(
   revalidateEventViews(item.eventId);
   return { success: "Tom atualizado." };
 }
-

@@ -46,7 +46,10 @@ export function FieldLabelRow({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <label htmlFor={id} className="shrink-0 text-sm font-medium text-foreground">
+      <label
+        htmlFor={id}
+        className="shrink-0 text-sm font-medium text-foreground"
+      >
         {label}
       </label>
       {error ? (
@@ -98,7 +101,10 @@ export function FormField({
         )}
       />
       {hint ? (
-        <p id={`${id}-hint`} className="text-xs leading-relaxed text-muted-foreground">
+        <p
+          id={`${id}-hint`}
+          className="text-xs leading-relaxed text-muted-foreground"
+        >
           {hint}
         </p>
       ) : null}

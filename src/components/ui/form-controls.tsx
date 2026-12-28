@@ -18,13 +18,7 @@ type FieldFrameProps = {
   children: (describedBy: string | undefined) => ReactNode;
 };
 
-function FieldFrame({
-  id,
-  label,
-  error,
-  hint,
-  children,
-}: FieldFrameProps) {
+function FieldFrame({ id, label, error, hint, children }: FieldFrameProps) {
   const describedBy =
     [hint ? `${id}-hint` : null, error ? `${id}-error` : null]
       .filter(Boolean)

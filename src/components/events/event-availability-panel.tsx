@@ -57,8 +57,8 @@ export function EventAvailabilityPanel({
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             A tua indisponibilidade para {eventName}, em{" "}
-            {formatEventDate(eventDate)}, foi resolvida com uma substituição.
-            Já não podes voltar a marcar disponibilidade para este evento.
+            {formatEventDate(eventDate)}, foi resolvida com uma substituição. Já
+            não podes voltar a marcar disponibilidade para este evento.
           </p>
         </div>
       </section>

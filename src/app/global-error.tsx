@@ -55,7 +55,11 @@ export default function GlobalError({
             reference={error.digest}
             actions={
               <>
-                <button type="button" onClick={reset} className="btn btn-primary">
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="btn btn-primary"
+                >
                   <RotateCw className="size-4" aria-hidden="true" />
                   Tentar novamente
                 </button>

@@ -194,11 +194,7 @@ export function InstallTourDialog({
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={step.id}
-              initial={
-                prefersReduced
-                  ? { opacity: 0 }
-                  : { opacity: 0, x: 18 }
-              }
+              initial={prefersReduced ? { opacity: 0 } : { opacity: 0, x: 18 }}
               animate={{ opacity: 1, x: 0 }}
               exit={
                 prefersReduced

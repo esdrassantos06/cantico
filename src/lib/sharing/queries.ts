@@ -85,9 +85,7 @@ export async function getActiveEventShare(eventId: string) {
       createdAt: eventShare.createdAt,
     })
     .from(eventShare)
-    .where(
-      and(eq(eventShare.eventId, eventId), isNull(eventShare.revokedAt)),
-    )
+    .where(and(eq(eventShare.eventId, eventId), isNull(eventShare.revokedAt)))
     .orderBy(desc(eventShare.createdAt))
     .limit(1);
   return share ?? null;

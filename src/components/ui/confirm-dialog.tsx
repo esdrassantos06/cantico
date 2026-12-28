@@ -40,9 +40,7 @@ export function ConfirmDialog({
     if (!dialog) return;
     if (open && !dialog.open) {
       dialog.showModal();
-      dialog
-        .querySelector<HTMLElement>("[data-confirm-cancel]")
-        ?.focus();
+      dialog.querySelector<HTMLElement>("[data-confirm-cancel]")?.focus();
     } else if (!open && dialog.open) {
       dialog.close();
     }

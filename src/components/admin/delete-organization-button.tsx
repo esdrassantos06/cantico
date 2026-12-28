@@ -33,9 +33,7 @@ export function DeleteOrganizationButton({
       }
       setOpen(false);
       toast.success(
-        isSuborganization
-          ? "Suborganização apagada."
-          : "Organização apagada.",
+        isSuborganization ? "Suborganização apagada." : "Organização apagada.",
       );
       if (result.contextChanged) {
         router.replace("/organizacoes");

@@ -31,24 +31,30 @@ describe("ICS de evento público", () => {
 
   it("mantém a hora local de Lisboa na mudança de hora de março e outubro", () => {
     const march = buildEventIcs(baseEvent, options);
-    expect(march).toContain(
-      "DTSTART;TZID=Europe/Lisbon:20260329T100000",
-    );
+    expect(march).toContain("DTSTART;TZID=Europe/Lisbon:20260329T100000");
     expect(march).toContain("DTEND;TZID=Europe/Lisbon:20260329T110000");
     expect(
-      getEventInstant("2026-03-29", "10:00", "Europe/Lisbon", "10:00").toISOString(),
+      getEventInstant(
+        "2026-03-29",
+        "10:00",
+        "Europe/Lisbon",
+        "10:00",
+      ).toISOString(),
     ).toBe("2026-03-29T09:00:00.000Z");
 
     const october = buildEventIcs(
       { ...baseEvent, eventDate: "2026-10-25" },
       options,
     );
-    expect(october).toContain(
-      "DTSTART;TZID=Europe/Lisbon:20261025T100000",
-    );
+    expect(october).toContain("DTSTART;TZID=Europe/Lisbon:20261025T100000");
     expect(october).toContain("DTEND;TZID=Europe/Lisbon:20261025T110000");
     expect(
-      getEventInstant("2026-10-25", "10:00", "Europe/Lisbon", "10:00").toISOString(),
+      getEventInstant(
+        "2026-10-25",
+        "10:00",
+        "Europe/Lisbon",
+        "10:00",
+      ).toISOString(),
     ).toBe("2026-10-25T10:00:00.000Z");
     expect(october).toContain("RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU");
     expect(october).toContain("RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU");

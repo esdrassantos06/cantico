@@ -1,4 +1,8 @@
-import { getOrganizationSettings, upsertOrganizationSetting, deleteOrganizationSetting } from "@/lib/settings/installation";
+import {
+  getOrganizationSettings,
+  upsertOrganizationSetting,
+  deleteOrganizationSetting,
+} from "@/lib/settings/installation";
 
 export const HOME_SETTING_KEYS = {
   notice: "home_notice",
@@ -62,7 +66,10 @@ export async function getHomeSettings(organizationId: string): Promise<{
   return { notice, givingOptions };
 }
 
-export async function saveHomeNotice(organizationId: string, notice: string | null) {
+export async function saveHomeNotice(
+  organizationId: string,
+  notice: string | null,
+) {
   if (notice && notice.trim()) {
     await upsertOrganizationSetting(
       organizationId,
@@ -75,7 +82,10 @@ export async function saveHomeNotice(organizationId: string, notice: string | nu
   }
 }
 
-export async function saveGivingOptions(organizationId: string, options: GivingOption[]) {
+export async function saveGivingOptions(
+  organizationId: string,
+  options: GivingOption[],
+) {
   await upsertOrganizationSetting(
     organizationId,
     HOME_SETTING_KEYS.givingOptions,

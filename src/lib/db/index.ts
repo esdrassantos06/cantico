@@ -2,10 +2,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { parseServerEnv } from "@/lib/env";
 import * as schema from "./schema";
-import {
-  createDatabaseSslConfig,
-  stripSslModeFromUrl,
-} from "./ssl";
+import { createDatabaseSslConfig, stripSslModeFromUrl } from "./ssl";
 
 declare global {
   var __canticoPgPool: Pool | undefined;

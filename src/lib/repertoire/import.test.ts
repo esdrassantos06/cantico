@@ -13,27 +13,21 @@ describe("playlist import", () => {
   });
   it("identifica URLs de playlist e faixa do YouTube e Spotify", () => {
     expect(
-      parseImportUrl(
-        "https://www.youtube.com/playlist?list=PL123abc",
-      ),
+      parseImportUrl("https://www.youtube.com/playlist?list=PL123abc"),
     ).toEqual({
       provider: "youtube",
       kind: "playlist",
       playlistId: "PL123abc",
     });
     expect(
-      parseImportUrl(
-        "https://music.youtube.com/playlist?list=PL123abc",
-      ),
+      parseImportUrl("https://music.youtube.com/playlist?list=PL123abc"),
     ).toEqual({
       provider: "youtube",
       kind: "playlist",
       playlistId: "PL123abc",
     });
     expect(
-      parseImportUrl(
-        "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL999",
-      ),
+      parseImportUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL999"),
     ).toEqual({ provider: "youtube", kind: "track", trackId: "dQw4w9WgXcQ" });
     expect(parseImportUrl("https://youtu.be/dQw4w9WgXcQ?si=abc")).toEqual({
       provider: "youtube",

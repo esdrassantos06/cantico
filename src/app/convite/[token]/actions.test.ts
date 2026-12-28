@@ -55,7 +55,12 @@ function mockDb({
   const insertValues = vi.fn().mockResolvedValue(undefined);
   const insert = vi.fn().mockReturnValue({ values: insertValues });
   const transaction = vi.fn(
-    async (callback: (tx: { update: typeof update; insert: typeof insert }) => Promise<void>) => {
+    async (
+      callback: (tx: {
+        update: typeof update;
+        insert: typeof insert;
+      }) => Promise<void>,
+    ) => {
       await callback({ update, insert });
     },
   );

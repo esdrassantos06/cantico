@@ -37,7 +37,10 @@ export function InstallationSettingsForm({
           htmlFor="defaultEventTime"
           className="flex items-center gap-2 text-xs font-medium"
         >
-          <Clock className="size-3.5 text-muted-foreground" aria-hidden="true" />
+          <Clock
+            className="size-3.5 text-muted-foreground"
+            aria-hidden="true"
+          />
           Horário padrão de novos eventos
         </label>
         <TimeField

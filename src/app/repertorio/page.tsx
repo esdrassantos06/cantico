@@ -36,7 +36,11 @@ async function RepertoireContent() {
       externalSongs={externalSongs}
       preferredKeys={preferredKeys}
       allTags={allTags}
-      isAdmin={user.role === "master" || user.role === "admin" || user.role === "leader"}
+      isAdmin={
+        user.role === "master" ||
+        user.role === "admin" ||
+        user.role === "leader"
+      }
     />
   );
 }
@@ -46,9 +50,7 @@ export const instant = false;
 export default function RepertoirePage() {
   return (
     <AppShell>
-      <Suspense
-        fallback={<RepertoirePageSkeleton />}
-      >
+      <Suspense fallback={<RepertoirePageSkeleton />}>
         <RepertoireContent />
       </Suspense>
     </AppShell>

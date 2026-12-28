@@ -9,9 +9,7 @@ export default async function globalTeardown() {
   const admin = new Client({ connectionString: adminDatabaseUrl });
   await admin.connect();
   try {
-    await admin.query(
-      `DROP DATABASE IF EXISTS "${databaseName}" WITH (FORCE)`,
-    );
+    await admin.query(`DROP DATABASE IF EXISTS "${databaseName}" WITH (FORCE)`);
   } finally {
     await admin.end();
   }

@@ -12,14 +12,8 @@ import {
 } from "@/lib/auth/policy";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import {
-  invitation,
-  organizationMember,
-  user,
-} from "@/lib/db/schema";
-import {
-  legacyRoleToOrganizationRole,
-} from "@/lib/auth/policy";
+import { invitation, organizationMember, user } from "@/lib/db/schema";
+import { legacyRoleToOrganizationRole } from "@/lib/auth/policy";
 import { sendInviteEmail } from "@/lib/email/brevo";
 import { parsePublicEnv } from "@/lib/env";
 import { recordAudit } from "@/lib/security/audit";
@@ -142,9 +136,7 @@ export async function revokeInvitationAction(
 ): Promise<{ ok?: true; error?: string }> {
   const admin = await requireAdmin();
   const id = formData.get("invitationId");
-  const parsed = z.uuid().safeParse(
-    typeof id === "string" ? id.trim() : "",
-  );
+  const parsed = z.uuid().safeParse(typeof id === "string" ? id.trim() : "");
   if (!parsed.success) return { error: "Convite inválido." };
 
   const [deleted] = await getDb()

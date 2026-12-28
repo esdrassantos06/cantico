@@ -71,8 +71,8 @@ export function OrganizationCreateForm() {
         )}
       </button>
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground sm:col-span-3">
-        <Building2 className="size-3.5" aria-hidden="true" />
-        A organização fica logo disponível na lista e no seletor de organizações.
+        <Building2 className="size-3.5" aria-hidden="true" />A organização fica
+        logo disponível na lista e no seletor de organizações.
       </p>
     </form>
   );

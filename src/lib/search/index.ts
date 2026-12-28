@@ -38,9 +38,7 @@ function prepareQuery(query: string): string | null {
   const trimmed = query.trim();
   if (!trimmed) return null;
   const tokens = normalizeText(trimmed);
-  const meaningful = tokens.filter(
-    (token) => !SEARCH_STOP_WORDS.has(token),
-  );
+  const meaningful = tokens.filter((token) => !SEARCH_STOP_WORDS.has(token));
   return (meaningful.length > 0 ? meaningful : tokens).join(" ");
 }
 
@@ -69,9 +67,8 @@ export function createSongsSearchIndex(songs: SongWithVersions[]) {
       title: song.title,
       mainArtist: song.mainArtist,
       versionText: song.versions
-        .map(
-          (version) =>
-            `${version.label ?? ""} ${version.performer ?? ""}`.trim(),
+        .map((version) =>
+          `${version.label ?? ""} ${version.performer ?? ""}`.trim(),
         )
         .join(" "),
       tagsText: (song.tags ?? []).map((tag) => tag.name).join(" "),

@@ -178,7 +178,9 @@ function SongItem({
                       </p>
                       <p className="truncate text-xs text-muted-foreground">
                         {version.performer ?? song.mainArtist}
-                        {version.musicalKey ? ` · Tom ${version.musicalKey}` : ""}
+                        {version.musicalKey
+                          ? ` · Tom ${version.musicalKey}`
+                          : ""}
                       </p>
                       {version.chordsUrl ? (
                         <a
@@ -203,7 +205,10 @@ function SongItem({
                           className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
                         >
                           Ouvir
-                          <ExternalLink className="size-3.5" aria-hidden="true" />
+                          <ExternalLink
+                            className="size-3.5"
+                            aria-hidden="true"
+                          />
                         </a>
                       )}
                     </div>
@@ -339,13 +344,11 @@ export function RepertoireClient({
   };
 
   const officialIndex = useMemo(
-    () =>
-      normalizedQuery ? createSongsSearchIndex(officialSongs) : null,
+    () => (normalizedQuery ? createSongsSearchIndex(officialSongs) : null),
     [officialSongs, normalizedQuery],
   );
   const externalIndex = useMemo(
-    () =>
-      normalizedQuery ? createSongsSearchIndex(externalSongs) : null,
+    () => (normalizedQuery ? createSongsSearchIndex(externalSongs) : null),
     [externalSongs, normalizedQuery],
   );
 
@@ -367,7 +370,8 @@ export function RepertoireClient({
       if (searchIds && !searchIds.has(song.id)) return false;
       if (selectedTagIds.length > 0) {
         const songTagIds = new Set((song.tags ?? []).map((tag) => tag.id));
-        if (!selectedTagIds.every((tagId) => songTagIds.has(tagId))) return false;
+        if (!selectedTagIds.every((tagId) => songTagIds.has(tagId)))
+          return false;
       }
       if (keyFilter) {
         const songKey =
@@ -378,15 +382,29 @@ export function RepertoireClient({
         if (songKey !== keyFilter) return false;
       }
       if (lastSungFilter === "never" && song.lastSung) return false;
-      if (lastSungFilter === "30d" && (!song.lastSung || song.lastSung.date < daysAgo(30))) return false;
-      if (lastSungFilter === "90d" && (!song.lastSung || song.lastSung.date < daysAgo(90))) return false;
-      if (lastSungFilter === "year" && (!song.lastSung || song.lastSung.date < daysAgo(365))) return false;
+      if (
+        lastSungFilter === "30d" &&
+        (!song.lastSung || song.lastSung.date < daysAgo(30))
+      )
+        return false;
+      if (
+        lastSungFilter === "90d" &&
+        (!song.lastSung || song.lastSung.date < daysAgo(90))
+      )
+        return false;
+      if (
+        lastSungFilter === "year" &&
+        (!song.lastSung || song.lastSung.date < daysAgo(365))
+      )
+        return false;
       return true;
     });
     return [...filtered].sort((left, right) => {
-      if (sortBy === "title_desc") return right.title.localeCompare(left.title, "pt");
+      if (sortBy === "title_desc")
+        return right.title.localeCompare(left.title, "pt");
       if (sortBy === "last_sung_desc" || sortBy === "last_sung_asc") {
-        if (!left.lastSung && !right.lastSung) return left.title.localeCompare(right.title, "pt");
+        if (!left.lastSung && !right.lastSung)
+          return left.title.localeCompare(right.title, "pt");
         if (!left.lastSung) return 1;
         if (!right.lastSung) return -1;
         const diff = left.lastSung.date.localeCompare(right.lastSung.date);
@@ -506,20 +524,12 @@ export function RepertoireClient({
               key="panel"
               id={panelId}
               initial={
-                prefersReduced
-                  ? { opacity: 0 }
-                  : { height: 0, opacity: 0 }
+                prefersReduced ? { opacity: 0 } : { height: 0, opacity: 0 }
               }
               animate={
-                prefersReduced
-                  ? { opacity: 1 }
-                  : { height: "auto", opacity: 1 }
+                prefersReduced ? { opacity: 1 } : { height: "auto", opacity: 1 }
               }
-              exit={
-                prefersReduced
-                  ? { opacity: 0 }
-                  : { height: 0, opacity: 0 }
-              }
+              exit={prefersReduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
               transition={TRANSITION_BASE}
               className="overflow-hidden border-t border-border"
             >
@@ -572,7 +582,9 @@ export function RepertoireClient({
                           isAdmin={isAdmin}
                           isExpanded={expandedId === song.id}
                           onToggle={() =>
-                            setExpandedId(expandedId === song.id ? null : song.id)
+                            setExpandedId(
+                              expandedId === song.id ? null : song.id,
+                            )
                           }
                           onKeyChange={(value) =>
                             void handleKeyChange(song.id, value)
@@ -689,7 +701,8 @@ export function RepertoireClient({
             aria-controls="repertoire-filters"
             className={cn(
               "btn btn-secondary btn-sm h-11 shrink-0 rounded-full",
-              advancedFilterCount > 0 && "border-primary/40 bg-accent text-accent-foreground",
+              advancedFilterCount > 0 &&
+                "border-primary/40 bg-accent text-accent-foreground",
             )}
           >
             <SlidersHorizontal className="size-3.5" aria-hidden="true" />
@@ -700,21 +713,27 @@ export function RepertoireClient({
               </span>
             ) : null}
             <ChevronDown
-              className={cn("size-3.5 transition-transform", filtersOpen && "rotate-180")}
+              className={cn(
+                "size-3.5 transition-transform",
+                filtersOpen && "rotate-180",
+              )}
               aria-hidden="true"
             />
           </button>
         </div>
 
         {filtersOpen ? (
-          <div
-            id="repertoire-filters"
-            className="surface space-y-4 p-4 sm:p-5"
-          >
+          <div id="repertoire-filters" className="surface space-y-4 p-4 sm:p-5">
             {allTags.length > 0 ? (
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">Tags</p>
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por tags">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Tags
+                </p>
+                <div
+                  className="flex flex-wrap gap-2"
+                  role="group"
+                  aria-label="Filtrar por tags"
+                >
                   {allTags.map((tag) => {
                     const active = selectedTagIds.includes(tag.id);
                     return (
@@ -739,7 +758,9 @@ export function RepertoireClient({
                       >
                         <span
                           className="size-2 rounded-full"
-                          style={{ backgroundColor: tag.color ?? "var(--primary)" }}
+                          style={{
+                            backgroundColor: tag.color ?? "var(--primary)",
+                          }}
                           aria-hidden="true"
                         />
                         {tag.name}
@@ -751,7 +772,12 @@ export function RepertoireClient({
             ) : null}
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <label htmlFor="repertoire-key-filter" className="text-xs font-medium">Tom</label>
+                <label
+                  htmlFor="repertoire-key-filter"
+                  className="text-xs font-medium"
+                >
+                  Tom
+                </label>
                 <SelectMenu
                   id="repertoire-key-filter"
                   value={keyFilter}
@@ -767,7 +793,12 @@ export function RepertoireClient({
                 />
               </div>
               <div className="space-y-1.5">
-                <label htmlFor="repertoire-last-sung-filter" className="text-xs font-medium">Última vez cantada</label>
+                <label
+                  htmlFor="repertoire-last-sung-filter"
+                  className="text-xs font-medium"
+                >
+                  Última vez cantada
+                </label>
                 <SelectMenu
                   id="repertoire-last-sung-filter"
                   value={lastSungFilter}
@@ -794,7 +825,12 @@ export function RepertoireClient({
                 />
               </div>
               <div className="space-y-1.5">
-                <label htmlFor="repertoire-sort" className="text-xs font-medium">Ordenar por</label>
+                <label
+                  htmlFor="repertoire-sort"
+                  className="text-xs font-medium"
+                >
+                  Ordenar por
+                </label>
                 <SelectMenu
                   id="repertoire-sort"
                   value={sortBy}
@@ -813,7 +849,10 @@ export function RepertoireClient({
                   options={[
                     { value: "title_asc", label: "Título (A–Z)" },
                     { value: "title_desc", label: "Título (Z–A)" },
-                    { value: "last_sung_desc", label: "Cantada mais recentemente" },
+                    {
+                      value: "last_sung_desc",
+                      label: "Cantada mais recentemente",
+                    },
                     { value: "last_sung_asc", label: "Cantada há mais tempo" },
                   ]}
                 />

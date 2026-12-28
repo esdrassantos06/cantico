@@ -190,7 +190,8 @@ async function StatsView() {
   const statusMap = new Map<string, number>(
     statusRows.map((row) => [row.status, row.value]),
   );
-  const totalSongs = (bankMap.get("official") ?? 0) + (bankMap.get("external") ?? 0);
+  const totalSongs =
+    (bankMap.get("official") ?? 0) + (bankMap.get("external") ?? 0);
   const totalEvents = statusRows.reduce((sum, row) => sum + row.value, 0);
 
   return (

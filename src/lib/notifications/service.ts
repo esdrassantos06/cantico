@@ -153,9 +153,7 @@ export async function syncEventNotifications(
           desired.set(key, {
             userId: minister.userId,
             type: "event_updated",
-            scheduledAt: new Date(
-              now.getTime() + EVENT_UPDATE_GROUPING_MS,
-            ),
+            scheduledAt: new Date(now.getTime() + EVENT_UPDATE_GROUPING_MS),
           });
         }
       }
@@ -261,10 +259,7 @@ export async function queueMemberAvailabilityNotification(input: {
         .from(organizationMember)
         .where(
           and(
-            eq(
-              organizationMember.organizationId,
-              currentEvent.organizationId,
-            ),
+            eq(organizationMember.organizationId, currentEvent.organizationId),
             inArray(organizationMember.role, ["admin", "leader"]),
           ),
         ),
@@ -379,7 +374,9 @@ export async function queueMemberAvailabilityNotification(input: {
 function weekdayDateOccurrences(weekday: number, count: number): string[] {
   const now = new Date();
   const result: string[] = [];
-  const utc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const utc = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  );
   const diff = (weekday - utc.getUTCDay() + 7) % 7;
   for (let i = 0; i < count; i += 1) {
     const d = new Date(utc.getTime() + (diff + i * 7) * 86400000);
@@ -480,10 +477,13 @@ async function syncRehearsalReminderJobs(
         const scheduledAt =
           reminderAt.getTime() < now.getTime() ? now : reminderAt;
         for (const userId of recipients) {
-          desired.set(`rehearsal_reminder_24h:${rehearsalId}:${userId}:${instantMs}`, {
-            userId,
-            scheduledAt,
-          });
+          desired.set(
+            `rehearsal_reminder_24h:${rehearsalId}:${userId}:${instantMs}`,
+            {
+              userId,
+              scheduledAt,
+            },
+          );
         }
       }
     } else if (row.kind === "fixed" && row.weekday !== null) {
@@ -519,10 +519,13 @@ async function syncRehearsalReminderJobs(
         const scheduledAt =
           reminderAt.getTime() < now.getTime() ? now : reminderAt;
         for (const userId of scheduled) {
-          desired.set(`rehearsal_reminder_24h:${rehearsalId}:${userId}:${instantMs}`, {
-            userId,
-            scheduledAt,
-          });
+          desired.set(
+            `rehearsal_reminder_24h:${rehearsalId}:${userId}:${instantMs}`,
+            {
+              userId,
+              scheduledAt,
+            },
+          );
         }
       }
     }
@@ -536,7 +539,9 @@ async function syncRehearsalReminderJobs(
         .where(eq(notificationJob.id, job.id));
     }
   }
-  const existingByKey = new Map(existing.map((job) => [job.idempotencyKey, job]));
+  const existingByKey = new Map(
+    existing.map((job) => [job.idempotencyKey, job]),
+  );
   for (const [key, item] of desired) {
     const found = existingByKey.get(key);
     if (!found) {
@@ -594,7 +599,10 @@ export async function notifyRehearsal(input: {
     const orgMembers = await getOrganizationMemberIds(tx, row.organizationId);
     const recipientSet = new Set<string>();
     if (row.kind === "extraordinary") {
-      const participants = await getRehearsalParticipantIds(tx, input.rehearsalId);
+      const participants = await getRehearsalParticipantIds(
+        tx,
+        input.rehearsalId,
+      );
       for (const id of participants.length > 0 ? participants : orgMembers) {
         recipientSet.add(id);
       }

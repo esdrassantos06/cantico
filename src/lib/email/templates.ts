@@ -30,7 +30,8 @@ function renderEmailLayout(input: EmailLayoutInput): string {
   const safeCtaUrl = escapeHtml(input.ctaUrl);
   const baseUrl = getAssetBaseUrl(input.ctaUrl);
   const logoUrl =
-    input.brandLogoUrl ?? (baseUrl ? `${baseUrl}/icons/icon-192x192.png` : null);
+    input.brandLogoUrl ??
+    (baseUrl ? `${baseUrl}/icons/icon-192x192.png` : null);
 
   return `<!doctype html>
 <html lang="pt-BR">
@@ -174,7 +175,10 @@ export function renderInviteEmail(input: {
     text,
     html: html
       .replaceAll("Cântico", brandName)
-      .replaceAll("Foi convidado para o " + brandName, `Foi convidado para ${brandName}`)
+      .replaceAll(
+        "Foi convidado para o " + brandName,
+        `Foi convidado para ${brandName}`,
+      )
       .replaceAll("no " + brandName, `em ${brandName}`),
   };
 }
@@ -209,7 +213,8 @@ export function renderPasswordResetEmail(input: {
     ctaLabel: "Redefinir palavra-passe",
     ctaUrl: input.url,
     afterCtaHtml,
-    footerNote: "Este email foi enviado porque alguém pediu a redefinição de palavra-passe.",
+    footerNote:
+      "Este email foi enviado porque alguém pediu a redefinição de palavra-passe.",
     brandLogoUrl: input.brandLogoUrl,
   });
   return {

@@ -2,25 +2,25 @@
 
 Todas as variáveis são validadas no servidor via `src/lib/env.ts` com Zod. Consulte `.env.example` para a lista completa de chaves sem valores reais.
 
-| Variável | Obrigatória | Padrão | Descrição |
-|---|---|---|---|
-| `NODE_ENV` | Não | `development` | Ambiente de execução (`development`, `test`, `production`) |
-| `NEXT_PUBLIC_APP_URL` | Não | `http://localhost:3000` | URL pública da aplicação |
-| `NEXT_PUBLIC_APP_NAME` | Não | `Cântico` | Nome exibido na aplicação |
-| `APP_TIMEZONE` | Não | `Europe/Lisbon` | Fuso horário da instalação |
-| `DEFAULT_EVENT_TIME` | Não | `10:00` | Horário padrão (`HH:MM`) de fallback para eventos sem hora e para lembretes; cada organização pode definir outro valor em `/admin/configuracoes` |
-| `AUDIT_RETENTION_DAYS` | Não | `365` | Dias de retenção de `audit_log` (1 a 3650) |
-| `NOTIFICATION_RETENTION_DAYS` | Não | `90` | Dias de retenção de `notification_log` e jobs terminais (1 a 3650) |
-| `PRIVACY_CONTACT_EMAIL` | Não | - | Email do responsável mostrado em `/privacidade` |
-| `REDIS_URL` | Não | - | URL `rediss://` do Redis de rate limiting; sem ela usa-se o fallback em memória |
-| `REDIS_TLS_CA` | Não | - | CA do Redis em PEM ou base64 para validar o certificado TLS |
-| `REDIS_KEY_PREFIX` | Não | `cantico:rate-limit` | Prefixo das chaves de rate limit no Redis |
-| `BREVO_API_URL` | Não | `https://api.brevo.com/v3/smtp/email` | Endpoint do Brevo; em produção só pode ser alterado com `BREVO_API_URL_ALLOW_OVERRIDE=true` |
-| `BREVO_API_URL_ALLOW_OVERRIDE` | Não | `false` | Autoriza URL alternativa do Brevo em produção (apenas testes controlados) |
-| `DATABASE_URL` | Sim (runtime e build na Vercel) | - | Connection string PostgreSQL |
-| `DATABASE_SSL` | Não | `false` | Ativa SSL estrito (`rejectUnauthorized: true`) |
-| `DATABASE_SSL_CA` | Não | - | CA privada em PEM (base64) para validar certificados de BD próprios, como o Coolify |
-| `DATABASE_SSL_REJECT_UNAUTHORIZED` | Não | `true` | Define se o certificado do servidor é validado em ligações SSL |
+| Variável                           | Obrigatória                     | Padrão                                | Descrição                                                                                                                                        |
+| ---------------------------------- | ------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `NODE_ENV`                         | Não                             | `development`                         | Ambiente de execução (`development`, `test`, `production`)                                                                                       |
+| `NEXT_PUBLIC_APP_URL`              | Não                             | `http://localhost:3000`               | URL pública da aplicação                                                                                                                         |
+| `NEXT_PUBLIC_APP_NAME`             | Não                             | `Cântico`                             | Nome exibido na aplicação                                                                                                                        |
+| `APP_TIMEZONE`                     | Não                             | `Europe/Lisbon`                       | Fuso horário da instalação                                                                                                                       |
+| `DEFAULT_EVENT_TIME`               | Não                             | `10:00`                               | Horário padrão (`HH:MM`) de fallback para eventos sem hora e para lembretes; cada organização pode definir outro valor em `/admin/configuracoes` |
+| `AUDIT_RETENTION_DAYS`             | Não                             | `365`                                 | Dias de retenção de `audit_log` (1 a 3650)                                                                                                       |
+| `NOTIFICATION_RETENTION_DAYS`      | Não                             | `90`                                  | Dias de retenção de `notification_log` e jobs terminais (1 a 3650)                                                                               |
+| `PRIVACY_CONTACT_EMAIL`            | Não                             | -                                     | Email do responsável mostrado em `/privacidade`                                                                                                  |
+| `REDIS_URL`                        | Não                             | -                                     | URL `rediss://` do Redis de rate limiting; sem ela usa-se o fallback em memória                                                                  |
+| `REDIS_TLS_CA`                     | Não                             | -                                     | CA do Redis em PEM ou base64 para validar o certificado TLS                                                                                      |
+| `REDIS_KEY_PREFIX`                 | Não                             | `cantico:rate-limit`                  | Prefixo das chaves de rate limit no Redis                                                                                                        |
+| `BREVO_API_URL`                    | Não                             | `https://api.brevo.com/v3/smtp/email` | Endpoint do Brevo; em produção só pode ser alterado com `BREVO_API_URL_ALLOW_OVERRIDE=true`                                                      |
+| `BREVO_API_URL_ALLOW_OVERRIDE`     | Não                             | `false`                               | Autoriza URL alternativa do Brevo em produção (apenas testes controlados)                                                                        |
+| `DATABASE_URL`                     | Sim (runtime e build na Vercel) | -                                     | Connection string PostgreSQL                                                                                                                     |
+| `DATABASE_SSL`                     | Não                             | `false`                               | Ativa SSL estrito (`rejectUnauthorized: true`)                                                                                                   |
+| `DATABASE_SSL_CA`                  | Não                             | -                                     | CA privada em PEM (base64) para validar certificados de BD próprios, como o Coolify                                                              |
+| `DATABASE_SSL_REJECT_UNAUTHORIZED` | Não                             | `true`                                | Define se o certificado do servidor é validado em ligações SSL                                                                                   |
 
 No ambiente de deploy (Vercel, VPS própria ou outro), `DATABASE_URL`, `DATABASE_SSL`, `DATABASE_SSL_CA` e `DATABASE_SSL_REJECT_UNAUTHORIZED` têm de estar disponíveis também no build, porque `pnpm build` aplica migrations antes do `next build`.
 | `WORKER_BATCH_SIZE` | Não | `50` | Lote máximo por execução do worker (1 a 200) |
@@ -39,12 +39,12 @@ O script de bootstrap `pnpm auth:create-admin` lê `ADMIN_EMAIL`, `ADMIN_PASSWOR
 
 ### Armazenamento de imagens (Bloco M)
 
-| Variável | Obrigatória | Descrição |
-|---|---|---|
-| `S3_ENDPOINT` | Não | URL S3-compatible (ex.: `https://cantico-garage-object-storage-media.portfolioesdras.com`) |
-| `S3_REGION` | Não | Região S3 (Garage usa `garage`; padrão `garage`) |
-| `S3_ACCESS_KEY_ID` | Não | Access key S3-compatible |
-| `S3_SECRET_ACCESS_KEY` | Não | Secret key S3-compatible |
-| `S3_BUCKET` | Não | Nome do bucket (`default` no Garage) |
+| Variável               | Obrigatória | Descrição                                                                                  |
+| ---------------------- | ----------- | ------------------------------------------------------------------------------------------ |
+| `S3_ENDPOINT`          | Não         | URL S3-compatible (ex.: `https://cantico-garage-object-storage-media.portfolioesdras.com`) |
+| `S3_REGION`            | Não         | Região S3 (Garage usa `garage`; padrão `garage`)                                           |
+| `S3_ACCESS_KEY_ID`     | Não         | Access key S3-compatible                                                                   |
+| `S3_SECRET_ACCESS_KEY` | Não         | Secret key S3-compatible                                                                   |
+| `S3_BUCKET`            | Não         | Nome do bucket (`default` no Garage)                                                       |
 
 O upload de logo/favicon em `/admin/configuracoes` só fica ativo quando estas variáveis estão definidas. As imagens são validadas no servidor: máximo 1 MB, logo entre 32 e 2000 px com proporção até 4:1, favicon quadrado entre 16 e 1024 px. O `REDIS_URL` deve usar `rediss://` (TLS), com `REDIS_TLS_CA` quando o certificado for privado. Em produção, o PostgreSQL usa `DATABASE_SSL=true` e `DATABASE_SSL_CA` com o CA do Coolify.

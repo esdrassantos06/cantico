@@ -90,7 +90,11 @@ async function MasterView() {
           </div>
         }
         actions={
-          <Link href="#nova-organizacao" prefetch className="btn btn-primary btn-sm">
+          <Link
+            href="#nova-organizacao"
+            prefetch
+            className="btn btn-primary btn-sm"
+          >
             <Plus className="size-3.5" aria-hidden="true" />
             Nova organização
           </Link>
@@ -109,8 +113,8 @@ async function MasterView() {
               Organizações principais
             </h2>
             <p className="mt-1 max-w-prose text-xs leading-relaxed text-muted-foreground">
-              Abre o contexto de uma organização para trabalhar nela ou entra nas
-              configurações para editar dados, módulos e suborganizações.
+              Abre o contexto de uma organização para trabalhar nela ou entra
+              nas configurações para editar dados, módulos e suborganizações.
             </p>
           </div>
           <Link

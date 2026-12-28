@@ -180,7 +180,10 @@ export function EventSchedule({
                       </div>
                       {previewOpen ? (
                         <div className="mt-3">
-                          <MediaFrame url={item.versionUrl} title={item.title} />
+                          <MediaFrame
+                            url={item.versionUrl}
+                            title={item.title}
+                          />
                         </div>
                       ) : null}
                     </div>
@@ -220,7 +223,10 @@ export function EventSchedule({
                       </div>
                       {previewOpen ? (
                         <div className="mt-3">
-                          <MediaFrame url={item.versionUrl} title={item.title} />
+                          <MediaFrame
+                            url={item.versionUrl}
+                            title={item.title}
+                          />
                         </div>
                       ) : null}
                     </div>

@@ -1,9 +1,6 @@
 import { Pool, type PoolClient } from "pg";
 import { z } from "zod";
-import {
-  createDatabaseSslConfig,
-  stripSslModeFromUrl,
-} from "./db-ssl.js";
+import { createDatabaseSslConfig, stripSslModeFromUrl } from "./db-ssl.js";
 import { logWorker } from "./logger.js";
 import { sendNotification, setVapidDetails } from "./push.js";
 import {
@@ -31,7 +28,12 @@ const workerEnvSchema = z.object({
     .default("true")
     .transform((v) => v === "true"),
   APP_TIMEZONE: z.string().min(1).default("Europe/Lisbon"),
-  NOTIFICATION_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(90),
+  NOTIFICATION_RETENTION_DAYS: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(3650)
+    .default(90),
   AUDIT_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(365),
   WORKER_BATCH_SIZE: z.coerce.number().int().min(1).max(200).default(50),
   WORKER_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(20).default(5),
@@ -79,10 +81,7 @@ type SubscriptionRow = {
   auth: string;
 };
 
-async function claimJobs(
-  pool: Pool,
-  batchSize: number,
-): Promise<JobRow[]> {
+async function claimJobs(pool: Pool, batchSize: number): Promise<JobRow[]> {
   const client: PoolClient = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -288,7 +287,12 @@ async function processJob(
           `INSERT INTO notification_log
            (user_id, rehearsal_id, notification_type, subscription_id, status, sent_at)
            VALUES ($1, $2, $3, $4, 'sent', now())`,
-          [job.user_id, job.rehearsal_id, job.notification_type, subscription.id],
+          [
+            job.user_id,
+            job.rehearsal_id,
+            job.notification_type,
+            subscription.id,
+          ],
         );
       } catch (caught) {
         rehearsalFailed += 1;
@@ -323,12 +327,7 @@ async function processJob(
       await completeJob(pool, job, "sent");
       return "sent";
     }
-    const status = await retryOrFailJob(
-      pool,
-      job,
-      maxAttempts,
-      rehearsalError,
-    );
+    const status = await retryOrFailJob(pool, job, maxAttempts, rehearsalError);
     return status;
   }
 
@@ -449,9 +448,7 @@ async function processJob(
     } catch (caught) {
       failedCount += 1;
       const statusCode =
-        typeof caught === "object" &&
-        caught !== null &&
-        "statusCode" in caught
+        typeof caught === "object" && caught !== null && "statusCode" in caught
           ? Number((caught as { statusCode?: unknown }).statusCode)
           : undefined;
       lastError = `Push delivery failed (status ${statusCode ?? "unknown"})`;
@@ -510,11 +507,13 @@ async function runWorkerTick(): Promise<void> {
     );
     const hasVapid = Boolean(
       env.VAPID_PRIVATE_KEY &&
-        env.VAPID_SUBJECT &&
-        env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
+      env.VAPID_SUBJECT &&
+      env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
     );
     if (pendingBefore.rows[0]?.count > 0 && !hasVapid) {
-      throw new Error("VAPID_PRIVATE_KEY, VAPID_SUBJECT e chave pública são obrigatórias para enviar notificações");
+      throw new Error(
+        "VAPID_PRIVATE_KEY, VAPID_SUBJECT e chave pública são obrigatórias para enviar notificações",
+      );
     }
     if (hasVapid) {
       setVapidDetails(

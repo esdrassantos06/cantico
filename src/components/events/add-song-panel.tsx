@@ -26,9 +26,7 @@ export function AddSongPanel({
         ariaLabel="Adicionar música ao setlist"
         layoutId="add-song-mode-pill"
         value={mode}
-        onValueChange={(nextMode) =>
-          setMode(nextMode as "existing" | "new")
-        }
+        onValueChange={(nextMode) => setMode(nextMode as "existing" | "new")}
         items={[
           { value: "existing", label: "Do repertório" },
           { value: "new", label: "Nova música externa" },

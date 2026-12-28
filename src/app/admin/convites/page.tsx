@@ -20,7 +20,11 @@ import {
   pendingMember,
   user,
 } from "@/lib/db/schema";
-import { buildPaginationHref, paginate, parsePageParam } from "@/lib/pagination";
+import {
+  buildPaginationHref,
+  paginate,
+  parsePageParam,
+} from "@/lib/pagination";
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
 
 export const metadata: Metadata = buildPageMetadata(
@@ -148,7 +152,8 @@ async function AdminView({
   }));
   const invitesResult = paginate(invites, invitesPage, 10);
   const usersResult = paginate(users, page, 20);
-  const membersParam = usersResult.page > 1 ? String(usersResult.page) : undefined;
+  const membersParam =
+    usersResult.page > 1 ? String(usersResult.page) : undefined;
   const invitesParam =
     invitesResult.page > 1 ? String(invitesResult.page) : undefined;
 
@@ -181,7 +186,9 @@ async function AdminView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h2 className="section-title">Convites recentes</h2>
-            <span className="chip font-mono tabular-nums">{invites.length}</span>
+            <span className="chip font-mono tabular-nums">
+              {invites.length}
+            </span>
           </div>
           {invites.length > 0 ? <ClearInvitationsButton /> : null}
         </div>
@@ -200,7 +207,9 @@ async function AdminView({
                   className="flex min-h-16 items-center justify-between gap-3 px-4 py-3.5 sm:px-5"
                 >
                   <div className="min-w-0 space-y-1">
-                    <p className="truncate text-sm font-medium">{invite.email}</p>
+                    <p className="truncate text-sm font-medium">
+                      {invite.email}
+                    </p>
                     <p className="truncate font-mono text-xs text-muted-foreground">
                       {ROLE_LABELS[invite.role] ?? invite.role}
                     </p>
@@ -280,9 +289,8 @@ async function AdminView({
                     : "chip shrink-0"
                 }
               >
-                {ROLE_LABELS[
-                  member.isMasterAdmin ? "master" : member.role
-                ] ?? member.role}
+                {ROLE_LABELS[member.isMasterAdmin ? "master" : member.role] ??
+                  member.role}
               </span>
             </div>
           ))}

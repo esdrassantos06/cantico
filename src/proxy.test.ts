@@ -65,9 +65,9 @@ describe("proxy rate limit", () => {
 
   it("não aplica o limite do proxy ao Better Auth", async () => {
     for (let i = 0; i < 70; i += 1) {
-      expect(
-        (await proxy(post("/api/auth/sign-in/email"))).status,
-      ).not.toBe(429);
+      expect((await proxy(post("/api/auth/sign-in/email"))).status).not.toBe(
+        429,
+      );
     }
   });
 });

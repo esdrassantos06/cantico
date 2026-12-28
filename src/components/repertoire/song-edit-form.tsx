@@ -63,11 +63,7 @@ export function SongEditForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="space-y-5"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       <input type="hidden" {...register("id")} />
 
       <FormField
@@ -121,11 +117,7 @@ export function SongEditForm({
         />
 
         <div className="space-y-1.5">
-          <FieldLabelRow
-            id="bank"
-            label="Banco"
-            error={errors.bank?.message}
-          />
+          <FieldLabelRow id="bank" label="Banco" error={errors.bank?.message} />
           <RhfSelect
             id="bank"
             control={control}

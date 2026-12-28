@@ -6,9 +6,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { Check, Search } from "lucide-react";
 import { toast } from "sonner";
 import { addEventSongAction } from "@/app/eventos/actions";
-import {
-  FieldLabelRow,
-} from "@/components/ui/form-field";
+import { FieldLabelRow } from "@/components/ui/form-field";
 import { FormSelect, RhfSelect } from "@/components/ui/form-select";
 import {
   addEventSongSchema,
@@ -120,7 +118,10 @@ export function AddExistingSongForm({
 
       <div className="space-y-1.5">
         <div className="flex items-baseline justify-between gap-3">
-          <label htmlFor="song-search" className="text-sm font-medium text-foreground">
+          <label
+            htmlFor="song-search"
+            className="text-sm font-medium text-foreground"
+          >
             Buscar música
           </label>
           {errors.songId ? (

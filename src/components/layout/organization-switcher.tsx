@@ -92,10 +92,7 @@ export function OrganizationSwitcher({
     };
   }, [initialData]);
 
-  if (
-    !data ||
-    (data.organizations.length < 2 && data.role !== "master")
-  ) {
+  if (!data || (data.organizations.length < 2 && data.role !== "master")) {
     return null;
   }
 

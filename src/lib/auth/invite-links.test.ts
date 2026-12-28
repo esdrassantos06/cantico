@@ -20,9 +20,7 @@ describe("convites de membros por link", () => {
     const expiresAt = inviteLinkExpiry(now);
     expect(expiresAt.getTime() - now.getTime()).toBe(60 * 60 * 1000);
     expect(isInviteLinkUsable({ revokedAt: null, expiresAt }, now)).toBe(true);
-    expect(
-      isInviteLinkUsable({ revokedAt: now, expiresAt }, now),
-    ).toBe(false);
+    expect(isInviteLinkUsable({ revokedAt: now, expiresAt }, now)).toBe(false);
     expect(
       isInviteLinkUsable(
         { revokedAt: null, expiresAt },

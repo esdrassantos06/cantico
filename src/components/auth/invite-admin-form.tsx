@@ -62,7 +62,10 @@ export function InviteAdminForm() {
 
         <div className="space-y-1.5">
           <div className="flex items-baseline justify-between gap-3">
-            <label htmlFor="role" className="text-sm font-medium text-foreground">
+            <label
+              htmlFor="role"
+              className="text-sm font-medium text-foreground"
+            >
               Papel
             </label>
             {errors.role ? (

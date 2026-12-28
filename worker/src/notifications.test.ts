@@ -8,7 +8,11 @@ import {
 
 describe("worker notifications", () => {
   it("gera mensagens nos três momentos definidos", () => {
-    const event = { id: "ev-1", name: "Culto de Domingo", eventDate: "2026-12-28" };
+    const event = {
+      id: "ev-1",
+      name: "Culto de Domingo",
+      eventDate: "2026-12-28",
+    };
     expect(buildNotificationPayload("event_published", event)).toMatchObject({
       title: "Nova escala publicada",
       data: { url: "/eventos/ev-1" },
@@ -82,8 +86,7 @@ describe("worker notifications", () => {
       }).body,
     ).toContain("Quinta-feira às 20:00");
     expect(
-      buildRehearsalNotificationPayload("rehearsal_cancelled", rehearsal)
-        .title,
+      buildRehearsalNotificationPayload("rehearsal_cancelled", rehearsal).title,
     ).toBe("Ensaio cancelado");
     expect(
       buildRehearsalNotificationPayload("rehearsal_reminder_24h", rehearsal),

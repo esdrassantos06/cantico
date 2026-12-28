@@ -89,9 +89,15 @@ describe("detectInstallContext", () => {
 
 describe("shouldShowInstallTour", () => {
   it("mostra só no telemóvel e fora do modo instalado", () => {
-    expect(shouldShowInstallTour(detectInstallContext(IPHONE_SAFARI))).toBe(true);
-    expect(shouldShowInstallTour(detectInstallContext(ANDROID_CHROME))).toBe(true);
-    expect(shouldShowInstallTour(detectInstallContext(DESKTOP_CHROME))).toBe(false);
+    expect(shouldShowInstallTour(detectInstallContext(IPHONE_SAFARI))).toBe(
+      true,
+    );
+    expect(shouldShowInstallTour(detectInstallContext(ANDROID_CHROME))).toBe(
+      true,
+    );
+    expect(shouldShowInstallTour(detectInstallContext(DESKTOP_CHROME))).toBe(
+      false,
+    );
     expect(
       shouldShowInstallTour(
         detectInstallContext({ ...IPHONE_SAFARI, standalone: true }),
@@ -129,8 +135,12 @@ describe("getInstallTourSteps", () => {
   });
 
   it("adapta o menu ao Chrome e ao Samsung Internet no Android", () => {
-    const chromeSteps = getInstallTourSteps(detectInstallContext(ANDROID_CHROME));
-    const samsungSteps = getInstallTourSteps(detectInstallContext(ANDROID_SAMSUNG));
+    const chromeSteps = getInstallTourSteps(
+      detectInstallContext(ANDROID_CHROME),
+    );
+    const samsungSteps = getInstallTourSteps(
+      detectInstallContext(ANDROID_SAMSUNG),
+    );
 
     expect(chromeSteps.map((step) => step.id)).toEqual([
       "android-chrome-menu",
@@ -151,8 +161,8 @@ describe("getInstallTourSteps", () => {
   });
 
   it("não mostra passos no computador", () => {
-    expect(
-      getInstallTourSteps(detectInstallContext(DESKTOP_CHROME)),
-    ).toEqual([]);
+    expect(getInstallTourSteps(detectInstallContext(DESKTOP_CHROME))).toEqual(
+      [],
+    );
   });
 });

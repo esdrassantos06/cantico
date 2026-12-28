@@ -61,7 +61,6 @@ export function parseMediaUrl(rawUrl: string): MediaPreview | null {
   return null;
 }
 
-
 export function mediaFieldsFromUrl(
   rawUrl: string | null | undefined,
 ): MediaVersionFields {

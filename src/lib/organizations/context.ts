@@ -19,11 +19,7 @@ export const ORGANIZATION_ROLES = [
 ] as const;
 export type OrganizationRole = (typeof ORGANIZATION_ROLES)[number];
 
-export type OrganizationKind =
-  | "church"
-  | "band"
-  | "other"
-  | "suborganization";
+export type OrganizationKind = "church" | "band" | "other" | "suborganization";
 
 export type UserOrganization = {
   id: string;
@@ -166,10 +162,7 @@ export async function getUserOrganizations(
       const root = roots.find((item) => item.id === child.parentId);
       if (!root) continue;
       const existing = byId.get(child.id);
-      if (
-        existing &&
-        ROLE_WEIGHT[existing.role] >= ROLE_WEIGHT[root.role]
-      ) {
+      if (existing && ROLE_WEIGHT[existing.role] >= ROLE_WEIGHT[root.role]) {
         continue;
       }
       byId.set(child.id, {
@@ -212,9 +205,7 @@ export async function getActiveOrganizationForUser(
   );
   const isPrivileged = roots.some(
     (item) =>
-      item.role === "master" ||
-      item.role === "admin" ||
-      item.role === "leader",
+      item.role === "master" || item.role === "admin" || item.role === "leader",
   );
   const defaultOrganization =
     !isPrivileged && suborganizations.length === 1

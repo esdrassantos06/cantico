@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Check, ChevronRight } from "lucide-react";
-import { EscaladoBadge, MinisterBadge } from "@/components/events/assignment-badges";
+import {
+  EscaladoBadge,
+  MinisterBadge,
+} from "@/components/events/assignment-badges";
 import { isPastEvent } from "@/lib/events/agenda";
 import { EVENT_STATUS_LABELS, formatEventDate } from "@/lib/events/policy";
 import type { AgendaItem } from "@/lib/events/queries";
@@ -53,7 +56,9 @@ export function EventListRow({
               Passado
             </span>
           ) : null}
-          {item.assignment ? <EscaladoBadge assignment={item.assignment} /> : null}
+          {item.assignment ? (
+            <EscaladoBadge assignment={item.assignment} />
+          ) : null}
           {item.assignment && item.isMinister ? <MinisterBadge /> : null}
           {showStatus ? (
             <span

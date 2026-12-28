@@ -58,17 +58,23 @@ export function EventMinisterForm({
   });
 
   const selectedUserId = useWatch({ control, name: "userId" });
-  const selectedUser = users.find((userOption) => userOption.id === selectedUserId);
+  const selectedUser = users.find(
+    (userOption) => userOption.id === selectedUserId,
+  );
   const existingMember = existingMinisters.find(
     (member) => member.userId === selectedUserId,
   );
   const filteredUsers = useMemo(() => {
     if (!normalizedQuery || !userSearchIndex) return users;
     const ids = searchUserIds(userSearchIndex, normalizedQuery);
-    const byId = new Map(users.map((userOption) => [userOption.id, userOption]));
+    const byId = new Map(
+      users.map((userOption) => [userOption.id, userOption]),
+    );
     return ids
       .map((id) => byId.get(id))
-      .filter((userOption): userOption is UserOption => userOption !== undefined);
+      .filter(
+        (userOption): userOption is UserOption => userOption !== undefined,
+      );
   }, [users, userSearchIndex, normalizedQuery]);
 
   async function onSubmit(values: EventMinisterInput) {
@@ -84,15 +90,18 @@ export function EventMinisterForm({
       <div className="space-y-1">
         <h3 className="text-sm font-semibold">Adicionar ou atualizar membro</h3>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Escolha um membro da organização, os instrumentos ou funções e se
-          fica autorizado como ministro neste evento. Se já estiver na equipa,
-          os dados são carregados para atualizar.
+          Escolha um membro da organização, os instrumentos ou funções e se fica
+          autorizado como ministro neste evento. Se já estiver na equipa, os
+          dados são carregados para atualizar.
         </p>
       </div>
 
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-3">
-          <label htmlFor="minister-search" className="text-sm font-medium text-foreground">
+          <label
+            htmlFor="minister-search"
+            className="text-sm font-medium text-foreground"
+          >
             Membro da organização
           </label>
           {errors.userId ? (

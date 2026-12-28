@@ -87,11 +87,7 @@ export function SongCreateForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="space-y-5"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       {hasPrefill ? (
         <p className="rounded-lg bg-accent/50 px-3.5 py-3 text-xs leading-relaxed text-accent-foreground">
           Dados pré-preenchidos a partir da sugestão. Confirme o artista, o
@@ -151,11 +147,7 @@ export function SongCreateForm({
         />
 
         <div className="space-y-1.5">
-          <FieldLabelRow
-            id="bank"
-            label="Banco"
-            error={errors.bank?.message}
-          />
+          <FieldLabelRow id="bank" label="Banco" error={errors.bank?.message} />
           <RhfSelect
             id="bank"
             control={control}
@@ -249,7 +241,10 @@ export function SongCreateForm({
           </button>
         </div>
         {fields.map((field, index) => (
-          <div key={field.id} className="space-y-3 rounded-xl border border-border bg-secondary/20 p-3.5">
+          <div
+            key={field.id}
+            className="space-y-3 rounded-xl border border-border bg-secondary/20 p-3.5"
+          >
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-medium">Versão {index + 2}</p>
               <button
@@ -281,7 +276,9 @@ export function SongCreateForm({
             <VersionMediaFields
               idPrefix={`extra-${index}`}
               registerYoutube={register(`extraVersions.${index}.youtubeUrl`)}
-              registerYoutubeMusic={register(`extraVersions.${index}.youtubeMusicUrl`)}
+              registerYoutubeMusic={register(
+                `extraVersions.${index}.youtubeMusicUrl`,
+              )}
               registerSpotify={register(`extraVersions.${index}.spotifyUrl`)}
               keySelect={
                 <RhfSelect
@@ -298,10 +295,13 @@ export function SongCreateForm({
                 />
               }
               registerChords={register(`extraVersions.${index}.chordsUrl`)}
-              registerChordsVerified={register(`extraVersions.${index}.chordsVerified`)}
+              registerChordsVerified={register(
+                `extraVersions.${index}.chordsVerified`,
+              )}
               errors={{
                 youtubeUrl: errors.extraVersions?.[index]?.youtubeUrl?.message,
-                youtubeMusicUrl: errors.extraVersions?.[index]?.youtubeMusicUrl?.message,
+                youtubeMusicUrl:
+                  errors.extraVersions?.[index]?.youtubeMusicUrl?.message,
                 spotifyUrl: errors.extraVersions?.[index]?.spotifyUrl?.message,
                 musicalKey: errors.extraVersions?.[index]?.musicalKey?.message,
                 chordsUrl: errors.extraVersions?.[index]?.chordsUrl?.message,

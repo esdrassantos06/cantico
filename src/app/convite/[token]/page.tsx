@@ -21,7 +21,11 @@ async function InviteContent({
 }) {
   const { token } = await params;
   const [invite] = await getDb()
-    .select({ email: invitation.email, acceptedAt: invitation.acceptedAt, expiresAt: invitation.expiresAt })
+    .select({
+      email: invitation.email,
+      acceptedAt: invitation.acceptedAt,
+      expiresAt: invitation.expiresAt,
+    })
     .from(invitation)
     .where(eq(invitation.token, token))
     .limit(1);

@@ -29,7 +29,9 @@ async function HistoryContent() {
     right.eventDate.localeCompare(left.eventDate),
   );
   const details = await Promise.all(
-    finalized.map((item) => getEventDetail(item.id, user.organizationId, scope)),
+    finalized.map((item) =>
+      getEventDetail(item.id, user.organizationId, scope),
+    ),
   );
   const events = details.filter((item): item is EventDetail => item !== null);
   return <HistoryList events={events} />;

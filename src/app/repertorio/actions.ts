@@ -39,9 +39,7 @@ export type SongFormState = {
   songId?: string;
 };
 
-export async function createSongAction(
-  input: unknown,
-): Promise<SongFormState> {
+export async function createSongAction(input: unknown): Promise<SongFormState> {
   const admin = await requireLeader();
   const parsed = createSongSchema.safeParse(input);
   if (!parsed.success) {
@@ -112,9 +110,7 @@ export async function createSongAction(
   return { success: "Música criada.", songId };
 }
 
-export async function updateSongAction(
-  input: unknown,
-): Promise<SongFormState> {
+export async function updateSongAction(input: unknown): Promise<SongFormState> {
   const admin = await requireLeader();
   const parsed = songDetailsSchema.safeParse(input);
   if (!parsed.success) {
@@ -161,9 +157,7 @@ export async function updateSongAction(
   return { success: "Música atualizada." };
 }
 
-export async function addVersionAction(
-  input: unknown,
-): Promise<SongFormState> {
+export async function addVersionAction(input: unknown): Promise<SongFormState> {
   const admin = await requireLeader();
   const parsed = createVersionSchema.safeParse(input);
   if (!parsed.success) {
@@ -192,10 +186,7 @@ export async function addVersionAction(
     .select({ id: songVersion.id })
     .from(songVersion)
     .where(
-      and(
-        eq(songVersion.songId, parsed.data.songId),
-        eq(songVersion.url, url),
-      ),
+      and(eq(songVersion.songId, parsed.data.songId), eq(songVersion.url, url)),
     )
     .limit(1);
   if (duplicateVersion) {
@@ -314,10 +305,7 @@ export async function deleteVersionAction(
     .select({ id: song.id, bank: song.bank })
     .from(song)
     .where(
-      and(
-        eq(song.id, songId),
-        eq(song.organizationId, admin.organizationId),
-      ),
+      and(eq(song.id, songId), eq(song.organizationId, admin.organizationId)),
     )
     .limit(1);
   if (!existing) return { error: "Música não encontrada." };
@@ -346,19 +334,15 @@ export async function deleteSongAction(
     .select({ id: song.id, bank: song.bank })
     .from(song)
     .where(
-      and(
-        eq(song.id, songId),
-        eq(song.organizationId, admin.organizationId),
-      ),
+      and(eq(song.id, songId), eq(song.organizationId, admin.organizationId)),
     )
     .limit(1);
   if (!existing) return { error: "Música não encontrada." };
 
-  await db.delete(song).where(
-      and(
-        eq(song.id, songId),
-        eq(song.organizationId, admin.organizationId),
-      ),
+  await db
+    .delete(song)
+    .where(
+      and(eq(song.id, songId), eq(song.organizationId, admin.organizationId)),
     );
   invalidateBankCache(existing.bank, songId);
   revalidatePath("/repertorio");

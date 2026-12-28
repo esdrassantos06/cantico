@@ -23,16 +23,23 @@ export const organization = pgTable(
     })
       .default("church")
       .notNull(),
-    parentId: uuid("parent_id").references(
-      (): AnyPgColumn => organization.id,
-      { onDelete: "cascade" },
-    ),
+    parentId: uuid("parent_id").references((): AnyPgColumn => organization.id, {
+      onDelete: "cascade",
+    }),
     logoUrl: text("logo_url"),
     faviconUrl: text("favicon_url"),
     enabledModules: text("enabled_modules")
       .array()
       .$type<
-        ("home" | "repertoire" | "events" | "rehearsals" | "agenda" | "history" | "notifications")[]
+        (
+          | "home"
+          | "repertoire"
+          | "events"
+          | "rehearsals"
+          | "agenda"
+          | "history"
+          | "notifications"
+        )[]
       >()
       .notNull()
       .default([
@@ -86,27 +93,30 @@ export const organizationMember = pgTable(
  * Configurações por organização (tenant). Armazena parâmetros operacionais
  * como fuso horário e horário padrão de eventos.
  */
-export const installationSetting = pgTable("installation_setting", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  organizationId: uuid("organization_id")
-    .notNull()
-    .references(() => organization.id, { onDelete: "cascade" }),
-  key: text("key").notNull(),
-  value: text("value").notNull(),
-  description: text("description"),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .defaultNow()
-    .notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .defaultNow()
-    .notNull(),
-},
-(table) => [
-  uniqueIndex("installation_setting_organization_key_idx").on(
-    table.organizationId,
-    table.key,
-  ),
-]);
+export const installationSetting = pgTable(
+  "installation_setting",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    key: text("key").notNull(),
+    value: text("value").notNull(),
+    description: text("description"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("installation_setting_organization_key_idx").on(
+      table.organizationId,
+      table.key,
+    ),
+  ],
+);
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -114,7 +124,9 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
-  role: text("role", { enum: ["admin", "user"] }).default("user").notNull(),
+  role: text("role", { enum: ["admin", "user"] })
+    .default("user")
+    .notNull(),
   isMasterAdmin: boolean("is_master_admin").default(false).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
@@ -204,7 +216,9 @@ export const invitation = pgTable(
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
-    role: text("role", { enum: ["admin", "user"] }).default("user").notNull(),
+    role: text("role", { enum: ["admin", "user"] })
+      .default("user")
+      .notNull(),
     token: text("token").notNull().unique(),
     invitedBy: text("invited_by").references(() => user.id, {
       onDelete: "set null",
@@ -412,11 +426,7 @@ export const event = pgTable(
       .default("service")
       .notNull(),
     meetingType: text("meeting_type", {
-      enum: [
-        "extraordinary_meeting",
-        "monthly_meeting",
-        "technical_rehearsal",
-      ],
+      enum: ["extraordinary_meeting", "monthly_meeting", "technical_rehearsal"],
     }),
     calendarSequence: integer("calendar_sequence").default(0).notNull(),
     createdBy: text("created_by").references(() => user.id, {
@@ -741,14 +751,7 @@ export const notificationJob = pgTable(
     }),
     scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
     status: text("status", {
-      enum: [
-        "pending",
-        "processing",
-        "sent",
-        "failed",
-        "cancelled",
-        "skipped",
-      ],
+      enum: ["pending", "processing", "sent", "failed", "cancelled", "skipped"],
     })
       .default("pending")
       .notNull(),
