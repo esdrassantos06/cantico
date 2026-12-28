@@ -12,12 +12,23 @@ try {
 const PORT = 3100;
 const EMAIL_PORT = 4010;
 const baseURL = `http://127.0.0.1:${PORT}`;
-const databaseUrl =
+const adminDatabaseUrl =
   process.env.DATABASE_URL ??
   "postgresql://cantico:change_me_local_password@127.0.0.1:5432/cantico_dev";
+const e2eDatabaseName = `cantico_e2e_${process.pid}_${Date.now()}`;
+const e2eDatabaseUrl = (() => {
+  const url = new URL(adminDatabaseUrl);
+  url.pathname = `/${e2eDatabaseName}`;
+  return url.toString();
+})();
+process.env.E2E_ADMIN_DATABASE_URL = adminDatabaseUrl;
+process.env.E2E_DATABASE_NAME = e2eDatabaseName;
+process.env.E2E_DATABASE_URL = e2eDatabaseUrl;
 
 export default defineConfig({
   testDir: "./e2e",
+  globalSetup: "./e2e/global-setup.ts",
+  globalTeardown: "./e2e/global-teardown.ts",
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,
@@ -42,13 +53,13 @@ export default defineConfig({
       env: { E2E_EMAIL_PORT: String(EMAIL_PORT) },
     },
     {
-      command: "pnpm e2e:seed && pnpm exec next start -p 3100",
+      command: "pnpm exec next start -p 3100",
       url: baseURL,
       timeout: 120_000,
       reuseExistingServer: !process.env.CI,
       env: {
         NODE_ENV: "production",
-        DATABASE_URL: databaseUrl,
+        DATABASE_URL: e2eDatabaseUrl,
         DATABASE_SSL: "false",
         APP_TIMEZONE: "Europe/Lisbon",
         NEXT_PUBLIC_APP_URL: baseURL,
