@@ -64,9 +64,12 @@ async function ConfiguracoesView() {
     db
       .select({
         name: organization.name,
-        logoUrl: organization.logoUrl,
+        logoSmallUrl: organization.logoSmallUrl,
+        logoLargeUrl: organization.logoLargeUrl,
         faviconUrl: organization.faviconUrl,
-        logoInvertTheme: organization.logoInvertTheme,
+        logoSmallInvertTheme: organization.logoSmallInvertTheme,
+        logoLargeInvertTheme: organization.logoLargeInvertTheme,
+        hideBrandName: organization.hideBrandName,
       })
       .from(organization)
       .where(eq(organization.id, admin.organizationId))
@@ -195,14 +198,17 @@ async function ConfiguracoesView() {
         <div>
           <h2 className="section-title">Identidade da organização</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Nome, logo e favicon usados na aplicação e nos links públicos.
+            Nome, logos e favicon usados na aplicação e nos links públicos.
           </p>
         </div>
         <OrganizationIdentityForm
           organizationName={brandRows[0]?.name ?? organizationName}
-          logoUrl={brandRows[0]?.logoUrl ?? null}
+          logoSmallUrl={brandRows[0]?.logoSmallUrl ?? null}
+          logoLargeUrl={brandRows[0]?.logoLargeUrl ?? null}
           faviconUrl={brandRows[0]?.faviconUrl ?? null}
-          logoInvertTheme={brandRows[0]?.logoInvertTheme ?? "none"}
+          logoSmallInvertTheme={brandRows[0]?.logoSmallInvertTheme ?? "none"}
+          logoLargeInvertTheme={brandRows[0]?.logoLargeInvertTheme ?? "none"}
+          hideBrandName={brandRows[0]?.hideBrandName ?? false}
         />
       </section>
 

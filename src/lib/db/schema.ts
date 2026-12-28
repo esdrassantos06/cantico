@@ -37,13 +37,20 @@ export const organization = pgTable(
     parentId: uuid("parent_id").references((): AnyPgColumn => organization.id, {
       onDelete: "cascade",
     }),
-    logoUrl: text("logo_url"),
+    logoSmallUrl: text("logo_url"),
+    logoLargeUrl: text("logo_large_url"),
     faviconUrl: text("favicon_url"),
-    logoInvertTheme: text("logo_invert_theme", {
+    logoSmallInvertTheme: text("logo_invert_theme", {
       enum: ["none", "dark", "light", "both"],
     })
       .default("none")
       .notNull(),
+    logoLargeInvertTheme: text("logo_large_invert_theme", {
+      enum: ["none", "dark", "light", "both"],
+    })
+      .default("none")
+      .notNull(),
+    hideBrandName: boolean("hide_brand_name").default(false).notNull(),
     enabledModules: text("enabled_modules")
       .array()
       .$type<

@@ -8,17 +8,23 @@ import { cn } from "@/lib/utils";
 export function PublicShell({
   children,
   brandName,
-  brandLogoUrl,
-  brandFaviconUrl,
-  brandLogoInvertTheme = "none",
+  brandLogoSmallUrl,
+  brandLogoLargeUrl,
+  brandLogoSmallInvertTheme = "none",
+  brandLogoLargeInvertTheme = "none",
+  brandHideName = false,
 }: {
   children: ReactNode;
   brandName?: string;
-  brandLogoUrl?: string | null;
-  brandFaviconUrl?: string | null;
-  brandLogoInvertTheme?: LogoInvertTheme;
+  brandLogoSmallUrl?: string | null;
+  brandLogoLargeUrl?: string | null;
+  brandLogoSmallInvertTheme?: LogoInvertTheme;
+  brandLogoLargeInvertTheme?: LogoInvertTheme;
+  brandHideName?: boolean;
 }) {
   const name = brandName?.trim() || "Cântico";
+  const smallLogo = brandLogoSmallUrl ?? brandLogoLargeUrl ?? null;
+  const largeLogo = brandLogoLargeUrl ?? brandLogoSmallUrl ?? null;
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <a
@@ -35,29 +41,35 @@ export function PublicShell({
             aria-label={`${name}, página inicial`}
             className="flex min-w-0 items-center gap-2 rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {brandLogoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={brandLogoUrl}
-                alt=""
-                className={cn(
-                  "h-10 w-auto max-w-48 object-contain sm:h-7 sm:max-w-28",
-                  logoInvertClass(brandLogoInvertTheme),
-                )}
-              />
-            ) : brandFaviconUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={brandFaviconUrl}
-                alt=""
-                className="size-10 shrink-0 rounded-lg object-contain sm:size-7"
-              />
+            {smallLogo && largeLogo ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={smallLogo}
+                  alt=""
+                  className={cn(
+                    "hidden h-7 w-auto max-w-28 object-contain md:block",
+                    logoInvertClass(brandLogoSmallInvertTheme),
+                  )}
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={largeLogo}
+                  alt=""
+                  className={cn(
+                    "h-10 w-auto max-w-48 object-contain md:hidden",
+                    logoInvertClass(brandLogoLargeInvertTheme),
+                  )}
+                />
+              </>
             ) : (
               <LogoMark size={28} />
             )}
-            <span className="truncate text-base font-semibold leading-none tracking-[-0.03em]">
-              {name}
-            </span>
+            {brandHideName ? null : (
+              <span className="truncate text-base font-semibold leading-none tracking-[-0.03em]">
+                {name}
+              </span>
+            )}
           </Link>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[11px] font-medium text-muted-foreground">
             <span

@@ -106,12 +106,27 @@ function mockOrganizations({
           const result = Promise.resolve(children) as Promise<
             typeof children
           > & {
-            limit?: (
-              count: number,
-            ) => Promise<{ name: string; logoUrl: null; faviconUrl: null }[]>;
+            limit?: (count: number) => Promise<
+              {
+                name: string;
+                logoSmallUrl: null;
+                logoLargeUrl: null;
+                faviconUrl: null;
+                logoSmallInvertTheme: null;
+                logoLargeInvertTheme: null;
+              }[]
+            >;
           };
           result.limit = async () => [
-            { name: "Igreja A", logoUrl: null, faviconUrl: null },
+            {
+              name: "Igreja A",
+              logoSmallUrl: null,
+              logoLargeUrl: null,
+              faviconUrl: null,
+              logoSmallInvertTheme: null,
+              logoLargeInvertTheme: null,
+              hideBrandName: false,
+            },
           ];
           return result;
         },

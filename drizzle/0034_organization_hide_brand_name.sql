@@ -1,0 +1,1 @@
+ALTER TABLE "organization" ADD COLUMN "hide_brand_name" boolean DEFAULT false NOT NULL;

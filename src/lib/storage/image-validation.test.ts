@@ -91,39 +91,56 @@ describe("image validation", () => {
   it("valida dimensões e proporção da logo", () => {
     expect(
       validateIdentityImage({
-        kind: "logo",
+        kind: "logo-small",
         bytes: png(1200, 400),
         mimeType: "image/png",
       }),
     ).toBeNull();
     expect(
       validateIdentityImage({
-        kind: "logo",
+        kind: "logo-small",
         bytes: png(2000, 100),
         mimeType: "image/png",
       }),
     ).toBeNull();
     expect(
       validateIdentityImage({
-        kind: "logo",
+        kind: "logo-small",
         bytes: png(5000, 1000),
         mimeType: "image/png",
       }),
     ).toContain("4096 x 2048 px");
     expect(
       validateIdentityImage({
-        kind: "logo",
+        kind: "logo-small",
         bytes: png(1000, 40),
         mimeType: "image/png",
       }),
     ).toContain("proporção");
     expect(
       validateIdentityImage({
-        kind: "logo",
+        kind: "logo-small",
         bytes: png(16, 16),
         mimeType: "image/png",
       }),
     ).toContain("mínimo");
+  });
+
+  it("valida a logo grande com as mesmas regras", () => {
+    expect(
+      validateIdentityImage({
+        kind: "logo-large",
+        bytes: png(1200, 400),
+        mimeType: "image/png",
+      }),
+    ).toBeNull();
+    expect(
+      validateIdentityImage({
+        kind: "logo-large",
+        bytes: png(5000, 1000),
+        mimeType: "image/png",
+      }),
+    ).toContain("logo grande");
   });
 
   it("exige favicon quadrado dentro dos limites", () => {
@@ -153,14 +170,14 @@ describe("image validation", () => {
   it("rejeita ficheiros acima de 1 MB e imagens inválidas", () => {
     expect(
       validateIdentityImage({
-        kind: "logo",
+        kind: "logo-small",
         bytes: new Uint8Array(1024 * 1024 + 1),
         mimeType: "image/png",
       }),
     ).toContain("1 MB");
     expect(
       validateIdentityImage({
-        kind: "logo",
+        kind: "logo-small",
         bytes: svg("<not-an-svg/>"),
         mimeType: "image/svg+xml",
       }),
@@ -309,21 +326,21 @@ describe("image validation edge cases", () => {
   it("cobre limites de altura e proporção da logo e favicon", () => {
     expect(
       validateIdentityImage({
-        kind: "logo",
+        kind: "logo-small",
         bytes: png(100, 16),
         mimeType: "image/png",
       }),
     ).toContain("mínimo");
     expect(
       validateIdentityImage({
-        kind: "logo",
+        kind: "logo-small",
         bytes: png(100, 3000),
         mimeType: "image/png",
       }),
     ).toContain("4096 x 2048");
     expect(
       validateIdentityImage({
-        kind: "logo",
+        kind: "logo-small",
         bytes: png(1000, 40),
         mimeType: "image/png",
       }),

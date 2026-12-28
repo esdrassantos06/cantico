@@ -232,6 +232,20 @@
       "when": 1798499119761,
       "tag": "0032_organization_ministry_icon",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798501241595,
+      "tag": "0033_organization_logo_large",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798501309773,
+      "tag": "0034_organization_hide_brand_name",
+      "breakpoints": true
     }
   ]
 }

@@ -31,7 +31,8 @@ export async function generateMetadata({
     `Escala de ${formatEventDate(event.eventDate)} com equipa, atribuições e setlist.`,
     {
       brandName: event.organizationName,
-      brandLogoUrl: event.organizationLogoUrl,
+      brandLogoUrl:
+        event.organizationLogoLargeUrl ?? event.organizationLogoSmallUrl,
       faviconUrl: event.organizationFaviconUrl,
     },
   );
@@ -61,9 +62,11 @@ async function PublicEventContent({
   return (
     <PublicShell
       brandName={event.organizationName}
-      brandLogoUrl={event.organizationLogoUrl}
-      brandFaviconUrl={event.organizationFaviconUrl}
-      brandLogoInvertTheme={event.organizationLogoInvertTheme}
+      brandLogoSmallUrl={event.organizationLogoSmallUrl}
+      brandLogoLargeUrl={event.organizationLogoLargeUrl}
+      brandLogoSmallInvertTheme={event.organizationLogoSmallInvertTheme}
+      brandLogoLargeInvertTheme={event.organizationLogoLargeInvertTheme}
+      brandHideName={event.organizationHideBrandName}
     >
       <div className="space-y-8">
         <PageHeader

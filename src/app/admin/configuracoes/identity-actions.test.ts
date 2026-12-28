@@ -17,7 +17,10 @@ vi.mock("@/lib/storage/object-storage", () => ({
   uploadPublicObject: vi.fn(),
 }));
 
-import { updateOrganizationLogoInvertAction } from "./identity-actions";
+import {
+  updateOrganizationBrandNameVisibilityAction,
+  updateOrganizationLogoInvertAction,
+} from "./identity-actions";
 
 function mockUpdateDb() {
   const where = vi.fn().mockResolvedValue(undefined);
@@ -40,32 +43,95 @@ describe("updateOrganizationLogoInvertAction", () => {
   it("guarda o tema escolhido, audita e revalida a aplicação", async () => {
     const db = mockUpdateDb();
 
-    const result = await updateOrganizationLogoInvertAction({ theme: "dark" });
+    const result = await updateOrganizationLogoInvertAction({
+      asset: "logo-small",
+      theme: "dark",
+    });
 
     expect(result).toEqual({ ok: true });
     expect(db.set).toHaveBeenCalledWith(
-      expect.objectContaining({ logoInvertTheme: "dark" }),
+      expect.objectContaining({ logoSmallInvertTheme: "dark" }),
     );
     expect(mocks.recordAudit).toHaveBeenCalledWith(
       expect.objectContaining({
-        action: "organization.logo_invert.update",
-        metadata: { theme: "dark" },
+        action: "organization.logo-small_invert.update",
+        metadata: { asset: "logo-small", theme: "dark" },
       }),
     );
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/", "layout");
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/configuracoes");
   });
 
+  it("guarda a inversão da logo grande separada da pequena", async () => {
+    const db = mockUpdateDb();
+
+    const result = await updateOrganizationLogoInvertAction({
+      asset: "logo-large",
+      theme: "light",
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(db.set).toHaveBeenCalledWith(
+      expect.objectContaining({ logoLargeInvertTheme: "light" }),
+    );
+    expect(db.set).not.toHaveBeenCalledWith(
+      expect.objectContaining({ logoSmallInvertTheme: "light" }),
+    );
+  });
+
   it("rejeita temas desconhecidos sem escrever", async () => {
     const db = mockUpdateDb();
 
     const result = await updateOrganizationLogoInvertAction({
+      asset: "logo-large",
       theme: "sempre",
     });
 
     expect(result).toEqual({
       error: "Escolha um tema válido para inverter a logo.",
     });
+    expect(db.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("updateOrganizationBrandNameVisibilityAction", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.requireAdmin.mockResolvedValue({
+      id: "admin-1",
+      organizationId: "org-1",
+    });
+    mocks.recordAudit.mockResolvedValue(undefined);
+  });
+
+  it("oculta o nome no cabeçalho e revalida a aplicação", async () => {
+    const db = mockUpdateDb();
+
+    const result = await updateOrganizationBrandNameVisibilityAction({
+      hidden: true,
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(db.set).toHaveBeenCalledWith(
+      expect.objectContaining({ hideBrandName: true }),
+    );
+    expect(mocks.recordAudit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "organization.brand_name_visibility.update",
+        metadata: { hidden: true },
+      }),
+    );
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/", "layout");
+  });
+
+  it("rejeita valores inválidos sem escrever", async () => {
+    const db = mockUpdateDb();
+
+    const result = await updateOrganizationBrandNameVisibilityAction({
+      hidden: "sim",
+    });
+
+    expect(result.error).toMatch(/nome deve aparecer/);
     expect(db.update).not.toHaveBeenCalled();
   });
 });
