@@ -3,10 +3,16 @@
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdmin, requireLeader, requireUser } from "@/lib/auth/session";
+import {
+  canManageOrganization,
+  requireAdmin,
+  requireLeader,
+  requireUser,
+} from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { songSuggestion } from "@/lib/db/schema";
 import { saveGivingOptions, saveHomeNotice } from "@/lib/home/settings";
+import { canUseWorshipTools } from "@/lib/organizations/ministry";
 import { recordAudit } from "@/lib/security/audit";
 import {
   RATE_LIMIT_RULES,
@@ -15,6 +21,9 @@ import {
 } from "@/lib/security/rate-limit";
 
 export type HomeActionState = { ok?: true; error?: string };
+
+const WORSHIP_CONTEXT_ERROR =
+  "As sugestões de louvores estão disponíveis apenas no contexto do ministério de Louvor.";
 
 export async function updateHomeNoticeAction(input: {
   notice: string;
@@ -80,6 +89,7 @@ export async function submitSongSuggestionAction(
   formData: FormData,
 ): Promise<HomeActionState> {
   const user = await requireUser();
+  if (!canUseWorshipTools(user)) return { error: WORSHIP_CONTEXT_ERROR };
   const parsed = z
     .object({
       title: z.string().trim().min(2, "Informe o título da música.").max(160),
@@ -122,7 +132,8 @@ export async function submitSongSuggestionAction(
 export async function deleteSongSuggestionAction(input: {
   suggestionId: string;
 }): Promise<HomeActionState> {
-  const user = await requireLeader();
+  const user = await requireUser();
+  if (!canUseWorshipTools(user)) return { error: WORSHIP_CONTEXT_ERROR };
   const parsed = z.object({ suggestionId: z.uuid() }).safeParse(input);
   if (!parsed.success) return { error: "Sugestão inválida." };
   const limit = await consumeRateLimit(
@@ -132,12 +143,14 @@ export async function deleteSongSuggestionAction(input: {
   if (!limit.allowed) {
     return { error: rateLimitErrorMessage(limit.retryAfterSeconds ?? 60) };
   }
+  const canManage = canManageOrganization(user);
   const deleted = await getDb()
     .delete(songSuggestion)
     .where(
       and(
         eq(songSuggestion.id, parsed.data.suggestionId),
         eq(songSuggestion.organizationId, user.organizationId),
+        canManage ? undefined : eq(songSuggestion.userId, user.id),
       ),
     )
     .returning({ id: songSuggestion.id });
@@ -155,6 +168,7 @@ export async function deleteSongSuggestionAction(input: {
 
 export async function clearSongSuggestionsAction(): Promise<HomeActionState> {
   const user = await requireLeader();
+  if (!canUseWorshipTools(user)) return { error: WORSHIP_CONTEXT_ERROR };
   const limit = await consumeRateLimit(
     `song-suggestion-clear:${user.id}`,
     RATE_LIMIT_RULES.serverAction,

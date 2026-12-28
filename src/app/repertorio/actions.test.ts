@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   revalidatePath: vi.fn(),
   invalidateOfficialSongsCache: vi.fn(),
   invalidateExternalSongsCache: vi.fn(),
+  recordAudit: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
@@ -18,6 +19,7 @@ vi.mock("@/lib/auth/session", () => ({
   requireUser: mocks.requireUser,
 }));
 vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
+vi.mock("@/lib/security/audit", () => ({ recordAudit: mocks.recordAudit }));
 vi.mock("@/lib/cache", () => ({
   invalidateOfficialSongsCache: mocks.invalidateOfficialSongsCache,
   invalidateExternalSongsCache: mocks.invalidateExternalSongsCache,
@@ -69,7 +71,7 @@ function mockDb({
   return { select, limit, update, updateSet, updateWhere };
 }
 
-function mockCreateDb() {
+function mockCreateDb(removedSuggestion = false) {
   const songValues = vi.fn().mockReturnValue({
     returning: vi.fn().mockResolvedValue([{ id: songId }]),
   });
@@ -78,13 +80,30 @@ function mockCreateDb() {
     .fn()
     .mockReturnValueOnce({ values: songValues })
     .mockReturnValueOnce({ values: versionValues });
+  const suggestionWhere = vi.fn().mockReturnValue({
+    returning: vi
+      .fn()
+      .mockResolvedValue(removedSuggestion ? [{ id: songId }] : []),
+  });
+  const deleteSuggestion = vi.fn().mockReturnValue({ where: suggestionWhere });
   const transaction = vi.fn(
-    async (callback: (tx: { insert: typeof insert }) => Promise<void>) => {
-      await callback({ insert });
+    async (
+      callback: (tx: {
+        insert: typeof insert;
+        delete: typeof deleteSuggestion;
+      }) => Promise<void>,
+    ) => {
+      await callback({ insert, delete: deleteSuggestion });
     },
   );
   mocks.getDb.mockReturnValue({ transaction });
-  return { songValues, versionValues };
+  return {
+    songValues,
+    versionValues,
+    deleteSuggestion,
+    suggestionWhere,
+    transaction,
+  };
 }
 
 describe("createSongAction", () => {
@@ -119,6 +138,28 @@ describe("createSongAction", () => {
       expect.objectContaining({ chordsVerified: true }),
     );
     expect(mocks.invalidateOfficialSongsCache).toHaveBeenCalledWith(songId);
+  });
+
+  it("apaga a sugestão de louvores ao guardar no repertório", async () => {
+    const db = mockCreateDb(true);
+
+    const result = await createSongAction({
+      bank: "external",
+      title: "Grande é o Senhor",
+      mainArtist: "Casa Worship",
+      versionUrl: "https://youtube.com/watch?v=1",
+      suggestionId: "3b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+    });
+
+    expect(result).toEqual({ success: "Música criada.", songId });
+    expect(db.deleteSuggestion).toHaveBeenCalled();
+    expect(db.suggestionWhere).toHaveBeenCalled();
+    expect(mocks.recordAudit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "home.suggestion.add_to_repertoire",
+      }),
+    );
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
   });
 
   it("assume cifra não verificada quando não assinalada", async () => {
