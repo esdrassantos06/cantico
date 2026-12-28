@@ -176,7 +176,18 @@ function SongItem({
                       </p>
                       <p className="truncate text-xs text-muted-foreground">
                         {version.performer ?? song.mainArtist}
+                        {version.musicalKey ? ` · Tom ${version.musicalKey}` : ""}
                       </p>
+                      {version.chordsUrl ? (
+                        <a
+                          href={version.chordsUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
+                        >
+                          Cifra{version.chordsVerified ? " · verificada" : ""}
+                        </a>
+                      ) : null}
                       {parseMediaUrl(version.url) ? (
                         <MediaPreviewButton
                           url={version.url}

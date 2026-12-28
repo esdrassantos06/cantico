@@ -1,10 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
+import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { createSongAction } from "@/app/repertorio/actions";
+import { VersionMediaFields } from "@/components/repertoire/version-media-fields";
 import {
   FieldLabelRow,
   FormField,
@@ -14,13 +16,25 @@ import {
   createSongSchema,
   MUSICAL_KEYS,
   type CreateSongInput,
+  type VersionFormInput,
 } from "@/lib/repertoire/policy";
 import { cn } from "@/lib/utils";
 
 export function SongCreateForm() {
   const router = useRouter();
+  const emptyVersion: VersionFormInput = {
+    label: "",
+    performer: "",
+    youtubeUrl: "",
+    youtubeMusicUrl: "",
+    spotifyUrl: "",
+    musicalKey: "",
+    chordsUrl: "",
+    chordsVerified: false,
+  };
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<CreateSongInput>({
@@ -34,8 +48,13 @@ export function SongCreateForm() {
       bpm: "",
       chordsUrl: "",
       chordsVerified: false,
-      versionUrl: "",
+      version: emptyVersion,
+      extraVersions: [],
     },
+  });
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "extraVersions",
   });
 
   async function onSubmit(values: CreateSongInput) {
@@ -159,19 +178,97 @@ export function SongCreateForm() {
         <div className="space-y-1">
           <p className="section-title">Primeira versão</p>
           <p className="text-xs text-muted-foreground">
-            Associe uma gravação para o setlist e o modo de palco.
+            Associe pelo menos um link de mídia e, se quiser, o tom e a cifra
+            desta versão.
           </p>
         </div>
-        <FormField
-          id="versionUrl"
-          label="Link da primeira versão (http ou https)"
-          type="url"
-          required
-          maxLength={2048}
-          placeholder="https://..."
-          error={errors.versionUrl?.message}
-          {...register("versionUrl")}
+        <VersionMediaFields
+          idPrefix="version"
+          registerYoutube={register("version.youtubeUrl")}
+          registerYoutubeMusic={register("version.youtubeMusicUrl")}
+          registerSpotify={register("version.spotifyUrl")}
+          registerKey={register("version.musicalKey")}
+          registerChords={register("version.chordsUrl")}
+          registerChordsVerified={register("version.chordsVerified")}
+          errors={{
+            youtubeUrl: errors.version?.youtubeUrl?.message,
+            youtubeMusicUrl: errors.version?.youtubeMusicUrl?.message,
+            spotifyUrl: errors.version?.spotifyUrl?.message,
+            musicalKey: errors.version?.musicalKey?.message,
+            chordsUrl: errors.version?.chordsUrl?.message,
+          }}
         />
+      </div>
+
+      <div className="space-y-3 border-t border-border pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="section-title">Outras versões (opcional)</p>
+            <p className="text-xs text-muted-foreground">
+              Cada versão pode ter os seus próprios links, tom e cifra.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              append({
+                ...emptyVersion,
+                label: `Versão ${fields.length + 2}`,
+              })
+            }
+            className="btn btn-secondary btn-sm"
+          >
+            <Plus className="size-3.5" aria-hidden="true" />
+            Adicionar versão
+          </button>
+        </div>
+        {fields.map((field, index) => (
+          <div key={field.id} className="space-y-3 rounded-xl border border-border bg-secondary/20 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium">Versão {index + 2}</p>
+              <button
+                type="button"
+                onClick={() => remove(index)}
+                aria-label={`Remover versão ${index + 2}`}
+                className="inline-flex size-9 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10"
+              >
+                <Trash2 className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <FormField
+                id={`extra-${index}-label`}
+                label="Nome da versão (opcional)"
+                maxLength={160}
+                error={errors.extraVersions?.[index]?.label?.message}
+                {...register(`extraVersions.${index}.label`)}
+              />
+              <FormField
+                id={`extra-${index}-performer`}
+                label="Intérprete (opcional)"
+                maxLength={160}
+                error={errors.extraVersions?.[index]?.performer?.message}
+                {...register(`extraVersions.${index}.performer`)}
+              />
+            </div>
+            <VersionMediaFields
+              idPrefix={`extra-${index}`}
+              registerYoutube={register(`extraVersions.${index}.youtubeUrl`)}
+              registerYoutubeMusic={register(`extraVersions.${index}.youtubeMusicUrl`)}
+              registerSpotify={register(`extraVersions.${index}.spotifyUrl`)}
+              registerKey={register(`extraVersions.${index}.musicalKey`)}
+              registerChords={register(`extraVersions.${index}.chordsUrl`)}
+              registerChordsVerified={register(`extraVersions.${index}.chordsVerified`)}
+              errors={{
+                youtubeUrl: errors.extraVersions?.[index]?.youtubeUrl?.message,
+                youtubeMusicUrl: errors.extraVersions?.[index]?.youtubeMusicUrl?.message,
+                spotifyUrl: errors.extraVersions?.[index]?.spotifyUrl?.message,
+                musicalKey: errors.extraVersions?.[index]?.musicalKey?.message,
+                chordsUrl: errors.extraVersions?.[index]?.chordsUrl?.message,
+              }}
+            />
+          </div>
+        ))}
       </div>
 
       <button

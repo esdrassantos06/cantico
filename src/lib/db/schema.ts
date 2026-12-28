@@ -257,6 +257,12 @@ export const songVersion = pgTable(
     label: text("label"),
     performer: text("performer"),
     url: text("url").notNull(),
+    youtubeUrl: text("youtube_url"),
+    youtubeMusicUrl: text("youtube_music_url"),
+    spotifyUrl: text("spotify_url"),
+    musicalKey: text("musical_key"),
+    chordsUrl: text("chords_url"),
+    chordsVerified: boolean("chords_verified").default(false).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),

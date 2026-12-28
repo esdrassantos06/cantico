@@ -125,23 +125,124 @@ export const songDetailsSchema = z.object({
 });
 export type SongDetailsInput = z.infer<typeof songDetailsSchema>;
 
-export const createSongSchema = z.object({
-  bank: z.enum(SONG_BANKS),
-  title: z.string().min(1, "Informe o título.").max(160),
-  mainArtist: z.string().min(1, "Informe o artista principal.").max(160),
-  originalKey: optionalOriginalKeySchema,
-  bpm: optionalBpmInputSchema,
-  chordsUrl: optionalChordsUrlSchema,
-  chordsVerified: z.boolean().optional(),
-  versionUrl: httpUrlSchema,
-});
-export type CreateSongInput = z.infer<typeof createSongSchema>;
+function hostMatches(value: string, hosts: string[]): boolean {
+  if (!isHttpUrl(value)) return false;
+  try {
+    const host = new URL(value).hostname.toLowerCase().replace(/^www\./, "");
+    return hosts.includes(host);
+  } catch {
+    return false;
+  }
+}
 
-export const createVersionSchema = z.object({
-  songId: z.uuid(),
+export const youtubeUrlSchema = z
+  .union([
+    z.literal(""),
+    z
+      .string()
+      .url("Informe uma URL válida.")
+      .max(2048, "URL muito longa.")
+      .refine(
+        (value) => hostMatches(value, ["youtube.com", "m.youtube.com", "youtu.be", "youtube-nocookie.com"]),
+        "Informe um link do YouTube.",
+      ),
+  ])
+  .optional();
+
+export const youtubeMusicUrlSchema = z
+  .union([
+    z.literal(""),
+    z
+      .string()
+      .url("Informe uma URL válida.")
+      .max(2048, "URL muito longa.")
+      .refine(
+        (value) => hostMatches(value, ["music.youtube.com"]),
+        "Informe um link do YouTube Music.",
+      ),
+  ])
+  .optional();
+
+export const spotifyUrlSchema = z
+  .union([
+    z.literal(""),
+    z
+      .string()
+      .url("Informe uma URL válida.")
+      .max(2048, "URL muito longa.")
+      .refine(
+        (value) => hostMatches(value, ["open.spotify.com", "spotify.com"]),
+        "Informe um link do Spotify.",
+      ),
+  ])
+  .optional();
+
+const versionFieldsShape = {
   label: z.string().max(160, "Nome da versão muito longo.").optional(),
   performer: z.string().max(160, "Intérprete muito longo.").optional(),
-  url: httpUrlSchema,
+  youtubeUrl: youtubeUrlSchema,
+  youtubeMusicUrl: youtubeMusicUrlSchema,
+  spotifyUrl: spotifyUrlSchema,
+  musicalKey: optionalOriginalKeySchema,
+  chordsUrl: optionalChordsUrlSchema,
+  chordsVerified: z.boolean().optional(),
+};
+
+function requireMediaLink(
+  data: { youtubeUrl?: string; youtubeMusicUrl?: string; spotifyUrl?: string },
+  ctx: z.RefinementCtx,
+) {
+  if (!data.youtubeUrl && !data.youtubeMusicUrl && !data.spotifyUrl) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["youtubeUrl"],
+      message: "Informe pelo menos um link YouTube, YouTube Music ou Spotify.",
+    });
+  }
+}
+
+export const createSongSchema = z
+  .object({
+    bank: z.enum(SONG_BANKS),
+    title: z.string().min(1, "Informe o título.").max(160),
+    mainArtist: z.string().min(1, "Informe o artista principal.").max(160),
+    originalKey: optionalOriginalKeySchema,
+    bpm: optionalBpmInputSchema,
+    chordsUrl: optionalChordsUrlSchema,
+    chordsVerified: z.boolean().optional(),
+    versionUrl: httpUrlSchema.optional(),
+    version: z.object(versionFieldsShape).optional(),
+    extraVersions: z.array(z.object(versionFieldsShape)).max(10).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.version) {
+      requireMediaLink(data.version as typeof data.version & { youtubeUrl?: string; youtubeMusicUrl?: string; spotifyUrl?: string }, ctx);
+    } else if (!data.versionUrl) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["versionUrl"],
+        message: "Informe pelo menos um link YouTube, YouTube Music ou Spotify.",
+      });
+    }
+    for (const [index, extra] of (data.extraVersions ?? []).entries()) {
+      if (!extra.youtubeUrl && !extra.youtubeMusicUrl && !extra.spotifyUrl) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["extraVersions", index, "youtubeUrl"],
+          message: "Informe pelo menos um link de mídia.",
+        });
+      }
+    }
+  });
+export type CreateSongInput = z.infer<typeof createSongSchema>;
+
+export const versionFormSchema = z
+  .object(versionFieldsShape)
+  .superRefine(requireMediaLink);
+export type VersionFormInput = z.infer<typeof versionFormSchema>;
+
+export const createVersionSchema = versionFormSchema.extend({
+  songId: z.uuid(),
 });
 export type CreateVersionInput = z.infer<typeof createVersionSchema>;
 
@@ -149,6 +250,21 @@ export const updateVersionSchema = createVersionSchema.extend({
   versionId: z.uuid("Versão inválida."),
 });
 export type UpdateVersionInput = z.infer<typeof updateVersionSchema>;
+
+export function primaryVersionUrl(input: {
+  youtubeUrl?: string | null;
+  youtubeMusicUrl?: string | null;
+  spotifyUrl?: string | null;
+  url?: string | null;
+}): string {
+  return (
+    input.youtubeUrl?.trim() ||
+    input.youtubeMusicUrl?.trim() ||
+    input.spotifyUrl?.trim() ||
+    input.url?.trim() ||
+    ""
+  );
+}
 
 export const setPreferenceSchema = z.object({
   songId: z.uuid(),

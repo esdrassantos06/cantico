@@ -13,6 +13,7 @@ import {
   createSongSchema,
   createVersionSchema,
   parseBpm,
+  primaryVersionUrl,
   setPreferenceSchema,
   songDetailsSchema,
   updateVersionSchema,
@@ -65,11 +66,45 @@ export async function createSongAction(
       })
       .returning({ id: song.id });
     songId = created.id;
+    const first = parsed.data.version;
+    const firstUrl = primaryVersionUrl({
+      youtubeUrl: first?.youtubeUrl,
+      youtubeMusicUrl: first?.youtubeMusicUrl,
+      spotifyUrl: first?.spotifyUrl,
+      url: parsed.data.versionUrl,
+    });
     await tx.insert(songVersion).values({
       songId: created.id,
-      label: "Original",
-      url: parsed.data.versionUrl.trim(),
+      label: first?.label?.trim() || "Original",
+      performer: first?.performer?.trim() || null,
+      url: firstUrl,
+      youtubeUrl: first?.youtubeUrl?.trim() || null,
+      youtubeMusicUrl: first?.youtubeMusicUrl?.trim() || null,
+      spotifyUrl: first?.spotifyUrl?.trim() || null,
+      musicalKey: first?.musicalKey?.trim() || null,
+      chordsUrl: first?.chordsUrl?.trim() || null,
+      chordsVerified: first?.chordsVerified ?? false,
     });
+    if (parsed.data.extraVersions && parsed.data.extraVersions.length > 0) {
+      await tx.insert(songVersion).values(
+        parsed.data.extraVersions.map((extra) => ({
+          songId: created.id,
+          label: extra.label?.trim() || null,
+          performer: extra.performer?.trim() || null,
+          url: primaryVersionUrl({
+            youtubeUrl: extra.youtubeUrl,
+            youtubeMusicUrl: extra.youtubeMusicUrl,
+            spotifyUrl: extra.spotifyUrl,
+          }),
+          youtubeUrl: extra.youtubeUrl?.trim() || null,
+          youtubeMusicUrl: extra.youtubeMusicUrl?.trim() || null,
+          spotifyUrl: extra.spotifyUrl?.trim() || null,
+          musicalKey: extra.musicalKey?.trim() || null,
+          chordsUrl: extra.chordsUrl?.trim() || null,
+          chordsVerified: extra.chordsVerified ?? false,
+        })),
+      );
+    }
   });
 
   invalidateBankCache(parsed.data.bank, songId);
@@ -148,13 +183,18 @@ export async function addVersionAction(
     .limit(1);
   if (!existing) return { error: "Música não encontrada." };
 
+  const url = primaryVersionUrl({
+    youtubeUrl: parsed.data.youtubeUrl,
+    youtubeMusicUrl: parsed.data.youtubeMusicUrl,
+    spotifyUrl: parsed.data.spotifyUrl,
+  });
   const [duplicateVersion] = await db
     .select({ id: songVersion.id })
     .from(songVersion)
     .where(
       and(
         eq(songVersion.songId, parsed.data.songId),
-        eq(songVersion.url, parsed.data.url.trim()),
+        eq(songVersion.url, url),
       ),
     )
     .limit(1);
@@ -166,7 +206,13 @@ export async function addVersionAction(
     songId: parsed.data.songId,
     label: parsed.data.label?.trim() || null,
     performer: parsed.data.performer?.trim() || null,
-    url: parsed.data.url.trim(),
+    url,
+    youtubeUrl: parsed.data.youtubeUrl?.trim() || null,
+    youtubeMusicUrl: parsed.data.youtubeMusicUrl?.trim() || null,
+    spotifyUrl: parsed.data.spotifyUrl?.trim() || null,
+    musicalKey: parsed.data.musicalKey?.trim() || null,
+    chordsUrl: parsed.data.chordsUrl?.trim() || null,
+    chordsVerified: parsed.data.chordsVerified ?? false,
   });
 
   invalidateBankCache(existing.bank, parsed.data.songId);
@@ -209,7 +255,11 @@ export async function updateVersionAction(
     .limit(1);
   if (!existingVersion) return { error: "Versão não encontrada." };
 
-  const url = parsed.data.url.trim();
+  const url = primaryVersionUrl({
+    youtubeUrl: parsed.data.youtubeUrl,
+    youtubeMusicUrl: parsed.data.youtubeMusicUrl,
+    spotifyUrl: parsed.data.spotifyUrl,
+  });
   const [duplicateVersion] = await db
     .select({ id: songVersion.id })
     .from(songVersion)
@@ -231,6 +281,12 @@ export async function updateVersionAction(
       label: parsed.data.label?.trim() || null,
       performer: parsed.data.performer?.trim() || null,
       url,
+      youtubeUrl: parsed.data.youtubeUrl?.trim() || null,
+      youtubeMusicUrl: parsed.data.youtubeMusicUrl?.trim() || null,
+      spotifyUrl: parsed.data.spotifyUrl?.trim() || null,
+      musicalKey: parsed.data.musicalKey?.trim() || null,
+      chordsUrl: parsed.data.chordsUrl?.trim() || null,
+      chordsVerified: parsed.data.chordsVerified ?? false,
     })
     .where(
       and(

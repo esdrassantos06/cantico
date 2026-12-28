@@ -13,7 +13,8 @@ Este documento centraliza os blocos do plano de evolução para não se perderem
 - **Bloco G**: concluído e dividido em commits lógicos.
 - **Bloco H**: concluído (ensaios fixos/extraordinários, substituição e notificações).
 - **Bloco I**: concluído (reuniões, convidados, músicas e tons).
-- **Blocos J, K, L, M**: por implementar.
+- **Bloco J**: concluído (versões com tom, cifra e links de mídia; versões extra na criação).
+- **Blocos K, L, M**: por implementar.
 
 ## Bloco A: infraestrutura, segurança e CI
 
@@ -104,6 +105,8 @@ Concluído: QR local, ICS RFC 5545, impressão, estado `cancelled`, notificaçõ
 - Papel do link: `member`, com auditoria e rate limit.
 
 ## Bloco L: melhorias da página inicial e sugestões
+
+- Mostrar os ensaios na página inicial, além dos avisos, dízimos/ofertas e sugestões.
 
 - Avisos definidos por líderes/admins na página inicial.
 - Dízimos e ofertas definidos pelo admin da organização: nome do método (ex.: PIX, MB Way), valor/descrição/IBAN, etc.

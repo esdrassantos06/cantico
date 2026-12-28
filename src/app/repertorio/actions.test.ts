@@ -40,7 +40,7 @@ function versionInput(overrides: Record<string, unknown> = {}) {
     versionId,
     label: "  Ao vivo  ",
     performer: "  Banda  ",
-    url: "  https://youtu.be/new  ",
+    youtubeUrl: "  https://youtu.be/new  ",
     ...overrides,
   };
 }
@@ -168,11 +168,14 @@ describe("updateVersionAction", () => {
     const result = await updateVersionAction(versionInput());
 
     expect(result).toEqual({ success: "Versão atualizada." });
-    expect(db.updateSet).toHaveBeenCalledWith({
-      label: "Ao vivo",
-      performer: "Banda",
-      url: "https://youtu.be/new",
-    });
+    expect(db.updateSet).toHaveBeenCalledWith(
+      expect.objectContaining({
+        label: "Ao vivo",
+        performer: "Banda",
+        url: "https://youtu.be/new",
+        youtubeUrl: "https://youtu.be/new",
+      }),
+    );
     expect(db.updateWhere).toHaveBeenCalled();
     expect(mocks.invalidateOfficialSongsCache).toHaveBeenCalledWith(songId);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/repertorio");
@@ -188,11 +191,13 @@ describe("updateVersionAction", () => {
       versionInput({ label: "   ", performer: "" }),
     );
 
-    expect(db.updateSet).toHaveBeenCalledWith({
-      label: null,
-      performer: null,
-      url: "https://youtu.be/new",
-    });
+    expect(db.updateSet).toHaveBeenCalledWith(
+      expect.objectContaining({
+        label: null,
+        performer: null,
+        url: "https://youtu.be/new",
+      }),
+    );
   });
 });
 

@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { addVersionAction } from "@/app/repertorio/actions";
+import { VersionMediaFields } from "@/components/repertoire/version-media-fields";
 import { FormField } from "@/components/ui/form-field";
 import {
   createVersionSchema,
@@ -25,7 +26,17 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
   } = useForm<CreateVersionInput>({
     mode: "onTouched",
     resolver: zodResolver(createVersionSchema),
-    defaultValues: { songId, label: "", performer: "", url: "" },
+    defaultValues: {
+      songId,
+      label: "",
+      performer: "",
+      youtubeUrl: "",
+      youtubeMusicUrl: "",
+      spotifyUrl: "",
+      musicalKey: "",
+      chordsUrl: "",
+      chordsVerified: false,
+    },
   });
 
   async function onSubmit(values: CreateVersionInput) {
@@ -38,7 +49,17 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
     if (response?.success) {
       toast.success(response.success);
       setJustAdded(true);
-      reset({ songId, label: "", performer: "", url: "" });
+      reset({
+        songId,
+        label: "",
+        performer: "",
+        youtubeUrl: "",
+        youtubeMusicUrl: "",
+        spotifyUrl: "",
+        musicalKey: "",
+        chordsUrl: "",
+        chordsVerified: false,
+      });
     }
   }
 
@@ -72,16 +93,21 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
         />
       </div>
 
-      <FormField
-        id="url"
-        label="Link (http ou https)"
-        type="url"
-        required
-        maxLength={2048}
-        placeholder="https://..."
-        suppressInvalid={justAdded}
-        error={errors.url?.message}
-        {...register("url")}
+      <VersionMediaFields
+        idPrefix="new-version"
+        registerYoutube={register("youtubeUrl")}
+        registerYoutubeMusic={register("youtubeMusicUrl")}
+        registerSpotify={register("spotifyUrl")}
+        registerKey={register("musicalKey")}
+        registerChords={register("chordsUrl")}
+        registerChordsVerified={register("chordsVerified")}
+        errors={{
+          youtubeUrl: errors.youtubeUrl?.message,
+          youtubeMusicUrl: errors.youtubeMusicUrl?.message,
+          spotifyUrl: errors.spotifyUrl?.message,
+          musicalKey: errors.musicalKey?.message,
+          chordsUrl: errors.chordsUrl?.message,
+        }}
       />
 
       <button

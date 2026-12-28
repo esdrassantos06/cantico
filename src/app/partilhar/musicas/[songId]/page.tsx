@@ -115,7 +115,18 @@ async function PublicSongContent({
                       </p>
                       <p className="mt-0.5 truncate text-xs text-muted-foreground">
                         {version.performer ?? song.mainArtist}
+                        {version.musicalKey ? ` · Tom ${version.musicalKey}` : ""}
                       </p>
+                      {version.chordsUrl ? (
+                        <a
+                          href={version.chordsUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
+                        >
+                          Cifra{version.chordsVerified ? " · verificada" : ""}
+                        </a>
+                      ) : null}
                     </div>
                     {parseMediaUrl(version.url) ? null : (
                       <a

@@ -10,6 +10,7 @@ import {
   deleteVersionAction,
   updateVersionAction,
 } from "@/app/repertorio/actions";
+import { VersionMediaFields } from "@/components/repertoire/version-media-fields";
 import { FormField } from "@/components/ui/form-field";
 import {
   updateVersionSchema,
@@ -24,8 +25,29 @@ interface VersionEditRowProps {
     label: string | null;
     performer: string | null;
     url: string;
+    youtubeUrl?: string | null;
+    youtubeMusicUrl?: string | null;
+    spotifyUrl?: string | null;
+    musicalKey?: string | null;
+    chordsUrl?: string | null;
+    chordsVerified?: boolean;
   };
   versionIndex: number;
+}
+
+function initialMedia(version: VersionEditRowProps["version"]) {
+  const url = version.url;
+  const isYoutubeMusic = url.includes("music.youtube.com");
+  const isYoutube = !isYoutubeMusic && (url.includes("youtube.com") || url.includes("youtu.be"));
+  const isSpotify = url.includes("open.spotify.com");
+  return {
+    youtubeUrl: version.youtubeUrl ?? (isYoutube ? url : ""),
+    youtubeMusicUrl: version.youtubeMusicUrl ?? (isYoutubeMusic ? url : ""),
+    spotifyUrl: version.spotifyUrl ?? (isSpotify ? url : ""),
+    musicalKey: version.musicalKey ?? "",
+    chordsUrl: version.chordsUrl ?? "",
+    chordsVerified: version.chordsVerified ?? false,
+  };
 }
 
 export function VersionEditRow({
@@ -51,7 +73,7 @@ export function VersionEditRow({
       versionId: version.id,
       label: version.label ?? "",
       performer: version.performer ?? "",
-      url: version.url,
+      ...initialMedia(version),
     },
   });
 
@@ -64,7 +86,7 @@ export function VersionEditRow({
       versionId: version.id,
       label: version.label ?? "",
       performer: version.performer ?? "",
-      url: version.url,
+      ...initialMedia(version),
     });
     setEditing(true);
   }
@@ -124,15 +146,21 @@ export function VersionEditRow({
             {...register("performer")}
           />
         </div>
-        <FormField
-          id={`${idPrefix}-url`}
-          label="Link (http ou https)"
-          type="url"
-          required
-          maxLength={2048}
-          placeholder="https://..."
-          error={errors.url?.message}
-          {...register("url")}
+        <VersionMediaFields
+          idPrefix={`${idPrefix}-media`}
+          registerYoutube={register("youtubeUrl")}
+          registerYoutubeMusic={register("youtubeMusicUrl")}
+          registerSpotify={register("spotifyUrl")}
+          registerKey={register("musicalKey")}
+          registerChords={register("chordsUrl")}
+          registerChordsVerified={register("chordsVerified")}
+          errors={{
+            youtubeUrl: errors.youtubeUrl?.message,
+            youtubeMusicUrl: errors.youtubeMusicUrl?.message,
+            spotifyUrl: errors.spotifyUrl?.message,
+            musicalKey: errors.musicalKey?.message,
+            chordsUrl: errors.chordsUrl?.message,
+          }}
         />
         <div className="flex flex-wrap gap-2">
           <button

@@ -5,6 +5,12 @@ export type SongVersionDto = {
   label: string | null;
   performer: string | null;
   url: string;
+  youtubeUrl?: string | null;
+  youtubeMusicUrl?: string | null;
+  spotifyUrl?: string | null;
+  musicalKey?: string | null;
+  chordsUrl?: string | null;
+  chordsVerified?: boolean;
 };
 
 export type SongTagDto = { id: string; name: string; color: string | null };

@@ -62,6 +62,12 @@ export type PublicSong = {
     label: string | null;
     performer: string | null;
     url: string;
+    youtubeUrl: string | null;
+    youtubeMusicUrl: string | null;
+    spotifyUrl: string | null;
+    musicalKey: string | null;
+    chordsUrl: string | null;
+    chordsVerified: boolean;
   }[];
 };
 
@@ -191,6 +197,12 @@ export async function getPublicSongById(
       label: songVersion.label,
       performer: songVersion.performer,
       url: songVersion.url,
+      youtubeUrl: songVersion.youtubeUrl,
+      youtubeMusicUrl: songVersion.youtubeMusicUrl,
+      spotifyUrl: songVersion.spotifyUrl,
+      musicalKey: songVersion.musicalKey,
+      chordsUrl: songVersion.chordsUrl,
+      chordsVerified: songVersion.chordsVerified,
     })
     .from(songVersion)
     .where(eq(songVersion.songId, songId))

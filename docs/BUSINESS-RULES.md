@@ -2,7 +2,7 @@
 
 ## Repertório
 - Dois bancos independentes: Oficial e Externas (`song.bank`), apresentados no repertório em blocos expansíveis com descrição do papel de cada banco, pesquisa e filtros de tags aplicados a ambos.
-- Cada música tem várias versões/gravações; a versão pode ter nome e intérprete opcionais, link obrigatório `http(s)` e máxima de 2048 caracteres.
+- Cada música tem várias versões/gravações; cada versão pode ter nome e intérprete opcionais, tom e cifra próprios e links de mídia YouTube, YouTube Music e Spotify (pelo menos um obrigatório), com URLs http(s) até 2048 caracteres. A cifra é um link separado para tocar.
 - A primeira versão é criada apenas com o link e recebe o nome predefinido `Original`.
 - O mesmo link não pode repetir-se na mesma música.
 - Cada utilizador escolhe o seu tom preferido por música; a preferência é individual e privada.

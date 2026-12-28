@@ -74,6 +74,8 @@ Tags pessoais de instrumentos e habilidades (PK composta `user_id` + `tag`).
 
 ### `song`, `song_version`, `user_song_preference`
 
+- `song_version`: `youtube_url`, `youtube_music_url`, `spotify_url`, `musical_key`, `chords_url` e `chords_verified` (pelo menos um link de mídia por versão). `url` continua como link principal para compatibilidade e previews.
+
 - `song_tag`: tags de músicas por organização (`organization_id`, `name`, `color`), únicas por `(organization_id, name)`.
 - `song_tag_link`: associação música/tag (PK composta, FKs cascade).
 - `installation_setting`: única por `(organization_id, key)`; guarda definições operacionais por organização, como `default_event_time` e `onboarding_completed_at`.

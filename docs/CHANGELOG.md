@@ -2,6 +2,16 @@
 
 ## [Não lançado]
 
+### Adicionado (Bloco J: repertório, versões e mídia)
+- Cada versão de música tem campos próprios de links de mídia (`youtube_url`, `youtube_music_url`, `spotify_url`), tom (`musical_key`), cifra (`chords_url`) e `chords_verified`, com pelo menos um link YouTube, YouTube Music ou Spotify obrigatório.
+- Formulários de criar música, adicionar versão e editar versão atualizados com os novos campos e texto a separar cifra de links de mídia.
+- Criação de música permite adicionar versões extra opcionais, cada clique revelando mais um formulário de versão; todas são guardadas com os seus próprios dados.
+- Links antigos migrados automaticamente para o campo de mídia correspondente (YouTube/YouTube Music/Spotify).
+- Versões no repertório e na página pública mostram o tom e a cifra próprios.
+- Bloco L atualizado no plano para incluir a mostra de ensaios na home.
+- Versões `package.json`/`worker/package.json` atualizadas para `1.17.0`.
+
+
 ### Adicionado (Bloco I: reuniões, convidados, músicas e tons)
 - Novo tipo de evento `Reunião` (`event_type=meeting`) com subtipos Reunião Extraordinária, Reunião Mensal e Ensaio Técnico, selecionável no formulário de evento.
 - Ensaio Técnico aceita apenas músicas externas, com máximo de 2; as outras reuniões não aceitam setlist.

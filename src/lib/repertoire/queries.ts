@@ -53,6 +53,12 @@ export async function getSongsByBank(
       versionLabel: songVersion.label,
       versionPerformer: songVersion.performer,
       versionUrl: songVersion.url,
+      versionYoutubeUrl: songVersion.youtubeUrl,
+      versionYoutubeMusicUrl: songVersion.youtubeMusicUrl,
+      versionSpotifyUrl: songVersion.spotifyUrl,
+      versionMusicalKey: songVersion.musicalKey,
+      versionChordsUrl: songVersion.chordsUrl,
+      versionChordsVerified: songVersion.chordsVerified,
     })
     .from(song)
     .leftJoin(songVersion, eq(songVersion.songId, song.id))
@@ -188,6 +194,12 @@ export async function getSongById(songId: string, organizationId: string) {
       label: songVersion.label,
       performer: songVersion.performer,
       url: songVersion.url,
+      youtubeUrl: songVersion.youtubeUrl,
+      youtubeMusicUrl: songVersion.youtubeMusicUrl,
+      spotifyUrl: songVersion.spotifyUrl,
+      musicalKey: songVersion.musicalKey,
+      chordsUrl: songVersion.chordsUrl,
+      chordsVerified: songVersion.chordsVerified,
     })
     .from(songVersion)
     .where(eq(songVersion.songId, songId))
