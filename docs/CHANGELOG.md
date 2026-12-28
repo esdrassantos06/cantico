@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado
+- Detalhe de snapshots em `/historico/[id]`, com vista de leitura do evento finalizado (equipe, atribuições e programação) partilhada com o link público; os cartões do histórico passam a ser clicáveis.
+- Agenda com destaque visual para dias e eventos passados, ordenação dos próximos eventos antes dos passados e secção "Próximas escalas" quando o mês já passou ou não tem eventos futuros, com atalho para o mês atual.
+
 ### Corrigido
 - Logout passa a fazer navegação completa para `/login` em vez de navegação de cliente, evitando que a tela autenticada em cache continue visível no mobile até carregar em Sair outra vez.
 
