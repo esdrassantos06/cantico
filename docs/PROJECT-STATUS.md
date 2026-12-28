@@ -1,6 +1,6 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.27.0
+- **Versão atual**: 1.28.0
 - **Fase atual**: Blocos A-M concluídos (presença online adicionada)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
@@ -27,7 +27,7 @@
 - Fase 7: 43 testes unitários, verificação de segredos no CI, cabeçalhos de segurança, auditoria de dependências e documentação de deploy/backups/monitorização.
 - Fase 8: membros/ministérios, agenda mensal, substituições, importação em lote de músicas únicas ou playlists do YouTube/Spotify com verificação, tom original e cifras CifraClub.
 - Homepage ligada a dados reais (próxima escala, setlist e próximos eventos) e selects com estilo global espaçado.
-- UI: tema claro/escuro/automático com `next-themes`, tom obrigatório no setlist e melhorias de seleção/drag em mobile.
+- UI: tema claro/escuro/automático com `next-themes` e esquemas completos de cores para cada modo, tom obrigatório no setlist e melhorias de seleção/drag em mobile.
 - Revisão visual Impeccable em todas as páginas (mobile-first e desktop): PageHeader, superfícies, tabs >=44px, erros inline junto ao label sem layout shift, skeletons com shimmer, foco visível e `prefers-reduced-motion`.
 - Identidade visual: logo SVG (`Logo`/`LogoMark` e variantes em `public/brand/`), favicon, ícones PWA (normal, maskable, apple-touch e badge) e selo de marca nas páginas de autenticação e públicas.
 - Emails transacionais customizados (convite e redefinição de palavra-passe) com layout de marca, tema claro/escuro, CTA, fallback textual e escape de HTML.

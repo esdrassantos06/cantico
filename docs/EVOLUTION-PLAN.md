@@ -118,8 +118,8 @@ Concluído: QR local, ICS RFC 5545, impressão, estado `cancelled`, notificaçõ
 
 ## Bloco M: identidade da organização, temas e favicon
 
-- Cada membro pode personalizar cores para modo claro e escuro, guardadas localmente, ao estilo da personalização do Scalar docs.
-- Opção para mudar o favicon da organização/instalação.
+- Cada membro pode escolher um esquema completo de cores para modo claro e outro para modo escuro (Verde-água, Azul, Violeta, Rosa, Âmbar e Ardósia), guardados localmente e aplicados a toda a aplicação antes do primeiro render.
+- Opção para mudar o favicon da organização/instalação, com validação de dimensões no upload (logo até 2000 px e proporção 4:1; favicon quadrado até 1024 px).
 - Configurar nome e logo da organização: substituem `Cântico` no shell, autenticação, emails e metadados quando o contexto é dessa organização.
 - SEO dinâmico por organização: páginas públicas de eventos e músicas partilhadas usam nome, descrição, imagem/logo e Open Graph/Twitter da organização do link, não os globais do Cântico.
 - Armazenamento de imagens (logo/favicon) em Garage S3-compatible no Coolify (`cantico-garage-object-storage-media.portfolioesdras.com`), com web/admin em subdomínios próprios e variáveis S3_* na Vercel; Redis do Coolify com TLS e CA configurados na Vercel (testado PING/PONG) e CA também no PostgreSQL.
