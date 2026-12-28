@@ -23,14 +23,22 @@ interface EmailLayoutInput {
   ctaUrl: string;
   afterCtaHtml?: string;
   footerNote: string;
+  brandName?: string;
   brandLogoUrl?: string | null;
 }
 
 function renderEmailLayout(input: EmailLayoutInput): string {
   const safeCtaUrl = escapeHtml(input.ctaUrl);
   const baseUrl = getAssetBaseUrl(input.ctaUrl);
-  const logoUrl =
-    input.brandLogoUrl ?? (baseUrl ? `${baseUrl}/icons/icon-192x192.png` : null);
+  const brandName = input.brandName?.trim() || "Cântico";
+  const rawLogoUrl = input.brandLogoUrl?.trim();
+  const logoUrl = rawLogoUrl
+    ? rawLogoUrl.startsWith("/") && baseUrl
+      ? `${baseUrl}${rawLogoUrl}`
+      : rawLogoUrl
+    : baseUrl
+      ? `${baseUrl}/icons/icon-192x192.png`
+      : null;
 
   return `<!doctype html>
 <html lang="pt-BR">
@@ -66,11 +74,11 @@ function renderEmailLayout(input: EmailLayoutInput): string {
                   <tr>
                     ${
                       logoUrl
-                        ? `<td style="padding:0 10px 0 0;vertical-align:middle;"><img src="${escapeHtml(logoUrl)}" width="36" height="36" alt="Cântico" style="display:block;width:36px;height:36px;border-radius:10px;border:0;" /></td>`
+                        ? `<td style="padding:0 10px 0 0;vertical-align:middle;"><img src="${escapeHtml(logoUrl)}" width="36" height="36" alt="${escapeHtml(brandName)}" style="display:block;width:36px;height:36px;border-radius:10px;border:0;" /></td>`
                         : ""
                     }
                     <td style="vertical-align:middle;">
-                      <span style="font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:20px;font-weight:700;letter-spacing:-0.03em;color:#18181b;" class="email-title">Cântico</span>
+                      <span style="font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:20px;font-weight:700;letter-spacing:-0.03em;color:#18181b;" class="email-title">${escapeHtml(brandName)}</span>
                     </td>
                   </tr>
                 </table>
@@ -116,7 +124,7 @@ function renderEmailLayout(input: EmailLayoutInput): string {
                   ${input.footerNote}
                 </p>
                 <p style="margin:6px 0 0 0;font-family:'JetBrains Mono',SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:#71717a;" class="email-muted">
-                  Cântico · Repertório e Escalas
+                  ${escapeHtml(brandName)} · Repertório e Escalas
                 </p>
               </td>
             </tr>
@@ -141,13 +149,13 @@ export function renderInviteEmail(input: {
   const text = `${input.invitedByName} convidou-o para ${brandName} como ${roleLabel}.\n\nAceite o convite em: ${input.inviteUrl}\n\nO link expira em 7 dias.`;
   const bodyHtml = `
     <p style="margin:0 0 14px 0;">
-      ${escapeHtml(input.invitedByName)} convidou-o para o <strong style="font-weight:600;">Cântico</strong> como:
+      ${escapeHtml(input.invitedByName)} convidou-o para <strong style="font-weight:600;">${escapeHtml(brandName)}</strong> como:
     </p>
     <p style="margin:0 0 4px 0;">
       <span style="display:inline-block;padding:6px 12px;border-radius:999px;background-color:#e6f7f3;color:#0b5f57;font-size:13px;font-weight:600;" class="email-chip">${roleLabel}</span>
     </p>
     <p style="margin:14px 0 0 0;">
-      O Cântico reúne o repertório, as escalas e os avisos da equipa de louvor num só lugar, para preparar cada culto com clareza.
+      ${escapeHtml(brandName)} reúne o repertório, as escalas e os avisos da equipa de louvor num só lugar, para preparar cada culto com clareza.
     </p>
   `;
   const afterCtaHtml = `
@@ -155,28 +163,22 @@ export function renderInviteEmail(input: {
       O link expira em 7 dias.
     </p>
     <p style="margin:0;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#5c5c66;" class="email-muted">
-      Se não esperava este convite, pode ignorar este email. O acesso ao Cântico é apenas por convite.
+      Se não esperava este convite, pode ignorar este email. O acesso a ${escapeHtml(brandName)} é apenas por convite.
     </p>
   `;
   const html = renderEmailLayout({
-    preheader: `${input.invitedByName} convidou-o para o Cântico como ${roleLabel}.`,
+    preheader: `${input.invitedByName} convidou-o para ${brandName} como ${roleLabel}.`,
     eyebrow: "Convite",
-    title: "Foi convidado para o Cântico",
+    title: `Foi convidado para ${brandName}`,
     bodyHtml,
     ctaLabel: "Aceitar convite",
     ctaUrl: input.inviteUrl,
     afterCtaHtml,
     footerNote: `Este email foi enviado por um administrador de ${brandName}. Não responda a esta mensagem.`,
+    brandName,
     brandLogoUrl: input.brandLogoUrl,
   });
-  return {
-    subject,
-    text,
-    html: html
-      .replaceAll("Cântico", brandName)
-      .replaceAll("Foi convidado para o " + brandName, `Foi convidado para ${brandName}`)
-      .replaceAll("no " + brandName, `em ${brandName}`),
-  };
+  return { subject, text, html };
 }
 
 export function renderPasswordResetEmail(input: {
@@ -193,7 +195,7 @@ export function renderPasswordResetEmail(input: {
       Olá, ${escapeHtml(input.name)}.
     </p>
     <p style="margin:0;">
-      Recebemos um pedido para redefinir a palavra-passe da sua conta no Cântico. Use o botão abaixo para criar uma nova palavra-passe.
+      Recebemos um pedido para redefinir a palavra-passe da sua conta em ${escapeHtml(brandName)}. Use o botão abaixo para criar uma nova palavra-passe.
     </p>
   `;
   const afterCtaHtml = `
@@ -202,7 +204,7 @@ export function renderPasswordResetEmail(input: {
     </p>
   `;
   const html = renderEmailLayout({
-    preheader: "Redefina a palavra-passe da sua conta no Cântico.",
+    preheader: `Redefina a palavra-passe da sua conta em ${brandName}.`,
     eyebrow: "Segurança",
     title: "Redefinir palavra-passe",
     bodyHtml,
@@ -210,11 +212,8 @@ export function renderPasswordResetEmail(input: {
     ctaUrl: input.url,
     afterCtaHtml,
     footerNote: "Este email foi enviado porque alguém pediu a redefinição de palavra-passe.",
+    brandName,
     brandLogoUrl: input.brandLogoUrl,
   });
-  return {
-    subject,
-    text,
-    html: html.replaceAll("Cântico", brandName),
-  };
+  return { subject, text, html };
 }

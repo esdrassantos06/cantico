@@ -7,10 +7,12 @@ export function PublicShell({
   children,
   brandName,
   brandLogoUrl,
+  brandFaviconUrl,
 }: {
   children: ReactNode;
   brandName?: string;
   brandLogoUrl?: string | null;
+  brandFaviconUrl?: string | null;
 }) {
   const name = brandName?.trim() || "Cântico";
   return (
@@ -34,7 +36,14 @@ export function PublicShell({
               <img
                 src={brandLogoUrl}
                 alt=""
-                className="h-7 w-auto max-w-28 object-contain"
+                className="h-10 w-auto max-w-48 object-contain sm:h-7 sm:max-w-28"
+              />
+            ) : brandFaviconUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={brandFaviconUrl}
+                alt=""
+                className="size-10 shrink-0 rounded-lg object-contain sm:size-7"
               />
             ) : (
               <LogoMark size={28} />

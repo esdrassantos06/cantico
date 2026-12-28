@@ -20,6 +20,8 @@ import {
   Users,
 } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
+import { syncFaviconInDocument } from "@/lib/brand/favicon";
+import { syncBrandMetadataInDocument } from "@/lib/brand/metadata";
 import { PageTransition } from "@/components/motion/page-transition";
 import { PwaInstallTour } from "@/components/pwa/pwa-install-tour";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -211,18 +213,18 @@ export function AppShellClient({ children, context }: AppShellProps) {
   }, [pathname, router]);
 
   useEffect(() => {
-    const href = context.brandFaviconUrl ?? "/icon.svg";
-    let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (!link) {
-      link = document.createElement("link");
-      link.rel = "icon";
-      document.head.appendChild(link);
-    }
-    link.href = href;
-  }, [context.brandFaviconUrl]);
+    syncFaviconInDocument(document, context.brandFaviconUrl);
+  }, [context.brandFaviconUrl, pathname]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      syncBrandMetadataInDocument(document, context.brandName);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [context.brandName, pathname]);
 
   const brandMark = (compact: boolean) => (
-    <span className="inline-flex min-w-0 items-center gap-2">
+    <span className="inline-flex min-w-0 max-w-full items-center gap-2">
       {context.brandLogoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -230,12 +232,23 @@ export function AppShellClient({ children, context }: AppShellProps) {
           alt=""
           className={compact ? "h-7 w-auto max-w-28 object-contain" : "h-8 w-auto max-w-32 object-contain"}
         />
+      ) : context.brandFaviconUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={context.brandFaviconUrl}
+          alt=""
+          className={
+            compact
+              ? "size-10 shrink-0 rounded-lg object-contain"
+              : "size-7 shrink-0 rounded-lg object-contain"
+          }
+        />
       ) : (
         <LogoMark size={compact ? 26 : 30} />
       )}
       <span
         className={cn(
-          "truncate font-semibold leading-none tracking-[-0.03em]",
+          "min-w-0 truncate font-semibold leading-none tracking-[-0.03em]",
           compact ? "text-base" : "text-lg",
         )}
       >
@@ -263,11 +276,13 @@ export function AppShellClient({ children, context }: AppShellProps) {
           <Link
             href="/"
             prefetch
-            className="rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-w-0 flex-1 rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {brandMark(false)}
           </Link>
-          <ThemeToggle />
+          <span className="ml-2 shrink-0">
+            <ThemeToggle />
+          </span>
         </div>
 
         <OrganizationSwitcher
@@ -371,7 +386,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
           <Link
             href="/"
             prefetch
-            className="flex min-w-0 flex-col rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-w-0 flex-1 flex-col rounded-lg py-1 pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {brandMark(true)}
             <span
@@ -381,7 +396,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
               {activeContextLabel}
             </span>
           </Link>
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             {notificationsEnabled ? (
               <Link
                 href="/notificacoes"
@@ -389,7 +404,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
                 aria-label="Notificações e instalação do aplicativo"
                 aria-current={pathname === "/notificacoes" ? "page" : undefined}
                 className={cn(
-                  "inline-flex size-11 items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 active:scale-95",
+                  "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 active:scale-95",
                   pathname === "/notificacoes"
                     ? "bg-accent text-accent-foreground"
                     : "text-muted-foreground hover:bg-secondary hover:text-foreground",

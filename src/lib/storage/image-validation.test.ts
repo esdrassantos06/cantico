@@ -100,14 +100,21 @@ describe("image validation", () => {
     expect(
       validateIdentityImage({
         kind: "logo",
-        bytes: png(3000, 1000),
+        bytes: png(2000, 100),
         mimeType: "image/png",
       }),
-    ).toContain("2000 x 2000 px");
+    ).toBeNull();
     expect(
       validateIdentityImage({
         kind: "logo",
-        bytes: png(1200, 200),
+        bytes: png(5000, 1000),
+        mimeType: "image/png",
+      }),
+    ).toContain("4096 x 2048 px");
+    expect(
+      validateIdentityImage({
+        kind: "logo",
+        bytes: png(1000, 40),
         mimeType: "image/png",
       }),
     ).toContain("proporção");
@@ -309,11 +316,11 @@ describe("image validation edge cases", () => {
         bytes: png(100, 3000),
         mimeType: "image/png",
       }),
-    ).toContain("2000 x 2000");
+    ).toContain("4096 x 2048");
     expect(
       validateIdentityImage({
         kind: "logo",
-        bytes: png(100, 500),
+        bytes: png(1000, 40),
         mimeType: "image/png",
       }),
     ).toContain("proporção");

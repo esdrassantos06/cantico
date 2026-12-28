@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.33.2] - 2026-12-28
+
+### Corrigido
+
+- Favicon da organização sincroniza todos os links de icon e apple-touch-icon e atualiza também o icon de marca quando não existe logo próprio, incluindo nas páginas públicas.
+- Metadados das páginas autenticadas usam o nome da organização no título, Open Graph, Twitter e appleWebApp; páginas públicas com marca própria usam título absoluto com o nome da organização.
+- Botão de tema claro/escuro mantém-se visível na sidebar e no cabeçalho móvel mesmo com nomes de organização longos.
+- Upload de logo aceita wordmarks largos até 4096 x 2048 px e proporção 20:1; logo maior no telemóvel e mais compacta no desktop.
+- AGENTS.md passa a exigir versão e data no changelog ao abrir PR, sem `[Não lançado]`.
+- Versão `1.33.2` em `package.json` e `worker/package.json`.
+
 ## [1.33.0] - 2026-12-28
 
 ### Adicionado

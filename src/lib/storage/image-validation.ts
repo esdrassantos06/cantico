@@ -11,9 +11,9 @@ export const IDENTITY_IMAGE_RULES = {
   logo: {
     minWidth: 32,
     minHeight: 32,
-    maxWidth: 2000,
-    maxHeight: 2000,
-    maxAspectRatio: 4,
+    maxWidth: 4096,
+    maxHeight: 2048,
+    maxAspectRatio: 20,
   },
   favicon: {
     minWidth: 16,

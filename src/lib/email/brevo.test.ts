@@ -38,6 +38,31 @@ describe("Brevo email sender", () => {
     expect(body.textContent).toContain("https://app.vercel.app/convite/tok");
   });
 
+  it("usa o nome da organização no assunto, texto e HTML do convite", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response("{}", { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await sendInviteEmail({
+      to: "ana@igreja.org",
+      inviteUrl: "https://app.vercel.app/convite/tok",
+      role: "user",
+      invitedByName: "Admin",
+      brandName: "Igreja A",
+      brandLogoUrl: "/api/media/logo.png",
+    });
+
+    const body = JSON.parse(
+      String((fetchMock.mock.calls[0] as [string, RequestInit])[1].body),
+    );
+    expect(body.subject).toBe("Convite para Igreja A");
+    expect(body.textContent).toContain("convidou-o para Igreja A");
+    expect(body.htmlContent).toContain("Igreja A");
+    expect(body.htmlContent).not.toContain("Cântico");
+    expect(body.htmlContent).toContain("https://app.vercel.app/api/media/logo.png");
+  });
+
   it("inclui template de marca com CTA, papel e rodapé no HTML do convite", async () => {
     const fetchMock = vi
       .fn()
