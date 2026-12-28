@@ -362,11 +362,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
           ) : null}
         </nav>
 
-        <UserMenu
-          variant="sidebar"
-          organizationData={organizationData}
-          isSuborganization={context.isSuborganization}
-        />
+        <UserMenu variant="sidebar" organizationData={organizationData} />
       </aside>
 
       <div className="flex-1 flex flex-col md:pl-64 pb-20 md:pb-0">
@@ -462,11 +458,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
               </Link>
             );
           })}
-          <UserMenu
-            variant="mobile"
-            organizationData={organizationData}
-            isSuborganization={context.isSuborganization}
-          />
+          <UserMenu variant="mobile" organizationData={organizationData} />
         </div>
       </nav>
       <PwaInstallTour active={pathname === "/"} />

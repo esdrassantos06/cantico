@@ -40,7 +40,6 @@ import { cn } from "@/lib/utils";
 interface UserMenuProps {
   variant: "sidebar" | "mobile";
   organizationData?: OrganizationSwitcherData;
-  isSuborganization?: boolean;
 }
 
 function getInitials(name: string) {
@@ -51,11 +50,7 @@ function getInitials(name: string) {
   return `${first}${last}`.toUpperCase();
 }
 
-export function UserMenu({
-  variant,
-  organizationData,
-  isSuborganization = false,
-}: UserMenuProps) {
+export function UserMenu({ variant, organizationData }: UserMenuProps) {
   const { data } = authClient.useSession();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -76,10 +71,6 @@ export function UserMenu({
       (organizationData.organizations.length > 1 ||
         organizationData.role === "master"),
   );
-  const showAdminInMenu =
-    isAdmin && variant === "mobile" && !isSuborganization;
-  const showOrgSection =
-    showSwitcher || (showAdminInMenu && !isMaster);
   const initials = getInitials(displayName);
 
   useEffect(() => {
@@ -225,7 +216,7 @@ export function UserMenu({
             </div>
           ) : null}
 
-          {showOrgSection ? (
+          {showSwitcher || isAdmin ? (
             <>
               <p className={cn(sectionLabelClassName, "pt-2")}>
                 Organização
@@ -236,7 +227,7 @@ export function UserMenu({
                   initialData={organizationData}
                 />
               ) : null}
-              {showAdminInMenu && !isMaster ? (
+              {isAdmin && !isMaster ? (
                 <Link
                   href="/admin/organizacoes"
                   prefetch
@@ -284,7 +275,7 @@ export function UserMenu({
             Notificações e dispositivos
           </Link>
 
-          {showAdminInMenu ? (
+          {isAdmin ? (
             <>
               <p className={sectionLabelClassName}>
                 Administração
@@ -357,7 +348,7 @@ export function UserMenu({
             </>
           ) : null}
 
-          {showAdminInMenu && isMaster ? (
+          {isMaster ? (
             <>
               <p className={sectionLabelClassName}>
                 Admin master
