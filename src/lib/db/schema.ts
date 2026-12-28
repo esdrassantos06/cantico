@@ -1,4 +1,6 @@
+import type { AvatarConfig } from "@/lib/avatar/config";
 import type { EventSongSnapshot } from "@/lib/events/types";
+import { MINISTRY_ICON_KEYS } from "@/lib/organizations/ministry-icons";
 import {
   boolean,
   date,
@@ -24,11 +26,24 @@ export const organization = pgTable(
     })
       .default("church")
       .notNull(),
+    ministryType: text("ministry_type", {
+      enum: ["none", "worship", "diaconate", "kids", "other"],
+    })
+      .default("none")
+      .notNull(),
+    ministryIcon: text("ministry_icon", { enum: MINISTRY_ICON_KEYS })
+      .default("users")
+      .notNull(),
     parentId: uuid("parent_id").references((): AnyPgColumn => organization.id, {
       onDelete: "cascade",
     }),
     logoUrl: text("logo_url"),
     faviconUrl: text("favicon_url"),
+    logoInvertTheme: text("logo_invert_theme", {
+      enum: ["none", "dark", "light", "both"],
+    })
+      .default("none")
+      .notNull(),
     enabledModules: text("enabled_modules")
       .array()
       .$type<
@@ -122,6 +137,7 @@ export const installationSetting = pgTable(
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
+  bio: text("bio"),
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
@@ -240,6 +256,20 @@ export const userPresence = pgTable("user_presence", {
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
+});
+
+export const userAvatar = pgTable("user_avatar", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  config: jsonb("config").$type<AvatarConfig>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull()
+    .$onUpdate(() => new Date()),
 });
 
 export const songSuggestion = pgTable(

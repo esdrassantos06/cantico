@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 import { AppShell } from "@/components/layout/app-shell";
 import { EventForm } from "@/components/events/event-form";
 import { PageHeader } from "@/components/ui/page-header";
@@ -14,10 +14,12 @@ import {
 } from "@/lib/events/queries";
 import { getOrganizationSettings } from "@/lib/settings/installation";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Novo evento",
-  "Crie um novo evento com data, horário, responsável e equipa.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Novo evento",
+    "Crie um novo evento com data, horário, responsável e equipa.",
+  );
+}
 
 async function NewEventContent({
   searchParams,
@@ -51,8 +53,8 @@ async function NewEventView({ duplicateFromId }: { duplicateFromId?: string }) {
         title={source ? "Duplicar evento" : "Novo evento"}
         description={
           source
-            ? "Escolha uma nova data. Membros, atribuições e setlist serão copiados."
-            : "Defina os dados administrativos do evento."
+            ? "Escolha uma nova data. A equipa, as atribuições e o setlist são copiados."
+            : "Escolha a data, o horário, o responsável e o tipo de evento. A equipa e o setlist definem-se depois."
         }
       />
       <div className="surface p-5 sm:p-6">

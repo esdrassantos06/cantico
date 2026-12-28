@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
   requireLeader: vi.fn(),
   requireUser: vi.fn(),
+  canManageOrganization: vi.fn(),
   getDb: vi.fn(),
   revalidatePath: vi.fn(),
   recordAudit: vi.fn(),
@@ -16,6 +17,7 @@ vi.mock("@/lib/auth/session", () => ({
   requireAdmin: mocks.requireAdmin,
   requireLeader: mocks.requireLeader,
   requireUser: mocks.requireUser,
+  canManageOrganization: mocks.canManageOrganization,
 }));
 vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
 vi.mock("@/lib/security/audit", () => ({ recordAudit: mocks.recordAudit }));
@@ -32,6 +34,7 @@ vi.mock("@/lib/security/rate-limit", () => ({
 import {
   clearSongSuggestionsAction,
   deleteSongSuggestionAction,
+  submitSongSuggestionAction,
   updateGivingOptionsAction,
 } from "./actions";
 
@@ -48,10 +51,14 @@ function mockDeleteDb(deleted: { id: string }[]) {
 describe("deleteSongSuggestionAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireLeader.mockResolvedValue({
+    mocks.requireUser.mockResolvedValue({
       id: "leader-1",
       organizationId: "org-1",
+      isSuborganization: true,
+      ministryType: "worship",
+      organizationName: "Louvor",
     });
+    mocks.canManageOrganization.mockReturnValue(true);
   });
 
   it("apaga uma sugestão da organização e revalida a home", async () => {
@@ -82,6 +89,38 @@ describe("deleteSongSuggestionAction", () => {
     expect(result).toEqual({ error: "Sugestão inválida." });
     expect(mocks.getDb).not.toHaveBeenCalled();
   });
+
+  it("permite ao autor apagar a própria sugestão sem gerir as restantes", async () => {
+    mocks.requireUser.mockResolvedValue({
+      id: "member-1",
+      organizationId: "org-1",
+      isSuborganization: true,
+      ministryType: "worship",
+      organizationName: "Louvor",
+    });
+    mocks.canManageOrganization.mockReturnValue(false);
+    const db = mockDeleteDb([{ id: suggestionId }]);
+
+    const result = await deleteSongSuggestionAction({ suggestionId });
+
+    expect(result).toEqual({ ok: true });
+    expect(db.where).toHaveBeenCalled();
+  });
+
+  it("bloqueia a gestão fora do contexto do ministério de Louvor", async () => {
+    mocks.requireUser.mockResolvedValue({
+      id: "leader-1",
+      organizationId: "org-1",
+      isSuborganization: true,
+      ministryType: "diaconate",
+      organizationName: "Diaconia",
+    });
+
+    const result = await deleteSongSuggestionAction({ suggestionId });
+
+    expect(result.error).toMatch(/ministério de Louvor/);
+    expect(mocks.getDb).not.toHaveBeenCalled();
+  });
 });
 
 describe("clearSongSuggestionsAction", () => {
@@ -90,6 +129,9 @@ describe("clearSongSuggestionsAction", () => {
     mocks.requireLeader.mockResolvedValue({
       id: "leader-1",
       organizationId: "org-1",
+      isSuborganization: true,
+      ministryType: "worship",
+      organizationName: "Louvor",
     });
   });
 
@@ -109,6 +151,58 @@ describe("clearSongSuggestionsAction", () => {
       }),
     );
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
+  });
+});
+
+describe("submitSongSuggestionAction", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.requireUser.mockResolvedValue({
+      id: "member-1",
+      organizationId: "org-1",
+      isSuborganization: true,
+      ministryType: "worship",
+      organizationName: "Louvor",
+    });
+  });
+
+  it("aceita sugestões dentro do ministério de Louvor", async () => {
+    const values = vi.fn().mockResolvedValue(undefined);
+    const insert = vi.fn().mockReturnValue({ values });
+    mocks.getDb.mockReturnValue({ insert });
+    const form = new FormData();
+    form.set("title", "Grande é o Senhor");
+    form.set("artist", "Casa Worship");
+
+    const result = await submitSongSuggestionAction(form);
+
+    expect(result).toEqual({ ok: true });
+    expect(values).toHaveBeenCalledWith(
+      expect.objectContaining({
+        organizationId: "org-1",
+        userId: "member-1",
+        title: "Grande é o Senhor",
+      }),
+    );
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
+  });
+
+  it("bloqueia sugestões na organização principal ou noutras suborganizações", async () => {
+    mocks.requireUser.mockResolvedValue({
+      id: "member-1",
+      organizationId: "org-1",
+      isSuborganization: false,
+      ministryType: "none",
+      organizationName: "Igreja Central",
+    });
+    const form = new FormData();
+    form.set("title", "Grande é o Senhor");
+
+    const result = await submitSongSuggestionAction(form);
+
+    expect(result.error).toMatch(/ministério de Louvor/);
+    expect(mocks.getDb).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 });
 

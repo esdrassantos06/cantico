@@ -20,6 +20,8 @@ describe("página de privacidade", () => {
     const html = renderToStaticMarkup(<PrivacyPage />);
 
     expect(html).toContain("Presença online");
+    expect(html).toContain("Avatar de músico");
+    expect(html).toContain("avatar, descrição, tags");
     expect(html).toContain("Sugestões de louvores");
     expect(html).toContain("Armazenamento de imagens S3-compatible");
     expect(html).toContain("90");

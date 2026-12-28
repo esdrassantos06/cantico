@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { eq, or } from "drizzle-orm";
 import { AppShell } from "@/components/layout/app-shell";
-import { OrganizationCreateForm } from "@/components/admin/organization-create-form";
+import { OrganizationCreateDialog } from "@/components/admin/organization-create-dialog";
 import { OrganizationsSettingsClient } from "@/components/admin/organizations-settings-client";
 import { OrganizationContextBanner } from "@/components/admin/organization-context-banner";
 import { PageHeader } from "@/components/ui/page-header";
@@ -11,12 +11,16 @@ import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { organization } from "@/lib/db/schema";
 import { normalizeOrganizationModules } from "@/lib/organizations/modules";
-import { buildPageMetadata } from "@/lib/metadata";
+import { parseMinistryType } from "@/lib/organizations/ministry";
+import { parseMinistryIconKey } from "@/lib/organizations/ministry-icons";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Organizações",
-  "Configure organizações, suborganizações e os módulos ativos.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Organizações",
+    "Configure organizações, suborganizações e os módulos ativos.",
+  );
+}
 
 async function OrganizationsSettingsContent({
   searchParams,
@@ -38,6 +42,8 @@ async function OrganizationsSettingsView({
       id: organization.id,
       name: organization.name,
       kind: organization.kind,
+      ministryType: organization.ministryType,
+      ministryIcon: organization.ministryIcon,
       parentId: organization.parentId,
       enabledModules: organization.enabledModules,
     })
@@ -54,6 +60,8 @@ async function OrganizationsSettingsView({
   const organizations = rows
     .map((row) => ({
       ...row,
+      ministryType: parseMinistryType(row.ministryType),
+      ministryIcon: parseMinistryIconKey(row.ministryIcon),
       enabledModules: normalizeOrganizationModules(row.enabledModules),
     }))
     .sort((left, right) => {
@@ -84,7 +92,10 @@ async function OrganizationsSettingsView({
     <div className="space-y-6">
       <PageHeader
         title="Organizações e módulos"
-        description="Cada igreja, banda ou projeto é uma organização principal. Louvor, Diaconia, Kids e outras áreas são suborganizações dentro dela, com módulos próprios."
+        description="Cada igreja, banda ou projeto é uma organização principal. As suborganizações, como Louvor, Diaconia ou Kids, têm módulos próprios."
+        actions={
+          admin.role === "master" ? <OrganizationCreateDialog /> : undefined
+        }
       />
 
       <OrganizationContextBanner
@@ -92,15 +103,6 @@ async function OrganizationsSettingsView({
         contextName={admin.organizationName}
         isSuborganization={admin.isSuborganization}
       />
-
-      {admin.role === "master" ? (
-        <section aria-label="Nova organização principal" className="space-y-3">
-          <h2 className="section-title">Nova organização principal</h2>
-          <div className="surface p-5">
-            <OrganizationCreateForm />
-          </div>
-        </section>
-      ) : null}
 
       <OrganizationsSettingsClient
         organizations={ordered}

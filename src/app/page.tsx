@@ -9,12 +9,13 @@ import {
   Music2,
 } from "lucide-react";
 import type { Metadata } from "next";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 import {
   EscaladoBadge,
   MinisterBadge,
 } from "@/components/events/assignment-badges";
 import { AppShell } from "@/components/layout/app-shell";
+import { HomeAvatarCard } from "@/components/home/home-avatar-card";
 import { HomeExtras } from "@/components/home/home-extras";
 import { HomeQuickActions } from "@/components/home/home-quick-actions";
 import { RemindersBanner } from "@/components/home/reminders-banner";
@@ -34,11 +35,16 @@ import {
   SPECIAL_CATEGORIES,
 } from "@/lib/events/policy";
 import { getEventDetail, getUpcomingAgendaEvents } from "@/lib/events/queries";
+import { getUserAvatar } from "@/lib/avatar/queries";
+import { canUseWorshipTools } from "@/lib/organizations/ministry";
+import { getUserBio } from "@/lib/profile/queries";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Início",
-  "Consulte a sua próxima escala, eventos da igreja e atalhos do ministério de louvor.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Início",
+    "Consulte a sua próxima escala, eventos da igreja e atalhos do ministério de louvor.",
+  );
+}
 
 function getTodayInAppTimezone(): string {
   const timeZone = parseServerEnv().APP_TIMEZONE;
@@ -67,6 +73,10 @@ async function HomeContent() {
   cacheLife("minutes");
 
   const user = await requireUser();
+  const [avatarConfig, bio] = await Promise.all([
+    getUserAvatar(user.id),
+    getUserBio(user.id),
+  ]);
   const canManage =
     user.role === "master" || user.role === "admin" || user.role === "leader";
   const hasEvents =
@@ -76,6 +86,9 @@ async function HomeContent() {
   const hasAgenda = user.enabledModules.includes("agenda");
   const hasNotifications = user.enabledModules.includes("notifications");
   const scope = user.isSuborganization ? user.activeOrganizationId : null;
+  const isWorshipContext = canUseWorshipTools(user);
+  const showRehearsals =
+    isWorshipContext && user.enabledModules.includes("rehearsals");
 
   if (!user.isSuborganization) {
     const root =
@@ -89,22 +102,42 @@ async function HomeContent() {
       .sort((left, right) => left.name.localeCompare(right.name));
     return (
       <HomeReveal>
+        <HomeAvatarCard
+          name={user.name}
+          bio={bio}
+          avatarConfig={avatarConfig}
+        />
         <OrganizationLauncher
           root={root}
           suborganizations={suborganizations}
           canManage={canManage}
         />
-        <HomeQuickActions modules={user.enabledModules} canManage={canManage} />
-        <HomeExtras
-          organizationId={user.organizationId}
-          organizationName={user.organizationName}
-          suborganizationId={null}
+        <HomeQuickActions
+          modules={user.enabledModules}
           canManage={canManage}
-          canAddToRepertoire={
-            canManage && user.enabledModules.includes("repertoire")
-          }
-          includeRehearsals={user.enabledModules.includes("rehearsals")}
+          includeRehearsals={false}
+          heading="Atalhos da organização"
         />
+        <div className="space-y-5">
+          <div className="space-y-1">
+            <h2 className="section-title">Organização</h2>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Aviso, dízimos e ofertas e presença online da organização
+              principal.
+            </p>
+          </div>
+          <HomeExtras
+            organizationId={user.organizationId}
+            suborganizationId={null}
+            currentUserId={user.id}
+            canManage={canManage}
+            canAddToRepertoire={
+              canManage && user.enabledModules.includes("repertoire")
+            }
+            showRehearsals={false}
+            showSuggestions={false}
+          />
+        </div>
       </HomeReveal>
     );
   }
@@ -152,6 +185,7 @@ async function HomeContent() {
 
   return (
     <HomeReveal>
+      <HomeAvatarCard name={user.name} bio={bio} avatarConfig={avatarConfig} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="meta-label flex items-center gap-1.5">
@@ -250,7 +284,7 @@ async function HomeContent() {
               description={
                 canManage
                   ? "Crie um evento para começar a organizar o próximo encontro."
-                  : "Os eventos publicados aparecem aqui assim que forem criados."
+                  : "Quando um líder ou administrador publicar um evento, ele aparece aqui."
               }
               action={
                 <Link
@@ -458,13 +492,14 @@ async function HomeContent() {
 
       <HomeExtras
         organizationId={user.organizationId}
-        organizationName={user.organizationName}
         suborganizationId={scope}
+        currentUserId={user.id}
         canManage={canManage}
         canAddToRepertoire={
           canManage && user.enabledModules.includes("repertoire")
         }
-        includeRehearsals={user.enabledModules.includes("rehearsals")}
+        showRehearsals={showRehearsals}
+        showSuggestions={isWorshipContext}
       />
 
       {hasNotifications ? <RemindersBanner /> : null}

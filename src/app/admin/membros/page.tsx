@@ -1,20 +1,22 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 import { AppShell } from "@/components/layout/app-shell";
 import { MembersAdminClient } from "@/components/admin/members-admin-client";
-import { OrganizationCreateForm } from "@/components/admin/organization-create-form";
+import { OrganizationCreateDialog } from "@/components/admin/organization-create-dialog";
 import { OrganizationContextBanner } from "@/components/admin/organization-context-banner";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { requireAdmin } from "@/lib/auth/session";
 import { getAdminMembersData } from "@/lib/admin/members";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Membros",
-  "Gerencie papéis, membros e suborganizações da igreja.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Membros",
+    "Gerencie papéis, membros e suborganizações da igreja.",
+  );
+}
 
 async function MembersContent() {
   return <MembersView />;
@@ -36,7 +38,7 @@ async function MembersView() {
     <div className="space-y-6">
       <PageHeader
         title="Membros e suborganizações"
-        description="Escolha uma organização no menu para ver membros, papéis e suborganizações. Cada membro mostra as suborganizações a que pertence."
+        description="Veja os membros do contexto ativo, o papel de cada um e as suborganizações a que pertencem. Mude de organização no menu para gerir outro contexto."
       />
 
       <OrganizationContextBanner
@@ -46,11 +48,17 @@ async function MembersView() {
       />
 
       {admin.role === "master" ? (
-        <section aria-label="Organizações" className="space-y-3">
-          <h2 className="section-title">Nova organização principal</h2>
-          <div className="surface p-5">
-            <OrganizationCreateForm />
+        <section
+          aria-label="Nova organização principal"
+          className="surface flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5"
+        >
+          <div className="min-w-0">
+            <h2 className="section-title">Nova organização principal</h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Cria uma igreja, banda ou projeto independente.
+            </p>
           </div>
+          <OrganizationCreateDialog />
         </section>
       ) : null}
 

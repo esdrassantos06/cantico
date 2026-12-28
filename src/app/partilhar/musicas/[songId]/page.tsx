@@ -66,6 +66,7 @@ async function PublicSongContent({
       brandName={song.organizationName}
       brandLogoUrl={song.organizationLogoUrl}
       brandFaviconUrl={song.organizationFaviconUrl}
+      brandLogoInvertTheme={song.organizationLogoInvertTheme}
     >
       <div className="space-y-8">
         <PageHeader

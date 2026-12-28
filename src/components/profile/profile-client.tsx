@@ -15,6 +15,7 @@ import {
   Mic2,
   MicVocal,
   Music2,
+  Pencil,
   Piano,
   SlidersHorizontal,
   Tags,
@@ -23,11 +24,12 @@ import {
 import {
   exportPersonalDataAction,
   updateInstrumentTagsAction,
+  updateProfileBioAction,
   updateProfileNameAction,
 } from "@/app/perfil/actions";
 import { AdminLink } from "@/components/auth/admin-link";
 import { SignOutButton } from "@/components/auth/sign-out-button";
-import { FormField } from "@/components/ui/form-field";
+import { FormField, textareaClassName } from "@/components/ui/form-field";
 import { PageHeader } from "@/components/ui/page-header";
 import { updateNameSchema, type UpdateNameInput } from "@/lib/auth/policy";
 import { INSTRUMENT_TAGS } from "@/lib/events/policy";
@@ -35,6 +37,9 @@ import { cn } from "@/lib/utils";
 import { ClearOfflineDataButton } from "@/components/offline/clear-offline-data-button";
 import { ThemeSchemeSettings } from "@/components/profile/theme-scheme-settings";
 import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
+import { AvatarMorphFlight } from "@/components/avatar/avatar-morph-flight";
+import { MusicianAvatar } from "@/components/avatar/musician-avatar";
+import { describeAvatar, type AvatarConfig } from "@/lib/avatar/config";
 
 const TAG_ICONS: Record<string, typeof Drum> = {
   Bateria: Drum,
@@ -52,6 +57,7 @@ interface ProfileClientProps {
     email: string;
     role: "master" | "admin" | "leader" | "minister" | "member";
   };
+  initialBio: string | null;
   initialTags: string[];
   preferredSongs: {
     songId: string;
@@ -61,17 +67,24 @@ interface ProfileClientProps {
     bpm: number | null;
   }[];
   ministries: string[];
+  avatarConfig: AvatarConfig;
 }
 
 export function ProfileClient({
   user,
+  initialBio,
   initialTags,
   preferredSongs,
   ministries,
+  avatarConfig,
 }: ProfileClientProps) {
   const [selectedTags, setSelectedTags] = useState<string[]>(initialTags);
   const [displayName, setDisplayName] = useState(user.name);
   const [nameSaved, setNameSaved] = useState(false);
+  const [bio, setBio] = useState(initialBio ?? "");
+  const [savedBio, setSavedBio] = useState(initialBio ?? "");
+  const [bioSaving, setBioSaving] = useState(false);
+  const [bioSaved, setBioSaved] = useState(false);
   const [exporting, setExporting] = useState(false);
   const {
     register,
@@ -101,6 +114,32 @@ export function ProfileClient({
     }
     setNameSaved(true);
     toast.success(result?.success ?? "Nome atualizado.");
+  }
+
+  const trimmedBio = bio.trim();
+  const canSaveBio = trimmedBio !== savedBio.trim();
+
+  async function handleSubmitBio(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (bioSaving || !canSaveBio) return;
+    setBioSaving(true);
+    setBioSaved(false);
+    try {
+      const result = await updateProfileBioAction({ bio: trimmedBio });
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      const saved = result.bio ?? null;
+      setBio(saved ?? "");
+      setSavedBio(saved ?? "");
+      setBioSaved(true);
+      toast.success(result.success ?? "Descrição atualizada.");
+    } catch {
+      toast.error("Não foi possível guardar a descrição. Tente novamente.");
+    } finally {
+      setBioSaving(false);
+    }
   }
 
   async function handleExportData() {
@@ -152,6 +191,11 @@ export function ProfileClient({
       transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
       className="space-y-8"
     >
+      <AvatarMorphFlight
+        config={avatarConfig}
+        label={`Avatar de ${displayName}`}
+        targetSelector='[data-avatar-profile-target="true"]'
+      />
       <PageHeader
         title={displayName}
         description={`${user.email} · ${
@@ -187,6 +231,7 @@ export function ProfileClient({
         className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1"
       >
         {[
+          { id: "avatar", label: "Avatar" },
           { id: "dados", label: "Dados" },
           { id: "instrumentos", label: "Instrumentos" },
           { id: "tons", label: "Tons" },
@@ -218,6 +263,56 @@ export function ProfileClient({
           </div>
         </section>
       ) : null}
+
+      <section
+        id="avatar"
+        aria-label="O meu avatar"
+        className="surface scroll-mt-24 p-5 sm:p-6"
+      >
+        <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
+          <div className="shrink-0" data-avatar-profile-target="true">
+            <MusicianAvatar
+              config={avatarConfig}
+              size={132}
+              label={`Avatar de ${displayName}`}
+              className="h-auto w-[132px]"
+            />
+          </div>
+          <div className="min-w-0 flex-1 space-y-2.5">
+            <p className="meta-label flex items-center justify-center gap-1.5 sm:justify-start">
+              <span
+                className="size-1.5 rounded-full bg-primary"
+                aria-hidden="true"
+              />
+              O teu avatar
+            </p>
+            <h2 className="section-title">Músico do ministério</h2>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Aparece no menu, na página inicial e no perfil visível aos membros
+              do teu ministério.
+            </p>
+            <div className="flex flex-wrap justify-center gap-1.5 sm:justify-start">
+              {describeAvatar(avatarConfig)
+                .slice(0, 4)
+                .map((label) => (
+                  <span key={label} className="chip bg-secondary">
+                    {label}
+                  </span>
+                ))}
+            </div>
+            <div className="pt-1">
+              <Link
+                href="/perfil/avatar"
+                prefetch
+                className="btn btn-brand btn-sm"
+              >
+                <Pencil className="size-3.5" aria-hidden="true" />
+                Modificar avatar
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section
         id="dados"
@@ -262,6 +357,63 @@ export function ProfileClient({
               </>
             ) : (
               "Guardar nome"
+            )}
+          </button>
+        </form>
+        <form
+          onSubmit={(event) => void handleSubmitBio(event)}
+          noValidate
+          className="space-y-3 border-t border-border pt-4"
+        >
+          <div className="space-y-1.5">
+            <div className="flex items-baseline justify-between gap-3">
+              <label
+                htmlFor="profile-bio"
+                className="text-sm font-medium text-foreground"
+              >
+                Descrição curta
+              </label>
+              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                {bio.length}/100
+              </span>
+            </div>
+            <textarea
+              id="profile-bio"
+              name="bio"
+              rows={2}
+              maxLength={100}
+              value={bio}
+              onChange={(event) => {
+                setBio(event.target.value);
+                setBioSaved(false);
+              }}
+              placeholder="Ex.: Guitarrista e vocalista, a servir com a equipa de Louvor."
+              aria-describedby="profile-bio-hint"
+              className={textareaClassName}
+              disabled={bioSaving}
+            />
+            <p
+              id="profile-bio-hint"
+              className="text-xs leading-relaxed text-muted-foreground"
+            >
+              Máximo 100 caracteres. Aparece na página inicial e no teu perfil
+              de membro.
+            </p>
+          </div>
+          <button
+            type="submit"
+            disabled={bioSaving || !canSaveBio}
+            className="btn btn-primary w-full disabled:cursor-not-allowed sm:w-auto"
+          >
+            {bioSaving ? (
+              "A guardar..."
+            ) : bioSaved && !canSaveBio ? (
+              <>
+                <Check className="size-3.5" aria-hidden="true" />
+                Guardado
+              </>
+            ) : (
+              "Guardar descrição"
             )}
           </button>
         </form>

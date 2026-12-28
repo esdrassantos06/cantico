@@ -79,7 +79,7 @@ export function InviteAcceptForm({ token, email }: InviteAcceptFormProps) {
         disabled={isSubmitting}
         className="btn btn-primary w-full"
       >
-        {isSubmitting ? "Criando conta..." : "Aceitar convite"}
+        {isSubmitting ? "A criar conta..." : "Aceitar convite"}
       </button>
     </form>
   );

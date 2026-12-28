@@ -276,6 +276,8 @@ describe("ministry actions", () => {
     mocks.getDb.mockReturnValue({ insert });
     const data = new FormData();
     data.set("name", "Louvor");
+    data.set("ministryType", "worship");
+    data.set("ministryIcon", "music");
 
     const result = await createMinistryAction(data);
 
@@ -284,11 +286,28 @@ describe("ministry actions", () => {
       expect.objectContaining({
         name: "Louvor",
         kind: "suborganization",
+        ministryType: "worship",
+        ministryIcon: "music",
         parentId: "org-1",
         createdBy: "admin-1",
       }),
     );
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/membros");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/", "layout");
+  });
+
+  it("rejeita tipo ou ícone de ministério inválidos", async () => {
+    const values = vi.fn().mockResolvedValue(undefined);
+    mocks.getDb.mockReturnValue({
+      insert: vi.fn().mockReturnValue({ values }),
+    });
+    const data = new FormData();
+    data.set("name", "Louvor");
+    data.set("ministryType", "worship");
+    data.set("ministryIcon", "inexistente");
+
+    expect((await createMinistryAction(data)).error).toMatch(/ícone válido/);
+    expect(values).not.toHaveBeenCalled();
   });
 
   it("rejeita nome inválido de suborganização", async () => {

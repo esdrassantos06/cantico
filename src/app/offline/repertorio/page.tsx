@@ -104,7 +104,7 @@ export default function OfflineRepertoirePage() {
   if (loading) {
     return (
       <main className="mx-auto w-full max-w-3xl px-5 py-10 text-sm text-muted-foreground">
-        A carregar dados offline...
+        A carregar repertório offline...
       </main>
     );
   }
@@ -132,7 +132,7 @@ export default function OfflineRepertoirePage() {
       <PageHeader
         back={{ href: "/offline", label: "Offline" }}
         title="Repertório offline"
-        description={`Dados sincronizados em ${new Date(snapshot.syncedAt).toLocaleString("pt-PT")} · ${snapshot.organizationName}. Podem estar desatualizados.`}
+        description={`Sincronizado em ${new Date(snapshot.syncedAt).toLocaleString("pt-PT")} · ${snapshot.organizationName}. Pode não incluir as alterações mais recentes.`}
       />
       <SongList
         title="Repertório Oficial"

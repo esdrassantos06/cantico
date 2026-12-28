@@ -1,14 +1,21 @@
 "use client";
 
-import { useRef, useTransition, type SubmitEvent } from "react";
+import { useRef, useState, useTransition, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ImageIcon, Trash2, Upload } from "lucide-react";
+import { Check, ImageIcon, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { FileField } from "@/components/ui/form-controls";
 import {
   clearOrganizationIdentityAction,
+  updateOrganizationLogoInvertAction,
   uploadOrganizationIdentityAction,
 } from "@/app/admin/configuracoes/identity-actions";
+import {
+  LOGO_INVERT_OPTIONS,
+  shouldInvertLogo,
+  type LogoInvertTheme,
+} from "@/lib/brand/logo-invert";
+import { cn } from "@/lib/utils";
 
 function AssetForm({
   kind,
@@ -113,14 +120,131 @@ function AssetForm({
   );
 }
 
+function LogoInvertForm({
+  logoUrl,
+  initialTheme,
+}: {
+  logoUrl: string | null;
+  initialTheme: LogoInvertTheme;
+}) {
+  const router = useRouter();
+  const [theme, setTheme] = useState<LogoInvertTheme>(initialTheme);
+  const [pending, startTransition] = useTransition();
+
+  function selectTheme(nextTheme: LogoInvertTheme) {
+    if (pending || nextTheme === theme) return;
+    const previous = theme;
+    setTheme(nextTheme);
+    startTransition(async () => {
+      const result = await updateOrganizationLogoInvertAction({
+        theme: nextTheme,
+      });
+      if (result.error) {
+        setTheme(previous);
+        toast.error(result.error);
+        return;
+      }
+      toast.success("Inversão da logo atualizada.", { duration: 1500 });
+      router.refresh();
+    });
+  }
+
+  return (
+    <div className="space-y-4 rounded-xl border border-border bg-background p-4">
+      <div>
+        <p className="text-sm font-medium">Inverter cores da logo</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+          Inverte as cores da imagem no tema indicado. Útil quando a logo tem
+          tinta escura e desaparece no fundo escuro, ou o contrário. Não altera
+          o favicon nem os emails.
+        </p>
+      </div>
+
+      {logoUrl ? (
+        <div className="grid gap-2 sm:grid-cols-2">
+          {(["light", "dark"] as const).map((mode) => (
+            <div
+              key={mode}
+              className={cn(
+                "flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-border p-3",
+                mode === "light" ? "bg-[#fcfcfa]" : "bg-[#111214]",
+              )}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={logoUrl}
+                alt=""
+                className="h-10 w-auto max-w-full object-contain"
+                style={{
+                  filter: shouldInvertLogo(theme, mode)
+                    ? "invert(1)"
+                    : undefined,
+                }}
+              />
+              <span
+                className={cn(
+                  "text-[10px] font-medium tracking-wide uppercase",
+                  mode === "light" ? "text-[#5c5c66]" : "text-[#a1a1aa]",
+                )}
+              >
+                {mode === "light" ? "Tema claro" : "Tema escuro"}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="rounded-xl border border-dashed border-border px-4 py-3 text-center text-xs text-muted-foreground">
+          Envie uma logo para ver a pré-visualização nos dois temas.
+        </p>
+      )}
+
+      <div
+        role="radiogroup"
+        aria-label="Inverter cores da logo"
+        className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+      >
+        {LOGO_INVERT_OPTIONS.map((option) => {
+          const active = option.value === theme;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={pending}
+              onClick={() => selectTheme(option.value)}
+              className={cn(
+                "relative flex min-h-11 items-center justify-between gap-2 rounded-xl border px-3 text-left text-xs font-medium transition-colors disabled:cursor-wait",
+                active
+                  ? "border-foreground bg-secondary text-foreground"
+                  : "border-border bg-card text-foreground hover:border-input hover:bg-secondary/60",
+              )}
+            >
+              {option.label}
+              {active ? (
+                <Check
+                  className="size-3.5 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function OrganizationIdentityForm({
   organizationName,
   logoUrl,
   faviconUrl,
+  logoInvertTheme,
 }: {
   organizationName: string;
   logoUrl: string | null;
   faviconUrl: string | null;
+  logoInvertTheme: LogoInvertTheme;
 }) {
   return (
     <div className="space-y-4">
@@ -141,6 +265,7 @@ export function OrganizationIdentityForm({
         description="PNG, JPG, WEBP ou SVG até 1 MB, entre 32 x 32 e 4096 x 2048 px e com proporção até 20:1. Aparece na navegação, páginas públicas e emails."
         currentUrl={logoUrl}
       />
+      <LogoInvertForm logoUrl={logoUrl} initialTheme={logoInvertTheme} />
       <AssetForm
         kind="favicon"
         label="Favicon"

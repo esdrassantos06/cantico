@@ -10,12 +10,14 @@ import { fieldClassName } from "@/components/ui/form-field";
 import { requireAdmin } from "@/lib/auth/session";
 import { AUDIT_PAGE_SIZE_VALUE, listAuditLogs } from "@/lib/security/audit";
 import { parsePageParam } from "@/lib/pagination";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Auditoria",
-  "Registo de ações administrativas e de utilizadores.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Auditoria",
+    "Registo de ações administrativas e de utilizadores.",
+  );
+}
 
 type AuditSearchParams = {
   action?: string;
@@ -74,7 +76,7 @@ async function AuditView({
     <div className="space-y-8">
       <PageHeader
         title="Auditoria"
-        description={`Registo de ações sensíveis. A retenção é configurada por AUDIT_RETENTION_DAYS. Sessão de ${admin.name}.`}
+        description="Consulte quem alterou dados sensíveis e quando. O histórico é mantido durante o período de retenção configurado."
       />
 
       <section aria-label="Filtros de auditoria" className="surface p-5">

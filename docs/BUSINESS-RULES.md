@@ -72,14 +72,28 @@
 - Rascunhos nunca contam como eventos passados, mesmo que a data já tenha passado.
 - Em `/eventos`, eventos passados aparecem depois dos próximos, com chip "Passado", e o clique abre o detalhe do histórico (`/historico/[id]`). Eventos de hoje, futuros e rascunhos continuam a abrir `/eventos/[id]`.
 
+## Avatares e diretório de membros
+
+- Cada membro tem um avatar de músico em SVG, guardado em `user_avatar`; sem configuração guardada é usado o avatar padrão.
+- O editor em `/perfil/avatar` percorre Cabeça, Cabelo, Chapéu, Acessórios, Roupa, Ténis e Instrumento, com pré-visualização em tempo real, opções visuais, cores, `Surpreender-me`, `Repor padrão` e guardar explícito.
+- O avatar aparece no menu lateral, no botão de conta móvel, na página inicial, no perfil e no diretório de membros.
+- `/membros` lista os membros associados ao ministério ativo (organização principal ou suborganização), com avatar, nome, papel e tags de instrumentos; `/membros/[id]` mostra o perfil desse membro dentro do mesmo ministério, incluindo data de adesão e instrumentos, e nunca expõe o email.
+- O email de outros membros não é incluído nas consultas nem na interface do diretório. O próprio membro pode abrir o editor a partir do seu perfil ou do seu cartão em `/membros`.
+- Cada membro pode definir uma descrição curta opcional com até 100 caracteres em `/perfil`; aparece na homepage, no diretório e no perfil de membro, e é exportada com os dados pessoais.
+- O avatar pode ser sorteado no editor e é guardado com morph visual para o perfil; a animação é desativada quando o dispositivo pede movimento reduzido.
+
 ## Página inicial e sugestões (Bloco L)
 
+- Na organização principal, a página inicial funciona como hub: apresenta o avatar, as suborganizações com o respetivo papel e ferramentas, os atalhos da organização e os blocos transversais de aviso, dízimos e ofertas e presença online. Não mostra ensaios nem sugestões de louvores.
+- Cada suborganização tem um tipo de ministério explícito (`worship`, `diaconate`, `kids` ou `other`), configurável em `/admin/membros` e `/admin/organizacoes`, independente do nome. Os ensaios e as sugestões de louvores só aparecem nas suborganizações do tipo Louvor (`worship`). Na organização principal e nos restantes tipos, a navegação, a página inicial, a rota `/ensaios` e as ações de sugestões ficam indisponíveis.
+- Cada suborganização tem também um ícone selecionável entre um conjunto de ícones predefinidos (`music`, `heart`, `kids`, `users`, `book`, `mic`, `sparkles`, `handheart`, `church`), usado na lista de suborganizações da página inicial e nas configurações. O tipo e o ícone das suborganizações existentes são preenchidos na migração a partir do nome, e depois podem ser alterados pelo administrador.
+- Os ensaios extraordinários no contexto de Louvor escolhem participantes entre os membros dessa suborganização.
 - Líderes/admins podem publicar um aviso na página inicial da organização; todos os membros o veem.
 - O admin define até 10 opções de dízimos e ofertas (nome do método e dados/descrição), com três opções padrão. Cada opção exige método e dados; opções incompletas não são guardadas nem aparecem na página inicial.
-- Qualquer membro pode sugerir louvores com título, artista, link e nota; as sugestões recentes ficam visíveis para a organização, até 50 mais recentes com scroll interno e contagem total.
-- Líderes e admins podem adicionar uma sugestão ao repertório com o formulário de nova música pré-preenchido; links do YouTube, YouTube Music e Spotify são detetados automaticamente para o campo de mídia correspondente.
-- Líderes e admins podem apagar uma sugestão ou apagar todas as sugestões da organização, com confirmação e registo de auditoria.
-- A página inicial mostra os ensaios fixos e extraordinários, incluindo o estado de substituição dos fixos.
+- Qualquer membro no contexto de Louvor pode sugerir louvores com título, artista, link e nota; as sugestões recentes ficam visíveis nesse contexto, até 50 mais recentes com scroll interno e contagem total.
+- Líderes e admins podem adicionar uma sugestão ao repertório com o formulário de nova música pré-preenchido; links do YouTube, YouTube Music e Spotify são detetados automaticamente para o campo de mídia correspondente. Ao guardar a música, a sugestão de origem é apagada na mesma transação e deixa de aparecer na página inicial.
+- Líderes e admins podem apagar qualquer sugestão ou apagar todas as sugestões, com confirmação e registo de auditoria, apenas no contexto de Louvor. O autor pode apagar a própria sugestão.
+- A página inicial de Louvor mostra os ensaios fixos e extraordinários, incluindo o estado de substituição dos fixos, e o quadro vazio com ligação para `/ensaios`.
 - Presença online: o heartbeat atualiza `user_presence.last_seen_at` a cada 45 segundos enquanto a página está visível; a contagem dos últimos 2 minutos é visível para todos e os nomes apenas para líderes e admins.
 - Temas por utilizador são guardados apenas no dispositivo (`localStorage`), não na base de dados, e incluem esquemas completos para claro e escuro: Verde-água, Azul, Violeta, Rosa, Âmbar, Ardósia e OLED/Off-white.
 
@@ -97,6 +111,9 @@
 - Cada organização/suborganização tem módulos ativos; a navegação e o acesso às rotas respeitam esses módulos. Início está sempre ativo.
 - Papéis na organização principal: `admin`, `leader`, `minister` e `member`. Admin master é global, vê e gere todas as organizações e suborganizações, pode atribuir esse papel, pode ser associado a qualquer suborganização como membro e pode mostrar ou ocultar a sua presença como membro em cada organização principal. Ocultar mantém o acesso global e as associações às suborganizações; admins e admin masters visíveis aparecem na lista de membros e nas suborganizações a que pertencem.
 - Admin gere membros, papéis, convites, auditoria e configurações. Líder e admin gerem eventos, repertório oficial, partilha e importação. Ministro mantém permissão contextual no setlist. Membro comum só consulta o que está publicado.
+- O admin pode inverter as cores da logo da organização por tema (nunca, só no tema escuro, só no tema claro ou em ambos); a opção aplica-se à navegação e às páginas públicas e não altera o favicon nem os emails.
+- A criação de uma nova organização principal exige admin master e é feita num diálogo modal aberto pelo botão `Nova organização` em `/admin/organizacoes`, `/admin/membros` e `/admin/master`.
+- Os metadados das páginas autenticadas usam o nome, logo e favicon da organização ativa.
 - Um utilizador pode pertencer a várias organizações principais; a organização ativa é escolhida no menu.
 - Os dados existentes pertencem à organização principal inicial criada na migração.
 
@@ -116,6 +133,6 @@
 - Um evento finalizado pode ser cancelado, mas não reaberto. O cancelamento remove-o da partilha pública, cancela lembretes e alterações pendentes e notifica os membros atualmente escalados.
 - Ações administrativas sensíveis ficam registadas em `audit_log`, sem tokens, palavras-passe, chaves, corpos de email ou dados de push. A retenção por omissão é de 365 dias.
 - Os registos de notificações e jobs em estados terminais são apagados após 90 dias por omissão; jobs pendentes ou em processamento nunca são apagados.
-- As sugestões de louvores ficam guardadas até serem apagadas por líderes ou administradores.
-- Cada membro pode exportar os seus dados pessoais em JSON em `/perfil`, incluindo perfil, tags, ministérios, preferências musicais, participações em eventos, inscrições push, sugestões e última presença. A anonimização administrativa exige confirmação explícita e mantém apenas o ID para integridade do histórico e da auditoria.
-- A página pública `/privacidade` descreve finalidades, dados tratados, presença online, sugestões, dados locais/offline, armazenamento de imagens, subcontratantes, prazos e contacto do responsável.
+- As sugestões de louvores ficam guardadas até serem apagadas pelo autor, por líderes ou administradores, ou até serem adicionadas ao repertório.
+- Cada membro pode exportar os seus dados pessoais em JSON em `/perfil`, incluindo perfil, avatar, tags, ministérios, preferências musicais, participações em eventos, inscrições push, sugestões e última presença. A anonimização administrativa exige confirmação explícita e mantém apenas o ID para integridade do histórico e da auditoria.
+- A página pública `/privacidade` descreve finalidades, dados tratados (incluindo o avatar de músico), presença online, sugestões, dados locais/offline, armazenamento de imagens, subcontratantes, prazos e contacto do responsável.

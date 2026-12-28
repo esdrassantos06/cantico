@@ -17,11 +17,11 @@
 
 ### `organization`, `organization_member` (multitenancy)
 
-- `organization.logo_url` e `organization.favicon_url`: URLs públicas no object storage para identidade visual da organização.
+- `organization.logo_url`, `organization.favicon_url` e `organization.logo_invert_theme`: URLs públicas no object storage para identidade visual da organização e tema em que a logo deve ser invertida (`none`, `dark`, `light` ou `both`).
 
 - `user.is_master_admin`: papel global de admin master, com acesso a todas as organizações principais e suborganizações.
 
-- `organization`: tenant principal (`parent_id` nulo) ou suborganização (`parent_id` da organização principal). `kind`: `church`, `band`, `other` ou `suborganization`. `enabled_modules` define os módulos visíveis (`home`, `repertoire`, `events`, `agenda`, `history`, `notifications`). As suborganizações não têm admin próprio.
+- `organization`: tenant principal (`parent_id` nulo) ou suborganização (`parent_id` da organização principal). `kind`: `church`, `band`, `other` ou `suborganization`. `ministry_type` define o tipo da suborganização (`worship`, `diaconate`, `kids` ou `other`; `none` na organização principal) e `ministry_icon` guarda o ícone predefinido escolhido (`music`, `heart`, `kids`, `users`, `book`, `mic`, `sparkles`, `handheart` ou `church`). `enabled_modules` define os módulos visíveis (`home`, `repertoire`, `events`, `agenda`, `history`, `notifications`). As suborganizações não têm admin próprio.
 - `organization_member`: associação utilizador/organização com papel (`admin`, `leader`, `minister`, `member`). O papel efetivo é o da organização principal; associações a suborganizações usam `member`.
 - `event`, `song`, `invitation`, `installation_setting` e `audit_log` têm `organization_id` obrigatório.
 
@@ -46,6 +46,10 @@ Indisponibilidade por evento: `event_id` (cascade), `user_id` (cascade), `create
 ### `user_presence` (Bloco G/L)
 
 - `user_id` (PK, FK `user.id` cascade) e `last_seen_at`; usado para contagem de membros online e lista para líderes/admins (janela de 2 minutos).
+
+### `user_avatar`
+
+Avatar de músico por utilizador: `user_id` (PK, FK `user.id` cascade), `config` jsonb com as opções validadas de cabeça, pele, olhar, cabelo, chapéu, acessório, roupa, calçado e instrumento, `created_at` e `updated_at`. A ausência de registo equivale ao avatar padrão.
 
 ### `song_suggestion` (Bloco L)
 
@@ -103,7 +107,7 @@ Tags pessoais de instrumentos e habilidades (PK composta `user_id` + `tag`).
 
 ### `user`, `session`, `account`, `verification`
 
-Tabelas do Better Auth. `user` inclui `role` (`admin`/`user`, predefinido `user`), `is_master_admin` para o admin master global e email único.
+Tabelas do Better Auth. `user` inclui `role` (`admin`/`user`, predefinido `user`), `is_master_admin` para o admin master global, `bio` para a descrição curta opcional (até 100 caracteres) e email único.
 
 ### `invitation`
 
@@ -151,6 +155,11 @@ Armazena configurações por organização (avisos, dízimos/ofertas, horário p
 - `drizzle/0013_organizations_multitenancy.sql`: Cria `organization` e `organization_member`, cria a organização principal inicial, preenche `organization_id` nos dados existentes, converte ministérios em suborganizações e migra membros e `user_ministry` para `organization_member`.
 - `drizzle/0014_master_admin_role.sql`: Adiciona `user.is_master_admin` e promove os admins existentes a admin master.
 - `drizzle/0015_organization_modules.sql`: Adiciona `organization.enabled_modules` com todos os módulos por omissão.
+- `drizzle/0028_user_avatar.sql`: Cria `user_avatar` para guardar a configuração do avatar de cada utilizador.
+- `drizzle/0029_organization_logo_invert.sql`: Adiciona `organization.logo_invert_theme` para a inversão da logo por tema.
+- `drizzle/0030_user_bio.sql`: Adiciona `user.bio` para a descrição curta do perfil.
+- `drizzle/0031_organization_ministry_type.sql`: Adiciona `organization.ministry_type` e preenche o tipo das suborganizações existentes pelo nome (`worship`, `diaconate`, `kids` ou `other`).
+- `drizzle/0032_organization_ministry_icon.sql`: Adiciona `organization.ministry_icon` e define os ícones iniciais conforme o tipo de ministério.
 
 ### Como aplicar
 

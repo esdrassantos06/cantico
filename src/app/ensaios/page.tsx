@@ -7,25 +7,27 @@ import { RehearsalForm } from "@/components/rehearsals/rehearsal-form";
 import { RehearsalItem } from "@/components/rehearsals/rehearsal-item";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
-import { requireModule } from "@/lib/auth/session";
+import { requireWorshipModule } from "@/lib/auth/session";
 import { getUsersList } from "@/lib/events/queries";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 import { getRehearsals } from "@/lib/rehearsals/queries";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Ensaios",
-  "Quadro de ensaios fixos e extraordinários com participantes.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Ensaios",
+    "Quadro de ensaios fixos e extraordinários com participantes.",
+  );
+}
 
 async function RehearsalsView() {
   "use cache: private";
   cacheLife("minutes");
 
-  const user = await requireModule("rehearsals");
+  const user = await requireWorshipModule("rehearsals");
   const scope = user.isSuborganization ? user.activeOrganizationId : null;
   const [data, users] = await Promise.all([
     getRehearsals(user.organizationId, scope),
-    getUsersList(user.organizationId),
+    getUsersList(user.activeOrganizationId),
   ]);
   const canManageFixed =
     user.role === "master" || user.role === "admin" || user.role === "leader";
@@ -41,7 +43,7 @@ async function RehearsalsView() {
     <div className="space-y-8">
       <PageHeader
         title="Ensaios"
-        description="Ensaios fixos semanais e ensaios extraordinários agendados. Pode editar ou cancelar cada ensaio; os ensaios fixos substituídos ficam assinalados até à data do extraordinário."
+        description="Organize os ensaios semanais e pontuais do ministério de Louvor. Ensaios fixos substituídos ficam assinalados até à data do ensaio que os substitui."
       />
 
       <section aria-label="Ensaios fixos" className="space-y-3">

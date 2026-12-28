@@ -41,7 +41,7 @@ export function MemberResetPasswordForm({
         className="btn btn-outline btn-sm"
       >
         <KeyRound className="size-3.5" aria-hidden="true" />
-        {pending ? "Enviando..." : "Recuperar palavra-passe"}
+        {pending ? "A enviar..." : "Recuperar palavra-passe"}
       </button>
     </form>
   );

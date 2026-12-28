@@ -5,6 +5,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }));
 
+import { AVATAR_DEFAULTS } from "@/lib/avatar/config";
 import { MembersAdminClient } from "./members-admin-client";
 
 describe("MembersAdminClient", () => {
@@ -23,6 +24,7 @@ describe("MembersAdminClient", () => {
             role: "master",
             tags: [],
             ministries: [{ id: "sub-1", name: "Louvor" }],
+            avatar: { ...AVATAR_DEFAULTS },
           },
           {
             id: "admin-1",
@@ -31,6 +33,7 @@ describe("MembersAdminClient", () => {
             role: "admin",
             tags: [],
             ministries: [],
+            avatar: { ...AVATAR_DEFAULTS },
           },
         ]}
       />,

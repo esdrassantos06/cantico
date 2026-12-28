@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { requireModule } from "@/lib/auth/session";
 import { parseServerEnv } from "@/lib/env";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 import { formatEventDate } from "@/lib/events/policy";
 import { formatBpm } from "@/lib/repertoire/policy";
 import { getSongsByBank } from "@/lib/repertoire/queries";
@@ -19,10 +19,12 @@ import {
 } from "@/lib/security/rate-limit";
 import type { SongWithVersions } from "@/lib/repertoire/types";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Imprimir repertório",
-  "Lista imprimível do repertório oficial e das músicas externas.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Imprimir repertório",
+    "Lista imprimível do repertório oficial e das músicas externas.",
+  );
+}
 
 function SongList({
   title,

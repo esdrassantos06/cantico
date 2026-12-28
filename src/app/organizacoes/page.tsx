@@ -4,12 +4,14 @@ import { AppShell } from "@/components/layout/app-shell";
 import { OrganizationList } from "@/components/organizations/organization-list";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { requireUser } from "@/lib/auth/session";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Organizações",
-  "Escolha a organização que quer consultar ou gerir.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Organizações",
+    "Escolha a organização que quer consultar ou gerir.",
+  );
+}
 
 async function OrganizationsContent() {
   const user = await requireUser();

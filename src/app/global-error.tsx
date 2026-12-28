@@ -50,8 +50,8 @@ export default function GlobalError({
                 <TriangleAlert className="size-5" aria-hidden="true" />
               </span>
             }
-            title="O aplicativo encontrou um erro"
-            description="Não foi possível iniciar a interface. Tenta novamente; se o problema continuar, atualiza a página ou volta mais tarde."
+            title="Não foi possível abrir a aplicação"
+            description="A interface não conseguiu iniciar. Tente novamente; se o erro continuar, recarregue a página ou volte mais tarde."
             reference={error.digest}
             actions={
               <>

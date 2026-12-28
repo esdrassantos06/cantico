@@ -1,0 +1,1 @@
+ALTER TABLE "organization" ADD COLUMN "logo_invert_theme" text DEFAULT 'none' NOT NULL;

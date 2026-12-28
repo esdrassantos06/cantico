@@ -168,7 +168,7 @@ export function EventMinisterForm({
                 }
                 enterKeyHint="search"
                 autoComplete="off"
-                placeholder="Buscar por nome ou email..."
+                placeholder="Pesquisar por nome ou email..."
                 className="h-11 w-full rounded-lg border border-input bg-background pr-4 pl-10 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
               />
             </div>

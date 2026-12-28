@@ -21,4 +21,28 @@ describe("HomeQuickActions", () => {
 
     expect(html).toContain("Novo evento");
   });
+
+  it("mostra Ensaios apenas quando o contexto permite e usa o título pedido", () => {
+    const withRehearsals = renderToStaticMarkup(
+      <HomeQuickActions
+        modules={["rehearsals"]}
+        canManage
+        heading="Atalhos do ministério"
+      />,
+    );
+    const withoutRehearsals = renderToStaticMarkup(
+      <HomeQuickActions
+        modules={["repertoire", "rehearsals"]}
+        canManage
+        includeRehearsals={false}
+        heading="Atalhos da organização"
+      />,
+    );
+
+    expect(withRehearsals).toContain("Ensaios");
+    expect(withRehearsals).toContain("Atalhos do ministério");
+    expect(withoutRehearsals).not.toContain("Ensaios");
+    expect(withoutRehearsals).toContain("Repertório");
+    expect(withoutRehearsals).toContain("Atalhos da organização");
+  });
 });

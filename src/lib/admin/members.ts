@@ -4,8 +4,10 @@ import {
   organization,
   organizationMember,
   user,
+  userAvatar,
   userInstrumentTag,
 } from "@/lib/db/schema";
+import { parseAvatarConfig, type AvatarConfig } from "@/lib/avatar/config";
 import type { OrganizationRole } from "@/lib/organizations/context";
 
 export type MemberAdminView = {
@@ -15,12 +17,18 @@ export type MemberAdminView = {
   role: OrganizationRole;
   tags: string[];
   ministries: { id: string; name: string }[];
+  avatar: AvatarConfig;
 };
 
 export async function getAdminMembersData(organizationId: string) {
   const db = getDb();
   const suborganizations = await db
-    .select({ id: organization.id, name: organization.name })
+    .select({
+      id: organization.id,
+      name: organization.name,
+      ministryType: organization.ministryType,
+      ministryIcon: organization.ministryIcon,
+    })
     .from(organization)
     .where(eq(organization.parentId, organizationId))
     .orderBy(asc(organization.name));
@@ -34,9 +42,11 @@ export async function getAdminMembersData(organizationId: string) {
         email: user.email,
         role: organizationMember.role,
         isMasterAdmin: user.isMasterAdmin,
+        avatarConfig: userAvatar.config,
       })
       .from(organizationMember)
       .innerJoin(user, eq(user.id, organizationMember.userId))
+      .leftJoin(userAvatar, eq(userAvatar.userId, user.id))
       .where(eq(organizationMember.organizationId, organizationId))
       .orderBy(asc(user.name)),
     db
@@ -80,6 +90,7 @@ export async function getAdminMembersData(organizationId: string) {
     role: (member.isMasterAdmin ? "master" : member.role) as OrganizationRole,
     tags: tagsByUser.get(member.id) ?? [],
     ministries: ministriesByUser.get(member.id) ?? [],
+    avatar: parseAvatarConfig(member.avatarConfig),
   }));
 
   return { members, allMinistries: suborganizations };

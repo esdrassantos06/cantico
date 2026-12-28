@@ -51,7 +51,7 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
     <div className="space-y-6">
       <PageHeader
         title="Histórico de eventos"
-        description="Eventos finalizados com snapshots preservados do setlist."
+        description="Consulte eventos finalizados e o setlist exatamente como ficou em cada culto."
       />
 
       <div className="relative">
@@ -67,8 +67,8 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
             setPage(1);
           }}
           maxLength={160}
-          placeholder="Filtrar histórico por evento ou música..."
-          aria-label="Filtrar histórico de eventos"
+          placeholder="Pesquisar por evento ou música..."
+          aria-label="Pesquisar no histórico de eventos"
           enterKeyHint="search"
           autoComplete="off"
           className="h-11 w-full rounded-full border border-input bg-background pr-4 pl-10 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
@@ -88,11 +88,15 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
       {filtered.length === 0 ? (
         <EmptyState
           icon={History}
-          title="Nenhum evento encontrado no histórico"
+          title={
+            events.length === 0
+              ? "Ainda sem eventos finalizados"
+              : "Nenhum evento corresponde à pesquisa"
+          }
           description={
             events.length === 0
-              ? "Os eventos finalizados aparecem aqui como snapshot do setlist."
-              : "Tente outro termo de pesquisa ou limpe o filtro."
+              ? "Quando um evento for finalizado, o setlist fica guardado aqui."
+              : "Tente outro termo ou limpe o filtro para ver todos os eventos."
           }
         />
       ) : (

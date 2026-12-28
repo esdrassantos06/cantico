@@ -226,7 +226,7 @@ test("PWA offline com IndexedDB, limpeza no logout e caches antigas", async ({
   await expect(
     page.getByRole("heading", { name: "Eventos offline" }),
   ).toBeVisible();
-  await expect(page.getByText(/Dados sincronizados em/)).toBeVisible();
+  await expect(page.getByText(/Sincronizado em/)).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /Culto E2E/ }).first(),
   ).toBeVisible();
@@ -235,7 +235,7 @@ test("PWA offline com IndexedDB, limpeza no logout e caches antigas", async ({
   await expect(
     page.getByRole("heading", { name: "Repertório offline" }),
   ).toBeVisible();
-  await expect(page.getByText(/Dados sincronizados em/).first()).toBeVisible();
+  await expect(page.getByText(/Sincronizado em/).first()).toBeVisible();
 
   await context.setOffline(false);
   await page.evaluate(async () => {

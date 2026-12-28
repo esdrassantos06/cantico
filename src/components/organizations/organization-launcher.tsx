@@ -24,6 +24,8 @@ import {
   type OrganizationModule,
 } from "@/lib/organizations/modules";
 import { navigateWithViewTransition } from "@/lib/motion/view-transition";
+import { isWorshipMinistry } from "@/lib/organizations/ministry";
+import { MinistryIcon } from "@/components/organizations/ministry-icon";
 
 function roleLabel(role: string): string {
   return (
@@ -69,25 +71,33 @@ export function OrganizationLauncher({
         className="space-y-2"
         style={{ viewTransitionName: "home-stage" }}
       >
-        <p className="meta-label flex items-center gap-1.5">
-          <Building2 className="size-3.5" aria-hidden="true" />
-          Organização principal
-        </p>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="min-w-0"
+            className="min-w-0 space-y-2"
           >
-            <h1 className="text-3xl leading-[1.08] font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-              {root?.name ?? "Organização"}
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-3xl leading-[1.08] font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
+                {root?.name ?? "Organização"}
+              </h1>
+              <span className="chip bg-secondary">
+                <Building2 className="size-3.5" aria-hidden="true" />
+                Organização principal
+              </span>
+            </div>
+            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
               {suborganizations.length > 0
-                ? "Escolha uma suborganização para abrir o contexto dela. Louvor, Diaconia, Kids e outras áreas podem ter módulos e permissões diferentes."
-                : "Esta organização ainda não tem suborganizações visíveis para si."}
+                ? "Escolha o ministério onde vai trabalhar. Cada contexto tem os seus próprios membros, permissões e ferramentas."
+                : "Esta organização funciona como contexto único. Pode usar diretamente os módulos ativos nos atalhos abaixo ou criar suborganizações para separar áreas."}
             </p>
+            {suborganizations.length > 0 ? (
+              <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
+                Ensaios e sugestões de louvores ficam disponíveis nas
+                suborganizações definidas como Louvor.
+              </p>
+            ) : null}
           </motion.div>
           {canManage ? (
             <Link
@@ -105,20 +115,20 @@ export function OrganizationLauncher({
       {suborganizations.length === 0 ? (
         <EmptyState
           icon={CornerDownRight}
-          title="Sem suborganizações"
+          title="Ainda sem suborganizações"
           description={
             canManage
-              ? "Crie ou ative uma suborganização para começar a organizar as áreas da igreja."
-              : "Peça a um administrador para o associar a uma suborganização."
+              ? "Não é obrigatório criar. Repertório, Eventos, Agenda e os restantes módulos ativos já funcionam nesta organização. Ensaios e Sugestões de louvores ficam disponíveis quando criares uma suborganização do tipo Louvor."
+              : "Esta organização funciona como contexto único. Se for necessário separar áreas, peça a um administrador para criar suborganizações."
           }
           action={
             canManage ? (
               <Link
-                href="/admin/organizacoes"
+                href="/admin/membros"
                 prefetch
                 className="btn btn-primary btn-sm"
               >
-                Abrir configurações
+                Criar suborganização
               </Link>
             ) : undefined
           }
@@ -143,6 +153,20 @@ export function OrganizationLauncher({
           >
             {suborganizations.map((organization, index) => {
               const opening = openingId === organization.id;
+              const worship = isWorshipMinistry({
+                ministryType: organization.ministryType,
+                isSuborganization: organization.parentId !== null,
+              });
+              const moduleSummary = organization.enabledModules
+                .filter(
+                  (module) =>
+                    module !== "home" && !(worship && module === "rehearsals"),
+                )
+                .map(
+                  (module: OrganizationModule) =>
+                    MODULE_LABELS[module] ?? module,
+                )
+                .join(" · ");
               return (
                 <motion.div
                   key={organization.id}
@@ -158,10 +182,14 @@ export function OrganizationLauncher({
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span
-                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground"
+                      className={
+                        worship
+                          ? "inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground"
+                          : "inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground"
+                      }
                       aria-hidden="true"
                     >
-                      <CornerDownRight className="size-4.5" />
+                      <MinistryIcon icon={organization.ministryIcon} />
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">
@@ -174,13 +202,10 @@ export function OrganizationLauncher({
                           inherited: organization.inherited,
                         })}
                       </p>
-                      <p className="mt-1 truncate text-[11px] text-muted-foreground">
-                        {organization.enabledModules
-                          .map(
-                            (module: OrganizationModule) =>
-                              MODULE_LABELS[module] ?? module,
-                          )
-                          .join(" · ")}
+                      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                        {worship
+                          ? "Inclui ensaios e sugestões de louvores"
+                          : moduleSummary || "Contexto do ministério"}
                       </p>
                     </div>
                   </div>
@@ -188,6 +213,7 @@ export function OrganizationLauncher({
                     type="button"
                     onClick={() => openSuborganization(organization.id)}
                     disabled={pending}
+                    aria-label={`Abrir contexto ${organization.name}`}
                     className="btn btn-secondary btn-sm shrink-0 disabled:cursor-not-allowed"
                   >
                     {opening ? (
@@ -200,7 +226,7 @@ export function OrganizationLauncher({
                       </>
                     ) : (
                       <>
-                        Abrir
+                        Abrir contexto
                         <ChevronRight className="size-3.5" aria-hidden="true" />
                       </>
                     )}

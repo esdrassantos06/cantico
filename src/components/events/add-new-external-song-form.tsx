@@ -164,7 +164,7 @@ export function AddNewExternalSongForm({
         disabled={isSubmitting}
         className="btn btn-primary w-full sm:w-auto"
       >
-        {isSubmitting ? "Criando..." : "Criar música externa e adicionar"}
+        {isSubmitting ? "A criar..." : "Criar música externa e adicionar"}
       </button>
     </form>
   );

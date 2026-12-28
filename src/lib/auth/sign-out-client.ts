@@ -4,6 +4,8 @@ import { removePushSubscriptionByEndpointAction } from "@/app/notificacoes/actio
 import { authClient } from "@/lib/auth/client";
 import { clearOfflineData } from "@/lib/offline/db";
 import { clearLastTab } from "@/lib/navigation/last-tab";
+import { clearAllAvatarDrafts } from "@/lib/avatar/draft";
+import { clearAvatarMorphOrigin } from "@/lib/avatar/morph";
 
 export async function signOutWithCleanup(): Promise<void> {
   try {
@@ -28,5 +30,7 @@ export async function signOutWithCleanup(): Promise<void> {
 export async function signOutAndRedirect(): Promise<void> {
   await signOutWithCleanup();
   clearLastTab();
+  clearAllAvatarDrafts();
+  clearAvatarMorphOrigin();
   window.location.replace("/login");
 }

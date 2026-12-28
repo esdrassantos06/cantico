@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 import { AppShell } from "@/components/layout/app-shell";
 import { HistoryList } from "@/components/history/history-list";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
@@ -9,10 +9,12 @@ import { requireModule } from "@/lib/auth/session";
 import { getEventDetail, getEventsList } from "@/lib/events/queries";
 import type { EventDetail } from "@/lib/events/types";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Histórico",
-  "Consulte eventos finalizados com snapshots preservados de setlists e escalas.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Histórico",
+    "Consulte eventos finalizados com snapshots preservados de setlists e escalas.",
+  );
+}
 
 async function HistoryContent() {
   "use cache: private";

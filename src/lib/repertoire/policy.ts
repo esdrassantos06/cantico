@@ -227,6 +227,7 @@ export const createSongSchema = z
     bpm: optionalBpmInputSchema,
     chordsUrl: optionalChordsUrlSchema,
     chordsVerified: z.boolean().optional(),
+    suggestionId: z.uuid().optional(),
     versionUrl: httpUrlSchema.optional(),
     version: z.object(versionFieldsShape).optional(),
     extraVersions: z.array(extraVersionSchema).max(10).optional(),

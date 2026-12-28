@@ -15,12 +15,14 @@ import { EditSongPageSkeleton } from "@/components/ui/skeletons";
 import { requireLeader, requireModule } from "@/lib/auth/session";
 import { getSongById, getSongTags } from "@/lib/repertoire/queries";
 import { publicSongPath } from "@/lib/sharing/policy";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Editar música",
-  "Gerencie dados, versões, tons e cifra da música.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Editar música",
+    "Gerencie dados, versões, tons e cifra da música.",
+  );
+}
 
 export const instant = false;
 

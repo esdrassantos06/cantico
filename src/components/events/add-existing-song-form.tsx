@@ -122,7 +122,7 @@ export function AddExistingSongForm({
             htmlFor="song-search"
             className="text-sm font-medium text-foreground"
           >
-            Buscar música
+            Pesquisar música
           </label>
           {errors.songId ? (
             <p

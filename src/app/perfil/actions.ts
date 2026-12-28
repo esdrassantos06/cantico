@@ -2,6 +2,7 @@
 
 import { and, asc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { requireUser } from "@/lib/auth/session";
 import { updateNameSchema } from "@/lib/auth/policy";
 import { getDb } from "@/lib/db";
@@ -14,22 +15,26 @@ import {
   song,
   songSuggestion,
   user,
+  userAvatar,
   userInstrumentTag,
   userPresence,
   userSongPreference,
 } from "@/lib/db/schema";
 import { instrumentTagsSchema } from "@/lib/events/policy";
+import { parseAvatarConfig, type AvatarConfig } from "@/lib/avatar/config";
 
 export type PersonalDataExport = {
   exportedAt: string;
   profile: {
     id: string;
     name: string;
+    bio: string | null;
     email: string;
     role: string;
     createdAt: string;
     updatedAt: string;
   };
+  avatar: AvatarConfig;
   instrumentTags: string[];
   ministries: string[];
   songPreferences: {
@@ -74,6 +79,7 @@ export async function exportPersonalDataAction(): Promise<
     .select({
       id: user.id,
       name: user.name,
+      bio: user.bio,
       email: user.email,
       role: user.role,
       createdAt: user.createdAt,
@@ -85,6 +91,7 @@ export async function exportPersonalDataAction(): Promise<
   if (!profile) return { error: "Perfil não encontrado." };
 
   const [
+    avatarRows,
     tags,
     ministries,
     preferences,
@@ -93,6 +100,11 @@ export async function exportPersonalDataAction(): Promise<
     suggestions,
     presenceRows,
   ] = await Promise.all([
+    db
+      .select({ config: userAvatar.config })
+      .from(userAvatar)
+      .where(eq(userAvatar.userId, currentUser.id))
+      .limit(1),
     db
       .select({ tag: userInstrumentTag.tag })
       .from(userInstrumentTag)
@@ -174,6 +186,7 @@ export async function exportPersonalDataAction(): Promise<
       createdAt: profile.createdAt.toISOString(),
       updatedAt: profile.updatedAt.toISOString(),
     },
+    avatar: parseAvatarConfig(avatarRows[0]?.config),
     instrumentTags: tags.map((item) => item.tag),
     ministries: ministries.map((item) => item.name),
     songPreferences: preferences.map((item) => ({
@@ -222,6 +235,34 @@ export async function updateProfileNameAction(
   revalidatePath("/agenda");
   revalidatePath("/historico");
   return { ok: true, success: "Nome atualizado." };
+}
+
+const profileBioSchema = z.object({
+  bio: z
+    .string()
+    .trim()
+    .max(100, "A descrição pode ter no máximo 100 caracteres."),
+});
+
+export async function updateProfileBioAction(input: unknown): Promise<{
+  ok?: boolean;
+  bio?: string | null;
+  error?: string;
+  success?: string;
+}> {
+  const currentUser = await requireUser();
+  const parsed = profileBioSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues[0]?.message ?? "Descrição inválida.",
+    };
+  }
+  const bio = parsed.data.bio || null;
+  await getDb().update(user).set({ bio }).where(eq(user.id, currentUser.id));
+  revalidatePath("/");
+  revalidatePath("/perfil");
+  revalidatePath("/membros", "layout");
+  return { ok: true, bio, success: "Descrição atualizada." };
 }
 
 export async function updateInstrumentTagsAction(

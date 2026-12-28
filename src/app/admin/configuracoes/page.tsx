@@ -28,15 +28,17 @@ import {
   song,
 } from "@/lib/db/schema";
 import { parsePublicEnv, parseServerEnv } from "@/lib/env";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 import { getSongTags } from "@/lib/repertoire/queries";
 import { getOrganizationSettings } from "@/lib/settings/installation";
 import { getHomeSettings } from "@/lib/home/settings";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Configurações",
-  "Definições da organização, configuração inicial e tags do repertório.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Configurações",
+    "Definições da organização, configuração inicial e tags do repertório.",
+  );
+}
 
 async function ConfiguracoesView() {
   "use cache: private";
@@ -64,6 +66,7 @@ async function ConfiguracoesView() {
         name: organization.name,
         logoUrl: organization.logoUrl,
         faviconUrl: organization.faviconUrl,
+        logoInvertTheme: organization.logoInvertTheme,
       })
       .from(organization)
       .where(eq(organization.id, admin.organizationId))
@@ -171,7 +174,7 @@ async function ConfiguracoesView() {
     <div className="space-y-6">
       <PageHeader
         title="Configurações"
-        description={`Definições de ${organizationName}, configuração inicial e tags do repertório.`}
+        description={`Faça a configuração inicial e ajuste a identidade, os horários, os dízimos e as tags de ${organizationName}.`}
       />
 
       <OnboardingPanel
@@ -199,6 +202,7 @@ async function ConfiguracoesView() {
           organizationName={brandRows[0]?.name ?? organizationName}
           logoUrl={brandRows[0]?.logoUrl ?? null}
           faviconUrl={brandRows[0]?.faviconUrl ?? null}
+          logoInvertTheme={brandRows[0]?.logoInvertTheme ?? "none"}
         />
       </section>
 

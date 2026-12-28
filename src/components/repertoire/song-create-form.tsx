@@ -28,8 +28,10 @@ export type SongCreatePrefill = {
 
 export function SongCreateForm({
   prefill,
+  suggestionId,
 }: {
   prefill?: SongCreatePrefill;
+  suggestionId?: string;
 } = {}) {
   const router = useRouter();
   const emptyVersion: VersionFormInput = {
@@ -72,7 +74,10 @@ export function SongCreateForm({
   });
 
   async function onSubmit(values: CreateSongInput) {
-    const response = await createSongAction(values);
+    const response = await createSongAction({
+      ...values,
+      ...(suggestionId ? { suggestionId } : {}),
+    });
     if (response?.error) {
       toast.error(response.error);
       return;

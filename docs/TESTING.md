@@ -19,6 +19,20 @@ pnpm test:watch
 
 ## Cobertura Atual
 
+- `src/lib/avatar/config.test.ts`: valores predefinidos, normalização, validação estrita, ordem dos sete passos do editor, cobertura de todas as opções e resumo do avatar.
+- `src/components/avatar/musician-avatar.test.tsx`: avatar acessível, dimensões, variações combinadas e renderização de todas as opções de cada camada.
+- `src/components/avatar/avatar-editor.test.tsx`: passo inicial, pré-visualização, passos visíveis e ações do editor.
+- `src/lib/avatar/draft.test.ts`: rascunho local por utilizador, etapas escolhidas, rascunhos inválidos e fallback sem armazenamento.
+- `src/components/members/member-directory.test.tsx`: diretório com avatar, papel e instrumentos, estado vazio, perfil sem email e ligação ao editor apenas para o próprio membro.
+- `src/app/perfil/avatar-actions.test.ts`: validação, upsert, rate limit, auditoria e invalidação de vistas ao guardar o avatar.
+- `src/app/perfil/actions.test.ts`: validação da descrição curta (limite de 100 caracteres, limpeza e invalidação das vistas).
+- `src/lib/brand/logo-invert.test.ts`: normalização e classes de inversão da logo por tema.
+- `src/lib/organization-metadata.test.ts`: título, Open Graph e ícones com o nome e a marca da organização ativa.
+- `src/app/admin/configuracoes/identity-actions.test.ts`: atualização do tema de inversão da logo, auditoria e rejeição de valores inválidos.
+- `src/components/admin/organization-create-dialog.test.tsx`: botão de criação e diálogo modal com o formulário.
+- `src/lib/organizations/ministry.test.ts`: tipo de ministério explícito para o contexto de Louvor, normalização de valores inválidos e ativação apenas em suborganizações.
+- `src/lib/organizations/ministry-icons.test.ts`: ícones predefinidos por tipo de ministério, validação e fallback de chaves.
+- `src/components/home/home-extras.test.tsx`: ensaios e sugestões escondidos fora do Louvor, com estados vazios e dados no contexto certo.
 - `src/lib/auth/policy.test.ts`: duração de sessão (90d/30d), validade de convites, normalização de email, papéis permitidos, limites de campos e rotas públicas.
 - `src/lib/email/brevo.test.ts`: contrato do envio de emails pela API do Brevo.
 - `src/lib/repertoire/policy.test.ts`: bancos de músicas, tons musicais, BPM (validação, parsing e formatação), URLs http(s), criação de música/versão e preferência de tom.
@@ -68,7 +82,7 @@ pnpm test:watch
 - `src/lib/organizations/context.test.ts`: organizações do utilizador, seleção por cookie, fallback e ausência de organização.
 - `src/lib/offline/db.test.ts`: adaptador IndexedDB com `fake-indexeddb`, snapshot por utilizador, isolamento por prefixo e limpeza.
 - `src/app/home/actions.test.ts`: apagar e limpar sugestões de louvores, validação de identificadores, auditoria e obrigatoriedade dos dados em dízimos/ofertas.
-- `src/app/privacidade/page.test.tsx`: conteúdo da política de privacidade, dados atuais, retenção e contacto.
+- `src/app/privacidade/page.test.tsx`: conteúdo da política de privacidade, dados atuais (incluindo avatar), retenção e contacto.
 - `src/lib/organizations/master-overview.test.ts`: agregação de organizações principais, membros totais com suborganizações, ordenação e módulos normalizados.
 - `src/lib/home/settings.test.ts`: filtragem de opções de dízimos/ofertas sem método ou dados.
 - `src/app/admin/membros/actions.test.ts`: confirmação explícita, permissões e limpeza de dados na anonimização; criação, remoção e atribuição de ministérios com resultados para toast.

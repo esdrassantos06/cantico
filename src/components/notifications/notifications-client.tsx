@@ -396,7 +396,7 @@ export function NotificationsClient({
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Instalar aplicação e ativar notificações"
+        title="Notificações e instalação"
         description={`${device.platformLabel} · ${device.browser} · ${
           device.standalone ? "App instalada" : "No navegador"
         }`}
@@ -454,7 +454,7 @@ export function NotificationsClient({
       </section>
 
       <section
-        aria-label="Instalação do aplicativo"
+        aria-label="Instalação da aplicação"
         className="surface space-y-4 p-5 sm:p-6"
       >
         {steps.length > 0 ? (
@@ -486,13 +486,14 @@ export function NotificationsClient({
         {deviceBlocked ? (
           <p className="rounded-xl bg-secondary/70 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
             {isIOS && !device.iosPushSupported
-              ? "Este dispositivo não suporta Web Push nesta versão."
+              ? "Este dispositivo não suporta notificações push nesta versão de iOS ou iPadOS. Pode consultar as escalas na mesma."
               : "No iPhone, adicione a aplicação ao ecrã inicial e abra-a pelo ícone para ativar notificações."}
           </p>
         ) : null}
         {permission === "denied" ? (
           <p className="rounded-xl bg-destructive/10 px-4 py-3 text-xs leading-relaxed text-destructive">
-            As notificações estão bloqueadas nas definições do navegador.
+            As notificações estão bloqueadas. Autorize-as nas definições do
+            navegador e tente novamente.
           </p>
         ) : null}
         <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -532,7 +533,7 @@ export function NotificationsClient({
         </div>
         {initialSubscriptions.length === 0 ? (
           <p className="rounded-xl border border-dashed border-border bg-background/60 px-4 py-5 text-center text-sm text-muted-foreground">
-            Nenhum dispositivo inscrito.
+            Quando ativar notificações, os dispositivos inscritos aparecem aqui.
           </p>
         ) : (
           <div className="divide-y divide-border">

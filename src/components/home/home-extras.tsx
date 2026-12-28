@@ -37,11 +37,15 @@ function suggestionCountLabel(total: number): string {
 }
 
 function suggestionSongHref(item: {
+  id: string;
   title: string;
   artist: string | null;
   link: string | null;
 }): string {
-  const params = new URLSearchParams({ from: "sugestao" });
+  const params = new URLSearchParams({
+    from: "sugestao",
+    suggestionId: item.id,
+  });
   params.set("title", item.title);
   if (item.artist) params.set("artist", item.artist);
   if (item.link) params.set("link", item.link);
@@ -50,21 +54,26 @@ function suggestionSongHref(item: {
 
 export async function HomeExtras({
   organizationId,
-  organizationName,
   suborganizationId,
+  currentUserId,
   canManage,
   canAddToRepertoire,
-  includeRehearsals,
+  showRehearsals,
+  showSuggestions,
 }: {
   organizationId: string;
-  organizationName: string;
   suborganizationId: string | null;
+  currentUserId: string;
   canManage: boolean;
   canAddToRepertoire: boolean;
-  includeRehearsals: boolean;
+  showRehearsals: boolean;
+  showSuggestions: boolean;
 }) {
   const [data, online] = await Promise.all([
-    getHomeCommunityData(organizationId, suborganizationId, includeRehearsals),
+    getHomeCommunityData(organizationId, suborganizationId, {
+      includeRehearsals: showRehearsals,
+      includeSuggestions: showSuggestions,
+    }),
     getOnlineOrganizationMembers(organizationId, canManage),
   ]);
   const fixed = data.rehearsals.fixed.slice(0, 4);
@@ -114,7 +123,7 @@ export async function HomeExtras({
               </p>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Sem aviso ativo para {organizationName}.
+                Sem aviso ativo para a organização.
               </p>
             )}
             {canManage ? (
@@ -126,7 +135,7 @@ export async function HomeExtras({
         </section>
       ) : null}
 
-      {includeRehearsals && hasRehearsals ? (
+      {showRehearsals ? (
         <section aria-label="Ensaios" className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
@@ -145,57 +154,64 @@ export async function HomeExtras({
               <ChevronRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
-          <div className="surface divide-y divide-border overflow-hidden">
-            {fixed.map((item) => (
-              <Link
-                key={item.id}
-                href="/ensaios"
-                prefetch
-                className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-secondary/50"
-              >
-                <div className="min-w-0">
-                  <p
-                    className={
-                      item.replacement
-                        ? "truncate text-sm font-medium text-muted-foreground line-through"
-                        : "truncate text-sm font-medium"
-                    }
-                  >
-                    {item.name}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {item.replacement
-                      ? `Substituído por ${item.replacement.name} em ${formatRehearsalDate(item.replacement.date)} às ${item.replacement.startTime}`
-                      : formatRehearsalWhen(item)}
-                  </p>
-                </div>
-                <span className="shrink-0 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
-                  Fixo
-                </span>
-              </Link>
-            ))}
-            {extraordinary.map((item) => (
-              <Link
-                key={item.id}
-                href="/ensaios"
-                prefetch
-                className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-secondary/50"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{item.name}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {formatRehearsalWhen(item)}
-                    {item.replacesName
-                      ? ` · substitui ${item.replacesName}`
-                      : ""}
-                  </p>
-                </div>
-                <span className="shrink-0 text-[10px] font-semibold tracking-wide text-primary uppercase">
-                  Extraordinário
-                </span>
-              </Link>
-            ))}
-          </div>
+          {hasRehearsals ? (
+            <div className="surface divide-y divide-border overflow-hidden">
+              {fixed.map((item) => (
+                <Link
+                  key={item.id}
+                  href="/ensaios"
+                  prefetch
+                  className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-secondary/50"
+                >
+                  <div className="min-w-0">
+                    <p
+                      className={
+                        item.replacement
+                          ? "truncate text-sm font-medium text-muted-foreground line-through"
+                          : "truncate text-sm font-medium"
+                      }
+                    >
+                      {item.name}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {item.replacement
+                        ? `Substituído por ${item.replacement.name} em ${formatRehearsalDate(item.replacement.date)} às ${item.replacement.startTime}`
+                        : formatRehearsalWhen(item)}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
+                    Fixo
+                  </span>
+                </Link>
+              ))}
+              {extraordinary.map((item) => (
+                <Link
+                  key={item.id}
+                  href="/ensaios"
+                  prefetch
+                  className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-secondary/50"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{item.name}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {formatRehearsalWhen(item)}
+                      {item.replacesName
+                        ? ` · substitui ${item.replacesName}`
+                        : ""}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-[10px] font-semibold tracking-wide text-primary uppercase">
+                    Extraordinário
+                  </span>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="surface px-4 py-4 text-xs leading-relaxed text-muted-foreground">
+              Ainda não há ensaios agendados para o Louvor. O quadro de ensaios
+              fica disponível em Ensaios.
+            </div>
+          )}
         </section>
       ) : null}
 
@@ -220,112 +236,114 @@ export async function HomeExtras({
         </section>
       ) : null}
 
-      <section aria-label="Sugestões de louvores" className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-            <Music2 className="size-4 text-primary" aria-hidden="true" />
-            Sugestões de louvores
-          </h2>
-          {canManage && data.suggestionsTotal > 0 ? (
-            <ClearSuggestionsButton total={data.suggestionsTotal} />
-          ) : null}
-        </div>
-        <div className="surface space-y-4 p-4 sm:p-5">
-          <SongSuggestionForm />
-          {data.suggestions.length > 0 ? (
-            <div className="space-y-2.5 border-t border-border pt-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Recebidas recentemente
-                </p>
-                <p className="text-[11px] text-muted-foreground tabular-nums">
-                  {data.suggestionsTotal > data.suggestions.length
-                    ? `A mostrar as ${data.suggestions.length} mais recentes de ${suggestionCountLabel(data.suggestionsTotal)}`
-                    : suggestionCountLabel(data.suggestionsTotal)}
-                </p>
-              </div>
-              <div className="max-h-120 divide-y divide-border overflow-y-auto overscroll-contain rounded-xl border border-border">
-                {data.suggestions.map((item) => (
-                  <article key={item.id} className="px-3.5 py-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm leading-snug font-medium wrap-break-word text-foreground">
-                          {item.title}
-                        </p>
-                        {item.artist ? (
-                          <p className="mt-0.5 text-xs leading-relaxed wrap-break-word text-muted-foreground">
-                            {item.artist}
+      {showSuggestions ? (
+        <section aria-label="Sugestões de louvores" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+              <Music2 className="size-4 text-primary" aria-hidden="true" />
+              Sugestões de louvores
+            </h2>
+            {canManage && data.suggestionsTotal > 0 ? (
+              <ClearSuggestionsButton total={data.suggestionsTotal} />
+            ) : null}
+          </div>
+          <div className="surface space-y-4 p-4 sm:p-5">
+            <SongSuggestionForm />
+            {data.suggestions.length > 0 ? (
+              <div className="space-y-2.5 border-t border-border pt-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Recebidas recentemente
+                  </p>
+                  <p className="text-[11px] text-muted-foreground tabular-nums">
+                    {data.suggestionsTotal > data.suggestions.length
+                      ? `A mostrar as ${data.suggestions.length} mais recentes de ${suggestionCountLabel(data.suggestionsTotal)}`
+                      : suggestionCountLabel(data.suggestionsTotal)}
+                  </p>
+                </div>
+                <div className="max-h-120 divide-y divide-border overflow-y-auto overscroll-contain rounded-xl border border-border">
+                  {data.suggestions.map((item) => (
+                    <article key={item.id} className="px-3.5 py-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm leading-snug font-medium wrap-break-word text-foreground">
+                            {item.title}
                           </p>
-                        ) : null}
+                          {item.artist ? (
+                            <p className="mt-0.5 text-xs leading-relaxed wrap-break-word text-muted-foreground">
+                              {item.artist}
+                            </p>
+                          ) : null}
+                        </div>
+                        <time
+                          dateTime={item.createdAt}
+                          className="shrink-0 pt-0.5 font-mono text-[10px] text-muted-foreground tabular-nums"
+                        >
+                          {formatSuggestionDate(item.createdAt)}
+                        </time>
                       </div>
-                      <time
-                        dateTime={item.createdAt}
-                        className="shrink-0 pt-0.5 font-mono text-[10px] text-muted-foreground tabular-nums"
-                      >
-                        {formatSuggestionDate(item.createdAt)}
-                      </time>
-                    </div>
-                    {item.note ? (
-                      <p className="mt-1.5 text-xs leading-relaxed wrap-break-word text-muted-foreground">
-                        {item.note}
-                      </p>
-                    ) : null}
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-                      <div className="flex min-w-0 flex-col items-start gap-1 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:gap-4">
-                        <span className="min-w-0 wrap-break-word">
-                          Sugerida por{" "}
-                          <span className="font-medium text-foreground/80">
-                            {item.userName}
+                      {item.note ? (
+                        <p className="mt-1.5 text-xs leading-relaxed wrap-break-word text-muted-foreground">
+                          {item.note}
+                        </p>
+                      ) : null}
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                        <div className="flex min-w-0 flex-col items-start gap-1 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:gap-4">
+                          <span className="min-w-0 wrap-break-word">
+                            Sugerida por{" "}
+                            <span className="font-medium text-foreground/80">
+                              {item.userName}
+                            </span>
                           </span>
-                        </span>
-                        {item.link ? (
-                          <a
-                            href={item.link}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={`Ouvir ${item.title} numa nova janela`}
-                            className="inline-flex min-h-8 shrink-0 items-center gap-1 font-medium text-primary underline underline-offset-4"
-                          >
-                            <ExternalLink
-                              className="size-3"
-                              aria-hidden="true"
+                          {item.link ? (
+                            <a
+                              href={item.link}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`Ouvir ${item.title} numa nova janela`}
+                              className="inline-flex min-h-8 shrink-0 items-center gap-1 font-medium text-primary underline underline-offset-4"
+                            >
+                              <ExternalLink
+                                className="size-3"
+                                aria-hidden="true"
+                              />
+                              Ouvir ligação
+                            </a>
+                          ) : null}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          {canAddToRepertoire ? (
+                            <Link
+                              href={suggestionSongHref(item)}
+                              prefetch
+                              aria-label={`Adicionar ${item.title} ao repertório`}
+                              className="btn btn-secondary btn-sm"
+                            >
+                              <Plus className="size-3.5" aria-hidden="true" />
+                              Adicionar ao repertório
+                            </Link>
+                          ) : null}
+                          {canManage || item.userId === currentUserId ? (
+                            <DeleteSuggestionButton
+                              suggestionId={item.id}
+                              title={item.title}
                             />
-                            Ouvir ligação
-                          </a>
-                        ) : null}
+                          ) : null}
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1">
-                        {canAddToRepertoire ? (
-                          <Link
-                            href={suggestionSongHref(item)}
-                            prefetch
-                            aria-label={`Adicionar ${item.title} ao repertório`}
-                            className="btn btn-secondary btn-sm"
-                          >
-                            <Plus className="size-3.5" aria-hidden="true" />
-                            Adicionar ao repertório
-                          </Link>
-                        ) : null}
-                        {canManage ? (
-                          <DeleteSuggestionButton
-                            suggestionId={item.id}
-                            title={item.title}
-                          />
-                        ) : null}
-                      </div>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  ))}
+                </div>
               </div>
-            </div>
-          ) : (
-            <p className="border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
-              Ainda não há sugestões nesta organização. A primeira que for
-              enviada aparece aqui.
-            </p>
-          )}
-        </div>
-      </section>
+            ) : (
+              <p className="border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
+                Ainda não há sugestões de louvores. A primeira que for enviada
+                aparece aqui.
+              </p>
+            )}
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }

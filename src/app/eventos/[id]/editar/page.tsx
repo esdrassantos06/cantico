@@ -12,12 +12,14 @@ import {
   getEventDetail,
   getUsersList,
 } from "@/lib/events/queries";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Editar evento",
-  "Atualize data, horário, responsável e dados administrativos do evento.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Editar evento",
+    "Atualize data, horário, responsável e dados administrativos do evento.",
+  );
+}
 
 export const instant = false;
 
@@ -49,7 +51,7 @@ async function EditEventView({ id }: { id: string }) {
       <PageHeader
         back={{ href: `/eventos/${event.id}`, label: event.name }}
         title="Editar evento"
-        description="Atualize os dados administrativos, horário e responsável."
+        description="Altere o nome, a data, o horário, o responsável ou o tipo de evento."
       />
       <div className="surface p-5 sm:p-6">
         <EventForm

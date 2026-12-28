@@ -47,13 +47,13 @@ export function ThemeSchemeSettings() {
   }, []);
 
   function save(next: UserThemeSelection) {
+    try {
+      localStorage.setItem(THEME_SCHEME_KEY, JSON.stringify(next));
+    } catch {
+      // Armazenamento indisponível.
+    }
     void runViewTransition(() => {
       flushSync(() => setSelection(next));
-      try {
-        localStorage.setItem(THEME_SCHEME_KEY, JSON.stringify(next));
-      } catch {
-        // Armazenamento indisponível.
-      }
       applyThemeSelectionInBrowser(next);
     });
   }

@@ -10,12 +10,14 @@ import {
   getUserPreferredKeys,
 } from "@/lib/repertoire/queries";
 import { Metadata } from "next";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Repertório",
-  "Consulte o Repertório Oficial e as Músicas Externas com versões, tons e cifras.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Repertório",
+    "Consulte o Repertório Oficial e as Músicas Externas com versões, tons e cifras.",
+  );
+}
 
 async function RepertoireContent() {
   "use cache: private";

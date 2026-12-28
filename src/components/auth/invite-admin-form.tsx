@@ -102,7 +102,7 @@ export function InviteAdminForm({
         className="btn btn-primary w-full sm:w-auto"
       >
         <Send className="size-3.5" aria-hidden="true" />
-        {isSubmitting ? "Enviando..." : "Enviar convite"}
+        {isSubmitting ? "A enviar..." : "Enviar convite"}
       </button>
     </form>
   );

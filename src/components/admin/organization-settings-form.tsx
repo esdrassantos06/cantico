@@ -8,6 +8,12 @@ import { updateOrganizationAction } from "@/app/admin/organizacoes/actions";
 import { Checkbox } from "@/components/ui/form-controls";
 import { fieldClassName } from "@/components/ui/form-field";
 import { FormSelect } from "@/components/ui/form-select";
+import { MinistryIconPicker } from "@/components/admin/ministry-icon-picker";
+import {
+  MINISTRY_TYPE_LABELS,
+  SUBORGANIZATION_MINISTRY_TYPES,
+  parseSuborganizationMinistryType,
+} from "@/lib/organizations/ministry";
 import {
   MODULE_LABELS,
   ORGANIZATION_MODULES,
@@ -19,6 +25,8 @@ interface OrganizationSettingsFormProps {
     id: string;
     name: string;
     kind: string;
+    ministryType?: string;
+    ministryIcon?: string;
     parentId: string | null;
     enabledModules: string[];
   };
@@ -32,6 +40,9 @@ export function OrganizationSettingsForm({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const isSuborganization = organization.parentId !== null;
+  const currentMinistryType = parseSuborganizationMinistryType(
+    organization.ministryType,
+  );
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,12 +75,19 @@ export function OrganizationSettingsForm({
           />
         </label>
         {isSuborganization ? (
-          <div className="space-y-1.5 text-xs font-medium">
-            <span>Tipo</span>
-            <div className="flex h-11 items-center rounded-lg border border-border bg-secondary/60 px-3.5 text-sm text-muted-foreground">
-              Suborganização
-            </div>
-          </div>
+          <label className="space-y-1.5 text-xs font-medium">
+            <span>Tipo de ministério</span>
+            <FormSelect
+              name="ministryType"
+              ariaLabel="Tipo de ministério"
+              defaultValue={currentMinistryType}
+              disabled={pending}
+              options={SUBORGANIZATION_MINISTRY_TYPES.map((type) => ({
+                value: type,
+                label: MINISTRY_TYPE_LABELS[type],
+              }))}
+            />
+          </label>
         ) : (
           <label className="space-y-1.5 text-xs font-medium">
             <span>Tipo</span>
@@ -81,12 +99,26 @@ export function OrganizationSettingsForm({
               options={[
                 { value: "church", label: "Igreja" },
                 { value: "band", label: "Banda" },
-                { value: "other", label: "Outro" },
+                { value: "other", label: "Outro projeto" },
               ]}
             />
           </label>
         )}
       </div>
+
+      {isSuborganization ? (
+        <fieldset className="space-y-2">
+          <legend className="text-xs font-medium">Ícone do ministério</legend>
+          <MinistryIconPicker
+            defaultValue={organization.ministryIcon}
+            disabled={pending}
+          />
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            O tipo Louvor ativa Ensaios e Sugestões de louvores. O ícone aparece
+            na lista de suborganizações da página inicial e nas configurações.
+          </p>
+        </fieldset>
+      ) : null}
 
       {isSuborganization && parentName ? (
         <p className="text-xs leading-relaxed text-muted-foreground">
