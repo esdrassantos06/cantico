@@ -16,8 +16,9 @@ Aplicação web progressiva (PWA), mobile-first, para gestão de repertório mus
 - Escalas, agenda mensal, histórico por mês, partilha pública de eventos e músicas com QR, ICS e impressão.
 - Notificações Web Push com worker dedicado, lembretes automáticos e inscrições por dispositivo.
 - Organizações, suborganizações, módulos ativos, convites por email ou link, aprovação de membros e admin master.
-- Página inicial com avisos, dízimos e ofertas, sugestões de louvores, ensaios e presença online.
-- Identidade da organização com nome, logo e favicon, SEO dinâmico, esquemas de tema claros/escuros (incluindo OLED/Off-white) e PWA offline com IndexedDB.
+- Página inicial com avisos, dízimos e ofertas e presença online; na organização principal funciona como hub de suborganizações, e os ensaios e sugestões de louvores ficam no contexto do ministério de Louvor.
+- Avatares de músico personalizáveis em `/perfil/avatar`, com overdrive `Palco vivo`, visíveis no menu, na página inicial, no perfil e no diretório `/membros`, com descrição curta e perfis de membros do mesmo ministério sem email.
+- Identidade da organização com nome, logo e favicon, inversão da logo por tema claro/escuro, SEO dinâmico com a marca da organização, esquemas de tema claros/escuros (incluindo OLED/Off-white) e PWA offline com IndexedDB.
 
 ## Idioma
 

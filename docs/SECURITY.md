@@ -36,6 +36,13 @@
 5. **Convites**: convites por email ficam associados à organização que os criou; aceitar adiciona a associação à organização. Contas existentes convidadas para outra organização recebem apenas a nova associação.
 6. **Suborganizações**: servem para agrupar membros e áreas (Louvor, Diaconia, Kids, etc.) dentro da organização principal.
 
+## Avatares e diretório de membros
+
+1. **Configuração fechada**: o avatar é um conjunto fixo de opções validado no servidor e renderizado por componentes React; não aceita SVG, HTML, URLs nem texto livre do cliente.
+2. **Escrita própria**: `updateAvatarAction` exige sessão, valida todas as chaves, aplica rate limit, faz upsert apenas do avatar do utilizador autenticado e regista auditoria.
+3. **Leitura limitada ao ministério**: `/membros` e `/membros/[id]` consultam a associação à organização ativa; um perfil de outra organização devolve 404. As consultas selecionam apenas nome, papel, data de adesão, avatar e tags de instrumentos, nunca email.
+4. **Exportação**: o avatar do próprio utilizador é incluído na exportação de dados pessoais em `/perfil`.
+
 ## Compartilhamento Público (Fase 6)
 
 1. **Tokens seguros**: 32 bytes aleatórios em base64url; nunca IDs sequenciais.

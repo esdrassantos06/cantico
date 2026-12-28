@@ -1,5 +1,49 @@
 # Changelog
 
+## [1.36.0] - 2026-12-28
+
+### Adicionado
+
+- Avatar de músico em SVG, em camadas, com cabeça, tom de pele, olhar, 15 cortes de cabelo (incluindo Chanel, Ondulado, Parte ao lado, Afro, Tranças, Moicano e Pixie), chapéu, acessórios, roupa, calçado e instrumento (microfone, baquetas, violão, guitarra, baixo, teclado e cajón), com cores configuráveis.
+- Editor de avatar em `/perfil/avatar` com pré-visualização em tempo real e maior no desktop, sete passos pela ordem Cabeça, Cabelo, Chapéu, Acessórios, Roupa, Ténis e Instrumento, grelha adaptativa de opções com mini avatares isolados da camada em edição, cores com check dentro da amostra, `Surpreender-me`, `Repor padrão` e guardar com validação no servidor. Ao scrollar no telemóvel, a pré-visualização aparece ampliada no canto inferior direito.
+- Avatar visível no menu lateral, no botão de conta móvel, na página inicial, no perfil e no diretório de membros.
+- Nova secção `/membros` na navegação, depois de Histórico, com os membros do ministério ativo, avatares, papéis, instrumentos e ligação a `/membros/[id]`; o perfil de membro mostra avatar, ministério, papel, data de adesão e instrumentos, sem expor o email.
+- Tabela `user_avatar` e migração `0028_user_avatar.sql`; a exportação de dados pessoais inclui agora o avatar.
+- Overdrive `Palco vivo` no editor de avatar: transições em spring entre camadas, brilho de palco que segue a cor do instrumento, animação curta do instrumento ao escolher, `Surpreender-me` com shuffle e morph do avatar do editor para o perfil ao guardar, com fallback para `prefers-reduced-motion`.
+- Rascunho local do avatar por utilizador: alterações não guardadas em `/perfil/avatar` sobrevivem a recarregamentos, com aviso de restauro e ação `Descartar rascunho`; o rascunho é limpo ao guardar, descartar, voltar ao avatar guardado ou terminar sessão.
+- Linha de etapas conectada no editor de avatar em vez de números 1 a 7: cada nó e o segmento seguinte só recebem cor quando uma opção dessa etapa é escolhida, com animação de preenchimento; as etapas escolhidas ficam guardadas no rascunho.
+- Passagem de copy com `clarify` nas páginas principais: descrições mais curtas, estados vazios com próxima ação, rótulos de ação específicos, mensagens de erro com recuperação e terminologia consistente (por exemplo `Pesquisar`, `A entrar...`, `Exportar CSV`, `Nova música` e `Convites e adesões`). Na nova suborganização, `Outro` passa a `Outro ministério`, `Equipa` passa a `Pessoas`, os selects ganham rótulos visíveis e uma nota explica que o tipo define as ferramentas e o ícone é visual.
+- Inversão de cores da logo por tema em `/admin/configuracoes` (nunca, só no tema escuro, só no tema claro ou em ambos), com pré-visualização nos dois temas; aplicada na navegação e nas páginas públicas, guardada em `organization.logo_invert_theme` e migração `0029_organization_logo_invert.sql`.
+- Descrição curta opcional no perfil, com máximo de 100 caracteres, guardada em `user.bio` e migração `0030_user_bio.sql`; aparece na página inicial, no diretório e no perfil de membro, e é incluída na exportação de dados pessoais.
+- Botão `Nova organização` com diálogo modal para o formulário de criação em `/admin/organizacoes`, `/admin/membros` e `/admin/master`, em vez do formulário sempre visível.
+- Tipo de ministério explícito por suborganização (`worship`, `diaconate`, `kids` ou `other`), configurável em `/admin/membros` e `/admin/organizacoes`, com migração `0031_organization_ministry_type.sql`; o contexto de Louvor deixa de depender do nome.
+- Ícone de ministério selecionável entre nove presets (música, coração, crianças, equipa, ensino, voz, brilho, apoio e igreja), usado na página inicial e nas configurações, com migração `0032_organization_ministry_icon.sql`.
+- Versão `1.36.0` em `package.json` e `worker/package.json`.
+
+### Alterado
+
+- Home da organização principal simplificada como hub de contextos: nome e chip `Organização principal`, instrução para escolher o ministério, lista de suborganizações com descrição do que incluem, botão `Abrir contexto`, atalhos da organização e grupo separado para aviso, dízimos e ofertas e presença online.
+- Ensaios e sugestões de louvores deixam de aparecer na organização principal e nas restantes suborganizações: só são mostrados e carregados no contexto da suborganização de Louvor, com a navegação, a rota `/ensaios`, as ações de sugestões e os participantes de ensaios extraordinários limitados a esse contexto.
+- Copy da home clarificada para administradores e admin master, incluindo estados vazios de ensaios e sugestões e a indicação de onde cada ferramenta vive.
+- Metadados de todas as páginas autenticadas passam a ser gerados por pedido com o nome, logo e favicon da organização ativa, incluindo título, Open Graph e Twitter; a rota `/admin/configuracoes` mostra, por exemplo, `Configurações · <organização>`.
+- O cartão de avatar da homepage deixa de mostrar o resumo de roupa e mostra o nome e a descrição curta do perfil.
+- O personagem do avatar da homepage ganha movimento contínuo e suave, com balanço em repouso e pulse do instrumento ao passar o rato ou tocar; o fundo circular, os brilhos e a sombra ficam parados e, com movimento reduzido, o avatar fica estático.
+
+### Corrigido
+
+- Avatar: o chapéu de pescador cobre toda a cabeça sem tapar os olhos; o corte máquina sobe o suficiente nos formatos oval e quadrado; o pixie fica dentro do contorno da cabeça; o rabo de cavalo sobe e liga-se ao cabelo junto ao elástico; Chanel, Ondulado e Comprido fecham atrás do tronco em vez de ficarem em duas mechas laterais; o colar desce para a camisa; as alças das sandálias ficam alinhadas com os pés; o teclado, as baquetas e o microfone deixam de duplicar mãos, e as baquetas ficam à altura das mãos.
+- A aba de conta no menu móvel tem o mesmo tamanho e tamanho de letra das restantes abas, e o botão fecha ao segundo toque em vez de reabrir.
+- O menu de conta móvel respeita as áreas seguras superior e inferior do iPhone, deixando de se sobrepor à barra de estado.
+- Os atalhos da organização têm respiro vertical no contentor de scroll, deixando de cortar a borda no hover.
+- Em desenvolvimento o service worker deixa de ser registado e os registos e caches `cantico-*` existentes são limpos, evitando servir CSS/JS antigos em cache e ter de fazer hard refresh para o tema escolhido aparecer. A gravação do esquema de cores no `localStorage` passa a ser imediata antes da View Transition.
+- A sugestão de louvores deixa de aparecer na página inicial quando é adicionada ao repertório: o formulário de nova música transporta o identificador da sugestão e a criação da música apaga-a na mesma transação, com registo de auditoria. O autor de uma sugestão pode apagá-la, além de líderes e admins.
+- No telemóvel o cabeçalho deixa de repetir o nome da organização por baixo da marca quando coincide, e a barra lateral deixa de mostrar o contexto duplicado por baixo de `Navegação`; o contexto só aparece quando acrescenta informação, como numa suborganização. Os campos do formulário de nova suborganização ficam alinhados.
+- A lista de membros e as configurações de organizações usam animações de expansão, troca de contexto e cartões com ícones de ministério, mantendo a leitura simples e o respeito por movimento reduzido.
+
+### Documentação
+
+- Regras de negócio, segurança, arquitetura, base de dados, testes, design, política de privacidade, README e estado do projeto atualizados para avatares e diretório de membros.
+
 ## [1.35.0] - 2026-12-28
 
 ### Adicionado

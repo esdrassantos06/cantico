@@ -1,12 +1,17 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.35.0
+- **Versão atual**: 1.36.0
 - **Fase atual**: Blocos A-M concluídos (presença online adicionada)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
 ## Funcionalidades Concluídas
 
+- Avatares de músico em SVG com editor por passos em `/perfil/avatar`, guardados em `user_avatar`; visíveis no menu, na homepage, no perfil e no diretório `/membros`, que mostra avatares, papéis, instrumentos e perfis de membros do mesmo ministério sem email.
+- Home da organização principal como hub de suborganizações para admins e admin master; ensaios e sugestões de louvores apenas no contexto da suborganização de Louvor, incluindo navegação, rota e validação no servidor.
+- Overdrive `Palco vivo` no editor de avatar, descrição curta de perfil até 100 caracteres, inversão da logo por tema em `/admin/configuracoes`, metadados autenticados com a marca da organização e criação de organizações em diálogo modal.
+- Tipo de ministério explícito (`worship`, `diaconate`, `kids`, `other`) e ícone selecionável por suborganização, configuráveis na administração; o contexto de Louvor deixa de depender do nome.
+- Menu de conta móvel com toggle estável, aba de conta do mesmo tamanho das restantes e painel limitado pelas áreas seguras do iPhone.
 - Menu e painel `/admin/master` exclusivos do admin master, com resumo global, pesquisa de organizações, totais de membros com suborganizações, ligação direta às configurações, troca de contexto e identificação do admin atual; página `/admin/membros` com seletor customizado de organização, filtros por suborganização e tags visíveis.
 - Página inicial com presença online (`user_presence`, heartbeat a cada 45 s), sugestões de louvores com adição pré-preenchida ao repertório, apagar individual/apagar todas e gestão de dízimos/ofertas obrigatoriamente completos.
 - Temas completos para claro e escuro (Verde-água, Azul, Violeta, Rosa, Âmbar, Ardósia e OLED/Off-white), guardados localmente e aplicados a toda a aplicação antes do primeiro render.
@@ -97,6 +102,11 @@ O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, c
 - `drizzle/0025_organization_brand.sql` (`organization.logo_url`, `organization.favicon_url`)
 - `drizzle/0026_user_presence.sql` (`user_presence`)
 - `drizzle/0027_event_setlist_review.sql` (`event_setlist_review`)
+- `drizzle/0028_user_avatar.sql` (`user_avatar`)
+- `drizzle/0029_organization_logo_invert.sql` (`organization.logo_invert_theme`)
+- `drizzle/0030_user_bio.sql` (`user.bio`)
+- `drizzle/0031_organization_ministry_type.sql` (`organization.ministry_type`)
+- `drizzle/0032_organization_ministry_icon.sql` (`organization.ministry_icon`)
 
 ## Últimas Decisões Arquiteturais
 
