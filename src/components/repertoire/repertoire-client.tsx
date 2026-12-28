@@ -6,10 +6,12 @@ import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 import {
   ChevronDown,
+  Download,
   ExternalLink,
   Music2,
   Pencil,
   Plus,
+  Printer,
   Search,
   Upload,
 } from "lucide-react";
@@ -29,11 +31,19 @@ import { useDebouncedValue } from "@/lib/search/use-debounced-value";
 import type { SongWithVersions } from "@/lib/repertoire/types";
 import { cn } from "@/lib/utils";
 import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
+import { MediaPreviewButton } from "@/components/repertoire/media-preview-button";
+
+function formatDatePt(date: string): string {
+  const [year, month, day] = date.split("-");
+  if (!year || !month || !day) return date;
+  return `${day}/${month}/${year}`;
+}
 
 interface RepertoireClientProps {
   officialSongs: SongWithVersions[];
   externalSongs: SongWithVersions[];
   preferredKeys: Record<string, string>;
+  allTags: { id: string; name: string; color: string | null }[];
   isAdmin: boolean;
 }
 
@@ -41,6 +51,7 @@ export function RepertoireClient({
   officialSongs,
   externalSongs,
   preferredKeys: initialPreferredKeys,
+  allTags,
   isAdmin,
 }: RepertoireClientProps) {
   const [bank, setBank] = useState<"official" | "external">("official");
@@ -48,6 +59,7 @@ export function RepertoireClient({
   const [page, setPage] = useState(1);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [preferredKeys, setPreferredKeys] = useState(initialPreferredKeys);
+  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const prefersReduced = useReducedMotion();
 
   const songs = bank === "official" ? officialSongs : externalSongs;
@@ -58,10 +70,17 @@ export function RepertoireClient({
     [songs, normalizedQuery],
   );
   const filtered = useMemo(() => {
-    if (!normalizedQuery || !searchIndex) return songs;
-    const ids = new Set(searchSongIds(searchIndex, normalizedQuery));
-    return songs.filter((song) => ids.has(song.id));
-  }, [songs, searchIndex, normalizedQuery]);
+    const searchIds =
+      normalizedQuery && searchIndex
+        ? new Set(searchSongIds(searchIndex, normalizedQuery))
+        : null;
+    return songs.filter((song) => {
+      if (searchIds && !searchIds.has(song.id)) return false;
+      if (selectedTagIds.length === 0) return true;
+      const songTagIds = new Set((song.tags ?? []).map((tag) => tag.id));
+      return selectedTagIds.every((tagId) => songTagIds.has(tagId));
+    });
+  }, [songs, searchIndex, normalizedQuery, selectedTagIds]);
   const result = paginate(filtered, page, 20);
 
   async function handleKeyChange(songId: string, value: string) {
@@ -101,6 +120,22 @@ export function RepertoireClient({
         actions={
           isAdmin ? (
             <>
+              <Link
+                href="/repertorio/imprimir"
+                prefetch
+                className="btn btn-secondary btn-sm"
+              >
+                <Printer className="size-3.5" aria-hidden="true" />
+                Imprimir
+              </Link>
+              <a
+                href="/repertorio/exportar"
+                download
+                className="btn btn-secondary btn-sm"
+              >
+                <Download className="size-3.5" aria-hidden="true" />
+                CSV
+              </a>
               <Link href="/repertorio/importar" prefetch className="btn btn-secondary btn-sm">
                 <Upload className="size-3.5" aria-hidden="true" />
                 Importar
@@ -154,6 +189,62 @@ export function RepertoireClient({
           className="grid shrink-0 grid-cols-2 gap-1 rounded-xl bg-secondary p-1 sm:w-auto sm:min-w-56"
         />
       </div>
+
+      {allTags.length > 0 ? (
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Filtrar por tags"
+        >
+          <span className="text-xs font-medium text-muted-foreground">
+            Tags:
+          </span>
+          {allTags.map((tag) => {
+            const active = selectedTagIds.includes(tag.id);
+            return (
+              <button
+                key={tag.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setPage(1);
+                  setExpandedId(null);
+                  setSelectedTagIds((current) =>
+                    current.includes(tag.id)
+                      ? current.filter((id) => id !== tag.id)
+                      : [...current, tag.id],
+                  );
+                }}
+                className={cn(
+                  "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+                  active
+                    ? "border-primary/40 bg-accent text-accent-foreground"
+                    : "border-border bg-background text-muted-foreground hover:bg-secondary",
+                )}
+              >
+                <span
+                  className="size-2 rounded-full"
+                  style={{ backgroundColor: tag.color ?? "var(--primary)" }}
+                  aria-hidden="true"
+                />
+                {tag.name}
+              </button>
+            );
+          })}
+          {selectedTagIds.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedTagIds([]);
+                setPage(1);
+              }}
+              className="text-xs font-medium text-primary underline underline-offset-4"
+            >
+              Limpar tags
+            </button>
+          ) : null}
+        </div>
+      ) : null}
 
       <div
         id="repertoire-bank-panel"
@@ -213,7 +304,30 @@ export function RepertoireClient({
                       <p className="mt-0.5 truncate text-xs text-muted-foreground">
                         {song.mainArtist} · {song.versions.length}{" "}
                         {song.versions.length === 1 ? "versão" : "versões"}
+                        {song.lastSung
+                          ? ` · última vez ${formatDatePt(song.lastSung.date)}`
+                          : ""}
                       </p>
+                      {song.tags && song.tags.length > 0 ? (
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {song.tags.map((tag) => (
+                            <span
+                              key={tag.id}
+                              className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-secondary-foreground"
+                            >
+                              <span
+                                className="size-1.5 rounded-full"
+                                style={{
+                                  backgroundColor:
+                                    tag.color ?? "var(--primary)",
+                                }}
+                                aria-hidden="true"
+                              />
+                              {tag.name}
+                            </span>
+                          ))}
+                        </div>
+                      ) : null}
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
@@ -257,7 +371,7 @@ export function RepertoireClient({
                             key={version.id}
                             className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5"
                           >
-                            <div className="min-w-0">
+                            <div className="min-w-0 flex-1">
                               <p className="truncate text-xs font-medium">
                                 {version.label ??
                                   (versionIndex === 0 ? "Original" : "Versão")}
@@ -265,14 +379,18 @@ export function RepertoireClient({
                               <p className="truncate text-xs text-muted-foreground">
                                 {version.performer ?? song.mainArtist}
                               </p>
+                              <MediaPreviewButton
+                                url={version.url}
+                                title={`${song.title} · ${version.label ?? "Original"}`}
+                              />
                             </div>
                             <a
                               href={version.url}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-medium text-primary transition-colors hover:bg-background"
+                              aria-label={`Abrir ${version.label ?? "versão"} numa nova janela`}
+                              className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
                             >
-                              Ouvir
                               <ExternalLink className="size-3.5" aria-hidden="true" />
                             </a>
                           </div>
@@ -293,6 +411,18 @@ export function RepertoireClient({
                           {formatBpm(song.bpm) ?? "-"}
                         </span>
                       </span>
+                      {song.lastSung ? (
+                        <span className="text-xs text-muted-foreground">
+                          Última vez cantada:{" "}
+                          <span className="font-medium text-foreground">
+                            {formatDatePt(song.lastSung.date)}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">
+                          Ainda sem registo em eventos finalizados
+                        </span>
+                      )}
                       {song.chordsUrl ? (
                         <a
                           href={song.chordsUrl}

@@ -9,10 +9,11 @@ import { DeleteSongForm } from "@/components/repertoire/delete-song-form";
 import { SongEditForm } from "@/components/repertoire/song-edit-form";
 import { VersionAddForm } from "@/components/repertoire/version-add-form";
 import { VersionEditRow } from "@/components/repertoire/version-edit-row";
+import { SongTagsForm } from "@/components/repertoire/song-tags-form";
 import { PageHeader } from "@/components/ui/page-header";
 import { EditSongPageSkeleton } from "@/components/ui/skeletons";
 import { requireLeader, requireModule } from "@/lib/auth/session";
-import { getSongById } from "@/lib/repertoire/queries";
+import { getSongById, getSongTags } from "@/lib/repertoire/queries";
 import { publicSongPath } from "@/lib/sharing/policy";
 import { buildPageMetadata } from "@/lib/metadata";
 
@@ -40,6 +41,7 @@ async function EditSongView({ id }: { id: string }) {
   const admin = await requireLeader();
   const song = await getSongById(id, admin.organizationId);
   if (!song) notFound();
+  const tags = await getSongTags(admin.organizationId);
 
   return (
     <div className="space-y-8">
@@ -79,6 +81,15 @@ async function EditSongView({ id }: { id: string }) {
           bpm={song.bpm}
           chordsUrl={song.chordsUrl}
           chordsVerified={song.chordsVerified}
+        />
+      </section>
+
+      <section aria-label="Tags" className="surface space-y-3 p-5 sm:p-6">
+        <h2 className="section-title">Tags</h2>
+        <SongTagsForm
+          songId={song.id}
+          tags={tags}
+          initialTagIds={song.tags.map((tag) => tag.id)}
         />
       </section>
 

@@ -4,9 +4,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
-import { ClipboardPaste, ListMusic, LoaderCircle, Trash2, Upload } from "lucide-react";
+import {
+  ClipboardPaste,
+  FileSpreadsheet,
+  ListMusic,
+  LoaderCircle,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import {
   importSongsAction,
+  previewCsvAction,
   previewImportAction,
   verifyImportItemsAction,
   type PreviewImportItem,
@@ -45,7 +53,7 @@ function parseManualLines(text: string) {
 }
 
 export function PlaylistImportClient() {
-  const [mode, setMode] = useState<"link" | "manual">("link");
+  const [mode, setMode] = useState<"link" | "manual" | "csv">("link");
   const [bank, setBank] = useState<"official" | "external">("official");
   const [url, setUrl] = useState("");
   const [manualText, setManualText] = useState("");
@@ -72,6 +80,26 @@ export function PlaylistImportClient() {
         setItems(result.items);
         setVisibleCount(20);
       }
+    } finally {
+      setAction(null);
+    }
+  }
+
+  async function analyzeCsvFile(file: File) {
+    setAction("verifying");
+    try {
+      const csv = await file.text();
+      const result = await previewCsvAction({ csv });
+      if ("error" in result) {
+        toast.error(result.error);
+        setItems([]);
+        return;
+      }
+      if (result.warnings.length > 0) {
+        toast.warning(result.warnings[0] ?? "Algumas linhas do CSV têm avisos.");
+      }
+      setItems(result.items);
+      setVisibleCount(20);
     } finally {
       setAction(null);
     }
@@ -198,7 +226,7 @@ export function PlaylistImportClient() {
           layoutId="import-mode-pill"
           value={mode}
           onValueChange={(nextMode) =>
-            setMode(nextMode as "link" | "manual")
+            setMode(nextMode as "link" | "manual" | "csv")
           }
           items={[
             {
@@ -213,8 +241,14 @@ export function PlaylistImportClient() {
               icon: <ClipboardPaste className="size-3.5" />,
               disabled: loading,
             },
+            {
+              value: "csv",
+              label: "CSV",
+              icon: <FileSpreadsheet className="size-3.5" />,
+              disabled: loading,
+            },
           ]}
-          className="grid w-full grid-cols-2 gap-1 rounded-xl bg-secondary p-1 sm:inline-grid sm:w-auto"
+          className="grid w-full grid-cols-3 gap-1 rounded-xl bg-secondary p-1 sm:inline-grid sm:w-auto"
         />
 
         <div
@@ -260,6 +294,44 @@ export function PlaylistImportClient() {
                 "Analisar link"
               )}
             </button>
+          </div>
+        ) : mode === "csv" ? (
+          <div key="csv" className="tab-panel-enter space-y-3">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="import-csv"
+                className="text-sm font-medium text-foreground"
+              >
+                Ficheiro CSV
+              </label>
+              <input
+                id="import-csv"
+                type="file"
+                accept=".csv,text/csv"
+                disabled={loading}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) void analyzeCsvFile(file);
+                  event.target.value = "";
+                }}
+                className="block w-full cursor-pointer rounded-lg border border-input bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-xs file:font-medium"
+              />
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Use as colunas titulo, artista e versao_url. As colunas
+                tom_original, cifra_url e cifra_verificada são opcionais. Pode
+                exportar o repertório atual em CSV como modelo na página do
+                Repertório.
+              </p>
+            </div>
+            {action === "verifying" ? (
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                <LoaderCircle
+                  className="size-4 animate-spin motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
+                A validar CSV...
+              </p>
+            ) : null}
           </div>
         ) : (
           <div key="manual" className="tab-panel-enter space-y-3">

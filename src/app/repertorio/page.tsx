@@ -4,7 +4,11 @@ import { RepertoirePageSkeleton } from "@/components/ui/skeletons";
 import { AppShell } from "@/components/layout/app-shell";
 import { RepertoireClient } from "@/components/repertoire/repertoire-client";
 import { requireModule } from "@/lib/auth/session";
-import { getSongsByBank, getUserPreferredKeys } from "@/lib/repertoire/queries";
+import {
+  getSongsByBank,
+  getSongTags,
+  getUserPreferredKeys,
+} from "@/lib/repertoire/queries";
 import { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
 
@@ -18,17 +22,20 @@ async function RepertoireContent() {
   cacheLife("minutes");
 
   const user = await requireModule("repertoire");
-  const [officialSongs, externalSongs, preferredKeys] = await Promise.all([
-    getSongsByBank("official", user.organizationId),
-    getSongsByBank("external", user.organizationId),
-    getUserPreferredKeys(user.id),
-  ]);
+  const [officialSongs, externalSongs, preferredKeys, allTags] =
+    await Promise.all([
+      getSongsByBank("official", user.organizationId),
+      getSongsByBank("external", user.organizationId),
+      getUserPreferredKeys(user.id),
+      getSongTags(user.organizationId),
+    ]);
 
   return (
     <RepertoireClient
       officialSongs={officialSongs}
       externalSongs={externalSongs}
       preferredKeys={preferredKeys}
+      allTags={allTags}
       isAdmin={user.role === "master" || user.role === "admin" || user.role === "leader"}
     />
   );

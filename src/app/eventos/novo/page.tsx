@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SongFormPageSkeleton } from "@/components/ui/skeletons";
 import { requireLeader, requireModule } from "@/lib/auth/session";
 import { getEventDates, getEventDetail, getUsersList } from "@/lib/events/queries";
+import { getOrganizationSettings } from "@/lib/settings/installation";
 
 export const metadata: Metadata = buildPageMetadata(
   "Novo evento",
@@ -30,9 +31,10 @@ async function NewEventView({ duplicateFromId }: { duplicateFromId?: string }) {
   await requireModule("events");
   const admin = await requireLeader();
   const scope = admin.isSuborganization ? admin.activeOrganizationId : null;
-  const [users, dates] = await Promise.all([
+  const [users, dates, settings] = await Promise.all([
     getUsersList(admin.organizationId),
     getEventDates(admin.organizationId, scope),
+    getOrganizationSettings(admin.organizationId),
   ]);
   const source = duplicateFromId
     ? await getEventDetail(duplicateFromId, admin.organizationId, scope)
@@ -58,7 +60,7 @@ async function NewEventView({ duplicateFromId }: { duplicateFromId?: string }) {
           defaultValues={{
             name: source?.name ?? "",
             eventDate: "",
-            startTime: source?.startTime ?? "",
+            startTime: source?.startTime ?? settings.defaultEventTime,
             responsibleId: source?.responsibleId ?? "",
           }}
         />
