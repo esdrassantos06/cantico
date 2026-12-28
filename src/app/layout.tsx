@@ -5,7 +5,7 @@ import { SwRegister } from "@/components/pwa/sw-register";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { parsePublicEnv } from "@/lib/env";
-import { EARLY_THEME_COLORS_SCRIPT } from "@/lib/theme/colors";
+import { EARLY_THEME_SELECTION_SCRIPT } from "@/lib/theme/themes";
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -89,7 +89,7 @@ export default function RootLayout({
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: EARLY_THEME_COLORS_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: EARLY_THEME_SELECTION_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider
