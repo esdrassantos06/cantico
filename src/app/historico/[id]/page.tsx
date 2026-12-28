@@ -17,6 +17,8 @@ export const metadata: Metadata = buildPageMetadata(
   "Detalhes preservados de um evento finalizado, com equipe e setlist.",
 );
 
+export const instant = false;
+
 async function HistoryDetailContent({
   params,
 }: {
