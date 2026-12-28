@@ -1,10 +1,32 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, lte } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { CACHE_TAGS } from "@/lib/cache/tags";
 import { getDb } from "@/lib/db";
-import { song, songVersion, userSongPreference } from "@/lib/db/schema";
+import {
+  event,
+  eventSong,
+  song,
+  songTag,
+  songTagLink,
+  songVersion,
+  userSongPreference,
+} from "@/lib/db/schema";
 import type { SongBank } from "./policy";
 import type { SongWithVersions } from "./types";
+
+function todayInTimeZone(): string {
+  const timeZone = process.env.APP_TIMEZONE?.trim() || "Europe/Lisbon";
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
 
 export async function getSongsByBank(
   bank: SongBank,
@@ -42,6 +64,56 @@ export async function getSongsByBank(
     )
     .orderBy(asc(song.title), asc(songVersion.createdAt));
 
+  const [tagRows, lastSungRows] = await Promise.all([
+    db
+      .select({
+        songId: songTagLink.songId,
+        id: songTag.id,
+        name: songTag.name,
+        color: songTag.color,
+      })
+      .from(songTagLink)
+      .innerJoin(songTag, eq(songTag.id, songTagLink.tagId))
+      .innerJoin(song, eq(song.id, songTagLink.songId))
+      .where(eq(song.organizationId, organizationId))
+      .orderBy(asc(songTag.name)),
+    db
+      .select({
+        songId: eventSong.songId,
+        eventId: event.id,
+        eventDate: event.eventDate,
+      })
+      .from(eventSong)
+      .innerJoin(event, eq(event.id, eventSong.eventId))
+      .where(
+        and(
+          eq(event.organizationId, organizationId),
+          eq(event.status, "finalized"),
+          lte(event.eventDate, todayInTimeZone()),
+          eq(eventSong.songBank, "official"),
+        ),
+      )
+      .orderBy(desc(event.eventDate)),
+  ]);
+  const tagsBySong = new Map<
+    string,
+    { id: string; name: string; color: string | null }[]
+  >();
+  for (const tag of tagRows) {
+    tagsBySong.set(tag.songId, [
+      ...(tagsBySong.get(tag.songId) ?? []),
+      { id: tag.id, name: tag.name, color: tag.color },
+    ]);
+  }
+  const lastSungBySong = new Map<string, { date: string; eventId: string }>();
+  for (const row of lastSungRows) {
+    if (!row.songId || lastSungBySong.has(row.songId)) continue;
+    lastSungBySong.set(row.songId, {
+      date: row.eventDate,
+      eventId: row.eventId,
+    });
+  }
+
   const songs = new Map<string, SongWithVersions>();
   for (const row of rows) {
     let entry = songs.get(row.id);
@@ -56,6 +128,8 @@ export async function getSongsByBank(
         chordsUrl: row.chordsUrl,
         chordsVerified: row.chordsVerified,
         versions: [],
+        tags: tagsBySong.get(row.id) ?? [],
+        lastSung: lastSungBySong.get(row.id) ?? null,
       };
       songs.set(row.id, entry);
     }
@@ -119,5 +193,20 @@ export async function getSongById(songId: string, organizationId: string) {
     .where(eq(songVersion.songId, songId))
     .orderBy(asc(songVersion.createdAt));
 
-  return { ...found, versions };
+  const tags = await db
+    .select({ id: songTag.id, name: songTag.name, color: songTag.color })
+    .from(songTagLink)
+    .innerJoin(songTag, eq(songTag.id, songTagLink.tagId))
+    .where(eq(songTagLink.songId, songId))
+    .orderBy(asc(songTag.name));
+
+  return { ...found, versions, tags };
+}
+
+export async function getSongTags(organizationId: string) {
+  return getDb()
+    .select({ id: songTag.id, name: songTag.name, color: songTag.color })
+    .from(songTag)
+    .where(eq(songTag.organizationId, organizationId))
+    .orderBy(asc(songTag.name));
 }

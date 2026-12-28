@@ -120,6 +120,20 @@
       "when": 1798479297607,
       "tag": "0016_event_suborganization",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798481100486,
+      "tag": "0017_repertoire_tags_and_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798481222377,
+      "tag": "0018_installation_settings_per_organization",
+      "breakpoints": true
     }
   ]
 }

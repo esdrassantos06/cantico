@@ -1,0 +1,2 @@
+ALTER TABLE "installation_setting" DROP CONSTRAINT "installation_setting_key_unique";--> statement-breakpoint
+CREATE UNIQUE INDEX "installation_setting_organization_key_idx" ON "installation_setting" USING btree ("organization_id","key");

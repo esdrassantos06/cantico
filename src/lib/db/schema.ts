@@ -88,7 +88,7 @@ export const installationSetting = pgTable("installation_setting", {
   organizationId: uuid("organization_id")
     .notNull()
     .references(() => organization.id, { onDelete: "cascade" }),
-  key: text("key").notNull().unique(),
+  key: text("key").notNull(),
   value: text("value").notNull(),
   description: text("description"),
   createdAt: timestamp("created_at", { withTimezone: true })
@@ -97,7 +97,13 @@ export const installationSetting = pgTable("installation_setting", {
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
-});
+},
+(table) => [
+  uniqueIndex("installation_setting_organization_key_idx").on(
+    table.organizationId,
+    table.key,
+  ),
+]);
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -332,6 +338,7 @@ export const event = pgTable(
     index("event_date_idx").on(table.eventDate),
     index("event_organization_id_idx").on(table.organizationId),
     index("event_suborganization_id_idx").on(table.suborganizationId),
+    index("event_status_date_idx").on(table.status, table.eventDate),
   ],
 );
 
@@ -401,6 +408,7 @@ export const eventSong = pgTable(
   (table) => [
     uniqueIndex("event_song_event_slot_idx").on(table.eventId, table.slot),
     index("event_song_event_id_idx").on(table.eventId),
+    index("event_song_song_id_idx").on(table.songId),
   ],
 );
 
@@ -428,6 +436,47 @@ export const userMinistry = pgTable(
   (table) => [
     primaryKey({ columns: [table.userId, table.ministryId] }),
     index("user_ministry_ministry_id_idx").on(table.ministryId),
+  ],
+);
+
+export const songTag = pgTable(
+  "song_tag",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    color: text("color"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("song_tag_organization_name_idx").on(
+      table.organizationId,
+      table.name,
+    ),
+  ],
+);
+
+export const songTagLink = pgTable(
+  "song_tag_link",
+  {
+    songId: uuid("song_id")
+      .notNull()
+      .references(() => song.id, { onDelete: "cascade" }),
+    tagId: uuid("tag_id")
+      .notNull()
+      .references(() => songTag.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.songId, table.tagId] }),
+    index("song_tag_link_tag_id_idx").on(table.tagId),
   ],
 );
 
@@ -626,6 +675,8 @@ export type NewEvent = typeof event.$inferInsert;
 export type EventMinister = typeof eventMinister.$inferSelect;
 export type EventSong = typeof eventSong.$inferSelect;
 export type EventShare = typeof eventShare.$inferSelect;
+export type SongTag = typeof songTag.$inferSelect;
+export type SongTagLink = typeof songTagLink.$inferSelect;
 export type Ministry = typeof ministry.$inferSelect;
 export type UserMinistry = typeof userMinistry.$inferSelect;
 export type PushSubscription = typeof pushSubscription.$inferSelect;

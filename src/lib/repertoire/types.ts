@@ -7,6 +7,8 @@ export type SongVersionDto = {
   url: string;
 };
 
+export type SongTagDto = { id: string; name: string; color: string | null };
+
 export type SongWithVersions = {
   id: string;
   bank: SongBank;
@@ -17,4 +19,6 @@ export type SongWithVersions = {
   chordsUrl: string | null;
   chordsVerified: boolean;
   versions: SongVersionDto[];
+  tags?: SongTagDto[];
+  lastSung?: { date: string; eventId: string } | null;
 };
