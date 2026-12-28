@@ -251,11 +251,22 @@ export function OrganizationList({
           ) : null}
 
           <section aria-label="Organizações principais" className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="section-title">Organizações principais</h2>
-              <span className="chip font-mono tabular-nums">
-                {groups.length} · {totalSuborganizations} sub
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="chip">
+                  {groups.length}{" "}
+                  {groups.length === 1
+                    ? "organização principal"
+                    : "organizações principais"}
+                </span>
+                <span className="chip">
+                  {totalSuborganizations}{" "}
+                  {totalSuborganizations === 1
+                    ? "suborganização"
+                    : "suborganizações"}
+                </span>
+              </div>
             </div>
 
             {filteredGroups.length === 0 ? (
