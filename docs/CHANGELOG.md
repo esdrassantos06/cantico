@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Adicionado
+- Painel de admin master melhorado: resumo no cabeçalho, lista de organizações com pesquisa quando existem mais de quatro, total de membros incluindo suborganizações, nomes das suborganizações, módulos ativos, indicação do contexto atual, atalho para configurações e botão para abrir o contexto de outra organização.
+- Ligação direta `/admin/organizacoes?organizacao=<id>` abre automaticamente as configurações da organização escolhida; administradores globais identificados com chip `Você`; criação de nova organização movida para o fim do painel com atalho no cabeçalho.
+- Versão `1.31.0` em `package.json` e `worker/package.json`.
+
+
 ### Corrigido
 - Seletor de esquema de cores unificado: escolher um tema aplica-se imediatamente ao modo claro e ao modo escuro, com pré-visualização dos dois modos em cada cartão; deixa de ser necessário escolher separadamente em cada modo. Versão `1.30.4`.
 

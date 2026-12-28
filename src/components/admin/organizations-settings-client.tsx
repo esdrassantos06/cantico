@@ -70,11 +70,22 @@ function OpenButton({
 export function OrganizationsSettingsClient({
   organizations,
   adminRole,
+  initialOpenRootId,
 }: {
   organizations: OrganizationSettingView[];
   adminRole: string;
+  initialOpenRootId?: string;
 }) {
-  const [openRootId, setOpenRootId] = useState<string | null>(null);
+  const [openRootId, setOpenRootId] = useState<string | null>(() =>
+    initialOpenRootId &&
+    organizations.some(
+      (organization) =>
+        organization.id === initialOpenRootId &&
+        organization.parentId === null,
+    )
+      ? initialOpenRootId
+      : null,
+  );
   const [openChildId, setOpenChildId] = useState<string | null>(null);
   const roots = organizations.filter((organization) => organization.parentId === null);
   const children = organizations.filter(

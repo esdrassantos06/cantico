@@ -65,6 +65,7 @@ pnpm test:watch
 - `src/lib/organizations/context.test.ts`: organizações do utilizador, seleção por cookie, fallback e ausência de organização.
 - `src/lib/offline/db.test.ts`: adaptador IndexedDB com `fake-indexeddb`, snapshot por utilizador, isolamento por prefixo e limpeza.
 - `src/app/home/actions.test.ts`: apagar e limpar sugestões de louvores, validação de identificadores, auditoria e obrigatoriedade dos dados em dízimos/ofertas.
+- `src/lib/organizations/master-overview.test.ts`: agregação de organizações principais, membros totais com suborganizações, ordenação e módulos normalizados.
 - `src/lib/home/settings.test.ts`: filtragem de opções de dízimos/ofertas sem método ou dados.
 - `src/app/admin/membros/actions.test.ts`: confirmação explícita, permissões e limpeza de dados na anonimização; criação, remoção e atribuição de ministérios com resultados para toast.
 - `src/app/eventos/actions.test.ts`: resultados das ações de estado, edição, duplicação, exclusão, gestão de equipa, indisponibilidade por evento e bloqueio após substituição.

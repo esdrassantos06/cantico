@@ -18,11 +18,20 @@ export const metadata: Metadata = buildPageMetadata(
   "Configure organizações, suborganizações e os módulos ativos.",
 );
 
-async function OrganizationsSettingsContent() {
-  return <OrganizationsSettingsView />;
+async function OrganizationsSettingsContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ organizacao?: string }>;
+}) {
+  const { organizacao } = await searchParams;
+  return <OrganizationsSettingsView initialOpenRootId={organizacao} />;
 }
 
-async function OrganizationsSettingsView() {
+async function OrganizationsSettingsView({
+  initialOpenRootId,
+}: {
+  initialOpenRootId?: string;
+}) {
   const admin = await requireAdmin();
   const rows = await getDb()
     .select({
@@ -95,6 +104,7 @@ async function OrganizationsSettingsView() {
       <OrganizationsSettingsClient
         organizations={ordered}
         adminRole={admin.role}
+        initialOpenRootId={initialOpenRootId}
       />
     </div>
   );
@@ -102,11 +112,15 @@ async function OrganizationsSettingsView() {
 
 export const instant = false;
 
-export default function AdminOrganizationsPage() {
+export default function AdminOrganizationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ organizacao?: string }>;
+}) {
   return (
     <AppShell>
       <Suspense fallback={<EventsPageSkeleton />}>
-        <OrganizationsSettingsContent />
+        <OrganizationsSettingsContent searchParams={searchParams} />
       </Suspense>
     </AppShell>
   );
