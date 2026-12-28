@@ -1,11 +1,12 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.7.0
-- **Fase atual**: Bloco G implementado (multitenancy, organizações, suborganizações e papéis); commit pendente de confirmação
+- **Versão atual**: 1.8.0
+- **Fase atual**: Bloco C concluído (PWA offline com IndexedDB)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
 ## Funcionalidades Concluídas
+- Bloco C: service worker versionado com precache, cache-first/network-first, IndexedDB por utilizador, snapshots de eventos e repertório, ecrãs offline, modo de leitura sem mutações, limpeza no logout e botão de limpeza manual.
 - Bloco G: organizações principais e suborganizações, papéis admin/leader/minister/member, organização ativa com switcher no menu, isolamento por `organization_id`, gestão de membros por organização, convites multi-organização e E2E com base temporária.
 - Bloco B: QR code local e link copiável apenas na criação, impressão da página pública e do evento, endpoint ICS RFC 5545 com `Europe/Lisbon`, estado `cancelled`, notificações `event_updated`/`event_cancelled`/`member_unavailable`/`member_available`, agrupamento de alterações e validação no worker.
 - Bloco A: rate limit partilhado em Redis com TLS estrito, Lua atómico, fallback em memória e integração no Better Auth; CSP estática e HSTS; tokens de partilha guardados apenas como hash em duas fases de migração; `audit_log` com página `/admin/auditoria`; retenção de notificações e auditoria no worker; `/privacidade`, exportação pessoal em JSON e anonimização administrativa; CI com audit, cobertura, drift Drizzle, Playwright e axe.

@@ -2,6 +2,19 @@
 
 ## [Não lançado]
 
+### Adicionado (Bloco C: PWA offline com IndexedDB)
+- Service worker versionado com manifesto de precache gerado no build (`scripts/generate-sw-precache.ts`), cache-first para assets estáticos, network-first para navegação com fallback para ecrãs offline e limpeza de caches antigas no `activate`.
+- Service worker deixa de intercetar `/api/*`, páginas de partilha, pedidos RSC/POST e mantém os handlers de push e `notificationclick`.
+- Armazenamento IndexedDB por utilizador com stores para eventos, detalhes, setlists, repertório e metadados de sincronização (`lastSyncedAt`).
+- Sincronização de snapshots ao abrir, ao recuperar rede, ao focar a janela e ao voltar a ficar visível; dados antigos mostram aviso de desatualização com data e hora.
+- Ecrãs `/offline`, `/offline/eventos` e `/offline/repertorio`; navegação offline para eventos e repertório usa o último snapshot e redireciona para aviso quando não existe.
+- Modo offline sem mutações: banner de leitura, submissão de formulários bloqueada e ações indisponíveis com mensagem clara.
+- Botão “Limpar dados offline” em `/perfil` e `/offline`; logout limpa IndexedDB e o identificador local.
+- Testes unitários do adaptador IndexedDB com `fake-indexeddb`, E2E offline com `context.setOffline(true)`, limpeza no logout e remoção de cache antiga.
+- Correções de clareza em administração: indicador da organização em gestão, separação de membros/suborganizações/admin master, remoção de módulos da organização principal, botão de apagar organização com dialog de confirmação e correção do fecho ao abrir uma suborganização.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.8.0.
+
+
 ### Adicionado (Bloco G: multitenancy, organizações e papéis)
 - Tabelas `organization` (com hierarquia pai/filho) e `organization_member` com papéis `admin`, `leader`, `minister` e `member`; admin existe apenas na organização principal e as suborganizações agrupam membros e podem representar Louvor, Diaconia, Kids ou outras áreas.
 - Papel global `admin master` (`user.is_master_admin`): vê e gere todas as organizações principais e suborganizações, alterna entre todas no menu e pode atribuir o papel a outros membros. Admins existentes e o bootstrap local foram promovidos a master. O master vê sempre o switcher no menu e pode criar novas organizações principais em `/admin/membros`.

@@ -6,8 +6,9 @@ Este documento centraliza os blocos do plano de evolução para não se perderem
 
 - **Bloco A**: concluído e commitado (`9d9eccc`).
 - **Bloco B**: concluído e commitado (`d32bbaa`).
-- **Bloco G**: implementado no working tree, commit pendente de confirmação; foi antecipado para antes de C, D e E por afetar o modelo de dados de toda a aplicação.
-- **Blocos C, D, E, F, H, I, J, K, L, M**: por implementar.
+- **Bloco C**: concluído (PWA offline, IndexedDB, sincronização e limpeza).
+- **Bloco G**: concluído e dividido em commits lógicos.
+- **Blocos D, E, F, H, I, J, K, L, M**: por implementar.
 
 ## Bloco A: infraestrutura, segurança e CI
 
