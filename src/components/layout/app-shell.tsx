@@ -93,8 +93,11 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const router = useRouter();
   const pathname = useActivePathname();
-  const [enabledModules, setEnabledModules] = useState<OrganizationModule[]>(
-    DEFAULT_ORGANIZATION_MODULES,
+  const [enabledModules, setEnabledModules] = useState<
+    OrganizationModule[] | null
+  >(null);
+  const [activeContextName, setActiveContextName] = useState<string | null>(
+    null,
   );
 
   useEffect(() => {
@@ -102,6 +105,7 @@ export function AppShell({ children }: AppShellProps) {
     function loadModules() {
       void getOrganizationSwitcherAction().then((result) => {
         if (!active || "error" in result) return;
+        setActiveContextName(result.activeOrganizationName);
         setEnabledModules(
           result.enabledModules.filter((module): module is OrganizationModule =>
             (DEFAULT_ORGANIZATION_MODULES as string[]).includes(module),
@@ -117,13 +121,14 @@ export function AppShell({ children }: AppShellProps) {
     };
   }, [pathname]);
 
-  const visibleNav = NAV_ITEMS.filter((item) =>
-    enabledModules.includes(item.module),
-  );
-  const visibleSidebar = SIDEBAR_ITEMS.filter((item) =>
-    enabledModules.includes(item.module),
-  );
-  const notificationsEnabled = enabledModules.includes("notifications");
+  const modules = enabledModules ?? [];
+  const visibleNav = enabledModules
+    ? NAV_ITEMS.filter((item) => modules.includes(item.module))
+    : [];
+  const visibleSidebar = enabledModules
+    ? SIDEBAR_ITEMS.filter((item) => modules.includes(item.module))
+    : [];
+  const notificationsEnabled = modules.includes("notifications");
 
   useEffect(() => {
     if (!launchChecked) {
@@ -174,9 +179,16 @@ export function AppShell({ children }: AppShellProps) {
           className="flex-1 overflow-y-auto px-3 py-4"
           aria-label="Navegação principal"
         >
-          <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+          <p className="px-3 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
             Navegação
           </p>
+          {activeContextName ? (
+            <p className="truncate px-3 pb-2 text-[11px] text-muted-foreground">
+              {activeContextName}
+            </p>
+          ) : (
+            <div className="pb-2" />
+          )}
           <div className="space-y-0.5">
             {visibleSidebar.map((item) => {
               const Icon = item.icon;

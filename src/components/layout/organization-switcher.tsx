@@ -74,9 +74,7 @@ export function OrganizationSwitcher({ className }: { className?: string }) {
           ? { ...current, activeOrganizationId: organizationId }
           : current,
       );
-      window.dispatchEvent(new Event("cantico:organization-changed"));
-      router.replace("/");
-      router.refresh();
+      window.location.replace(`${window.location.origin}/`);
     });
   }
 

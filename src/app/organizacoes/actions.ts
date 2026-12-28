@@ -16,6 +16,7 @@ export async function getOrganizationSwitcherAction(): Promise<
   | { error: string }
   | {
       activeOrganizationId: string;
+      activeOrganizationName: string;
       role: string;
       enabledModules: string[];
       organizations: {
@@ -32,6 +33,7 @@ export async function getOrganizationSwitcherAction(): Promise<
   if (!currentUser) return { error: "Sessão inválida." };
   return {
     activeOrganizationId: currentUser.activeOrganizationId,
+    activeOrganizationName: currentUser.organizationName,
     role: currentUser.role,
     enabledModules: currentUser.enabledModules,
     organizations: currentUser.organizations.map((item) => ({

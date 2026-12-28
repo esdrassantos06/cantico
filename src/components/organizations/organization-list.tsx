@@ -2,7 +2,6 @@
 
 import { useMemo, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Building2, ChevronRight, CornerDownRight, Home } from "lucide-react";
 import { toast } from "sonner";
 import { setActiveOrganizationAction } from "@/app/organizacoes/actions";
@@ -32,7 +31,6 @@ export function OrganizationList({
   activeOrganizationId: string;
   role: string;
 }) {
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   const groups = useMemo(() => {
@@ -58,8 +56,7 @@ export function OrganizationList({
         toast.error(result.error);
         return;
       }
-      router.push("/");
-      router.refresh();
+      window.location.replace(`${window.location.origin}/`);
     });
   }
 
