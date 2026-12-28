@@ -176,6 +176,13 @@
       "when": 1798488233669,
       "tag": "0024_home_community",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798488820422,
+      "tag": "0025_organization_brand",
+      "breakpoints": true
     }
   ]
 }

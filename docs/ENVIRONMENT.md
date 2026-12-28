@@ -36,3 +36,15 @@ O rate limiting usa Redis quando `REDIS_URL` está definida. A ligação valida 
 O worker usa `NOTIFICATION_RETENTION_DAYS` e `AUDIT_RETENTION_DAYS` para limpar, no fim de cada tick, jobs em estados terminais, `notification_log` e `audit_log` antigos. Jobs `pending` ou `processing` nunca são apagados.
 
 O script de bootstrap `pnpm auth:create-admin` lê `ADMIN_EMAIL`, `ADMIN_PASSWORD` e `ADMIN_NAME` (opcional). Os testes E2E usam `BREVO_API_URL` para um servidor local de captura de email e `BETTER_AUTH_URL` para a origem da app de teste.
+
+### Armazenamento de imagens (Bloco M)
+
+| Variável | Obrigatória | Descrição |
+|---|---|---|
+| `R2_ACCOUNT_ID` | Não | ID da conta Cloudflare para o bucket R2 |
+| `R2_ACCESS_KEY_ID` | Não | Access key S3-compatible do R2 |
+| `R2_SECRET_ACCESS_KEY` | Não | Secret key S3-compatible do R2 |
+| `R2_BUCKET` | Não | Nome do bucket (público para leitura) |
+| `R2_PUBLIC_URL` | Não | Domínio público do bucket (`https://pub-...r2.dev` ou domínio próprio) |
+
+O upload de logo/favicon em `/admin/configuracoes` só fica ativo quando estas variáveis estão definidas. O `REDIS_URL` deve usar `rediss://` (TLS), com `REDIS_TLS_CA` quando o certificado for privado.

@@ -17,6 +17,8 @@
 
 ### `organization`, `organization_member` (multitenancy)
 
+- `organization.logo_url` e `organization.favicon_url`: URLs públicas no object storage para identidade visual da organização.
+
 - `user.is_master_admin`: papel global de admin master, com acesso a todas as organizações principais e suborganizações.
 
 - `organization`: tenant principal (`parent_id` nulo) ou suborganização (`parent_id` da organização principal). `kind`: `church`, `band`, `other` ou `suborganization`. `enabled_modules` define os módulos visíveis (`home`, `repertoire`, `events`, `agenda`, `history`, `notifications`). As suborganizações não têm admin próprio.

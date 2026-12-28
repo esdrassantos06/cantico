@@ -59,6 +59,11 @@ export const serverEnvSchema = z.object({
     .string()
     .regex(/^[A-Za-z0-9:_-]+$/, "REDIS_KEY_PREFIX contém caracteres inválidos")
     .default("cantico:rate-limit"),
+  R2_ACCOUNT_ID: z.string().optional(),
+  R2_ACCESS_KEY_ID: z.string().optional(),
+  R2_SECRET_ACCESS_KEY: z.string().optional(),
+  R2_BUCKET: z.string().optional(),
+  R2_PUBLIC_URL: z.url().optional(),
   YOUTUBE_API_KEY: z.string().optional(),
   SPOTIFY_CLIENT_ID: z.string().optional(),
   SPOTIFY_CLIENT_SECRET: z.string().optional(),

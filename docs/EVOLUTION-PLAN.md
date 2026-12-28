@@ -16,7 +16,7 @@ Este documento centraliza os blocos do plano de evolução para não se perderem
 - **Bloco J**: concluído (versões com tom, cifra e links de mídia; versões extra na criação).
 - **Bloco K**: concluído (convite de membros por link reutilizável com aprovação pendente).
 - **Bloco L**: concluído (avisos, dízimos/ofertas, sugestões de louvores e ensaios na home).
-- **Bloco M**: por implementar.
+- **Bloco M**: implementado em código (identidade, SEO, temas, favicon, emails); falta configurar credenciais R2 e Redis TLS no Coolify/Vercel.
 
 ## Bloco A: infraestrutura, segurança e CI
 

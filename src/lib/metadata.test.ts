@@ -16,7 +16,7 @@ describe("buildPageMetadata", () => {
       title: "Repertório · Cântico",
       description: "Consulte o Repertório Oficial e as Músicas Externas.",
       siteName: "Cântico",
-      locale: "pt_BR",
+      locale: "pt_PT",
       type: "website",
     });
     expect(metadata.twitter).toMatchObject({

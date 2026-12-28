@@ -44,6 +44,9 @@ export type ActiveOrganization = {
   role: OrganizationRole;
   enabledModules: OrganizationModule[];
   isSuborganization: boolean;
+  brandName: string;
+  brandLogoUrl: string | null;
+  brandFaviconUrl: string | null;
   organizations: UserOrganization[];
 };
 
@@ -222,10 +225,23 @@ export async function getActiveOrganizationForUser(
     organizations.find((item) => item.id === cookieOrganizationId) ??
     defaultOrganization;
 
+  const [brand] = await getDb()
+    .select({
+      name: organization.name,
+      logoUrl: organization.logoUrl,
+      faviconUrl: organization.faviconUrl,
+    })
+    .from(organization)
+    .where(eq(organization.id, active.rootOrganizationId))
+    .limit(1);
+
   return {
     organizationId: active.rootOrganizationId,
     activeOrganizationId: active.id,
     organizationName: active.name,
+    brandName: brand?.name ?? active.name,
+    brandLogoUrl: brand?.logoUrl ?? null,
+    brandFaviconUrl: brand?.faviconUrl ?? null,
     organizationKind: active.kind,
     role: active.role,
     enabledModules:

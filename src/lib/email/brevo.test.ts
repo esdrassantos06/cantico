@@ -86,7 +86,7 @@ describe("Brevo email sender", () => {
     const body = JSON.parse(
       String((fetchMock.mock.calls[0] as [string, RequestInit])[1].body),
     );
-    expect(body.subject).toBe("Redefinir palavra-passe do Cântico");
+    expect(body.subject).toBe("Redefinir palavra-passe · Cântico");
     expect(body.textContent).toContain(
       "https://app.vercel.app/redefinir?token=abc",
     );

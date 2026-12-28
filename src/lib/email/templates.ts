@@ -23,12 +23,14 @@ interface EmailLayoutInput {
   ctaUrl: string;
   afterCtaHtml?: string;
   footerNote: string;
+  brandLogoUrl?: string | null;
 }
 
 function renderEmailLayout(input: EmailLayoutInput): string {
   const safeCtaUrl = escapeHtml(input.ctaUrl);
   const baseUrl = getAssetBaseUrl(input.ctaUrl);
-  const logoUrl = baseUrl ? `${baseUrl}/icons/icon-192x192.png` : null;
+  const logoUrl =
+    input.brandLogoUrl ?? (baseUrl ? `${baseUrl}/icons/icon-192x192.png` : null);
 
   return `<!doctype html>
 <html lang="pt-BR">
@@ -130,10 +132,13 @@ export function renderInviteEmail(input: {
   invitedByName: string;
   role: "admin" | "user";
   inviteUrl: string;
+  brandName?: string;
+  brandLogoUrl?: string | null;
 }): { subject: string; text: string; html: string } {
+  const brandName = input.brandName?.trim() || "Cântico";
   const roleLabel = input.role === "admin" ? "Administrador" : "Membro";
-  const subject = "Convite para o Cântico";
-  const text = `${input.invitedByName} convidou-o para o Cântico como ${roleLabel}.\n\nAceite o convite em: ${input.inviteUrl}\n\nO link expira em 7 dias.`;
+  const subject = `Convite para ${brandName}`;
+  const text = `${input.invitedByName} convidou-o para ${brandName} como ${roleLabel}.\n\nAceite o convite em: ${input.inviteUrl}\n\nO link expira em 7 dias.`;
   const bodyHtml = `
     <p style="margin:0 0 14px 0;">
       ${escapeHtml(input.invitedByName)} convidou-o para o <strong style="font-weight:600;">Cântico</strong> como:
@@ -161,17 +166,27 @@ export function renderInviteEmail(input: {
     ctaLabel: "Aceitar convite",
     ctaUrl: input.inviteUrl,
     afterCtaHtml,
-    footerNote:
-      "Este email foi enviado por um administrador do Cântico. Não responda a esta mensagem.",
+    footerNote: `Este email foi enviado por um administrador de ${brandName}. Não responda a esta mensagem.`,
+    brandLogoUrl: input.brandLogoUrl,
   });
-  return { subject, text, html };
+  return {
+    subject,
+    text,
+    html: html
+      .replaceAll("Cântico", brandName)
+      .replaceAll("Foi convidado para o " + brandName, `Foi convidado para ${brandName}`)
+      .replaceAll("no " + brandName, `em ${brandName}`),
+  };
 }
 
 export function renderPasswordResetEmail(input: {
   name: string;
   url: string;
+  brandName?: string;
+  brandLogoUrl?: string | null;
 }): { subject: string; text: string; html: string } {
-  const subject = "Redefinir palavra-passe do Cântico";
+  const brandName = input.brandName?.trim() || "Cântico";
+  const subject = `Redefinir palavra-passe · ${brandName}`;
   const text = `Olá, ${input.name}.\n\nRedefina a sua palavra-passe em: ${input.url}`;
   const bodyHtml = `
     <p style="margin:0 0 14px 0;">
@@ -195,6 +210,11 @@ export function renderPasswordResetEmail(input: {
     ctaUrl: input.url,
     afterCtaHtml,
     footerNote: "Este email foi enviado porque alguém pediu a redefinição de palavra-passe.",
+    brandLogoUrl: input.brandLogoUrl,
   });
-  return { subject, text, html };
+  return {
+    subject,
+    text,
+    html: html.replaceAll("Cântico", brandName),
+  };
 }

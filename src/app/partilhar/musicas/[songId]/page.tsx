@@ -31,6 +31,11 @@ export async function generateMetadata({
   return buildPageMetadata(
     song.title,
     `${song.mainArtist} · ${bank}${key}${bpm ? ` · ${bpm}` : ""}. Versões disponíveis e link para a cifra.`,
+    {
+      brandName: song.organizationName,
+      brandLogoUrl: song.organizationLogoUrl,
+      faviconUrl: song.organizationFaviconUrl,
+    },
   );
 }
 
@@ -56,7 +61,10 @@ async function PublicSongContent({
   }
 
   return (
-    <PublicShell>
+    <PublicShell
+      brandName={song.organizationName}
+      brandLogoUrl={song.organizationLogoUrl}
+    >
       <div className="space-y-8">
         <PageHeader
           badge={

@@ -13,6 +13,7 @@ import {
 import { AppShell } from "@/components/layout/app-shell";
 import { InstallationSettingsForm } from "@/components/admin/installation-settings-form";
 import { GivingSettingsForm } from "@/components/admin/giving-settings-form";
+import { OrganizationIdentityForm } from "@/components/admin/organization-identity-form";
 import { OnboardingPanel } from "@/components/admin/onboarding-panel";
 import { TagManager } from "@/components/repertoire/tag-manager";
 import { PageHeader } from "@/components/ui/page-header";
@@ -45,10 +46,19 @@ async function ConfiguracoesView() {
   const env = parseServerEnv();
   const publicEnv = parsePublicEnv();
   const db = getDb();
-  const [settings, homeSettings, tags, memberCount, songCount, eventCount, subCount, inviteCount] =
+  const [settings, homeSettings, brandRows, tags, memberCount, songCount, eventCount, subCount, inviteCount] =
     await Promise.all([
       getOrganizationSettings(admin.organizationId),
       getHomeSettings(admin.organizationId),
+      db
+        .select({
+          name: organization.name,
+          logoUrl: organization.logoUrl,
+          faviconUrl: organization.faviconUrl,
+        })
+        .from(organization)
+        .where(eq(organization.id, admin.organizationId))
+        .limit(1),
       getSongTags(admin.organizationId),
       db
         .select({ value: count() })
@@ -163,6 +173,20 @@ async function ConfiguracoesView() {
           doneSteps === steps.length
         }
       />
+
+      <section aria-label="Identidade da organização" className="surface space-y-4 p-5 sm:p-6">
+        <div>
+          <h2 className="section-title">Identidade da organização</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Nome, logo e favicon usados na aplicação e nos links públicos.
+          </p>
+        </div>
+        <OrganizationIdentityForm
+          organizationName={brandRows[0]?.name ?? organizationName}
+          logoUrl={brandRows[0]?.logoUrl ?? null}
+          faviconUrl={brandRows[0]?.faviconUrl ?? null}
+        />
+      </section>
 
       <section aria-label="Definições da organização" className="surface space-y-4 p-5 sm:p-6">
         <div>

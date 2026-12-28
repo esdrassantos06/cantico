@@ -2,6 +2,16 @@
 
 ## [Não lançado]
 
+### Adicionado (Bloco M: identidade da organização, temas e favicon)
+- Identidade da organização: `organization.logo_url` e `organization.favicon_url`, nome da organização a substituir o `Cântico` na navegação, cabeçalho público, rodapé, metadados e templates de email; favicon aplicado dinamicamente no contexto ativo.
+- Upload de logo/favicon em `/admin/configuracoes` para Cloudflare R2 via S3-compatible (`@aws-sdk/client-s3`), com validação de tipo/tamanho, remoção, auditoria e mensagem clara quando o armazenamento não está configurado.
+- SEO dinâmico por organização nos links públicos de eventos e músicas: nome, descrição, logo, favicon, Open Graph e Twitter da organização do link; locale PT-PT e Open Graph `pt_PT`.
+- Temas por utilizador: presets e cor principal personalizável para modo claro e escuro, guardada localmente (`localStorage`), aplicada antes do primeiro render e reativa às mudanças de tema.
+- Templates de email atualizados para usar nome/logo da organização; assunto/palavras e conteúdo em PT-PT.
+- Documentação de R2 e Redis (`rediss://`/`REDIS_TLS_CA`) em `.env.example` e `docs/ENVIRONMENT.md`.
+- Versão `1.25.0` em `package.json` e `worker/package.json`.
+
+
 ### Alterado
 - Textos unificados em português europeu (PT-PT): `palavra-passe`, `guardar`, `eliminar`, `equipa`, `telemóvel`, `registar`, `ecrã`, `aceder`, `partilhar` e `ficheiro` substituem formas PT-BR em interface, emails, notificações, erros, testes e documentação.
 - Documentação de internacionalização adicionada em `docs/I18N.md` e referenciada no README, com plano para inglês futuro via `next-intl`.

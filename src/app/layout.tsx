@@ -5,6 +5,7 @@ import { SwRegister } from "@/components/pwa/sw-register";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { parsePublicEnv } from "@/lib/env";
+import { EARLY_THEME_COLORS_SCRIPT } from "@/lib/theme/colors";
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     siteName: SITE_NAME,
-    locale: "pt_BR",
+    locale: "pt_PT",
     type: "website",
   },
   twitter: {
@@ -82,11 +83,14 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="pt-BR"
+      lang="pt-PT"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: EARLY_THEME_COLORS_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider
           attribute="class"

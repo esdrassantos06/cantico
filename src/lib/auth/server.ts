@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import {
   account,
   invitation,
+  organization,
   organizationMember,
   session,
   user as userTable,
@@ -54,7 +55,22 @@ function createAuth() {
       resetPasswordTokenExpiresIn: PASSWORD_RESET_TTL_SECONDS,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
-        await sendPasswordResetEmail({ to: user.email, name: user.name, url });
+        const [org] = await db
+          .select({ name: organization.name, logoUrl: organization.logoUrl })
+          .from(organizationMember)
+          .innerJoin(
+            organization,
+            eq(organization.id, organizationMember.organizationId),
+          )
+          .where(eq(organizationMember.userId, user.id))
+          .limit(1);
+        await sendPasswordResetEmail({
+          to: user.email,
+          name: user.name,
+          url,
+          brandName: org?.name,
+          brandLogoUrl: org?.logoUrl ?? null,
+        });
       },
     },
     socialProviders,

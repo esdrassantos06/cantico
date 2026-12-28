@@ -60,11 +60,15 @@ export async function sendInviteEmail(input: {
   inviteUrl: string;
   role: "admin" | "user";
   invitedByName: string;
+  brandName?: string;
+  brandLogoUrl?: string | null;
 }): Promise<void> {
   const { subject, text, html } = renderInviteEmail({
     invitedByName: input.invitedByName,
     role: input.role,
     inviteUrl: input.inviteUrl,
+    brandName: input.brandName,
+    brandLogoUrl: input.brandLogoUrl,
   });
   await sendEmail({
     to: input.to,
@@ -78,10 +82,14 @@ export async function sendPasswordResetEmail(input: {
   to: string;
   name: string;
   url: string;
+  brandName?: string;
+  brandLogoUrl?: string | null;
 }): Promise<void> {
   const { subject, text, html } = renderPasswordResetEmail({
     name: input.name,
     url: input.url,
+    brandName: input.brandName,
+    brandLogoUrl: input.brandLogoUrl,
   });
   await sendEmail({
     to: input.to,

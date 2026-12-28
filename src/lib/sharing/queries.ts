@@ -5,6 +5,7 @@ import {
   eventMinister,
   eventShare,
   eventSong,
+  organization,
   song,
   songVersion,
   user,
@@ -36,6 +37,9 @@ export type PublicEventSong = {
 };
 
 export type PublicEvent = {
+  organizationName: string;
+  organizationLogoUrl: string | null;
+  organizationFaviconUrl: string | null;
   id: string;
   name: string;
   eventDate: string;
@@ -49,6 +53,9 @@ export type PublicEvent = {
 };
 
 export type PublicSong = {
+  organizationName: string;
+  organizationLogoUrl: string | null;
+  organizationFaviconUrl: string | null;
   id: string;
   title: string;
   mainArtist: string;
@@ -102,9 +109,13 @@ export async function getPublicEventByToken(
       updatedAt: event.updatedAt,
       revokedAt: eventShare.revokedAt,
       responsibleName: user.name,
+      organizationName: organization.name,
+      organizationLogoUrl: organization.logoUrl,
+      organizationFaviconUrl: organization.faviconUrl,
     })
     .from(eventShare)
     .innerJoin(event, eq(event.id, eventShare.eventId))
+    .innerJoin(organization, eq(organization.id, event.organizationId))
     .leftJoin(user, eq(user.id, event.responsibleId))
     .where(eq(eventShare.tokenHash, hashShareToken(token)))
     .limit(1);
@@ -153,6 +164,9 @@ export async function getPublicEventByToken(
   });
 
   return {
+    organizationName: row.organizationName,
+    organizationLogoUrl: row.organizationLogoUrl,
+    organizationFaviconUrl: row.organizationFaviconUrl,
     id: row.eventId,
     name: row.name,
     eventDate: row.eventDate,
@@ -185,8 +199,12 @@ export async function getPublicSongById(
       bpm: song.bpm,
       chordsUrl: song.chordsUrl,
       chordsVerified: song.chordsVerified,
+      organizationName: organization.name,
+      organizationLogoUrl: organization.logoUrl,
+      organizationFaviconUrl: organization.faviconUrl,
     })
     .from(song)
+    .innerJoin(organization, eq(organization.id, song.organizationId))
     .where(eq(song.id, songId))
     .limit(1);
   if (!found) return null;

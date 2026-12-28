@@ -105,7 +105,15 @@ function mockOrganizations({
     }
     return {
       from: () => ({
-        where: async () => children,
+        where: () => {
+          const result = Promise.resolve(children) as Promise<typeof children> & {
+            limit?: (count: number) => Promise<{ name: string; logoUrl: null; faviconUrl: null }[]>;
+          };
+          result.limit = async () => [
+            { name: "Igreja A", logoUrl: null, faviconUrl: null },
+          ];
+          return result;
+        },
       }),
     };
   });

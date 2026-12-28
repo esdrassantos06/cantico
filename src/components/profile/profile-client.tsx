@@ -32,6 +32,7 @@ import { updateNameSchema, type UpdateNameInput } from "@/lib/auth/policy";
 import { INSTRUMENT_TAGS } from "@/lib/events/policy";
 import { cn } from "@/lib/utils";
 import { ClearOfflineDataButton } from "@/components/offline/clear-offline-data-button";
+import { ThemeColorSettings } from "@/components/profile/theme-color-settings";
 import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
 
 const TAG_ICONS: Record<string, typeof Drum> = {
@@ -308,6 +309,8 @@ export function ProfileClient({
           </div>
         )}
       </section>
+
+      <ThemeColorSettings />
 
       <section
         aria-label="Privacidade e dados pessoais"

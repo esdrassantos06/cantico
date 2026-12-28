@@ -29,6 +29,11 @@ export async function generateMetadata({
   return buildPageMetadata(
     event.name,
     `Escala de ${formatEventDate(event.eventDate)} com equipa, atribuições e setlist.`,
+    {
+      brandName: event.organizationName,
+      brandLogoUrl: event.organizationLogoUrl,
+      faviconUrl: event.organizationFaviconUrl,
+    },
   );
 }
 
@@ -54,7 +59,10 @@ async function PublicEventContent({
   }
 
   return (
-    <PublicShell>
+    <PublicShell
+      brandName={event.organizationName}
+      brandLogoUrl={event.organizationLogoUrl}
+    >
       <div className="space-y-8">
         <PageHeader
           badge={

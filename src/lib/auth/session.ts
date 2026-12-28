@@ -21,6 +21,9 @@ export type CurrentUser = {
   organizationKind: OrganizationKind;
   enabledModules: OrganizationModule[];
   isSuborganization: boolean;
+  brandName: string;
+  brandLogoUrl: string | null;
+  brandFaviconUrl: string | null;
   organizations: UserOrganization[];
 };
 
@@ -49,6 +52,9 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     organizationKind: activeOrganization.organizationKind,
     enabledModules: activeOrganization.enabledModules,
     isSuborganization: activeOrganization.isSuborganization,
+    brandName: activeOrganization.brandName,
+    brandLogoUrl: activeOrganization.brandLogoUrl,
+    brandFaviconUrl: activeOrganization.brandFaviconUrl,
     organizations: activeOrganization.organizations,
   };
 }

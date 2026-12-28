@@ -12,7 +12,7 @@ import {
   ListMusic,
   Music2,
 } from "lucide-react";
-import { Logo } from "@/components/brand/logo";
+import { LogoMark } from "@/components/brand/logo";
 import { PageTransition } from "@/components/motion/page-transition";
 import { PwaInstallTour } from "@/components/pwa/pwa-install-tour";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -97,6 +97,9 @@ function useActivePathname() {
 export type AppShellContext = OrganizationSwitcherData & {
   userId: string;
   activeOrganizationName: string;
+  brandName: string;
+  brandLogoUrl: string | null;
+  brandFaviconUrl: string | null;
   isSuborganization: boolean;
 };
 
@@ -161,6 +164,40 @@ export function AppShellClient({ children, context }: AppShellProps) {
     if (activeTab) saveLastTab(activeTab);
   }, [pathname, router]);
 
+  useEffect(() => {
+    const href = context.brandFaviconUrl ?? "/icon.svg";
+    let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "icon";
+      document.head.appendChild(link);
+    }
+    link.href = href;
+  }, [context.brandFaviconUrl]);
+
+  const brandMark = (compact: boolean) => (
+    <span className="inline-flex min-w-0 items-center gap-2">
+      {context.brandLogoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={context.brandLogoUrl}
+          alt=""
+          className={compact ? "h-7 w-auto max-w-28 object-contain" : "h-8 w-auto max-w-32 object-contain"}
+        />
+      ) : (
+        <LogoMark size={compact ? 26 : 30} />
+      )}
+      <span
+        className={cn(
+          "truncate font-semibold leading-none tracking-[-0.03em]",
+          compact ? "text-base" : "text-lg",
+        )}
+      >
+        {context.brandName}
+      </span>
+    </span>
+  );
+
   return (
     <div className="min-h-dvh flex flex-col md:flex-row bg-background text-foreground">
       <OfflineSync
@@ -181,7 +218,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
             prefetch
             className="rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Logo size={30} wordmarkClassName="text-lg" />
+            {brandMark(false)}
           </Link>
           <ThemeToggle />
         </div>
@@ -250,7 +287,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
             prefetch
             className="flex min-w-0 flex-col rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Logo size={26} wordmarkClassName="text-base" />
+            {brandMark(true)}
             <span
               className="mt-1 block max-w-[52vw] truncate text-[10px] leading-none text-muted-foreground"
               title={activeContextLabel}

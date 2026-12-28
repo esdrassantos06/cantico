@@ -27,6 +27,8 @@ export const organization = pgTable(
       (): AnyPgColumn => organization.id,
       { onDelete: "cascade" },
     ),
+    logoUrl: text("logo_url"),
+    faviconUrl: text("favicon_url"),
     enabledModules: text("enabled_modules")
       .array()
       .$type<
