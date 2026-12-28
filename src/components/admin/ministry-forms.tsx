@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useTransition, type SubmitEvent } from "react";
+import { useRef, useState, useTransition, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import {
   removeMinistryAssignmentAction,
 } from "@/app/admin/membros/actions";
 import { fieldClassName } from "@/components/ui/form-field";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { cn } from "@/lib/utils";
 
 export function MinistryCreateForm() {
@@ -166,11 +167,13 @@ export function MinistryAssignForm({
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, startTransition] = useTransition();
+  const [ministryId, setMinistryId] = useState(availableMinistries[0]?.id ?? "");
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || !ministryId) return;
     const data = new FormData(event.currentTarget);
+    data.set("ministryId", ministryId);
     startTransition(async () => {
       const result = await assignMinistryAction(data);
       if (result.error) {
@@ -183,6 +186,11 @@ export function MinistryAssignForm({
     });
   }
 
+  const single = availableMinistries.length === 1;
+  const targetName = single
+    ? availableMinistries[0]?.name
+    : "a suborganização";
+
   return (
     <form
       ref={formRef}
@@ -190,26 +198,32 @@ export function MinistryAssignForm({
       className="flex w-full items-center gap-2 sm:w-auto"
     >
       <input type="hidden" name="userId" value={userId} />
-      <select
-        name="ministryId"
-        required
-        disabled={pending}
-        aria-label={`Suborganização para ${memberName}`}
-        className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background pl-3 text-xs sm:flex-none"
-      >
-        <option value="">Adicionar suborganização</option>
-        {availableMinistries.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.name}
-          </option>
-        ))}
-      </select>
+      <input type="hidden" name="ministryId" value={ministryId} />
+      {single ? null : (
+        <SelectMenu
+          value={ministryId}
+          onValueChange={setMinistryId}
+          ariaLabel={`Suborganização para ${memberName}`}
+          placeholder="Escolher suborganização"
+          disabled={pending}
+          options={availableMinistries.map((item) => ({
+            value: item.id,
+            label: item.name,
+          }))}
+          className="w-full sm:w-48"
+        />
+      )}
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || !ministryId}
+        aria-label={`Adicionar ${memberName} a ${targetName}`}
         className="btn btn-outline btn-sm shrink-0"
       >
-        Adicionar
+        {pending
+          ? "Adicionando..."
+          : single
+            ? `Adicionar a ${targetName}`
+            : "Adicionar"}
       </button>
     </form>
   );

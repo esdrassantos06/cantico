@@ -9,6 +9,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { MemberAnonymizeForm } from "@/components/admin/member-anonymize-form";
 import { MemberDeleteForm } from "@/components/admin/member-delete-form";
 import { MemberResetPasswordForm } from "@/components/admin/member-reset-password-form";
@@ -133,11 +134,7 @@ export function MembersAdminClient({
     );
   }, [rootMembers, subFilter]);
 
-  const selectedLabel = selectedSuborganization
-    ? `${selectedSuborganization.name} · suborganização de ${organizationName}`
-    : selectedOrg === "master"
-      ? "Admin master · acesso global"
-      : `${organizationName} · organização principal`;
+
 
   function renderMemberActions(member: MemberAdminView) {
     return (
@@ -208,32 +205,56 @@ export function MembersAdminClient({
                 className="size-3.5 text-muted-foreground"
                 aria-hidden="true"
               />
-              Organização
+              Ver membros de
             </label>
-            <select
+            <SelectMenu
               id="members-org-select"
               value={selectedOrg}
-              onChange={(event) => {
-                setSelectedOrg(event.target.value);
+              onValueChange={(value) => {
+                setSelectedOrg(value);
                 setSubFilter("all");
               }}
-              className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-            >
-              <option value="root">
-                {organizationName} · Organização principal (
-                {rootMembers.length})
-              </option>
-              {suborganizations.map((sub) => (
-                <option key={sub.id} value={sub.id}>
-                  ↳ {sub.name} · Suborganização (
-                  {rootMembersBySub.get(sub.id)?.length ?? 0})
-                </option>
-              ))}
-              <option value="master">Admin master ({masters.length})</option>
-            </select>
+              ariaLabel="Escolher organização ou suborganização"
+              options={[
+                {
+                  value: "root",
+                  label: `${organizationName} · Organização principal`,
+                  description: `${rootMembers.length} ${
+                    rootMembers.length === 1 ? "membro" : "membros"
+                  } no total`,
+                  icon: <Building2 className="size-3.5" />,
+                },
+                ...suborganizations.map((sub) => ({
+                  value: sub.id,
+                  label: sub.name,
+                  description: `Suborganização de ${organizationName} · ${
+                    rootMembersBySub.get(sub.id)?.length ?? 0
+                  } ${
+                    (rootMembersBySub.get(sub.id)?.length ?? 0) === 1
+                      ? "membro"
+                      : "membros"
+                  }`,
+                  icon: <CornerDownRight className="size-3.5" />,
+                })),
+                {
+                  value: "master",
+                  label: "Admin master",
+                  description: `${masters.length} ${
+                    masters.length === 1
+                      ? "administrador global"
+                      : "administradores globais"
+                  } · acesso a tudo`,
+                  icon: <Crown className="size-3.5" />,
+                },
+              ]}
+            />
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground sm:max-w-xs sm:text-right">
-            A mostrar <span className="font-medium text-foreground">{selectedLabel}</span>
+            {selectedSuborganization
+              ? `A mostrar ${rootMembersBySub.get(selectedSuborganization.id)?.length ?? 0} membros associados a ${selectedSuborganization.name}.`
+              : selectedOrg === "master"
+                ? "A mostrar administradores com acesso global, independente da organização."
+                : "A mostrar todos os membros da organização principal. As tags indicam as suborganizações de cada um."}
           </p>
         </div>
       </section>
@@ -247,12 +268,13 @@ export function MembersAdminClient({
             <div className="space-y-3 border-b border-border p-4 sm:p-5">
               <div>
                 <h2 className="text-sm font-semibold">
-                  Membros da organização principal
+                  Todos os membros de {organizationName}
                 </h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {filteredRootMembers.length} de {rootMembers.length}{" "}
-                  {rootMembers.length === 1 ? "membro" : "membros"}. Passe numa
-                  tag para filtrar quem pertence a cada suborganização.
+                  {rootMembers.length === 1 ? "membro" : "membros"} da
+                  organização principal. Cada membro mostra as suborganizações
+                  a que pertence; use os filtros para agrupar.
                 </p>
               </div>
               <div
@@ -437,15 +459,16 @@ export function MembersAdminClient({
                   <div className="space-y-3">
                     <h3 className="flex items-center gap-1.5 text-xs font-semibold">
                       <Users className="size-3.5" aria-hidden="true" />
-                      Membros nesta suborganização
+                      Membros em {selectedSuborganization.name}
                       <span className="font-mono font-normal text-muted-foreground">
                         {assigned.length}
                       </span>
                     </h3>
                     {assigned.length === 0 ? (
                       <p className="rounded-xl border border-dashed border-border bg-card px-4 py-4 text-sm text-muted-foreground">
-                        Nenhum membro associado ainda. Adicione membros da
-                        organização principal abaixo.
+                        Ainda não há membros em {selectedSuborganization.name}.
+                        Escolha um membro da organização principal abaixo para
+                        o associar a esta suborganização.
                       </p>
                     ) : (
                       assigned.map((member) => (
@@ -472,10 +495,16 @@ export function MembersAdminClient({
 
                   {available.length > 0 ? (
                     <div className="space-y-2 border-t border-border pt-4">
-                      <h3 className="flex items-center gap-1.5 text-xs font-semibold">
-                        <UserPlus className="size-3.5" aria-hidden="true" />
-                        Adicionar membros da organização principal
-                      </h3>
+                      <div className="space-y-0.5">
+                        <h3 className="flex items-center gap-1.5 text-xs font-semibold">
+                          <UserPlus className="size-3.5" aria-hidden="true" />
+                          Adicionar membros a {selectedSuborganization.name}
+                        </h3>
+                        <p className="text-[11px] leading-relaxed text-muted-foreground">
+                          Escolha um membro da organização principal para o
+                          associar a esta suborganização.
+                        </p>
+                      </div>
                       <div className="space-y-2">
                         {available.map((member) => (
                           <div
