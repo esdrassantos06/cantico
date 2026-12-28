@@ -22,7 +22,11 @@ vi.mock("@/lib/env", () => ({ parseServerEnv: mocks.parseServerEnv }));
 
 import { resetRateLimits } from "@/lib/security/rate-limit";
 import {
+  assignMinistryAction,
+  createMinistryAction,
   deleteMemberAction,
+  deleteMinistryAction,
+  removeMinistryAssignmentAction,
   sendPasswordResetAction,
   setUserRoleAction,
 } from "./actions";
@@ -216,5 +220,104 @@ describe("setUserRoleAction", () => {
       error: "É necessário manter pelo menos um administrador.",
     });
     expect(db.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("ministry actions", () => {
+  const ministryId = "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f";
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+  });
+
+  function mockCreateDb(created: { id: string }[]) {
+    const returning = vi.fn().mockResolvedValue(created);
+    const onConflictDoNothing = vi.fn().mockReturnValue({ returning });
+    const values = vi.fn().mockReturnValue({ onConflictDoNothing });
+    const insert = vi.fn().mockReturnValue({ values });
+    mocks.getDb.mockReturnValue({ insert });
+    return { insert, values, onConflictDoNothing, returning };
+  }
+
+  function mockDeleteDb() {
+    const where = vi.fn().mockResolvedValue(undefined);
+    const del = vi.fn().mockReturnValue({ where });
+    mocks.getDb.mockReturnValue({ delete: del });
+    return { delete: del, where };
+  }
+
+  function mockAssignDb() {
+    const onConflictDoNothing = vi.fn().mockResolvedValue(undefined);
+    const values = vi.fn().mockReturnValue({ onConflictDoNothing });
+    const insert = vi.fn().mockReturnValue({ values });
+    mocks.getDb.mockReturnValue({ insert });
+    return { insert, values, onConflictDoNothing };
+  }
+
+  it("cria um ministério e revalida a página de membros", async () => {
+    const db = mockCreateDb([{ id: ministryId }]);
+    const data = new FormData();
+    data.set("name", "Louvor");
+
+    const result = await createMinistryAction(data);
+
+    expect(result).toEqual({ ok: true });
+    expect(db.values).toHaveBeenCalledWith({ name: "Louvor" });
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/membros");
+  });
+
+  it("devolve erro quando o ministério já existe ou o nome é inválido", async () => {
+    mockCreateDb([]);
+    const duplicate = new FormData();
+    duplicate.set("name", "Louvor");
+
+    expect(await createMinistryAction(duplicate)).toEqual({
+      error: "Já existe um ministério com esse nome.",
+    });
+
+    const invalid = new FormData();
+    invalid.set("name", "x");
+    expect((await createMinistryAction(invalid)).error).toMatch(/curto/);
+  });
+
+  it("remove um ministério válido e rejeita identificadores inválidos", async () => {
+    const db = mockDeleteDb();
+    const data = new FormData();
+    data.set("ministryId", ministryId);
+
+    expect(await deleteMinistryAction(data)).toEqual({ ok: true });
+    expect(db.delete).toHaveBeenCalled();
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/membros");
+
+    const invalid = new FormData();
+    invalid.set("ministryId", "nope");
+    expect(await deleteMinistryAction(invalid)).toEqual({
+      error: "Ministério inválido.",
+    });
+  });
+
+  it("atribui e remove ministérios de um membro", async () => {
+    const assignDb = mockAssignDb();
+    const assignData = new FormData();
+    assignData.set("userId", "user-1");
+    assignData.set("ministryId", ministryId);
+
+    expect(await assignMinistryAction(assignData)).toEqual({ ok: true });
+    expect(assignDb.values).toHaveBeenCalledWith({
+      userId: "user-1",
+      ministryId,
+    });
+
+    const deleteDb = mockDeleteDb();
+    expect(await removeMinistryAssignmentAction(assignData)).toEqual({
+      ok: true,
+    });
+    expect(deleteDb.delete).toHaveBeenCalled();
+
+    const invalid = new FormData();
+    expect(await assignMinistryAction(invalid)).toEqual({
+      error: "Dados inválidos.",
+    });
   });
 });

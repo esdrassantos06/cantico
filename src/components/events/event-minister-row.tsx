@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { MinisterBadge } from "@/components/events/assignment-badges";
@@ -44,6 +44,21 @@ export function EventMinisterRow({
     setEditing(false);
   }
 
+  async function remove(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    setPending(true);
+    const result = await removeEventMinisterAction(
+      new FormData(event.currentTarget),
+    );
+    setPending(false);
+    if (result?.error) {
+      toast.error(result.error);
+      return;
+    }
+    toast.success(result?.success ?? "Membro removido da equipe.");
+  }
+
   function cancel() {
     setAssignment(minister.assignment);
     setIsMinister(minister.isMinister);
@@ -72,13 +87,14 @@ export function EventMinisterRow({
             >
               <Pencil className="size-4" aria-hidden="true" />
             </button>
-            <form action={removeEventMinisterAction}>
+            <form onSubmit={remove}>
               <input type="hidden" name="eventId" value={eventId} />
               <input type="hidden" name="userId" value={minister.userId} />
               <button
                 type="submit"
+                disabled={pending}
                 aria-label={`Remover ${minister.name} da equipe`}
-                className="inline-flex size-11 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10"
+                className="inline-flex size-11 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Trash2 className="size-4" aria-hidden="true" />
               </button>

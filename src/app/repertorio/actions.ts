@@ -2,7 +2,6 @@
 
 import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import {
   invalidateExternalSongsCache,
   invalidateOfficialSongsCache,
@@ -33,7 +32,11 @@ function invalidateBankCache(bank: SongBank, songId?: string): void {
   }
 }
 
-export type SongFormState = { error?: string; success?: string };
+export type SongFormState = {
+  error?: string;
+  success?: string;
+  songId?: string;
+};
 
 export async function createSongAction(
   input: unknown,
@@ -70,7 +73,7 @@ export async function createSongAction(
 
   invalidateBankCache(parsed.data.bank, songId);
   revalidatePath("/repertorio");
-  redirect(`/repertorio/${songId}`);
+  return { success: "Música criada.", songId };
 }
 
 export async function updateSongAction(
@@ -221,10 +224,13 @@ export async function updateVersionAction(
   return { success: "Versão atualizada." };
 }
 
-export async function deleteVersionAction(formData: FormData): Promise<void> {
+export async function deleteVersionAction(
+  formData: FormData,
+): Promise<SongFormState> {
   await requireAdmin();
   const songId = textField(formData, "songId");
   const versionId = textField(formData, "versionId");
+  if (!songId || !versionId) return { error: "Dados inválidos." };
 
   const db = getDb();
   const [existing] = await db
@@ -232,19 +238,26 @@ export async function deleteVersionAction(formData: FormData): Promise<void> {
     .from(song)
     .where(eq(song.id, songId))
     .limit(1);
+  if (!existing) return { error: "Música não encontrada." };
 
-  await db
+  const [removed] = await db
     .delete(songVersion)
-    .where(and(eq(songVersion.id, versionId), eq(songVersion.songId, songId)));
+    .where(and(eq(songVersion.id, versionId), eq(songVersion.songId, songId)))
+    .returning({ id: songVersion.id });
+  if (!removed) return { error: "Versão não encontrada." };
 
-  if (existing) invalidateBankCache(existing.bank, songId);
+  invalidateBankCache(existing.bank, songId);
   revalidatePath("/repertorio");
   revalidatePath(`/repertorio/${songId}`);
+  return { success: "Versão removida." };
 }
 
-export async function deleteSongAction(formData: FormData): Promise<void> {
+export async function deleteSongAction(
+  formData: FormData,
+): Promise<SongFormState> {
   await requireAdmin();
   const songId = textField(formData, "songId");
+  if (!songId) return { error: "Dados inválidos." };
 
   const db = getDb();
   const [existing] = await db
@@ -252,14 +265,12 @@ export async function deleteSongAction(formData: FormData): Promise<void> {
     .from(song)
     .where(eq(song.id, songId))
     .limit(1);
+  if (!existing) return { error: "Música não encontrada." };
 
-  if (existing) {
-    await db.delete(song).where(eq(song.id, songId));
-    invalidateBankCache(existing.bank, songId);
-  }
-
+  await db.delete(song).where(eq(song.id, songId));
+  invalidateBankCache(existing.bank, songId);
   revalidatePath("/repertorio");
-  redirect("/repertorio");
+  return { success: "Música excluída." };
 }
 
 export async function setPreferredKeyAction(input: {

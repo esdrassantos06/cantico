@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createSongAction } from "@/app/repertorio/actions";
 import {
@@ -17,6 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export function SongCreateForm() {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -38,7 +40,17 @@ export function SongCreateForm() {
 
   async function onSubmit(values: CreateSongInput) {
     const response = await createSongAction(values);
-    if (response?.error) toast.error(response.error);
+    if (response?.error) {
+      toast.error(response.error);
+      return;
+    }
+    if (response?.success) {
+      toast.success(response.success);
+      router.push(
+        response.songId ? `/repertorio/${response.songId}` : "/repertorio",
+      );
+      router.refresh();
+    }
   }
 
   return (

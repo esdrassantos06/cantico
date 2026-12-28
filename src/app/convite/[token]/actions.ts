@@ -4,7 +4,6 @@ import { randomUUID } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import {
   acceptInviteSchema,
   type AcceptInviteInput,
@@ -15,7 +14,7 @@ import { getAuth } from "@/lib/auth/server";
 import { getDb } from "@/lib/db";
 import { account, invitation, user } from "@/lib/db/schema";
 
-export type AcceptInviteState = { error?: string };
+export type AcceptInviteState = { error?: string; success?: string };
 
 export async function acceptInviteAction(
   input: AcceptInviteInput,
@@ -98,5 +97,5 @@ export async function acceptInviteAction(
     };
   }
 
-  redirect("/");
+  return { success: "Conta criada. Bem-vindo ao Cântico." };
 }

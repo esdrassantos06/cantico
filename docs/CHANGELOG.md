@@ -2,6 +2,16 @@
 
 ## [Não lançado]
 
+## [1.4.0] - 2026-12-28
+
+### Alterado (cobertura completa de toasts)
+- Toasts de sucesso e erro nas ações restantes de administração de ministérios e atribuições, eventos (duplicar, finalizar ou guardar rascunho, substituir e remover membros, excluir), repertório (criar e excluir músicas e versões), aceitação de convite, tom preferido e instrumentos do perfil.
+- Ações de servidor passam a devolver resultados em vez de redirecionar diretamente, permitindo mostrar o toast antes da navegação no cliente.
+- Testes das ações de ministérios, eventos, repertório e aceitação de convite em `src/app/admin/membros/actions.test.ts`, `src/app/eventos/actions.test.ts`, `src/app/repertorio/actions.test.ts` e `src/app/convite/[token]/actions.test.ts`.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.4.0.
+
+## [1.3.0] - 2026-12-28
+
 ### Adicionado
 - Checkbox "Cifra verificada" ao criar músicas em `/repertorio/nova` e em cada item da pré-visualização de importação em `/repertorio/importar`, incluindo o estado `chordsVerified` nos schemas, ações de servidor e testes.
 - Versões de `package.json` e `worker/package.json` atualizadas para 1.3.0.

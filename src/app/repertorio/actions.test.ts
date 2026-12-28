@@ -21,7 +21,12 @@ vi.mock("@/lib/cache", () => ({
   invalidateExternalSongsCache: mocks.invalidateExternalSongsCache,
 }));
 
-import { createSongAction, updateVersionAction } from "./actions";
+import {
+  createSongAction,
+  deleteSongAction,
+  deleteVersionAction,
+  updateVersionAction,
+} from "./actions";
 
 const songId = "8b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f";
 const versionId = "1b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f";
@@ -88,10 +93,10 @@ describe("createSongAction", () => {
     mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
   });
 
-  it("guarda a cifra verificada ao criar a música", async () => {
+  it("guarda a cifra verificada e devolve o identificador da música", async () => {
     const db = mockCreateDb();
 
-    await createSongAction({
+    const result = await createSongAction({
       bank: "official",
       title: "A Casa É Sua",
       mainArtist: "Casa Worship",
@@ -102,9 +107,11 @@ describe("createSongAction", () => {
       versionUrl: "https://youtube.com/watch?v=1",
     });
 
+    expect(result).toEqual({ success: "Música criada.", songId });
     expect(db.songValues).toHaveBeenCalledWith(
       expect.objectContaining({ chordsVerified: true }),
     );
+    expect(mocks.invalidateOfficialSongsCache).toHaveBeenCalledWith(songId);
   });
 
   it("assume cifra não verificada quando não assinalada", async () => {
@@ -181,6 +188,102 @@ describe("updateVersionAction", () => {
       label: null,
       performer: null,
       url: "https://youtu.be/new",
+    });
+  });
+});
+
+function mockDeleteDb({
+  songRows = [{ id: songId, bank: "official" }],
+  removedVersions = [{ id: versionId }],
+}: {
+  songRows?: { id: string; bank: string }[];
+  removedVersions?: { id: string }[];
+} = {}) {
+  const limit = vi.fn().mockResolvedValue(songRows);
+  const selectWhere = vi.fn().mockReturnValue({ limit });
+  const selectFrom = vi.fn().mockReturnValue({ where: selectWhere });
+  const select = vi.fn().mockReturnValue({ from: selectFrom });
+  const returning = vi.fn().mockResolvedValue(removedVersions);
+  const deleteWhere = vi.fn().mockReturnValue({ returning });
+  const deleteNoReturningWhere = vi.fn().mockResolvedValue(undefined);
+  const del = vi
+    .fn()
+    .mockReturnValueOnce({ where: deleteWhere })
+    .mockReturnValueOnce({ where: deleteNoReturningWhere });
+  mocks.getDb.mockReturnValue({ select, delete: del });
+  return {
+    del,
+    deleteWhere,
+    deleteNoReturningWhere,
+    returning,
+    selectWhere,
+  };
+}
+
+describe("deleteVersionAction", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+  });
+
+  function form() {
+    const data = new FormData();
+    data.set("songId", songId);
+    data.set("versionId", versionId);
+    return data;
+  }
+
+  it("remove a versão e limpa a cache da música", async () => {
+    const db = mockDeleteDb();
+
+    const result = await deleteVersionAction(form());
+
+    expect(result).toEqual({ success: "Versão removida." });
+    expect(db.del).toHaveBeenCalled();
+    expect(mocks.invalidateOfficialSongsCache).toHaveBeenCalledWith(songId);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/repertorio");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith(`/repertorio/${songId}`);
+  });
+
+  it("mostra erro quando a música ou a versão não existem", async () => {
+    mockDeleteDb({ songRows: [] });
+    expect(await deleteVersionAction(form())).toEqual({
+      error: "Música não encontrada.",
+    });
+
+    mockDeleteDb({ removedVersions: [] });
+    expect(await deleteVersionAction(form())).toEqual({
+      error: "Versão não encontrada.",
+    });
+  });
+});
+
+describe("deleteSongAction", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.requireAdmin.mockResolvedValue({ id: "admin-1" });
+  });
+
+  it("remove a música e devolve sucesso", async () => {
+    const db = mockDeleteDb();
+    const data = new FormData();
+    data.set("songId", songId);
+
+    const result = await deleteSongAction(data);
+
+    expect(result).toEqual({ success: "Música excluída." });
+    expect(db.del).toHaveBeenCalled();
+    expect(mocks.invalidateOfficialSongsCache).toHaveBeenCalledWith(songId);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/repertorio");
+  });
+
+  it("mostra erro quando a música não existe", async () => {
+    mockDeleteDb({ songRows: [] });
+    const data = new FormData();
+    data.set("songId", songId);
+
+    expect(await deleteSongAction(data)).toEqual({
+      error: "Música não encontrada.",
     });
   });
 });

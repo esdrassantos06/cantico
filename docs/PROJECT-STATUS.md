@@ -1,13 +1,13 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.3.0
+- **Versão atual**: 1.4.0
 - **Fase atual**: Fase 8 concluída; rate limiting local, documentação de contribuição, endurecimento do CI, acessibilidade e performance aplicados
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
 ## Funcionalidades Concluídas
 - Checkbox "Cifra verificada" nos formulários de criação de música e na pré-visualização de importação de músicas/playlists, aplicada individualmente a cada música importada.
-- Toasts do shadcn (Sonner) para feedback de ações em todo o app, com `Toaster` no layout raiz.
+- Toasts do shadcn (Sonner) para feedback de ações em todo o app, incluindo administração de ministérios, eventos, repertório, aceitação de convite e perfil, com `Toaster` no layout raiz.
 - Banner de lembretes da home com texto próprio para computador (ativar notificações no navegador) e celular (instalar app).
 - Troca de rotas sem animações de entrada bloqueantes e com prefetch em todos os links internos, apoiada no cache privado e no Partial Prefetching.
 - Recuperação de senha iniciada apenas por administradores em `/admin/membros`, com página pública `/redefinir`, token de 1 hora, cooldown de envio, revogação de sessões e endpoint público de pedido desativado.

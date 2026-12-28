@@ -85,7 +85,12 @@ export function RepertoireClient({
         else delete next[songId];
         return next;
       });
+      return;
     }
+    toast.success(
+      value ? "Tom preferido atualizado." : "Tom preferido removido.",
+      { duration: 1500 },
+    );
   }
 
   return (

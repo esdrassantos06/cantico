@@ -20,27 +20,42 @@ function field(formData: FormData, name: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function createMinistryAction(formData: FormData): Promise<void> {
+export type MinistryActionResult = {
+  ok?: true;
+  error?: string;
+};
+
+export async function createMinistryAction(
+  formData: FormData,
+): Promise<MinistryActionResult> {
   await requireAdmin();
   const parsed = z
     .string()
     .min(2, "Nome muito curto.")
     .max(80, "Nome muito longo.")
     .safeParse(field(formData, "name"));
-  if (!parsed.success) return;
-  await getDb()
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Nome inválido." };
+  }
+  const [created] = await getDb()
     .insert(ministry)
     .values({ name: parsed.data })
-    .onConflictDoNothing();
+    .onConflictDoNothing()
+    .returning({ id: ministry.id });
+  if (!created) return { error: "Já existe um ministério com esse nome." };
   revalidatePath("/admin/membros");
+  return { ok: true };
 }
 
-export async function deleteMinistryAction(formData: FormData): Promise<void> {
+export async function deleteMinistryAction(
+  formData: FormData,
+): Promise<MinistryActionResult> {
   await requireAdmin();
   const parsed = z.uuid().safeParse(field(formData, "ministryId"));
-  if (!parsed.success) return;
+  if (!parsed.success) return { error: "Ministério inválido." };
   await getDb().delete(ministry).where(eq(ministry.id, parsed.data));
   revalidatePath("/admin/membros");
+  return { ok: true };
 }
 
 export type SetUserRoleResult = {
@@ -178,7 +193,9 @@ export async function sendPasswordResetAction(
   return { ok: true };
 }
 
-export async function assignMinistryAction(formData: FormData): Promise<void> {
+export async function assignMinistryAction(
+  formData: FormData,
+): Promise<MinistryActionResult> {
   await requireAdmin();
   const parsed = z
     .object({ userId: z.string().min(1), ministryId: z.uuid() })
@@ -186,17 +203,18 @@ export async function assignMinistryAction(formData: FormData): Promise<void> {
       userId: field(formData, "userId"),
       ministryId: field(formData, "ministryId"),
     });
-  if (!parsed.success) return;
+  if (!parsed.success) return { error: "Dados inválidos." };
   await getDb()
     .insert(userMinistry)
     .values(parsed.data)
     .onConflictDoNothing();
   revalidatePath("/admin/membros");
+  return { ok: true };
 }
 
 export async function removeMinistryAssignmentAction(
   formData: FormData,
-): Promise<void> {
+): Promise<MinistryActionResult> {
   await requireAdmin();
   const parsed = z
     .object({ userId: z.string().min(1), ministryId: z.uuid() })
@@ -204,7 +222,7 @@ export async function removeMinistryAssignmentAction(
       userId: field(formData, "userId"),
       ministryId: field(formData, "ministryId"),
     });
-  if (!parsed.success) return;
+  if (!parsed.success) return { error: "Dados inválidos." };
   await getDb()
     .delete(userMinistry)
     .where(
@@ -214,4 +232,5 @@ export async function removeMinistryAssignmentAction(
       ),
     );
   revalidatePath("/admin/membros");
+  return { ok: true };
 }

@@ -1,0 +1,202 @@
+"use client";
+
+import { useTransition, type SubmitEvent } from "react";
+import { useRouter } from "next/navigation";
+import { Copy, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import {
+  deleteEventAction,
+  duplicateEventAction,
+  setEventStatusAction,
+  substituteEventMinisterAction,
+} from "@/app/eventos/actions";
+
+export function EventDuplicateForm({ eventId }: { eventId: string }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const data = new FormData(event.currentTarget);
+    startTransition(async () => {
+      const result = await duplicateEventAction(data);
+      if (result.error || !result.eventId) {
+        toast.error(result.error ?? "Não foi possível duplicar o evento.");
+        return;
+      }
+      toast.success(result.success ?? "Escolha a nova data para duplicar.");
+      router.push(`/eventos/novo?duplicar=${result.eventId}`);
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input type="hidden" name="eventId" value={eventId} />
+      <button
+        type="submit"
+        disabled={pending}
+        className="btn btn-secondary btn-sm"
+      >
+        <Copy className="size-3.5" aria-hidden="true" />
+        Duplicar sem data
+      </button>
+    </form>
+  );
+}
+
+interface EventStatusFormProps {
+  eventId: string;
+  status: "draft" | "finalized";
+}
+
+export function EventStatusForm({ eventId, status }: EventStatusFormProps) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const nextStatus = status === "finalized" ? "draft" : "finalized";
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    startTransition(async () => {
+      const result = await setEventStatusAction({
+        eventId,
+        status: nextStatus,
+      });
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success(
+        result.success ??
+          (nextStatus === "finalized"
+            ? "Escala finalizada."
+            : "Evento guardado como rascunho."),
+      );
+      router.refresh();
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <button
+        type="submit"
+        disabled={pending}
+        className="btn btn-primary btn-sm"
+      >
+        {status === "finalized"
+          ? "Guardar como rascunho"
+          : "Finalizar escala"}
+      </button>
+    </form>
+  );
+}
+
+export function EventDeleteForm({ eventId }: { eventId: string }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const data = new FormData(event.currentTarget);
+    startTransition(async () => {
+      const result = await deleteEventAction(data);
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success(result.success ?? "Evento excluído.");
+      router.push("/eventos");
+      router.refresh();
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input type="hidden" name="eventId" value={eventId} />
+      <button
+        type="submit"
+        disabled={pending}
+        className="btn btn-danger btn-sm"
+      >
+        <Trash2 className="size-3.5" aria-hidden="true" />
+        Excluir evento
+      </button>
+    </form>
+  );
+}
+
+interface EventSubstituteFormProps {
+  eventId: string;
+  ministers: { userId: string; name: string; assignment: string }[];
+  users: { id: string; name: string }[];
+}
+
+export function EventSubstituteForm({
+  eventId,
+  ministers,
+  users,
+}: EventSubstituteFormProps) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const data = new FormData(event.currentTarget);
+    startTransition(async () => {
+      const result = await substituteEventMinisterAction(data);
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success(result.success ?? "Membro substituído.");
+      router.refresh();
+    });
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-3 border-t border-border pt-4"
+    >
+      <input type="hidden" name="eventId" value={eventId} />
+      <p className="meta-label">Substituir membro</p>
+      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] sm:items-center">
+        <select
+          name="fromUserId"
+          required
+          disabled={pending}
+          aria-label="Membro a substituir"
+          className="h-11 w-full rounded-lg border border-input bg-background pl-3 text-xs"
+        >
+          {ministers.map((minister) => (
+            <option key={minister.userId} value={minister.userId}>
+              {minister.name} · {minister.assignment}
+            </option>
+          ))}
+        </select>
+        <span className="hidden text-xs text-muted-foreground sm:block">
+          por
+        </span>
+        <select
+          name="toUserId"
+          required
+          disabled={pending}
+          aria-label="Novo membro"
+          className="h-11 w-full rounded-lg border border-input bg-background pl-3 text-xs"
+        >
+          {users.map((userOption) => (
+            <option key={userOption.id} value={userOption.id}>
+              {userOption.name}
+            </option>
+          ))}
+        </select>
+        <button type="submit" disabled={pending} className="btn btn-secondary btn-sm">
+          Substituir
+        </button>
+      </div>
+    </form>
+  );
+}

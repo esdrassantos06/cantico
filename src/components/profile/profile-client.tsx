@@ -101,7 +101,9 @@ export function ProfileClient({
     if (result?.error) {
       toast.error(result.error);
       setSelectedTags(previous);
+      return;
     }
+    toast.success("Instrumentos atualizados.", { duration: 1500 });
   }
 
   return (

@@ -6,26 +6,24 @@ import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import {
   AlertTriangle,
-  Copy,
   Link2,
   ListMusic,
   Music2,
   Pencil,
-  Trash2,
   Users,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import {
+  EventDeleteForm,
+  EventDuplicateForm,
+  EventStatusForm,
+  EventSubstituteForm,
+} from "@/components/events/event-admin-forms";
 import { EventMinisterForm } from "@/components/events/event-minister-form";
 import { EventMinisterRow } from "@/components/events/event-minister-row";
 import { EventSongRow } from "@/components/events/event-song-row";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventDetailPageSkeleton } from "@/components/ui/skeletons";
-import {
-  deleteEventAction,
-  duplicateEventAction,
-  setEventStatusFormAction,
-  substituteEventMinisterAction,
-} from "@/app/eventos/actions";
 import {
   createEventShareFormAction,
   revokeEventShareFormAction,
@@ -165,26 +163,8 @@ async function EventDetailView({ id }: { id: string }) {
                 <Pencil className="size-3.5" aria-hidden="true" />
                 Editar dados
               </Link>
-              <form action={duplicateEventAction}>
-                <input type="hidden" name="eventId" value={event.id} />
-                <button type="submit" className="btn btn-secondary btn-sm">
-                  <Copy className="size-3.5" aria-hidden="true" />
-                  Duplicar sem data
-                </button>
-              </form>
-              <form action={setEventStatusFormAction}>
-                <input type="hidden" name="eventId" value={event.id} />
-                <input
-                  type="hidden"
-                  name="status"
-                  value={event.status === "finalized" ? "draft" : "finalized"}
-                />
-                <button type="submit" className="btn btn-primary btn-sm">
-                  {event.status === "finalized"
-                    ? "Guardar como rascunho"
-                    : "Finalizar escala"}
-                </button>
-              </form>
+              <EventDuplicateForm eventId={event.id} />
+              <EventStatusForm eventId={event.id} status={event.status} />
             </>
           ) : undefined
         }
@@ -287,53 +267,16 @@ async function EventDetailView({ id }: { id: string }) {
                     (minister) => minister.userId === userOption.id,
                   ),
               ) ? (
-                <form
-                  action={substituteEventMinisterAction}
-                  className="space-y-3 border-t border-border pt-4"
-                >
-                  <input type="hidden" name="eventId" value={event.id} />
-                  <p className="meta-label">Substituir membro</p>
-                  <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] sm:items-center">
-                    <select
-                      name="fromUserId"
-                      required
-                      aria-label="Membro a substituir"
-                      className="h-11 w-full rounded-lg border border-input bg-background pl-3 text-xs"
-                    >
-                      {event.ministers.map((minister) => (
-                        <option key={minister.userId} value={minister.userId}>
-                          {minister.name} · {minister.assignment}
-                        </option>
-                      ))}
-                    </select>
-                    <span className="hidden text-xs text-muted-foreground sm:block">
-                      por
-                    </span>
-                    <select
-                      name="toUserId"
-                      required
-                      aria-label="Novo membro"
-                      className="h-11 w-full rounded-lg border border-input bg-background pl-3 text-xs"
-                    >
-                      {users
-                        .filter(
-                          (userOption) =>
-                            !event.ministers.some(
-                              (minister) =>
-                                minister.userId === userOption.id,
-                            ),
-                        )
-                        .map((userOption) => (
-                          <option key={userOption.id} value={userOption.id}>
-                            {userOption.name}
-                          </option>
-                        ))}
-                    </select>
-                    <button type="submit" className="btn btn-secondary btn-sm">
-                      Substituir
-                    </button>
-                  </div>
-                </form>
+                <EventSubstituteForm
+                  eventId={event.id}
+                  ministers={event.ministers}
+                  users={users.filter(
+                    (userOption) =>
+                      !event.ministers.some(
+                        (minister) => minister.userId === userOption.id,
+                      ),
+                  )}
+                />
               ) : null}
             </div>
           ) : null}
@@ -436,13 +379,7 @@ async function EventDetailView({ id }: { id: string }) {
           <p className="text-xs leading-relaxed text-muted-foreground">
             Remove o evento, a equipe e o setlist associados.
           </p>
-          <form action={deleteEventAction}>
-            <input type="hidden" name="eventId" value={event.id} />
-            <button type="submit" className="btn btn-danger btn-sm">
-              <Trash2 className="size-3.5" aria-hidden="true" />
-              Excluir evento
-            </button>
-          </form>
+          <EventDeleteForm eventId={event.id} />
         </section>
       ) : null}
     </div>
