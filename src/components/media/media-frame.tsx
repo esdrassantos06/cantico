@@ -14,18 +14,22 @@ export function MediaFrame({
   if (!preview) return null;
   if (preview.provider === "youtube") {
     return (
-      <iframe
-        src={preview.embedUrl}
-        title={`Preview YouTube de ${title}`}
+      <div
         className={cn(
-          "aspect-video w-full rounded-xl border border-border bg-black",
+          "aspect-video w-full overflow-hidden rounded-xl border border-border bg-black",
           className,
         )}
-        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-        loading="lazy"
-        referrerPolicy="strict-origin-when-cross-origin"
-      />
+      >
+        <iframe
+          src={preview.embedUrl}
+          title={`Preview YouTube de ${title}`}
+          className="block h-full w-full"
+          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      </div>
     );
   }
   return (
