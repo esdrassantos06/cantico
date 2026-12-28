@@ -2,6 +2,15 @@
 
 ## [Não lançado]
 
+### Adicionado (Bloco F: polish do repertório)
+- Repertório reorganizado em dois blocos expansíveis, `Repertório Oficial` e `Músicas Externas`, cada um com ícone, contagem e descrição do papel do banco.
+- Pesquisa e filtro por tags aplicados aos dois bancos em simultâneo, com contagem filtrada visível em cada cabeçalho e botão `Limpar filtros`.
+- Paginação independente por banco, estados vazios próprios (sem músicas ou sem resultados) e ações de adicionar/editar.
+- Versões do repertório sem link externo duplicado quando há preview inline, mantendo fallback para links não suportados.
+- Teste de renderização dos blocos expansíveis.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.14.0.
+
+
 ### Adicionado
 - Instrumentos e funções da equipa aceitam seleção múltipla das tags (`Bateria`, `Baixo`, `Teclado`, `Guitarra`, `Violão`, `Vocal`, `Backing vocal`) com `Outro instrumento` para texto personalizado, guardando combinações como `Violão e Vocal`. Valores antigos são interpretados automaticamente nas tags correspondentes.
 - Bloco de equipe e atribuições clarificado: lista com instruções, formulário de membro com pré-preenchimento ao escolher alguém já escalado, botão dinâmico adicionar/atualizar e formulário de substituição com campos rotulados e explicação do que é preservado.

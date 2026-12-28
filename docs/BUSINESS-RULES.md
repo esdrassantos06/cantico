@@ -1,7 +1,7 @@
 # Regras de Negócio
 
 ## Repertório
-- Dois bancos independentes: Oficial e Externas (`song.bank`).
+- Dois bancos independentes: Oficial e Externas (`song.bank`), apresentados no repertório em blocos expansíveis com descrição do papel de cada banco, pesquisa e filtros de tags aplicados a ambos.
 - Cada música tem várias versões/gravações; a versão pode ter nome e intérprete opcionais, link obrigatório `http(s)` e máxima de 2048 caracteres.
 - A primeira versão é criada apenas com o link e recebe o nome predefinido `Original`.
 - O mesmo link não pode repetir-se na mesma música.

@@ -9,8 +9,9 @@ Este documento centraliza os blocos do plano de evolução para não se perderem
 - **Bloco C**: concluído (PWA offline, IndexedDB, sincronização e limpeza).
 - **Bloco D**: concluído (tags, última vez cantada, preview de mídia, configurações, CSV/PDF e estatísticas).
 - **Bloco E**: concluído (indisponibilidade por evento, substituição e notificações push).
+- **Bloco F**: concluído (repertório em blocos expansíveis com descrições).
 - **Bloco G**: concluído e dividido em commits lógicos.
-- **Blocos F, H, I, J, K, L, M**: por implementar.
+- **Blocos H, I, J, K, L, M**: por implementar.
 
 ## Bloco A: infraestrutura, segurança e CI
 
