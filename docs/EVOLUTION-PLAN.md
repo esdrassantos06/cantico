@@ -16,7 +16,7 @@ Este documento centraliza os blocos do plano de evolução para não se perderem
 - **Bloco J**: concluído (versões com tom, cifra e links de mídia; versões extra na criação).
 - **Bloco K**: concluído (convite de membros por link reutilizável com aprovação pendente).
 - **Bloco L**: concluído (avisos, dízimos/ofertas, sugestões de louvores e ensaios na home).
-- **Bloco M**: implementado em código (identidade, SEO, temas, favicon, emails); falta configurar credenciais R2 e Redis TLS no Coolify/Vercel.
+- **Bloco M**: concluído (identidade, SEO, temas, favicon, emails, Garage S3 e Redis TLS no Coolify/Vercel).
 
 ## Bloco A: infraestrutura, segurança e CI
 
@@ -70,7 +70,7 @@ Concluído: QR local, ICS RFC 5545, impressão, estado `cancelled`, notificaçõ
 - Admin só existe na organização principal e gere todas as suborganizações. Líderes podem ser associados a suborganizações.
 - Banda pode ser organização principal sem suborganizações, com os seus próprios papéis e membros.
 - Switcher de organização no menu quando o utilizador pertence a mais de uma, ao estilo YouTube; o admin master vê sempre o switcher e pode criar novas organizações principais em `/admin/membros`.
-- Presença online: todos veem a contagem; só líderes/admins veem quem está online (fica para bloco próprio ou D).
+- Presença online: todos veem a contagem; só líderes/admins veem quem está online (implementado com heartbeat e `user_presence`).
 - Permissões: cultos/eventos criados/editados por líderes/admins e ministros em rascunho (publicados só líderes/admins); reuniões e ensaios fixos só líderes/admins; ensaios extraordinários também por ministros; repertório oficial só líderes/admins; externas líderes/admins/ministros; membros comuns só veem publicado.
 - Dados existentes migram para uma organização principal inicial.
 
@@ -122,4 +122,4 @@ Concluído: QR local, ICS RFC 5545, impressão, estado `cancelled`, notificaçõ
 - Opção para mudar o favicon da organização/instalação.
 - Configurar nome e logo da organização: substituem `Cântico` no shell, autenticação, emails e metadados quando o contexto é dessa organização.
 - SEO dinâmico por organização: páginas públicas de eventos e músicas partilhadas usam nome, descrição, imagem/logo e Open Graph/Twitter da organização do link, não os globais do Cântico.
-- Armazenamento de imagens (logo/favicon) em Garage S3-compatible no Coolify (`cantico-garage-object-storage-media.portfolioesdras.com`), com web console e admin API em subdomínios próprios; variáveis S3_* configuradas na Vercel. Redis do Coolify ainda precisa de SSL ativado na UI para ligar à Vercel.
+- Armazenamento de imagens (logo/favicon) em Garage S3-compatible no Coolify (`cantico-garage-object-storage-media.portfolioesdras.com`), com web/admin em subdomínios próprios e variáveis S3_* na Vercel; Redis do Coolify com TLS e CA configurados na Vercel (testado PING/PONG) e CA também no PostgreSQL.

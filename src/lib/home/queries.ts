@@ -40,3 +40,30 @@ export async function getHomeCommunityData(
     })),
   };
 }
+
+export async function getOnlineOrganizationMembers(
+  organizationId: string,
+  includeNames: boolean,
+) {
+  const { and, eq, gt } = await import("drizzle-orm");
+  const { organizationMember, userPresence } = await import("@/lib/db/schema");
+  const cutoff = new Date(Date.now() - 2 * 60 * 1000);
+  const rows = await getDb()
+    .select({ id: user.id, name: user.name })
+    .from(userPresence)
+    .innerJoin(user, eq(user.id, userPresence.userId))
+    .innerJoin(
+      organizationMember,
+      eq(organizationMember.userId, userPresence.userId),
+    )
+    .where(
+      and(
+        eq(organizationMember.organizationId, organizationId),
+        gt(userPresence.lastSeenAt, cutoff),
+      ),
+    );
+  return {
+    count: rows.length,
+    members: includeNames ? rows : [],
+  };
+}

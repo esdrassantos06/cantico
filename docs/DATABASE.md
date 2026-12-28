@@ -44,6 +44,10 @@ Indisponibilidade por evento: `event_id` (cascade), `user_id` (cascade), `create
 
 `notification_job.subject_user_id` (opcional, FK `user.id` set null) identifica o membro a que se refere uma notificação de disponibilidade.
 
+### `user_presence` (Bloco G/L)
+
+- `user_id` (PK, FK `user.id` cascade) e `last_seen_at`; usado para contagem de membros online e lista para líderes/admins (janela de 2 minutos).
+
 ### `song_suggestion` (Bloco L)
 
 Sugestões de louvores por organização: `organization_id`, `user_id`, `title`, `artist`, `link`, `note`, `created_at`.

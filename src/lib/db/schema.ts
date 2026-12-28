@@ -218,6 +218,15 @@ export const invitation = pgTable(
   (table) => [index("invitation_email_idx").on(table.email)],
 );
 
+export const userPresence = pgTable("user_presence", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
 export const songSuggestion = pgTable(
   "song_suggestion",
   {
@@ -872,6 +881,7 @@ export type EventShare = typeof eventShare.$inferSelect;
 export type InviteLink = typeof inviteLink.$inferSelect;
 export type PendingMember = typeof pendingMember.$inferSelect;
 export type SongSuggestion = typeof songSuggestion.$inferSelect;
+export type UserPresence = typeof userPresence.$inferSelect;
 export type SongTag = typeof songTag.$inferSelect;
 export type SongTagLink = typeof songTagLink.$inferSelect;
 export type Ministry = typeof ministry.$inferSelect;

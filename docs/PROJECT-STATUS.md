@@ -1,7 +1,7 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.25.2
-- **Fase atual**: Bloco M implementado em código (identidade/SEO/temas/favicon; R2 e Redis a configurar)
+- **Versão atual**: 1.26.0
+- **Fase atual**: Blocos A-M concluídos (presença online adicionada)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
@@ -84,6 +84,7 @@ O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, c
 - `drizzle/0023_member_invite_links.sql` (`invite_link`, `pending_member`)
 - `drizzle/0024_home_community.sql` (`song_suggestion`)
 - `drizzle/0025_organization_brand.sql` (`organization.logo_url`, `organization.favicon_url`)
+- `drizzle/0026_user_presence.sql` (`user_presence`)
 
 ## Últimas Decisões Arquiteturais
 - Links públicos usam token aleatório guardado apenas como hash SHA-256, com revogação imediata e verificação por pedido sem cache partilhado; o token em claro só aparece na criação.

@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Adicionado
+- Presença online (`user_presence` + heartbeat): todos os membros veem a contagem de membros online da organização; líderes/admins veem também os nomes. Heartbeat a cada 45 segundos enquanto a página está visível.
+- Bloco M marcado como concluído: Garage S3 configurado no Coolify com subdomínios próprios, credenciais na Vercel e Redis TLS do Coolify testado com CA configurado também para PostgreSQL.
+- Versão `1.26.0` em `package.json` e `worker/package.json`.
+
+
 ### Alterado
 - Upload de logo/favicon limitado a 1 MB e remoção do objeto antigo no R2 ao substituir ou remover, para manter o armazenamento previsível. Versão `1.25.1`.
 

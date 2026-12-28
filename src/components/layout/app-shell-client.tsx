@@ -18,6 +18,7 @@ import { PwaInstallTour } from "@/components/pwa/pwa-install-tour";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { OfflineStatus } from "@/components/offline/offline-status";
 import { OfflineSync } from "@/components/offline/offline-sync";
+import { PresenceHeartbeat } from "@/components/layout/presence-heartbeat";
 import {
   OrganizationSwitcher,
   type OrganizationSwitcherData,
@@ -204,6 +205,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
         userId={context.userId}
         contextId={context.activeOrganizationId}
       />
+      <PresenceHeartbeat />
       <a
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background"

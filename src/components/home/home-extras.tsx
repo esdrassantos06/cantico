@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { HomeNoticeForm } from "@/components/home/home-notice-form";
 import { SongSuggestionForm } from "@/components/home/song-suggestion-form";
-import { getHomeCommunityData } from "@/lib/home/queries";
+import { getHomeCommunityData, getOnlineOrganizationMembers } from "@/lib/home/queries";
 import {
   formatRehearsalDate,
   formatRehearsalWhen,
@@ -36,17 +36,28 @@ export async function HomeExtras({
   canManage: boolean;
   includeRehearsals: boolean;
 }) {
-  const data = await getHomeCommunityData(
-    organizationId,
-    suborganizationId,
-    includeRehearsals,
-  );
+  const [data, online] = await Promise.all([
+    getHomeCommunityData(organizationId, suborganizationId, includeRehearsals),
+    getOnlineOrganizationMembers(organizationId, canManage),
+  ]);
   const fixed = data.rehearsals.fixed.slice(0, 4);
   const extraordinary = data.rehearsals.extraordinary.slice(0, 3);
   const hasRehearsals = fixed.length > 0 || extraordinary.length > 0;
 
   return (
     <>
+      <section aria-label="Membros online" className="surface flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <span className="size-2 rounded-full bg-success" aria-hidden="true" />
+          {online.count} {online.count === 1 ? "membro online" : "membros online"}
+        </p>
+        {online.members.length > 0 ? (
+          <p className="truncate text-xs text-muted-foreground">
+            {online.members.map((member) => member.name).join(", ")}
+          </p>
+        ) : null}
+      </section>
+
       {data.notice || canManage ? (
         <section aria-label="Aviso" className="space-y-3">
           <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
