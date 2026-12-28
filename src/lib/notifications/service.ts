@@ -6,6 +6,7 @@ import {
   notificationJob,
   organizationMember,
   rehearsal,
+  rehearsalParticipant,
   user,
 } from "@/lib/db/schema";
 import { parseServerEnv } from "@/lib/env";
@@ -387,8 +388,47 @@ function weekdayDateOccurrences(weekday: number, count: number): string[] {
   return result;
 }
 
+type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
+async function getOrganizationMemberIds(tx: Tx, organizationId: string) {
+  const rows = await tx
+    .select({ userId: organizationMember.userId })
+    .from(organizationMember)
+    .where(eq(organizationMember.organizationId, organizationId));
+  return rows.map((row) => row.userId);
+}
+
+async function getRehearsalParticipantIds(tx: Tx, rehearsalId: string) {
+  const rows = await tx
+    .select({ userId: rehearsalParticipant.userId })
+    .from(rehearsalParticipant)
+    .where(eq(rehearsalParticipant.rehearsalId, rehearsalId));
+  return rows.map((row) => row.userId);
+}
+
+async function getScheduledUserIdsForDate(
+  tx: Tx,
+  organizationId: string,
+  date: string,
+) {
+  const rows = await tx
+    .selectDistinct({ userId: eventMinister.userId })
+    .from(eventMinister)
+    .innerJoin(event, eq(event.id, eventMinister.eventId))
+    .where(
+      and(
+        eq(event.organizationId, organizationId),
+        eq(event.eventDate, date),
+        sql`${event.status} <> 'cancelled'`,
+      ),
+    );
+  return rows
+    .map((row) => row.userId)
+    .filter((id): id is string => Boolean(id));
+}
+
 async function syncRehearsalReminderJobs(
-  tx: Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0],
+  tx: Tx,
   rehearsalId: string,
   now: Date,
   env: ReturnType<typeof parseServerEnv>,
@@ -402,7 +442,6 @@ async function syncRehearsalReminderJobs(
       date: rehearsal.date,
       startTime: rehearsal.startTime,
       cancelledAt: rehearsal.cancelledAt,
-      replacesRehearsalId: rehearsal.replacesRehearsalId,
     })
     .from(rehearsal)
     .where(eq(rehearsal.id, rehearsalId))
@@ -423,12 +462,12 @@ async function syncRehearsalReminderJobs(
     );
   const desired = new Map<string, { userId: string; scheduledAt: Date }>();
   if (!row.cancelledAt) {
-    const members = await tx
-      .select({ userId: organizationMember.userId })
-      .from(organizationMember)
-      .where(eq(organizationMember.organizationId, row.organizationId));
-    const candidates: { date: string | null; instantMs: number }[] = [];
     if (row.kind === "extraordinary" && row.date) {
+      const participants = await getRehearsalParticipantIds(tx, rehearsalId);
+      const recipients =
+        participants.length > 0
+          ? participants
+          : await getOrganizationMemberIds(tx, row.organizationId);
       const schedule = getReminderSchedule(
         row.date,
         row.startTime,
@@ -436,10 +475,16 @@ async function syncRehearsalReminderJobs(
         env.DEFAULT_EVENT_TIME,
       );
       if (schedule.eventInstant.getTime() > now.getTime()) {
-        candidates.push({
-          date: row.date,
-          instantMs: schedule.eventInstant.getTime(),
-        });
+        const instantMs = schedule.eventInstant.getTime();
+        const reminderAt = new Date(instantMs - 24 * 60 * 60 * 1000);
+        const scheduledAt =
+          reminderAt.getTime() < now.getTime() ? now : reminderAt;
+        for (const userId of recipients) {
+          desired.set(`rehearsal_reminder_24h:${rehearsalId}:${userId}:${instantMs}`, {
+            userId,
+            scheduledAt,
+          });
+        }
       }
     } else if (row.kind === "fixed" && row.weekday !== null) {
       const replacedDates = new Set<string>();
@@ -456,23 +501,29 @@ async function syncRehearsalReminderJobs(
       for (const extra of extras) if (extra.date) replacedDates.add(extra.date);
       for (const date of weekdayDateOccurrences(row.weekday, 8)) {
         if (replacedDates.has(date)) continue;
+        const scheduled = await getScheduledUserIdsForDate(
+          tx,
+          row.organizationId,
+          date,
+        );
+        if (scheduled.length === 0) continue;
         const schedule = getReminderSchedule(
           date,
           row.startTime,
           env.APP_TIMEZONE,
           env.DEFAULT_EVENT_TIME,
         );
-        if (schedule.eventInstant.getTime() > now.getTime()) {
-          candidates.push({ date, instantMs: schedule.eventInstant.getTime() });
+        if (schedule.eventInstant.getTime() <= now.getTime()) continue;
+        const instantMs = schedule.eventInstant.getTime();
+        const reminderAt = new Date(instantMs - 24 * 60 * 60 * 1000);
+        const scheduledAt =
+          reminderAt.getTime() < now.getTime() ? now : reminderAt;
+        for (const userId of scheduled) {
+          desired.set(`rehearsal_reminder_24h:${rehearsalId}:${userId}:${instantMs}`, {
+            userId,
+            scheduledAt,
+          });
         }
-      }
-    }
-    for (const candidate of candidates) {
-      const reminderAt = new Date(candidate.instantMs - 24 * 60 * 60 * 1000);
-      const scheduledAt = reminderAt.getTime() < now.getTime() ? now : reminderAt;
-      for (const member of members) {
-        const key = `rehearsal_reminder_24h:${rehearsalId}:${member.userId}:${candidate.instantMs}`;
-        desired.set(key, { userId: member.userId, scheduledAt });
       }
     }
   }
@@ -530,46 +581,57 @@ export async function notifyRehearsal(input: {
       .select({
         id: rehearsal.id,
         organizationId: rehearsal.organizationId,
+        kind: rehearsal.kind,
+        weekday: rehearsal.weekday,
+        date: rehearsal.date,
         replacesRehearsalId: rehearsal.replacesRehearsalId,
+        cancelledAt: rehearsal.cancelledAt,
       })
       .from(rehearsal)
       .where(eq(rehearsal.id, input.rehearsalId))
       .limit(1);
     if (!row) return;
-    if (input.type !== "rehearsal_cancelled") {
-      const members = await tx
-        .select({ userId: organizationMember.userId })
-        .from(organizationMember)
-        .where(eq(organizationMember.organizationId, row.organizationId));
-      for (const member of members) {
-        await tx
-          .insert(notificationJob)
-          .values({
-            rehearsalId: input.rehearsalId,
-            userId: member.userId,
-            notificationType: input.type,
-            scheduledAt: now,
-            idempotencyKey: `${input.type}:${input.rehearsalId}:${member.userId}:${now.getTime()}`,
-          })
-          .onConflictDoNothing();
+    const orgMembers = await getOrganizationMemberIds(tx, row.organizationId);
+    const recipientSet = new Set<string>();
+    if (row.kind === "extraordinary") {
+      const participants = await getRehearsalParticipantIds(tx, input.rehearsalId);
+      for (const id of participants.length > 0 ? participants : orgMembers) {
+        recipientSet.add(id);
+      }
+      if (row.replacesRehearsalId && row.date) {
+        const replacedScheduled = await getScheduledUserIdsForDate(
+          tx,
+          row.organizationId,
+          row.date,
+        );
+        for (const id of replacedScheduled) recipientSet.add(id);
+      }
+    } else if (row.weekday !== null) {
+      for (const date of weekdayDateOccurrences(row.weekday, 8)) {
+        const scheduled = await getScheduledUserIdsForDate(
+          tx,
+          row.organizationId,
+          date,
+        );
+        for (const id of scheduled) recipientSet.add(id);
+      }
+      if (recipientSet.size === 0) {
+        for (const id of orgMembers) recipientSet.add(id);
       }
     } else {
-      const members = await tx
-        .select({ userId: organizationMember.userId })
-        .from(organizationMember)
-        .where(eq(organizationMember.organizationId, row.organizationId));
-      for (const member of members) {
-        await tx
-          .insert(notificationJob)
-          .values({
-            rehearsalId: input.rehearsalId,
-            userId: member.userId,
-            notificationType: input.type,
-            scheduledAt: now,
-            idempotencyKey: `${input.type}:${input.rehearsalId}:${member.userId}:${now.getTime()}`,
-          })
-          .onConflictDoNothing();
-      }
+      for (const id of orgMembers) recipientSet.add(id);
+    }
+    for (const userId of recipientSet) {
+      await tx
+        .insert(notificationJob)
+        .values({
+          rehearsalId: input.rehearsalId,
+          userId,
+          notificationType: input.type,
+          scheduledAt: now,
+          idempotencyKey: `${input.type}:${input.rehearsalId}:${userId}:${now.getTime()}`,
+        })
+        .onConflictDoNothing();
     }
     await syncRehearsalReminderJobs(tx, input.rehearsalId, now, env);
     if (row.replacesRehearsalId) {

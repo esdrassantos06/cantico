@@ -20,15 +20,18 @@ export type RehearsalFormDefaults = {
   startTime: string;
   description: string | null;
   replacesRehearsalId: string | null;
+  participantIds: string[];
 };
 
 export function RehearsalForm({
   kind,
+  users = [],
   fixedOptions,
   defaults,
   onSaved,
 }: {
   kind: RehearsalKind;
+  users?: { id: string; name: string }[];
   fixedOptions: { id: string; name: string; weekday: number | null; startTime: string }[];
   defaults?: RehearsalFormDefaults;
   onSaved?: () => void;
@@ -167,6 +170,41 @@ export function RehearsalForm({
           className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-50"
         />
       </div>
+      {kind === "extraordinary" ? (
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">
+            Membros a notificar (opcional)
+          </legend>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Se não escolher ninguém, o ensaio extraordinário notifica e lembra
+            todos os membros da organização.
+          </p>
+          {users.length > 0 ? (
+            <div className="grid max-h-48 gap-1 overflow-y-auto rounded-xl border border-border bg-background p-2 sm:grid-cols-2">
+              {users.map((member) => (
+                <label
+                  key={member.id}
+                  className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm hover:bg-secondary/60"
+                >
+                  <input
+                    type="checkbox"
+                    name="participantIds"
+                    value={member.id}
+                    defaultChecked={defaults?.participantIds.includes(member.id)}
+                    disabled={pending}
+                    className="size-4 rounded border-input accent-primary"
+                  />
+                  <span className="truncate">{member.name}</span>
+                </label>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Nenhum membro disponível.
+            </p>
+          )}
+        </fieldset>
+      ) : null}
       <button
         type="submit"
         disabled={pending}

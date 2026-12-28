@@ -8,6 +8,7 @@ import { RehearsalItem } from "@/components/rehearsals/rehearsal-item";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { requireModule } from "@/lib/auth/session";
+import { getUsersList } from "@/lib/events/queries";
 import { buildPageMetadata } from "@/lib/metadata";
 import { getRehearsals } from "@/lib/rehearsals/queries";
 
@@ -22,7 +23,10 @@ async function RehearsalsView() {
 
   const user = await requireModule("rehearsals");
   const scope = user.isSuborganization ? user.activeOrganizationId : null;
-  const data = await getRehearsals(user.organizationId, scope);
+  const [data, users] = await Promise.all([
+    getRehearsals(user.organizationId, scope),
+    getUsersList(user.organizationId),
+  ]);
   const canManageFixed =
     user.role === "master" || user.role === "admin" || user.role === "leader";
   const canManageExtraordinary =
@@ -67,6 +71,7 @@ async function RehearsalsView() {
               <RehearsalItem
                 key={item.id}
                 rehearsal={item}
+                users={users}
                 fixedOptions={fixedOptions}
                 canEdit={canManageFixed}
               />
@@ -101,6 +106,7 @@ async function RehearsalsView() {
               <RehearsalItem
                 key={item.id}
                 rehearsal={item}
+                users={users}
                 fixedOptions={fixedOptions}
                 canEdit={canManageExtraordinary}
               />
@@ -130,7 +136,11 @@ async function RehearsalsView() {
               organização recebem uma notificação.
             </p>
           </div>
-          <RehearsalForm kind="extraordinary" fixedOptions={fixedOptions} />
+          <RehearsalForm
+            kind="extraordinary"
+            users={users}
+            fixedOptions={fixedOptions}
+          />
         </section>
       ) : null}
     </div>

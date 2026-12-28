@@ -1,6 +1,10 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { rehearsal } from "@/lib/db/schema";
+import {
+  rehearsal,
+  rehearsalParticipant,
+  user,
+} from "@/lib/db/schema";
 
 export type RehearsalReplacementView = {
   id: string;
@@ -20,6 +24,7 @@ export type RehearsalView = {
   description: string | null;
   replacesRehearsalId: string | null;
   replacesName: string | null;
+  participants: { id: string; name: string }[];
   replacement: RehearsalReplacementView | null;
 };
 
@@ -65,6 +70,26 @@ export async function getRehearsals(
       asc(rehearsal.date),
       asc(rehearsal.startTime),
     );
+  const ids = rows.map((row) => row.id);
+  const participantRows = ids.length
+    ? await db
+        .select({
+          rehearsalId: rehearsalParticipant.rehearsalId,
+          id: user.id,
+          name: user.name,
+        })
+        .from(rehearsalParticipant)
+        .innerJoin(user, eq(user.id, rehearsalParticipant.userId))
+        .where(inArray(rehearsalParticipant.rehearsalId, ids))
+        .orderBy(asc(user.name))
+    : [];
+  const participantsByRehearsal = new Map<string, { id: string; name: string }[]>();
+  for (const row of participantRows) {
+    participantsByRehearsal.set(row.rehearsalId, [
+      ...(participantsByRehearsal.get(row.rehearsalId) ?? []),
+      { id: row.id, name: row.name },
+    ]);
+  }
   const nameById = new Map(rows.map((row) => [row.id, row.name]));
   const today = todayInTimeZone();
 
@@ -74,6 +99,7 @@ export async function getRehearsals(
     replacesName: row.replacesRehearsalId
       ? (nameById.get(row.replacesRehearsalId) ?? null)
       : null,
+    participants: participantsByRehearsal.get(row.id) ?? [],
     replacement: null,
   }));
 

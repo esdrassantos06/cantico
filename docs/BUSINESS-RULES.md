@@ -76,7 +76,7 @@
 - Ensaios fixos são semanais (`weekday` + hora) e só líderes/admins os criam, editam ou cancelam.
 - Ensaios extraordinários têm data e hora e podem ser criados por ministros, líderes e admins; podem substituir temporariamente um ensaio fixo.
 - Um ensaio fixo substituído por um extraordinário com data futura aparece riscado com a descrição e data do extraordinário até essa data passar.
-- Os ensaios são definidos por dia/hora sem seleção manual de participantes; em substituição, alteração ou cancelamento os membros da organização recebem push e o worker valida a pertença à organização e o estado do ensaio.
+- Ensaios fixos são definidos por dia/hora e os lembretes vão apenas para membros escalados em eventos desse dia; ensaios extraordinários podem selecionar membros a notificar, notificando todos os membros da organização quando a seleção fica vazia. Notificações de substituição, alteração e cancelamento seguem as mesmas regras, validadas no worker.
 
 ## Partilha pública e privacidade
 - O link público só pode ser criado para eventos finalizados e é revogável de imediato.
