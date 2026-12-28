@@ -181,6 +181,11 @@ export async function createEventAction(
         startTime: parsed.data.startTime || null,
         responsibleId: parsed.data.responsibleId || null,
         status: "draft",
+        eventType: parsed.data.eventType ?? "service",
+        meetingType:
+          parsed.data.eventType === "meeting"
+            ? ((parsed.data.meetingType || null))
+            : null,
         createdBy: admin.id,
       })
       .returning({ id: event.id });
@@ -268,6 +273,11 @@ export async function updateEventAction(
       eventDate: parsed.data.eventDate,
       startTime: parsed.data.startTime || null,
       responsibleId: parsed.data.responsibleId || null,
+      eventType: parsed.data.eventType ?? "service",
+      meetingType:
+        parsed.data.eventType === "meeting"
+          ? ((parsed.data.meetingType || null))
+          : null,
     })
     .where(
       and(
@@ -445,6 +455,11 @@ export async function upsertEventMinisterAction(
   }
 
   const db = getDb();
+  const isGuest = Boolean(parsed.data.isGuest);
+  const targetUserId = isGuest ? null : (parsed.data.userId ?? null);
+  if (!isGuest && !targetUserId) {
+    return { error: "Selecione um membro." };
+  }
   const [[existingEvent], [existingUser]] = await Promise.all([
     db
       .select({ id: event.id })
@@ -457,50 +472,85 @@ export async function upsertEventMinisterAction(
         ),
       )
       .limit(1),
-    db
-      .select({ id: user.id })
-      .from(user)
-      .innerJoin(
-        organizationMember,
-        eq(organizationMember.userId, user.id),
-      )
-      .where(
-        and(
-          eq(user.id, parsed.data.userId),
-          eq(organizationMember.organizationId, admin.organizationId),
-        ),
-      )
-      .limit(1),
+    targetUserId
+      ? db
+          .select({ id: user.id })
+          .from(user)
+          .innerJoin(
+            organizationMember,
+            eq(organizationMember.userId, user.id),
+          )
+          .where(
+            and(
+              eq(user.id, targetUserId),
+              eq(organizationMember.organizationId, admin.organizationId),
+            ),
+          )
+          .limit(1)
+      : Promise.resolve([{ id: "guest" }]),
   ]);
   if (!existingEvent) return { error: "Evento não encontrado." };
   if (!existingUser) return { error: "Membro não encontrado." };
 
-  await db
-    .insert(eventMinister)
-    .values({
-      eventId: parsed.data.eventId,
-      userId: parsed.data.userId,
-      assignment: parsed.data.assignment.trim(),
-      isMinister: parsed.data.isMinister,
-    })
-    .onConflictDoUpdate({
-      target: [eventMinister.eventId, eventMinister.userId],
-      set: {
+  if (isGuest) {
+    const [guest] = await db
+      .select({ id: eventMinister.id })
+      .from(eventMinister)
+      .where(
+        and(
+          eq(eventMinister.eventId, parsed.data.eventId),
+          eq(eventMinister.isGuest, true),
+        ),
+      )
+      .limit(1);
+    if (guest) {
+      await db
+        .update(eventMinister)
+        .set({
+          assignment: parsed.data.assignment.trim(),
+          isMinister: parsed.data.isMinister,
+          updatedAt: new Date(),
+        })
+        .where(eq(eventMinister.id, guest.id));
+    } else {
+      await db.insert(eventMinister).values({
+        eventId: parsed.data.eventId,
+        userId: null,
+        isGuest: true,
         assignment: parsed.data.assignment.trim(),
         isMinister: parsed.data.isMinister,
-        updatedAt: new Date(),
-      },
-    });
-
-  await db
-    .delete(memberUnavailability)
-    .where(
-      and(
-        eq(memberUnavailability.eventId, parsed.data.eventId),
-        eq(memberUnavailability.userId, parsed.data.userId),
-        isNotNull(memberUnavailability.substitutedAt),
-      ),
-    );
+      });
+    }
+  } else {
+    await db
+      .insert(eventMinister)
+      .values({
+        eventId: parsed.data.eventId,
+        userId: targetUserId,
+        isGuest: false,
+        assignment: parsed.data.assignment.trim(),
+        isMinister: parsed.data.isMinister,
+      })
+      .onConflictDoUpdate({
+        target: [eventMinister.eventId, eventMinister.userId],
+        set: {
+          assignment: parsed.data.assignment.trim(),
+          isMinister: parsed.data.isMinister,
+          updatedAt: new Date(),
+        },
+      });
+    if (targetUserId) {
+      await db
+        .delete(memberUnavailability)
+        .where(
+          and(
+            eq(memberUnavailability.eventId, parsed.data.eventId),
+            eq(memberUnavailability.userId, targetUserId),
+            isNotNull(memberUnavailability.substitutedAt),
+          ),
+        );
+    }
+  }
 
   await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
   await recordAudit({
@@ -645,7 +695,8 @@ export async function removeEventMinisterAction(
   const admin = await requireLeader();
   const eventId = textField(formData, "eventId");
   const userId = textField(formData, "userId");
-  if (!eventId || !userId) return { error: "Dados inválidos." };
+  const ministerId = textField(formData, "ministerId");
+  if (!eventId || (!userId && !ministerId)) return { error: "Dados inválidos." };
   const [eventInOrganization] = await getDb()
     .select({ id: event.id })
     .from(event)
@@ -662,26 +713,35 @@ export async function removeEventMinisterAction(
   const [removed] = await db
     .delete(eventMinister)
     .where(
-      and(
-        eq(eventMinister.eventId, eventId),
-        eq(eventMinister.userId, userId),
-      ),
+      ministerId
+        ? and(
+            eq(eventMinister.eventId, eventId),
+            eq(eventMinister.id, ministerId),
+          )
+        : and(
+            eq(eventMinister.eventId, eventId),
+            eq(eventMinister.userId, userId),
+          ),
     )
-    .returning({ id: eventMinister.id });
+    .returning({ id: eventMinister.id, userId: eventMinister.userId });
   if (!removed) return { error: "Membro não encontrado na equipe." };
-  const [removedUnavailability] = await db
-    .delete(memberUnavailability)
-    .where(
-      and(
-        eq(memberUnavailability.eventId, eventId),
-        eq(memberUnavailability.userId, userId),
-      ),
-    )
-    .returning({ substitutedAt: memberUnavailability.substitutedAt });
-  if (removedUnavailability && !removedUnavailability.substitutedAt) {
+  const removedUnavailability = removed.userId
+    ? (
+        await db
+          .delete(memberUnavailability)
+          .where(
+            and(
+              eq(memberUnavailability.eventId, eventId),
+              eq(memberUnavailability.userId, removed.userId),
+            ),
+          )
+          .returning({ substitutedAt: memberUnavailability.substitutedAt })
+      )[0]
+    : undefined;
+  if (removed.userId && removedUnavailability && !removedUnavailability.substitutedAt) {
     await queueMemberAvailabilityNotification({
       eventId,
-      subjectUserId: userId,
+      subjectUserId: removed.userId,
       available: true,
     });
   }
@@ -846,7 +906,26 @@ export async function addEventSongAction(
       return { error: "Evento não encontrado." } as const;
     }
 
+    const [eventMeta] = await tx
+      .select({ eventType: event.eventType, meetingType: event.meetingType })
+      .from(event)
+      .where(eq(event.id, parsed.data.eventId))
+      .limit(1);
+    if (eventMeta?.eventType === "meeting") {
+      if (eventMeta.meetingType !== "technical_rehearsal") {
+        return { error: "Só o Ensaio Técnico aceita músicas." } as const;
+      }
+      if (chosen.bank !== "external") {
+        return { error: "O Ensaio Técnico aceita apenas músicas externas." } as const;
+      }
+    }
     const existingRows = await getSetlistRows(tx, parsed.data.eventId);
+    if (
+      eventMeta?.meetingType === "technical_rehearsal" &&
+      existingRows.filter((row) => row.songBank === "external").length >= 2
+    ) {
+      return { error: "O Ensaio Técnico aceita no máximo 2 músicas externas." } as const;
+    }
     if (
       isDuplicateSetlistSong(existingRows, {
         songId: chosen.songId,
@@ -959,7 +1038,24 @@ export async function addNewExternalEventSongAction(
       return { error: "Evento não encontrado." } as const;
     }
 
+    const [eventMeta] = await tx
+      .select({ eventType: event.eventType, meetingType: event.meetingType })
+      .from(event)
+      .where(eq(event.id, parsed.data.eventId))
+      .limit(1);
+    if (
+      eventMeta?.eventType === "meeting" &&
+      eventMeta.meetingType !== "technical_rehearsal"
+    ) {
+      return { error: "Só o Ensaio Técnico aceita músicas." } as const;
+    }
     const existingRows = await getSetlistRows(tx, parsed.data.eventId);
+    if (
+      eventMeta?.meetingType === "technical_rehearsal" &&
+      existingRows.filter((row) => row.songBank === "external").length >= 2
+    ) {
+      return { error: "O Ensaio Técnico aceita no máximo 2 músicas externas." } as const;
+    }
     if (
       isDuplicateSetlistSong(existingRows, {
         title: parsed.data.title.trim(),

@@ -167,6 +167,8 @@ export async function getEventDetail(
       eventDate: event.eventDate,
       startTime: event.startTime,
       status: event.status,
+      eventType: event.eventType,
+      meetingType: event.meetingType,
       responsibleId: event.responsibleId,
       responsibleName: user.name,
     })
@@ -189,13 +191,14 @@ export async function getEventDetail(
       .select({
         id: eventMinister.id,
         userId: eventMinister.userId,
-        name: user.name,
-        email: user.email,
+        userName: user.name,
+        userEmail: user.email,
         assignment: eventMinister.assignment,
         isMinister: eventMinister.isMinister,
+        isGuest: eventMinister.isGuest,
       })
       .from(eventMinister)
-      .innerJoin(user, eq(user.id, eventMinister.userId))
+      .leftJoin(user, eq(user.id, eventMinister.userId))
       .where(eq(eventMinister.eventId, eventId))
       .orderBy(asc(user.name)),
     db
@@ -246,7 +249,15 @@ export async function getEventDetail(
 
   return {
     ...found,
-    ministers,
+    ministers: ministers.map((row) => ({
+      id: row.id,
+      userId: row.userId,
+      name: row.userName ?? "Convidado(a)",
+      email: row.userEmail ?? "",
+      assignment: row.assignment,
+      isMinister: row.isMinister,
+      isGuest: row.isGuest,
+    })),
     songs,
     unavailabilities: unavailabilities.map((row) => ({
       ...row,

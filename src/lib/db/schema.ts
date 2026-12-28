@@ -323,6 +323,16 @@ export const event = pgTable(
     status: text("status", { enum: ["draft", "finalized", "cancelled"] })
       .default("draft")
       .notNull(),
+    eventType: text("event_type", { enum: ["service", "meeting"] })
+      .default("service")
+      .notNull(),
+    meetingType: text("meeting_type", {
+      enum: [
+        "extraordinary_meeting",
+        "monthly_meeting",
+        "technical_rehearsal",
+      ],
+    }),
     calendarSequence: integer("calendar_sequence").default(0).notNull(),
     createdBy: text("created_by").references(() => user.id, {
       onDelete: "set null",
@@ -350,9 +360,10 @@ export const eventMinister = pgTable(
     eventId: uuid("event_id")
       .notNull()
       .references(() => event.id, { onDelete: "cascade" }),
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+    userId: text("user_id").references(() => user.id, {
+      onDelete: "cascade",
+    }),
+    isGuest: boolean("is_guest").default(false).notNull(),
     assignment: text("assignment").notNull(),
     isMinister: boolean("is_minister").default(false).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })

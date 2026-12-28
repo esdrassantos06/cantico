@@ -61,6 +61,9 @@ Registo de ações sensíveis: `actor_user_id` (FK `user.id`, set null), `action
 
 ### `event`, `event_minister`, `event_song`
 
+- `event.event_type` (`service`/`meeting`) e `event.meeting_type` (`extraordinary_meeting`/`monthly_meeting`/`technical_rehearsal`).
+- `event_minister.is_guest` identifica o participante fixo `Convidado(a)`, com `user_id` opcional.
+
 - `event`: nome, `event_date` obrigatória, `start_time` opcional, responsável, estado (`draft`/`finalized`/`cancelled`), `calendar_sequence` (incrementado quando o evento finalizado muda, para `SEQUENCE` do ICS) e auditoria.
 - `event_minister`: membro escalado por evento (`assignment`, `is_minister`), único por `(event_id, user_id)`.
 - `event_song`: snapshot imutável do item de setlist (`slot` único por evento, categoria, posição, música/versão de origem opcionais, título, artista, versão, intérprete, URL, tom, BPM e banco).

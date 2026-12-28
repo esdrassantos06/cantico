@@ -38,6 +38,8 @@ import {
 } from "@/lib/events/access";
 import {
   EVENT_STATUS_LABELS,
+  EVENT_TYPE_LABELS,
+  MEETING_TYPE_LABELS,
   formatEventDate,
   SETLIST_CATEGORY_LABELS,
   SPECIAL_CATEGORIES,
@@ -151,6 +153,8 @@ async function EventDetailView({ id }: { id: string }) {
   const isScheduled = event.ministers.some(
     (minister) => minister.userId === currentUser.id,
   );
+  const isMeeting = event.eventType === "meeting";
+  const isTechnicalRehearsal = event.meetingType === "technical_rehearsal";
   const availabilityState: AvailabilityState | null =
     event.status === "finalized" && event.eventDate >= today
       ? myUnavailability?.substitutedAt
@@ -166,6 +170,18 @@ async function EventDetailView({ id }: { id: string }) {
       .filter((item) => !item.substitutedAt)
       .map((item) => [item.userId, item]),
   );
+  const substitutableMinisters = event.ministers
+    .filter(
+      (minister): minister is typeof minister & { userId: string } =>
+        !minister.isGuest && Boolean(minister.userId),
+    )
+    .map((minister) => ({
+      ...minister,
+      userId: minister.userId,
+      unavailable:
+        Boolean(minister.userId) &&
+        unavailableByUser.has(minister.userId as string),
+    }));
   const numbered = event.songs.filter((item) => item.category === "numbered");
   const special = (category: (typeof SPECIAL_CATEGORIES)[number]) =>
     event.songs.find((item) => item.category === category) ?? null;
@@ -190,6 +206,9 @@ async function EventDetailView({ id }: { id: string }) {
         title={event.name}
         meta={
           <p className="font-mono text-sm text-muted-foreground tabular-nums">
+            {event.eventType === "meeting" && event.meetingType
+              ? `${EVENT_TYPE_LABELS.meeting} · ${MEETING_TYPE_LABELS[event.meetingType]} · `
+              : ""}
             {formatEventDate(event.eventDate)}
             {event.startTime ? ` · ${event.startTime}` : ""}
             {event.responsibleName ? ` · Resp. ${event.responsibleName}` : ""}
@@ -295,7 +314,10 @@ async function EventDetailView({ id }: { id: string }) {
                   eventId={event.id}
                   minister={minister}
                   canEdit={isAdmin}
-                  unavailable={unavailableByUser.has(minister.userId)}
+                  unavailable={
+                    Boolean(minister.userId) &&
+                    unavailableByUser.has(minister.userId as string)
+                  }
                 />
               ))}
             </div>
@@ -306,11 +328,18 @@ async function EventDetailView({ id }: { id: string }) {
               <EventMinisterForm
                 eventId={event.id}
                 users={users}
-                existingMinisters={event.ministers.map((minister) => ({
-                  userId: minister.userId,
-                  assignment: minister.assignment,
-                  isMinister: minister.isMinister,
-                }))}
+                existingMinisters={event.ministers
+                  .filter(
+                    (
+                      minister,
+                    ): minister is typeof minister & { userId: string } =>
+                      !minister.isGuest && Boolean(minister.userId),
+                  )
+                  .map((minister) => ({
+                    userId: minister.userId,
+                    assignment: minister.assignment,
+                    isMinister: minister.isMinister,
+                  }))}
               />
               {event.ministers.length > 0 &&
               users.some(
@@ -321,10 +350,7 @@ async function EventDetailView({ id }: { id: string }) {
               ) ? (
                 <EventSubstituteForm
                   eventId={event.id}
-                  ministers={event.ministers.map((minister) => ({
-                    ...minister,
-                    unavailable: unavailableByUser.has(minister.userId),
-                  }))}
+                  ministers={substitutableMinisters}
                   users={users.filter(
                     (userOption) =>
                       !event.ministers.some(
@@ -338,6 +364,8 @@ async function EventDetailView({ id }: { id: string }) {
         </div>
       </section>
 
+      {!isMeeting || isTechnicalRehearsal ? (
+      <>
       <section aria-label="Setlist numerado" className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="section-title flex items-center gap-2">
@@ -349,10 +377,17 @@ async function EventDetailView({ id }: { id: string }) {
           </span>
         </div>
         {numbered.length === 0 ? (
-          <div className="surface px-4 py-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              Nenhuma música numerada adicionada.
-            </p>
+          <div className="surface divide-y divide-border px-4 sm:px-5">
+            {[1, 2, 3, 4].map((position) => (
+              <div key={position} className="flex min-h-14 items-center gap-3 py-3.5">
+                <span className="w-5 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                  {position}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  Posição disponível por defeito. Adicione uma música abaixo até 10.
+                </span>
+              </div>
+            ))}
           </div>
         ) : canEditSetlist ? (
           <div className="surface px-4 sm:px-5">
@@ -405,8 +440,10 @@ async function EventDetailView({ id }: { id: string }) {
           })}
         </div>
       </section>
+      </>
+      ) : null}
 
-      {canEditSetlist ? (
+      {canEditSetlist && (!isMeeting || isTechnicalRehearsal) ? (
         <section
           aria-label="Adicionar músicas ao setlist"
           className="space-y-3"

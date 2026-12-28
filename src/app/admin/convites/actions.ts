@@ -168,3 +168,25 @@ export async function revokeInvitationAction(
   revalidatePath("/admin/convites");
   return { ok: true };
 }
+
+export async function clearRecentInvitationsAction(): Promise<{
+  ok?: true;
+  count?: number;
+  error?: string;
+}> {
+  const admin = await requireAdmin();
+  const deleted = await getDb()
+    .delete(invitation)
+    .where(eq(invitation.organizationId, admin.organizationId))
+    .returning({ id: invitation.id });
+  await recordAudit({
+    actorUserId: admin.id,
+    organizationId: admin.organizationId,
+    action: "invitation.clear",
+    entityType: "invitation",
+    entityId: null,
+    metadata: { count: deleted.length },
+  });
+  revalidatePath("/admin/convites");
+  return { ok: true, count: deleted.length };
+}

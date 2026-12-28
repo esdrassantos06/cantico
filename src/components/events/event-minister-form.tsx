@@ -50,6 +50,7 @@ export function EventMinisterForm({
     defaultValues: {
       eventId,
       userId: "",
+      isGuest: false,
       assignment: "",
       isMinister: false,
     },
@@ -212,6 +213,18 @@ export function EventMinisterForm({
             )}
           </>
         )}
+      </div>
+
+      <div className="flex min-h-11 items-center gap-2.5">
+        <input
+          id="isGuest"
+          type="checkbox"
+          className="size-4 rounded border-input accent-primary"
+          {...register("isGuest")}
+        />
+        <label htmlFor="isGuest" className="cursor-pointer text-sm">
+          Convidado(a) sem conta
+        </label>
       </div>
 
       <Controller

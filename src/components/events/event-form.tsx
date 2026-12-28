@@ -50,6 +50,7 @@ export function EventForm({
   });
 
   const selectedDate = useWatch({ control, name: "eventDate" });
+  const selectedEventType = useWatch({ control, name: "eventType" });
   const hasDateConflict =
     Boolean(selectedDate) && existingDates.includes(selectedDate);
 
@@ -121,6 +122,44 @@ export function EventForm({
           error={errors.startTime?.message}
           {...register("startTime")}
         />
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <label htmlFor="eventType" className="text-sm font-medium">
+            Tipo
+          </label>
+          <select id="eventType" className={cn(fieldClassName)} {...register("eventType")}>
+            <option value="service">Culto ou evento</option>
+            <option value="meeting">Reunião</option>
+          </select>
+          {errors.eventType?.message ? (
+            <p role="alert" className="text-[11px] font-medium text-destructive">
+              {errors.eventType.message}
+            </p>
+          ) : null}
+        </div>
+        {selectedEventType === "meeting" ? (
+          <div className="space-y-1.5">
+            <label htmlFor="meetingType" className="text-sm font-medium">
+              Tipo de reunião
+            </label>
+            <select
+              id="meetingType"
+              className={cn(fieldClassName)}
+              {...register("meetingType")}
+            >
+              <option value="extraordinary_meeting">Reunião Extraordinária</option>
+              <option value="monthly_meeting">Reunião Mensal</option>
+              <option value="technical_rehearsal">Ensaio Técnico</option>
+            </select>
+            {errors.meetingType?.message ? (
+              <p role="alert" className="text-[11px] font-medium text-destructive">
+                {errors.meetingType.message}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       <div className="space-y-1.5">

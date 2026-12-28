@@ -6,6 +6,7 @@ import { Mail, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { InviteAdminForm } from "@/components/auth/invite-admin-form";
 import { InviteRevokeForm } from "@/components/auth/invite-revoke-form";
+import { ClearInvitationsButton } from "@/components/auth/clear-invitations-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { AdminInvitesPageSkeleton } from "@/components/ui/skeletons";
@@ -114,9 +115,12 @@ async function AdminView({
       </section>
 
       <section aria-label="Convites recentes" className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="section-title">Convites recentes</h2>
-          <span className="chip font-mono tabular-nums">{invites.length}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 className="section-title">Convites recentes</h2>
+            <span className="chip font-mono tabular-nums">{invites.length}</span>
+          </div>
+          {invites.length > 0 ? <ClearInvitationsButton /> : null}
         </div>
         {invites.length === 0 ? (
           <div className="surface px-4 py-6 text-center">

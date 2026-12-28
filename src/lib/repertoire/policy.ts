@@ -21,6 +21,18 @@ export const MUSICAL_KEYS = [
   "A#",
   "Bb",
   "B",
+  "Cm",
+  "C#m",
+  "Dm",
+  "Ebm",
+  "Em",
+  "Fm",
+  "F#m",
+  "Gm",
+  "Abm",
+  "Am",
+  "Bbm",
+  "Bm",
 ] as const;
 export type MusicalKey = (typeof MUSICAL_KEYS)[number];
 

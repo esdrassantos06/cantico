@@ -2,6 +2,16 @@
 
 ## [Não lançado]
 
+### Adicionado (Bloco I: reuniões, convidados, músicas e tons)
+- Novo tipo de evento `Reunião` (`event_type=meeting`) com subtipos Reunião Extraordinária, Reunião Mensal e Ensaio Técnico, selecionável no formulário de evento.
+- Ensaio Técnico aceita apenas músicas externas, com máximo de 2; as outras reuniões não aceitam setlist.
+- Participante fixo `Convidado(a)` na equipa (`event_minister.is_guest`, `user_id` opcional), sem conta nem nome, podendo existir escala só de convidados.
+- 4 posições numeradas mostradas por defeito no setlist vazio do evento, com adição até 10 pelo painel existente.
+- Tons menores adicionados à lista de tons disponíveis, depois dos maiores.
+- Botão `Limpar convites` em `/admin/convites` com confirmação e registo de auditoria.
+- Migração `drizzle/0021_meetings_and_guests.sql`, versão `1.16.0` em `package.json` e `worker/package.json`.
+
+
 ### Adicionado (Bloco H: ensaios)
 - Novo módulo `rehearsals` (`Ensaios`) no menu e nas configurações de módulos por organização; migração ativa-o nas organizações existentes.
 - Tabelas `rehearsal` e `rehearsal_participant`: ensaios fixos semanais (`weekday`, `start_time`) e extraordinários com data (`date`), descrição, participantes e ligação opcional `replaces_rehearsal_id`.

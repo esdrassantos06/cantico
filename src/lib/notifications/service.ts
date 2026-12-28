@@ -92,6 +92,7 @@ export async function syncEventNotifications(
 
     if (currentEvent.status === "cancelled") {
       for (const minister of ministers) {
+        if (!minister.userId) continue;
         const key = notificationJobKey(
           "event_cancelled",
           eventId,
@@ -113,6 +114,7 @@ export async function syncEventNotifications(
       const updateBucket = Math.floor(now.getTime() / EVENT_UPDATE_GROUPING_MS);
 
       for (const minister of ministers) {
+        if (!minister.userId) continue;
         const publishedKey = notificationJobKey(
           "event_published",
           eventId,

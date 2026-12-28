@@ -34,7 +34,8 @@ export function EventMinisterRow({
     setPending(true);
     const result = await upsertEventMinisterAction({
       eventId,
-      userId: minister.userId,
+      userId: minister.userId ?? "",
+      isGuest: minister.isGuest,
       assignment,
       isMinister,
     });
@@ -106,7 +107,10 @@ export function EventMinisterRow({
             </button>
             <form onSubmit={remove}>
               <input type="hidden" name="eventId" value={eventId} />
-              <input type="hidden" name="userId" value={minister.userId} />
+              <input type="hidden" name="ministerId" value={minister.id} />
+              {minister.userId ? (
+                <input type="hidden" name="userId" value={minister.userId} />
+              ) : null}
               <button
                 type="submit"
                 disabled={pending}

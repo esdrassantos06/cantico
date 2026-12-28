@@ -35,6 +35,27 @@ export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
   cancelled: "Cancelado",
 };
 
+export const EVENT_TYPES = ["service", "meeting"] as const;
+export type EventType = (typeof EVENT_TYPES)[number];
+
+export const MEETING_TYPES = [
+  "extraordinary_meeting",
+  "monthly_meeting",
+  "technical_rehearsal",
+] as const;
+export type MeetingType = (typeof MEETING_TYPES)[number];
+
+export const EVENT_TYPE_LABELS: Record<EventType, string> = {
+  service: "Culto ou evento",
+  meeting: "Reunião",
+};
+
+export const MEETING_TYPE_LABELS: Record<MeetingType, string> = {
+  extraordinary_meeting: "Reunião Extraordinária",
+  monthly_meeting: "Reunião Mensal",
+  technical_rehearsal: "Ensaio Técnico",
+};
+
 export const INSTRUMENT_TAGS = [
   "Bateria",
   "Baixo",
@@ -221,14 +242,30 @@ const optionalTimeSchema = z.union([
 
 const optionalUserIdSchema = z.union([z.literal(""), z.uuid()]);
 
-export const eventDetailsSchema = z.object({
-  name: z.string().min(1, "Informe o nome do evento.").max(160),
-  eventDate: z
-    .string()
-    .refine(isValidDateString, "Informe uma data válida (AAAA-MM-DD)."),
-  startTime: optionalTimeSchema,
-  responsibleId: optionalUserIdSchema,
-});
+export const eventDetailsSchema = z
+  .object({
+    name: z.string().min(1, "Informe o nome do evento.").max(160),
+    eventDate: z
+      .string()
+      .refine(isValidDateString, "Informe uma data válida (AAAA-MM-DD)."),
+    startTime: optionalTimeSchema,
+    responsibleId: optionalUserIdSchema,
+    eventType: z.enum(EVENT_TYPES).optional(),
+    meetingType: z.union([z.enum(MEETING_TYPES), z.literal("")]).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.eventType === "meeting" &&
+      (!data.meetingType ||
+        !(MEETING_TYPES as readonly string[]).includes(data.meetingType))
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["meetingType"],
+        message: "Escolha o tipo de reunião.",
+      });
+    }
+  });
 export type EventDetailsInput = z.infer<typeof eventDetailsSchema>;
 
 export const createEventSchema = eventDetailsSchema.extend({
@@ -241,12 +278,26 @@ export const updateEventSchema = eventDetailsSchema.extend({
 });
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 
-export const eventMinisterSchema = z.object({
-  eventId: z.uuid(),
-  userId: z.string().min(1, "Selecione um membro."),
-  assignment: z.string().min(1, "Selecione o instrumento ou indique qual vai tocar.").max(80),
-  isMinister: z.boolean(),
-});
+export const eventMinisterSchema = z
+  .object({
+    eventId: z.uuid(),
+    userId: z.string().optional().nullable(),
+    isGuest: z.boolean(),
+    assignment: z
+      .string()
+      .min(1, "Selecione o instrumento ou indique qual vai tocar.")
+      .max(80),
+    isMinister: z.boolean(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.isGuest && !data.userId) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["userId"],
+        message: "Selecione um membro.",
+      });
+    }
+  });
 export type EventMinisterInput = z.infer<typeof eventMinisterSchema>;
 
 const musicalKeyInputSchema = z

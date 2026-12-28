@@ -62,6 +62,8 @@ async function NewEventView({ duplicateFromId }: { duplicateFromId?: string }) {
             eventDate: "",
             startTime: source?.startTime ?? settings.defaultEventTime,
             responsibleId: source?.responsibleId ?? "",
+            eventType: source?.eventType ?? "service",
+            meetingType: source?.meetingType ?? "",
           }}
         />
       </div>

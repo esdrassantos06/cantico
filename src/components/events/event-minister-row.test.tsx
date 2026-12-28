@@ -10,6 +10,7 @@ const minister: EventMinisterDto = {
   email: "ana@example.com",
   assignment: "Violão e vocal",
   isMinister: true,
+  isGuest: false,
 };
 
 describe("EventMinisterRow", () => {

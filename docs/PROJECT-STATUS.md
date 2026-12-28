@@ -1,7 +1,7 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.15.0
-- **Fase atual**: Bloco H concluído (ensaios)
+- **Versão atual**: 1.16.0
+- **Fase atual**: Bloco I concluído (reuniões, convidados, músicas e tons)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
@@ -79,6 +79,7 @@ O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, c
 - `drizzle/0018_installation_settings_per_organization.sql` (unicidade por organização em `installation_setting`)
 - `drizzle/0019_member_unavailability.sql` (`member_unavailability.substituted_at` e `notification_job.subject_user_id`)
 - `drizzle/0020_rehearsals.sql` (`rehearsal`, `rehearsal_participant`, `rehearsal_id` nas notificações e módulo `rehearsals`)
+- `drizzle/0021_meetings_and_guests.sql` (`event.event_type`, `event.meeting_type`, `event_minister.is_guest` e `user_id` opcional)
 
 ## Últimas Decisões Arquiteturais
 - Links públicos usam token aleatório guardado apenas como hash SHA-256, com revogação imediata e verificação por pedido sem cache partilhado; o token em claro só aparece na criação.

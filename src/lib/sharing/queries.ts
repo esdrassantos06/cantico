@@ -110,9 +110,10 @@ export async function getPublicEventByToken(
         name: user.name,
         assignment: eventMinister.assignment,
         isMinister: eventMinister.isMinister,
+        isGuest: eventMinister.isGuest,
       })
       .from(eventMinister)
-      .innerJoin(user, eq(user.id, eventMinister.userId))
+      .leftJoin(user, eq(user.id, eventMinister.userId))
       .where(eq(eventMinister.eventId, row.eventId))
       .orderBy(asc(user.name)),
     db
@@ -154,7 +155,11 @@ export async function getPublicEventByToken(
     calendarSequence: row.calendarSequence,
     updatedAt: row.updatedAt,
     responsibleName: row.responsibleName,
-    ministers,
+    ministers: ministers.map((item) => ({
+      name: item.isGuest ? "Convidado(a)" : (item.name ?? "Membro"),
+      assignment: item.assignment,
+      isMinister: item.isMinister,
+    })),
     songs,
   };
 }

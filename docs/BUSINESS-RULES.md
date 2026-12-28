@@ -18,6 +18,11 @@
 - A exportação CSV do repertório inclui uma linha por música, tags e dados da primeira versão; a importação CSV aceita `titulo`, `artista` e `versao_url` e campos opcionais de tom, cifra e cifra verificada. Exportação, importação CSV e impressão têm rate limit por utilizador.
 
 ## Eventos
+- Eventos podem ser do tipo `service` ou `meeting`; reuniões têm subtipo Reunião Extraordinária, Reunião Mensal ou Ensaio Técnico (apenas admins/líderes criam).
+- Ensaio Técnico aceita apenas músicas externas até 2; as restantes reuniões não têm setlist.
+- A equipa aceita o participante fixo `Convidado(a)` sem conta, podendo existir uma escala só com convidados.
+- Tons disponíveis incluem maiores e menores; nas listas os menores aparecem abaixo dos maiores.
+- Convites recentes podem ser limpos por admin com registo de auditoria.
 - Nome obrigatório, data obrigatória (`AAAA-MM-DD`), hora opcional (`HH:MM`), responsável opcional, estado `draft` ou `finalized`.
 - Apenas administradores criam/editem dados administrativos, equipe, estado e duplicação.
 - Duplicar copia nome, responsável, membros, atribuições e setlist, mas nunca a data; exige nova data e avisa se já existir evento nessa data.

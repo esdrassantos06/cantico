@@ -12,7 +12,8 @@ Este documento centraliza os blocos do plano de evolução para não se perderem
 - **Bloco F**: concluído (repertório em blocos expansíveis com descrições).
 - **Bloco G**: concluído e dividido em commits lógicos.
 - **Bloco H**: concluído (ensaios fixos/extraordinários, substituição e notificações).
-- **Blocos I, J, K, L, M**: por implementar.
+- **Bloco I**: concluído (reuniões, convidados, músicas e tons).
+- **Blocos J, K, L, M**: por implementar.
 
 ## Bloco A: infraestrutura, segurança e CI
 
