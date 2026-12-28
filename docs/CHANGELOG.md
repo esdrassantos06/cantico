@@ -8,6 +8,7 @@
 - Endpoint público `/api/auth/request-password-reset` desativado e sessões revogadas ao redefinir a senha (`revokeSessionsOnPasswordReset`).
 - Testes de política de reset, envio para administradores e cooldown em `src/lib/auth/policy.test.ts` e `src/app/admin/membros/actions.test.ts`.
 ### Adicionado
+- Importação em `/repertorio/importar` aceita músicas únicas além de playlists do YouTube e Spotify: links `youtube.com/watch?v=...`, `youtu.be/...`, `open.spotify.com/track/...` e `open.spotify.com/intl-xx/...`; Shorts do YouTube continuam fora do âmbito. Textos da rota e documentação atualizados.
 - Detalhe de snapshots em `/historico/[id]`, com vista de leitura do evento finalizado (equipe, atribuições e programação) partilhada com o link público; os cartões do histórico passam a ser clicáveis.
 - Agenda com destaque visual para dias e eventos passados, ordenação dos próximos eventos antes dos passados e secção "Próximas escalas" quando o mês já passou ou não tem eventos futuros, com atalho para o mês atual.
 - Tour de instalação do PWA na tela inicial: bottom sheet em passos, com ilustrações vetoriais animadas e gesto de toque, exibido ao abrir o app no celular enquanto não estiver instalado. No computador o fluxo permanece normal.

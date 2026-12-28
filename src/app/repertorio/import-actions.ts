@@ -13,7 +13,7 @@ import { song, songVersion } from "@/lib/db/schema";
 import { parseServerEnv } from "@/lib/env";
 import {
   analyzeImportItems,
-  fetchPlaylistTracks,
+  fetchImportTracks,
   type ImportedTrack,
   type SongIdentity,
 } from "@/lib/repertoire/import";
@@ -53,7 +53,7 @@ async function verifyItems(
   }));
 }
 
-export async function previewPlaylistAction(input: {
+export async function previewImportAction(input: {
   url: string;
 }): Promise<
   | { error: string }
@@ -66,12 +66,14 @@ export async function previewPlaylistAction(input: {
   const parsed = z
     .object({ url: z.url().max(2048) })
     .safeParse(input);
-  if (!parsed.success) return { error: "Informe uma URL de playlist válida." };
+  if (!parsed.success) {
+    return { error: "Informe um link de música ou playlist válido." };
+  }
   try {
     const env = parseServerEnv();
-    const { provider, tracks } = await fetchPlaylistTracks(parsed.data.url, env);
+    const { provider, tracks } = await fetchImportTracks(parsed.data.url, env);
     if (tracks.length === 0) {
-      return { error: "A playlist não tem músicas ou não está pública." };
+      return { error: "Não foi possível encontrar músicas neste link." };
     }
     return { provider, items: await verifyItems(tracks) };
   } catch (caught) {
@@ -79,7 +81,7 @@ export async function previewPlaylistAction(input: {
       error:
         caught instanceof Error
           ? caught.message
-          : "Não foi possível ler a playlist.",
+          : "Não foi possível ler o link.",
     };
   }
 }

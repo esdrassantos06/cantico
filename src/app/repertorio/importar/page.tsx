@@ -10,7 +10,7 @@ import { requireAdmin } from "@/lib/auth/session";
 
 export const metadata: Metadata = buildPageMetadata(
   "Importar músicas",
-  "Importe músicas por playlist do YouTube, Spotify ou lista manual.",
+  "Importe músicas únicas ou playlists do YouTube, Spotify ou lista manual.",
 );
 
 async function ImportContent() {
@@ -22,8 +22,8 @@ async function ImportContent() {
     <div className="space-y-6">
       <PageHeader
         back={{ href: "/repertorio", label: "Repertório" }}
-        title="Importar músicas em lote"
-        description="Analise uma playlist do YouTube/Spotify ou cole uma lista, verifique os dados e confirme a importação."
+        title="Importar músicas"
+        description="Analise uma música ou playlist do YouTube/Spotify, ou cole uma lista, verifique os dados e confirme a importação."
       />
       <PlaylistImportClient />
     </div>

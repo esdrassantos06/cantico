@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { ClipboardPaste, ListMusic, LoaderCircle, Trash2, Upload } from "lucide-react";
 import {
   importSongsAction,
-  previewPlaylistAction,
+  previewImportAction,
   verifyImportItemsAction,
   type PreviewImportItem,
 } from "@/app/repertorio/import-actions";
@@ -43,7 +43,7 @@ function parseManualLines(text: string) {
 }
 
 export function PlaylistImportClient() {
-  const [mode, setMode] = useState<"playlist" | "manual">("playlist");
+  const [mode, setMode] = useState<"link" | "manual">("link");
   const [bank, setBank] = useState<"official" | "external">("official");
   const [url, setUrl] = useState("");
   const [manualText, setManualText] = useState("");
@@ -60,12 +60,12 @@ export function PlaylistImportClient() {
   const [message, setMessage] = useState<string | null>(null);
   const loading = action !== null;
 
-  async function analyzePlaylist() {
+  async function analyzeLink() {
     setError(null);
     setMessage(null);
     setAction("analyzing");
     try {
-      const result = await previewPlaylistAction({ url });
+      const result = await previewImportAction({ url });
       if ("error" in result) {
         setError(result.error);
         setItems([]);
@@ -197,17 +197,17 @@ export function PlaylistImportClient() {
           <button
             type="button"
             role="tab"
-            aria-selected={mode === "playlist"}
+            aria-selected={mode === "link"}
             disabled={loading}
-            onClick={() => setMode("playlist")}
+            onClick={() => setMode("link")}
             className={cn(
               "relative isolate inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors",
-              mode === "playlist"
+              mode === "link"
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {mode === "playlist" ? (
+            {mode === "link" ? (
               <motion.span
                 layoutId="import-mode-pill"
                 className="absolute inset-0 -z-10 rounded-lg bg-background shadow-sm"
@@ -215,7 +215,7 @@ export function PlaylistImportClient() {
               />
             ) : null}
             <ListMusic className="relative z-10 size-3.5" aria-hidden="true" />
-            <span className="relative z-10">Playlist YouTube/Spotify</span>
+            <span className="relative z-10">Link YouTube/Spotify</span>
           </button>
           <button
             type="button"
@@ -242,26 +242,29 @@ export function PlaylistImportClient() {
           </button>
         </div>
 
-        {mode === "playlist" ? (
-          <div key="playlist" className="tab-panel-enter space-y-3">
+        {mode === "link" ? (
+          <div key="link" className="tab-panel-enter space-y-3">
             <div className="space-y-1.5">
-              <label htmlFor="playlist-url" className="text-sm font-medium text-foreground">
-                Link da playlist
+              <label htmlFor="import-url" className="text-sm font-medium text-foreground">
+                Link da música ou playlist
               </label>
               <input
-                id="playlist-url"
+                id="import-url"
                 type="url"
                 value={url}
                 onChange={(event) => setUrl(event.target.value)}
                 disabled={loading}
                 maxLength={2048}
-                placeholder="https://www.youtube.com/playlist?list=... ou https://open.spotify.com/playlist/..."
+                placeholder="https://www.youtube.com/watch?v=... ou https://open.spotify.com/track/..."
                 className={fieldClassName}
               />
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Aceita músicas únicas ou playlists do YouTube e Spotify.
+              </p>
             </div>
             <button
               type="button"
-              onClick={() => void analyzePlaylist()}
+              onClick={() => void analyzeLink()}
               disabled={loading || !url.trim()}
               className="btn btn-primary w-full sm:w-auto"
             >
@@ -271,10 +274,10 @@ export function PlaylistImportClient() {
                     className="size-4 animate-spin motion-reduce:animate-none"
                     aria-hidden="true"
                   />
-                  A ler playlist...
+                  A ler link...
                 </>
               ) : (
-                "Analisar playlist"
+                "Analisar link"
               )}
             </button>
           </div>
