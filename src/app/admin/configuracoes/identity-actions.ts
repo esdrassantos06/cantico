@@ -31,14 +31,6 @@ const ALLOWED = new Set([
   "image/x-icon",
 ]);
 
-export function isIdentityAssetKind(
-  value: unknown,
-): value is IdentityAssetKind {
-  return (
-    value === "logo-small" || value === "logo-large" || value === "favicon"
-  );
-}
-
 function parseIdentityAssetKind(value: unknown): IdentityAssetKind {
   if (value === "favicon" || value === "logo-large") return value;
   return "logo-small";
