@@ -350,6 +350,31 @@ describe("ministry actions", () => {
       error: "Dados inválidos.",
     });
   });
+
+  it("permite associar um admin master global sem associação à organização principal", async () => {
+    const limit = vi
+      .fn()
+      .mockResolvedValueOnce([{ id: ministryId }])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ id: "master-1" }]);
+    const where = vi.fn().mockReturnValue({ limit });
+    const from = vi.fn().mockReturnValue({ where });
+    const select = vi.fn().mockReturnValue({ from });
+    const onConflictDoNothing = vi.fn().mockResolvedValue(undefined);
+    const values = vi.fn().mockReturnValue({ onConflictDoNothing });
+    const insert = vi.fn().mockReturnValue({ values });
+    mocks.getDb.mockReturnValue({ select, insert });
+    const data = new FormData();
+    data.set("userId", "master-1");
+    data.set("ministryId", ministryId);
+
+    expect(await assignMinistryAction(data)).toEqual({ ok: true });
+    expect(values).toHaveBeenCalledWith({
+      organizationId: ministryId,
+      userId: "master-1",
+      role: "member",
+    });
+  });
 });
 
 describe("setUserRoleAction", () => {

@@ -26,7 +26,7 @@ export async function getAdminMembersData(organizationId: string) {
     .orderBy(asc(organization.name));
   const suborganizationIds = suborganizations.map((item) => item.id);
 
-  const [users, tags, assignments] = await Promise.all([
+  const [users, masterAdmins, tags, assignments] = await Promise.all([
     db
       .select({
         id: user.id,
@@ -38,6 +38,15 @@ export async function getAdminMembersData(organizationId: string) {
       .from(organizationMember)
       .innerJoin(user, eq(user.id, organizationMember.userId))
       .where(eq(organizationMember.organizationId, organizationId))
+      .orderBy(asc(user.name)),
+    db
+      .select({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+      })
+      .from(user)
+      .where(eq(user.isMasterAdmin, true))
       .orderBy(asc(user.name)),
     db
       .select({ userId: userInstrumentTag.userId, tag: userInstrumentTag.tag })
@@ -73,14 +82,32 @@ export async function getAdminMembersData(organizationId: string) {
     ]);
   }
 
-  const members: MemberAdminView[] = users.map((member) => ({
-    id: member.id,
-    name: member.name,
-    email: member.email,
-    role: (member.isMasterAdmin ? "master" : member.role) as OrganizationRole,
-    tags: tagsByUser.get(member.id) ?? [],
-    ministries: ministriesByUser.get(member.id) ?? [],
-  }));
+  const membersById = new Map<string, MemberAdminView>();
+  for (const member of users) {
+    membersById.set(member.id, {
+      id: member.id,
+      name: member.name,
+      email: member.email,
+      role: (member.isMasterAdmin ? "master" : member.role) as OrganizationRole,
+      tags: tagsByUser.get(member.id) ?? [],
+      ministries: ministriesByUser.get(member.id) ?? [],
+    });
+  }
+  for (const member of masterAdmins) {
+    if (membersById.has(member.id)) continue;
+    membersById.set(member.id, {
+      id: member.id,
+      name: member.name,
+      email: member.email,
+      role: "master",
+      tags: tagsByUser.get(member.id) ?? [],
+      ministries: ministriesByUser.get(member.id) ?? [],
+    });
+  }
+
+  const members = Array.from(membersById.values()).sort((left, right) =>
+    left.name.localeCompare(right.name),
+  );
 
   return { members, allMinistries: suborganizations };
 }

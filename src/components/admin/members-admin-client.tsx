@@ -102,10 +102,7 @@ export function MembersAdminClient({
     () => members.filter((member) => member.role === "master"),
     [members],
   );
-  const rootMembers = useMemo(
-    () => members.filter((member) => member.role !== "master"),
-    [members],
-  );
+  const rootMembers = members;
   const isMaster = adminRole === "master";
 
   const selectedSuborganization =

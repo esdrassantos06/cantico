@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.34.1] - 2026-12-28
+
+### Corrigido
+
+- Admins e admin masters aparecem na lista de membros da organização principal e podem ser associados a suborganizações como o Louvor, mesmo quando o admin master não tem associação direta à organização.
+- A lista de membros deixa de esconder o papel de admin master e passa a permitir adicionar e remover esses membros nas suborganizações.
+- Versão `1.34.1` em `package.json` e `worker/package.json`.
+
 ## [1.34.0] - 2026-12-28
 
 ### Adicionado

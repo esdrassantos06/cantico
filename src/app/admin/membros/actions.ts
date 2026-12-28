@@ -378,7 +378,14 @@ export async function assignMinistryAction(
       ),
     )
     .limit(1);
-  if (!member) return { error: "Membro não encontrado." };
+  if (!member) {
+    const [master] = await db
+      .select({ id: user.id })
+      .from(user)
+      .where(and(eq(user.id, parsed.data.userId), eq(user.isMasterAdmin, true)))
+      .limit(1);
+    if (!master) return { error: "Membro não encontrado." };
+  }
   await db
     .insert(organizationMember)
     .values({
