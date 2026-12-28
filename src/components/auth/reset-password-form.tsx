@@ -97,7 +97,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         disabled={isSubmitting}
         className="btn btn-primary w-full"
       >
-        {isSubmitting ? "Redefinindo..." : "Redefinir palavra-passe"}
+        {isSubmitting ? "A redefinir..." : "Redefinir palavra-passe"}
       </button>
     </form>
   );

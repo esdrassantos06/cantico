@@ -6,7 +6,7 @@ export default function NotFound() {
     <StatusScreen
       mark={<StatusCode>404</StatusCode>}
       title="Página não encontrada"
-      description="O endereço pode estar incompleto ou a página já não existe. Volta ao início para continuares de onde estavas."
+      description="O endereço pode estar incompleto ou a página já não existe. Verifique o link ou volte ao início."
       actions={
         <>
           <Link href="/" prefetch className="btn btn-primary">

@@ -43,9 +43,8 @@ export function InviteLinkRegisterForm({ token }: { token: string }) {
         <div className="space-y-1">
           <h2 className="text-lg font-semibold">Pedido enviado</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            A sua conta fica pendente até um administrador aprovar o registo.
-            Receberá acesso assim que for aprovado; depois entre normalmente com
-            o email e a palavra-passe definidos.
+            Quando um líder ou administrador aprovar o pedido, pode entrar com o
+            email e a palavra-passe que definiu.
           </p>
         </div>
         <Link href="/login" className="btn btn-secondary w-full sm:w-auto">
@@ -97,10 +96,6 @@ export function InviteLinkRegisterForm({ token }: { token: string }) {
       >
         {isSubmitting ? "A enviar pedido..." : "Pedir acesso"}
       </button>
-      <p className="text-xs leading-relaxed text-muted-foreground">
-        O registo pelo link cria uma conta pendente. Só entra na organização
-        depois de um administrador confirmar.
-      </p>
     </form>
   );
 }

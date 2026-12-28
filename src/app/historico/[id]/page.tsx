@@ -10,12 +10,14 @@ import { EventDetailPageSkeleton } from "@/components/ui/skeletons";
 import { requireModule } from "@/lib/auth/session";
 import { formatEventDate } from "@/lib/events/policy";
 import { getEventDetail } from "@/lib/events/queries";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Evento do histórico",
-  "Detalhes preservados de um evento finalizado, com equipa e setlist.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Evento do histórico",
+    "Detalhes preservados de um evento finalizado, com equipa e setlist.",
+  );
+}
 
 export const instant = false;
 

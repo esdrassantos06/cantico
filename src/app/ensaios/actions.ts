@@ -3,7 +3,7 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireModule } from "@/lib/auth/session";
+import { requireWorshipModule } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import {
   organizationMember,
@@ -69,7 +69,7 @@ async function validateParticipants(
       ),
     );
   if (rows.length !== unique.length) {
-    return { error: "Escolha apenas membros da organização." };
+    return { error: "Escolha apenas membros deste ministério." };
   }
   return { ids: unique };
 }
@@ -94,7 +94,7 @@ function parseForm(formData: FormData) {
 export async function saveRehearsalAction(
   formData: FormData,
 ): Promise<RehearsalActionState> {
-  const user = await requireModule("rehearsals");
+  const user = await requireWorshipModule("rehearsals");
   const parsed = parseForm(formData);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
@@ -111,7 +111,10 @@ export async function saveRehearsalAction(
   }
   const participants =
     data.kind === "extraordinary"
-      ? await validateParticipants(user.organizationId, data.participantIds)
+      ? await validateParticipants(
+          user.activeOrganizationId,
+          data.participantIds,
+        )
       : { ids: [] as string[] };
   if ("error" in participants) return { error: participants.error };
   const db = getDb();
@@ -271,7 +274,7 @@ export async function saveRehearsalAction(
 export async function cancelRehearsalAction(input: {
   rehearsalId: string;
 }): Promise<RehearsalActionState> {
-  const user = await requireModule("rehearsals");
+  const user = await requireWorshipModule("rehearsals");
   const parsed = z.object({ rehearsalId: z.uuid() }).safeParse(input);
   if (!parsed.success) return { error: "Ensaio inválido." };
   const db = getDb();

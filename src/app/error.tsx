@@ -24,7 +24,7 @@ export default function RouteError({
         </span>
       }
       title="Não foi possível carregar esta página"
-      description="Algo correu mal ao carregar o conteúdo. Tenta novamente; se o problema continuar, atualiza a página ou volta mais tarde."
+      description="Não foi possível carregar o conteúdo. Tente novamente; se o erro continuar, recarregue a página ou volte mais tarde."
       reference={error.digest}
       actions={
         <>

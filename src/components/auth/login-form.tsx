@@ -54,7 +54,10 @@ export function LoginForm() {
     const result = await authClient.signIn.email(values);
 
     if (result.error) {
-      toast.error(result.error.message ?? "Não foi possível entrar.");
+      toast.error(
+        result.error.message ??
+          "Não foi possível entrar. Verifique o email e a palavra-passe e tente novamente.",
+      );
       return;
     }
 
@@ -108,7 +111,7 @@ export function LoginForm() {
           disabled={pending}
           className="btn btn-primary w-full"
         >
-          {pending ? "Entrando..." : "Entrar"}
+          {pending ? "A entrar..." : "Entrar"}
         </button>
       </form>
 

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 import { Mail, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { InviteAdminForm } from "@/components/auth/invite-admin-form";
@@ -27,10 +27,12 @@ import {
 } from "@/lib/pagination";
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Convites",
-  "Gere, acompanhe e revogue convites de acesso ao Cântico.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Convites",
+    "Gere, acompanhe e revogue convites de acesso ao Cântico.",
+  );
+}
 
 const ROLE_LABELS: Record<string, string> = {
   master: "Admin master",
@@ -160,8 +162,8 @@ async function AdminView({
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Convites e membros"
-        description="Envie convites por email ou link reutilizável, aprove pedidos pendentes e consulte os membros da organização."
+        title="Convites e adesões"
+        description="Convide membros por email ou link, aprove pedidos pendentes e consulte quem já pertence à organização."
       />
 
       <section aria-label="Enviar convite" className="space-y-3">

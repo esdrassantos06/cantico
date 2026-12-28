@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 import {
   CalendarClock,
   CalendarRange,
@@ -29,10 +29,12 @@ import {
   type AgendaItem,
 } from "@/lib/events/queries";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Agenda",
-  "Acompanhe eventos e escalas do mês do ministério de louvor.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Agenda",
+    "Acompanhe eventos e escalas do mês do ministério de louvor.",
+  );
+}
 
 function getCurrentMonth(): string {
   const timeZone = parseServerEnv().APP_TIMEZONE;
@@ -125,8 +127,8 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
         title="Agenda"
         description={
           isAdmin
-            ? "Calendário de eventos e escalas da igreja."
-            : "Escalas publicadas no mês, com a tua atribuição em destaque."
+            ? "Consulte os eventos do mês e abra cada um para ver a escala e o setlist."
+            : "Escalas publicadas no mês, com a sua atribuição em destaque."
         }
         meta={
           <p className="text-sm font-medium text-primary capitalize">

@@ -37,7 +37,7 @@ async function InviteContent({
           Convite inválido
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Este convite expirou ou já foi utilizado. Peça um novo convite ao
+          Este convite já foi utilizado ou expirou. Peça um novo convite ao
           administrador.
         </p>
       </div>
@@ -51,7 +51,7 @@ async function InviteContent({
           Aceitar convite
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Defina o seu nome e uma palavra-passe para aceder o Cântico.
+          Defina o seu nome e uma palavra-passe para começar a usar o Cântico.
         </p>
       </div>
       <div className="surface p-5 sm:p-6">

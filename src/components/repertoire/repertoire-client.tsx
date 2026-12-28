@@ -540,16 +540,14 @@ export function RepertoireClient({
                     title={
                       emptyBank
                         ? `Ainda sem músicas em ${copy.title}`
-                        : "Nenhuma música encontrada neste banco"
+                        : "Nenhuma música encontrada"
                     }
                     description={
                       emptyBank
                         ? bank === "official"
-                          ? "Adicione as músicas aprovadas da organização para começarem a aparecer nas escalas."
-                          : "As músicas usadas pontualmente fora do repertório oficial aparecem aqui."
-                        : filterActive
-                          ? "Tente outro termo ou ajuste as tags. Os dois bancos são filtrados ao mesmo tempo."
-                          : "Expanda o outro banco ou limpe os filtros."
+                          ? "Adicione as músicas aprovadas da organização para ficarem disponíveis nas escalas."
+                          : "Adicione músicas usadas pontualmente fora do repertório oficial."
+                        : "Tente outro termo, limpe os filtros ou mude de banco."
                     }
                     action={
                       emptyBank && isAdmin ? (
@@ -631,7 +629,7 @@ export function RepertoireClient({
     <div className="space-y-6">
       <PageHeader
         title="Repertório"
-        description="Consulte o repertório oficial e as músicas externas, com versões, tons, cifras e última utilização."
+        description="Consulte músicas oficiais e externas, com versões, tons, cifras e última utilização."
         actions={
           isAdmin ? (
             <>
@@ -649,7 +647,7 @@ export function RepertoireClient({
                 className="btn btn-secondary btn-sm"
               >
                 <Download className="size-3.5" aria-hidden="true" />
-                CSV
+                Exportar CSV
               </a>
               <Link
                 href="/repertorio/importar"
@@ -657,7 +655,7 @@ export function RepertoireClient({
                 className="btn btn-secondary btn-sm"
               >
                 <Upload className="size-3.5" aria-hidden="true" />
-                Importar
+                Importar músicas
               </Link>
               <Link
                 href="/repertorio/nova"
@@ -665,7 +663,7 @@ export function RepertoireClient({
                 className="btn btn-primary btn-sm"
               >
                 <Plus className="size-4" aria-hidden="true" />
-                Adicionar
+                Nova música
               </Link>
             </>
           ) : undefined
@@ -686,8 +684,8 @@ export function RepertoireClient({
                 setQuery(event.target.value);
                 resetNavigation();
               }}
-              placeholder="Buscar título, artista, versão ou tag..."
-              aria-label="Buscar músicas"
+              placeholder="Pesquisar por título, artista, versão ou tag..."
+              aria-label="Pesquisar músicas"
               enterKeyHint="search"
               autoComplete="off"
               maxLength={160}

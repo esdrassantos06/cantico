@@ -54,7 +54,7 @@ import {
 } from "@/lib/events/queries";
 import { getSongsByBank, getUserPreferredKeys } from "@/lib/repertoire/queries";
 import { getActiveEventShare } from "@/lib/sharing/queries";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 import { parseServerEnv } from "@/lib/env";
 
 const SortableSetlist = dynamic(
@@ -98,10 +98,12 @@ const AddSongPanel = dynamic(
   },
 );
 
-export const metadata: Metadata = buildPageMetadata(
-  "Evento",
-  "Detalhes do evento, setlist, equipa e escala de ministros.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Evento",
+    "Detalhes do evento, setlist, equipa e escala de ministros.",
+  );
+}
 
 export const instant = false;
 

@@ -27,7 +27,7 @@ async function ResetPasswordContent({
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
           {invalid
-            ? "O link de recuperação é inválido ou expirou."
+            ? "O link de recuperação expirou ou já foi utilizado."
             : "Escolha uma nova palavra-passe para a sua conta."}
         </p>
       </div>

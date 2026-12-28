@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 import Link from "next/link";
 import { CalendarDays, Plus } from "lucide-react";
 import { EventListRow } from "@/components/events/event-list-row";
@@ -20,10 +20,12 @@ import {
   parsePageParam,
 } from "@/lib/pagination";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Eventos",
-  "Organize cultos e eventos com setlists, escalas e equipas de ministros.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Eventos",
+    "Organize cultos e eventos com setlists, escalas e equipas de ministros.",
+  );
+}
 
 const PAGE_SIZE = 20;
 
@@ -65,7 +67,7 @@ async function EventsView({ page }: { page: number }) {
     <div className="space-y-6">
       <PageHeader
         title="Eventos"
-        description="Cultos, ensaios e escalas da igreja."
+        description="Cultos, reuniões e eventos da organização, com escalas e setlists."
         actions={
           canManage ? (
             <Link
@@ -83,11 +85,13 @@ async function EventsView({ page }: { page: number }) {
       {events.length === 0 ? (
         <EmptyState
           icon={CalendarDays}
-          title="Nenhum evento criado ainda"
+          title={
+            canManage ? "Ainda sem eventos" : "Ainda sem eventos publicados"
+          }
           description={
             canManage
-              ? "Crie o primeiro evento para montar a escala e o setlist."
-              : "Os eventos publicados pelos administradores aparecerão aqui."
+              ? "Crie o primeiro evento para definir data, equipa e setlist."
+              : "Quando um líder ou administrador publicar um evento, ele aparece aqui."
           }
           action={
             canManage ? (

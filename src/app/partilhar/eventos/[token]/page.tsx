@@ -63,6 +63,7 @@ async function PublicEventContent({
       brandName={event.organizationName}
       brandLogoUrl={event.organizationLogoUrl}
       brandFaviconUrl={event.organizationFaviconUrl}
+      brandLogoInvertTheme={event.organizationLogoInvertTheme}
     >
       <div className="space-y-8">
         <PageHeader

@@ -16,7 +16,7 @@ export default function LoginPage() {
           Entrar
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Use o email e a palavra-passe definidos ao aceitar o seu convite.
+          Entre com o email e a palavra-passe que definiu ao aceitar o convite.
         </p>
       </div>
       <div className="surface p-5 sm:p-6">

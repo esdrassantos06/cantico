@@ -22,12 +22,14 @@ import {
   user,
 } from "@/lib/db/schema";
 import { parseServerEnv } from "@/lib/env";
-import { buildPageMetadata } from "@/lib/metadata";
+import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 
-export const metadata: Metadata = buildPageMetadata(
-  "Estatísticas",
-  "Resumo de membros, músicas, eventos e repertório mais usado.",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return buildOrganizationPageMetadata(
+    "Estatísticas",
+    "Resumo de membros, músicas, eventos e repertório mais usado.",
+  );
+}
 
 function todayInTimeZone(): string {
   const timeZone = parseServerEnv().APP_TIMEZONE;
@@ -198,7 +200,7 @@ async function StatsView() {
     <div className="space-y-6">
       <PageHeader
         title="Estatísticas"
-        description={`Resumo agregado de ${admin.organizationName}. Os dados atualizam-se a cada poucos minutos.`}
+        description={`Veja o resumo de membros, músicas e eventos de ${admin.organizationName}. Os dados podem demorar alguns minutos a atualizar.`}
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
