@@ -97,7 +97,7 @@ export function MinistryDeleteForm({
         aria-label={`Remover suborganização ${name}`}
         className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-secondary px-3.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {name}
+        Remover suborganização
         <Trash2 className="size-3.5" aria-hidden="true" />
       </button>
     </form>
