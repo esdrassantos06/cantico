@@ -76,9 +76,7 @@ async function PublicEventContent({
             <p className="font-mono text-sm text-muted-foreground tabular-nums">
               {formatEventDate(event.eventDate)}
               {event.startTime ? ` · ${event.startTime}` : ""}
-              {event.responsibleName
-                ? ` · Resp. ${event.responsibleName}`
-                : ""}
+              {event.responsibleName ? ` · Resp. ${event.responsibleName}` : ""}
             </p>
           }
           actions={
@@ -94,10 +92,7 @@ async function PublicEventContent({
             </>
           }
         />
-        <EventSchedule
-          ministers={event.ministers}
-          songs={event.songs}
-        />
+        <EventSchedule ministers={event.ministers} songs={event.songs} />
       </div>
     </PublicShell>
   );

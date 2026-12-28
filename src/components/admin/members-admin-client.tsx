@@ -134,8 +134,6 @@ export function MembersAdminClient({
     );
   }, [rootMembers, subFilter]);
 
-
-
   function renderMemberActions(member: MemberAdminView) {
     return (
       <div className="flex flex-wrap items-start gap-2 sm:flex-col sm:items-end">
@@ -145,16 +143,10 @@ export function MembersAdminClient({
           role={member.role}
           canAssignMaster={isMaster}
         />
-        <MemberResetPasswordForm
-          userId={member.id}
-          memberName={member.name}
-        />
+        <MemberResetPasswordForm userId={member.id} memberName={member.name} />
         {member.id !== adminId ? (
           <>
-            <MemberAnonymizeForm
-              userId={member.id}
-              memberName={member.name}
-            />
+            <MemberAnonymizeForm userId={member.id} memberName={member.name} />
             <MemberDeleteForm userId={member.id} memberName={member.name} />
           </>
         ) : null}
@@ -273,8 +265,8 @@ export function MembersAdminClient({
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {filteredRootMembers.length} de {rootMembers.length}{" "}
                   {rootMembers.length === 1 ? "membro" : "membros"} da
-                  organização principal. Cada membro mostra as suborganizações
-                  a que pertence; use os filtros para agrupar.
+                  organização principal. Cada membro mostra as suborganizações a
+                  que pertence; use os filtros para agrupar.
                 </p>
               </div>
               <div
@@ -381,8 +373,8 @@ export function MembersAdminClient({
             {suborganizations.length === 0 ? (
               <div className="surface px-4 py-6 text-center">
                 <p className="text-sm text-muted-foreground">
-                  Ainda não existem suborganizações em {organizationName}. Crie a
-                  primeira acima e depois abra-a para adicionar membros.
+                  Ainda não existem suborganizações em {organizationName}. Crie
+                  a primeira acima e depois abra-a para adicionar membros.
                 </p>
               </div>
             ) : (
@@ -467,8 +459,8 @@ export function MembersAdminClient({
                     {assigned.length === 0 ? (
                       <p className="rounded-xl border border-dashed border-border bg-card px-4 py-4 text-sm text-muted-foreground">
                         Ainda não há membros em {selectedSuborganization.name}.
-                        Escolha um membro da organização principal abaixo para
-                        o associar a esta suborganização.
+                        Escolha um membro da organização principal abaixo para o
+                        associar a esta suborganização.
                       </p>
                     ) : (
                       assigned.map((member) => (
@@ -515,9 +507,7 @@ export function MembersAdminClient({
                             <MinistryAssignForm
                               userId={member.id}
                               memberName={member.name}
-                              availableMinistries={[
-                                selectedSuborganization,
-                              ]}
+                              availableMinistries={[selectedSuborganization]}
                             />
                           </div>
                         ))}

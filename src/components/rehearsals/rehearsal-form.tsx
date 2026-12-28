@@ -8,10 +8,7 @@ import { saveRehearsalAction } from "@/app/ensaios/actions";
 import { fieldClassName, textareaClassName } from "@/components/ui/form-field";
 import { Checkbox, DateField, TimeField } from "@/components/ui/form-controls";
 import { FormSelect } from "@/components/ui/form-select";
-import {
-  WEEKDAY_LABELS,
-  type RehearsalKind,
-} from "@/lib/rehearsals/policy";
+import { WEEKDAY_LABELS, type RehearsalKind } from "@/lib/rehearsals/policy";
 import { cn } from "@/lib/utils";
 
 export type RehearsalFormDefaults = {
@@ -34,7 +31,12 @@ export function RehearsalForm({
 }: {
   kind: RehearsalKind;
   users?: { id: string; name: string }[];
-  fixedOptions: { id: string; name: string; weekday: number | null; startTime: string }[];
+  fixedOptions: {
+    id: string;
+    name: string;
+    weekday: number | null;
+    startTime: string;
+  }[];
   defaults?: RehearsalFormDefaults;
   onSaved?: () => void;
 }) {
@@ -61,18 +63,17 @@ export function RehearsalForm({
   }
 
   return (
-    <form
-      ref={formRef}
-      onSubmit={handleSubmit}
-      className="space-y-4"
-    >
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
       <input type="hidden" name="kind" value={kind} />
       {defaults?.id ? (
         <input type="hidden" name="id" value={defaults.id} />
       ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <label htmlFor={`rehearsal-name-${defaults?.id ?? kind}`} className="text-sm font-medium">
+          <label
+            htmlFor={`rehearsal-name-${defaults?.id ?? kind}`}
+            className="text-sm font-medium"
+          >
             Nome
           </label>
           <input
@@ -81,13 +82,18 @@ export function RehearsalForm({
             required
             maxLength={120}
             defaultValue={defaults?.name ?? ""}
-            placeholder={kind === "fixed" ? "Ensaio geral" : "Ensaio extraordinário"}
+            placeholder={
+              kind === "fixed" ? "Ensaio geral" : "Ensaio extraordinário"
+            }
             disabled={pending}
             className={fieldClassName}
           />
         </div>
         <div className="space-y-1.5">
-          <label htmlFor={`rehearsal-time-${defaults?.id ?? kind}`} className="text-sm font-medium">
+          <label
+            htmlFor={`rehearsal-time-${defaults?.id ?? kind}`}
+            className="text-sm font-medium"
+          >
             Hora
           </label>
           <TimeField
@@ -100,7 +106,10 @@ export function RehearsalForm({
         </div>
         {kind === "fixed" ? (
           <div className="space-y-1.5">
-            <label htmlFor={`rehearsal-weekday-${defaults?.id ?? kind}`} className="text-sm font-medium">
+            <label
+              htmlFor={`rehearsal-weekday-${defaults?.id ?? kind}`}
+              className="text-sm font-medium"
+            >
               Dia da semana
             </label>
             <FormSelect
@@ -118,7 +127,10 @@ export function RehearsalForm({
         ) : (
           <>
             <div className="space-y-1.5">
-              <label htmlFor={`rehearsal-date-${defaults?.id ?? kind}`} className="text-sm font-medium">
+              <label
+                htmlFor={`rehearsal-date-${defaults?.id ?? kind}`}
+                className="text-sm font-medium"
+              >
                 Data
               </label>
               <DateField
@@ -130,7 +142,10 @@ export function RehearsalForm({
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <label htmlFor={`rehearsal-replaces-${defaults?.id ?? kind}`} className="text-sm font-medium">
+              <label
+                htmlFor={`rehearsal-replaces-${defaults?.id ?? kind}`}
+                className="text-sm font-medium"
+              >
                 Substitui um ensaio fixo (opcional)
               </label>
               <FormSelect
@@ -152,7 +167,10 @@ export function RehearsalForm({
         )}
       </div>
       <div className="space-y-1.5">
-        <label htmlFor={`rehearsal-description-${defaults?.id ?? kind}`} className="text-sm font-medium">
+        <label
+          htmlFor={`rehearsal-description-${defaults?.id ?? kind}`}
+          className="text-sm font-medium"
+        >
           Descrição (opcional)
         </label>
         <textarea
@@ -184,7 +202,9 @@ export function RehearsalForm({
                   <Checkbox
                     name="participantIds"
                     value={member.id}
-                    defaultChecked={defaults?.participantIds.includes(member.id)}
+                    defaultChecked={defaults?.participantIds.includes(
+                      member.id,
+                    )}
                     disabled={pending}
                   />
                   <span className="truncate">{member.name}</span>

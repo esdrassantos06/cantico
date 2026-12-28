@@ -19,7 +19,12 @@ const QUICK_ACTIONS: {
   module: OrganizationModule;
   manageOnly?: boolean;
 }[] = [
-  { href: "/repertorio", label: "Repertório", icon: Music2, module: "repertoire" },
+  {
+    href: "/repertorio",
+    label: "Repertório",
+    icon: Music2,
+    module: "repertoire",
+  },
   { href: "/eventos", label: "Eventos", icon: ListMusic, module: "events" },
   {
     href: "/eventos/novo",
@@ -28,7 +33,12 @@ const QUICK_ACTIONS: {
     module: "events",
     manageOnly: true,
   },
-  { href: "/ensaios", label: "Ensaios", icon: CalendarClock, module: "rehearsals" },
+  {
+    href: "/ensaios",
+    label: "Ensaios",
+    icon: CalendarClock,
+    module: "rehearsals",
+  },
   { href: "/agenda", label: "Agenda", icon: CalendarRange, module: "agenda" },
   {
     href: "/notificacoes",
@@ -47,8 +57,7 @@ export function HomeQuickActions({
 }) {
   const actions = QUICK_ACTIONS.filter(
     (action) =>
-      modules.includes(action.module) &&
-      (!action.manageOnly || canManage),
+      modules.includes(action.module) && (!action.manageOnly || canManage),
   );
   if (actions.length === 0) return null;
 

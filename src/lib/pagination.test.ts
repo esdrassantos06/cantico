@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildPaginationHref,
-  paginate,
-  parsePageParam,
-} from "./pagination";
+import { buildPaginationHref, paginate, parsePageParam } from "./pagination";
 
 describe("pagination", () => {
   it("interpreta páginas inválidas como 1", () => {

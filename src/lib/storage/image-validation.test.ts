@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  readImageDimensions,
-  validateIdentityImage,
-} from "./image-validation";
+import { readImageDimensions, validateIdentityImage } from "./image-validation";
 
 function png(width: number, height: number): Uint8Array {
   const bytes = new Uint8Array(24);
@@ -77,7 +74,9 @@ describe("image validation", () => {
     });
     expect(
       readImageDimensions(
-        svg('<svg width="800" height="300" xmlns="http://www.w3.org/2000/svg"/>'),
+        svg(
+          '<svg width="800" height="300" xmlns="http://www.w3.org/2000/svg"/>',
+        ),
         "image/svg+xml",
       ),
     ).toEqual({ width: 800, height: 300 });
@@ -169,7 +168,6 @@ describe("image validation", () => {
   });
 });
 
-
 function webpVp8(width: number, height: number): Uint8Array {
   const bytes = webpVp8x(width, height);
   bytes.set([0x56, 0x50, 0x38, 0x20], 12);
@@ -184,8 +182,7 @@ function webpVp8l(width: number, height: number): Uint8Array {
   const bytes = webpVp8x(width, height);
   bytes.set([0x56, 0x50, 0x38, 0x4c], 12);
   bytes[20] = 0x2f;
-  const bits =
-    ((width - 1) & 0x3fff) | (((height - 1) & 0x3fff) << 14);
+  const bits = ((width - 1) & 0x3fff) | (((height - 1) & 0x3fff) << 14);
   bytes[21] = bits & 0xff;
   bytes[22] = (bits >> 8) & 0xff;
   bytes[23] = (bits >> 16) & 0xff;
@@ -218,7 +215,10 @@ describe("image validation edge cases", () => {
     });
     expect(
       readImageDimensions(
-        new Uint8Array([0xff, 0xd8, 0x00, 0x00, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x00, 0x0a, 0x00, 0x14]),
+        new Uint8Array([
+          0xff, 0xd8, 0x00, 0x00, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x00, 0x0a,
+          0x00, 0x14,
+        ]),
         "image/jpeg",
       ),
     ).toEqual({ width: 20, height: 10 });
@@ -265,13 +265,22 @@ describe("image validation edge cases", () => {
       height: 256,
     });
     expect(
-      readImageDimensions(new Uint8Array([1, 0, 1, 0, 1, 0, 32, 32]), "image/x-icon"),
+      readImageDimensions(
+        new Uint8Array([1, 0, 1, 0, 1, 0, 32, 32]),
+        "image/x-icon",
+      ),
     ).toBeNull();
     expect(
-      readImageDimensions(new Uint8Array([0, 0, 2, 0, 1, 0, 32, 32]), "image/x-icon"),
+      readImageDimensions(
+        new Uint8Array([0, 0, 2, 0, 1, 0, 32, 32]),
+        "image/x-icon",
+      ),
     ).toBeNull();
     expect(
-      readImageDimensions(new Uint8Array([0, 0, 1, 0, 0, 0, 32, 32]), "image/x-icon"),
+      readImageDimensions(
+        new Uint8Array([0, 0, 1, 0, 0, 0, 32, 32]),
+        "image/x-icon",
+      ),
     ).toBeNull();
   });
 
@@ -289,14 +298,9 @@ describe("image validation edge cases", () => {
       ),
     ).toEqual({ width: 320, height: 160 });
     expect(
-      readImageDimensions(
-        svg('<svg viewBox="0 0 0 100"/>'),
-        "image/svg+xml",
-      ),
+      readImageDimensions(svg('<svg viewBox="0 0 0 100"/>'), "image/svg+xml"),
     ).toBeNull();
-    expect(
-      readImageDimensions(svg("<div/>"), "image/svg+xml"),
-    ).toBeNull();
+    expect(readImageDimensions(svg("<div/>"), "image/svg+xml")).toBeNull();
     expect(
       readImageDimensions(svg('<svg width="0" height="0"/>'), "image/svg+xml"),
     ).toBeNull();

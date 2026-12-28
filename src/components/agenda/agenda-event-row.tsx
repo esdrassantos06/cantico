@@ -155,7 +155,9 @@ export function AgendaEventRow({ item, todayKey }: AgendaEventRowProps) {
               <span
                 className={cn(
                   "size-1.5 shrink-0 rounded-full",
-                  item.status === "finalized" ? "bg-primary" : "bg-muted-foreground",
+                  item.status === "finalized"
+                    ? "bg-primary"
+                    : "bg-muted-foreground",
                 )}
                 aria-hidden="true"
               />

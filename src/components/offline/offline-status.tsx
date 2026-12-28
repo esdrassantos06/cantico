@@ -43,10 +43,16 @@ export function OfflineStatus() {
         indisponíveis.
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <Link href="/offline/eventos" className="font-medium underline underline-offset-4">
+        <Link
+          href="/offline/eventos"
+          className="font-medium underline underline-offset-4"
+        >
           Eventos offline
         </Link>
-        <Link href="/offline/repertorio" className="font-medium underline underline-offset-4">
+        <Link
+          href="/offline/repertorio"
+          className="font-medium underline underline-offset-4"
+        >
           Repertório offline
         </Link>
       </div>

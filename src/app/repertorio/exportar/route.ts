@@ -25,10 +25,10 @@ export async function GET() {
     RATE_LIMIT_RULES.repertoireExport,
   );
   if (!limit.allowed) {
-    return new Response(rateLimitErrorMessage((limit.retryAfterSeconds ?? 60)), {
+    return new Response(rateLimitErrorMessage(limit.retryAfterSeconds ?? 60), {
       status: 429,
       headers: {
-        "Retry-After": String((limit.retryAfterSeconds ?? 60)),
+        "Retry-After": String(limit.retryAfterSeconds ?? 60),
         "Cache-Control": "no-store",
       },
     });
@@ -41,8 +41,7 @@ export async function GET() {
   return new Response(`\uFEFF${csv}`, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition":
-        'attachment; filename="repertorio-cantico.csv"',
+      "Content-Disposition": 'attachment; filename="repertorio-cantico.csv"',
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
     },

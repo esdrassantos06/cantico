@@ -16,7 +16,12 @@ export function InviteLinkManager({
   links,
   pending,
 }: {
-  links: { id: string; expiresAt: string; createdAt: string; createdByName: string | null }[];
+  links: {
+    id: string;
+    expiresAt: string;
+    createdAt: string;
+    createdByName: string | null;
+  }[];
   pending: { id: string; name: string; email: string; createdAt: string }[];
 }) {
   const router = useRouter();
@@ -191,7 +196,9 @@ export function InviteLinkManager({
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <h3 className="section-title">Pedidos pendentes</h3>
-            <span className="chip font-mono tabular-nums">{pending.length}</span>
+            <span className="chip font-mono tabular-nums">
+              {pending.length}
+            </span>
           </div>
           <div className="surface divide-y divide-border overflow-hidden">
             {pending.map((request) => (

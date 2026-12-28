@@ -59,9 +59,19 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Início", icon: CalendarDays, module: "home" },
-  { href: "/repertorio", label: "Repertório", icon: Music2, module: "repertoire" },
+  {
+    href: "/repertorio",
+    label: "Repertório",
+    icon: Music2,
+    module: "repertoire",
+  },
   { href: "/eventos", label: "Eventos", icon: ListMusic, module: "events" },
-  { href: "/ensaios", label: "Ensaios", icon: CalendarClock, module: "rehearsals" },
+  {
+    href: "/ensaios",
+    label: "Ensaios",
+    icon: CalendarClock,
+    module: "rehearsals",
+  },
   { href: "/agenda", label: "Agenda", icon: CalendarRange, module: "agenda" },
   { href: "/historico", label: "Histórico", icon: History, module: "history" },
 ];
@@ -85,7 +95,11 @@ const ADMIN_NAV_ITEMS: {
   { href: "/admin/convites", label: "Convites e adesões", icon: Mail },
   { href: "/admin/estatisticas", label: "Estatísticas", icon: BarChart3 },
   { href: "/admin/configuracoes", label: "Configurações", icon: Settings2 },
-  { href: "/admin/auditoria", label: "Registo de auditoria", icon: ShieldCheck },
+  {
+    href: "/admin/auditoria",
+    label: "Registo de auditoria",
+    icon: ShieldCheck,
+  },
 ];
 
 let launchChecked = false;
@@ -230,7 +244,11 @@ export function AppShellClient({ children, context }: AppShellProps) {
         <img
           src={context.brandLogoUrl}
           alt=""
-          className={compact ? "h-7 w-auto max-w-28 object-contain" : "h-8 w-auto max-w-32 object-contain"}
+          className={
+            compact
+              ? "h-7 w-auto max-w-28 object-contain"
+              : "h-8 w-auto max-w-32 object-contain"
+          }
         />
       ) : context.brandFaviconUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -325,7 +343,9 @@ export function AppShellClient({ children, context }: AppShellProps) {
                   <span
                     className={cn(
                       "inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
-                      isActive ? "bg-background/60 text-primary" : "text-muted-foreground group-hover:text-sidebar-accent-foreground",
+                      isActive
+                        ? "bg-background/60 text-primary"
+                        : "text-muted-foreground group-hover:text-sidebar-accent-foreground",
                     )}
                     aria-hidden="true"
                   >
@@ -369,7 +389,9 @@ export function AppShellClient({ children, context }: AppShellProps) {
                     >
                       <Icon className="size-4.5" />
                     </span>
-                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                    <span className="min-w-0 flex-1 truncate">
+                      {item.label}
+                    </span>
                   </Link>
                 );
               })}

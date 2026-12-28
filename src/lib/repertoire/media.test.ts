@@ -21,7 +21,9 @@ describe("parseMediaUrl", () => {
 
   it("aceita faixas Spotify com prefixo de idioma", () => {
     expect(
-      parseMediaUrl("https://open.spotify.com/intl-pt/track/4cOdK2wGLETKBW3PvgPWqT"),
+      parseMediaUrl(
+        "https://open.spotify.com/intl-pt/track/4cOdK2wGLETKBW3PvgPWqT",
+      ),
     ).toEqual({
       provider: "spotify",
       embedUrl: "https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT",
@@ -36,7 +38,6 @@ describe("parseMediaUrl", () => {
   });
 });
 
-
 describe("mediaFieldsFromUrl", () => {
   it("mapeia links de sugestões para os campos de versão", () => {
     expect(
@@ -48,7 +49,9 @@ describe("mediaFieldsFromUrl", () => {
       youtubeMusicUrl: "https://music.youtube.com/watch?v=dQw4w9WgXcQ",
     });
     expect(
-      mediaFieldsFromUrl("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT"),
+      mediaFieldsFromUrl(
+        "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
+      ),
     ).toEqual({
       spotifyUrl: "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
     });
@@ -62,7 +65,6 @@ describe("mediaFieldsFromUrl", () => {
     );
   });
 });
-
 
 describe("mediaFieldsFromUrl edge cases", () => {
   it("cobre HTTP, YouTube Music, YouTube nocookie e Spotify", () => {

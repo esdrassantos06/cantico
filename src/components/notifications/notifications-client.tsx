@@ -50,9 +50,7 @@ type SubscriptionItem = {
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding)
-    .replace(/-/g, "+")
-    .replace(/_/g, "/");
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
   const raw = atob(base64);
   const output = new Uint8Array(raw.length);
   for (let index = 0; index < raw.length; index += 1) {
@@ -66,7 +64,11 @@ function detectDevice(): DetectedDevice {
   const uaData = (
     navigator as Navigator & { userAgentData?: { platform?: string } }
   ).userAgentData;
-  const platformHint = (uaData?.platform || navigator.platform || "").toLowerCase();
+  const platformHint = (
+    uaData?.platform ||
+    navigator.platform ||
+    ""
+  ).toLowerCase();
   const isIPadDesktopMode =
     (platformHint === "macos" || platformHint === "macintel") &&
     navigator.maxTouchPoints > 1;
@@ -91,15 +93,15 @@ function detectDevice(): DetectedDevice {
     ? Number(iosVersionMatch[1]) > 16 ||
       (Number(iosVersionMatch[1]) === 16 && Number(iosVersionMatch[2]) >= 4)
     : true;
-  const platform: Platform = isIOS
-    ? "ios"
-    : isAndroid
-      ? "android"
-      : "desktop";
+  const platform: Platform = isIOS ? "ios" : isAndroid ? "android" : "desktop";
   return {
     platform,
     platformLabel:
-      platform === "ios" ? "iPhone/iPad" : platform === "android" ? "Android" : "Computador",
+      platform === "ios"
+        ? "iPhone/iPad"
+        : platform === "android"
+          ? "Android"
+          : "Computador",
     browser,
     standalone,
     supportsPush,
@@ -151,9 +153,8 @@ export function NotificationsClient({
     getServerDeviceSnapshot,
   );
   const [currentEndpoint, setCurrentEndpoint] = useState<string | null>(null);
-  const [permissionOverride, setPermissionOverride] = useState<
-    NotificationPermission | null
-  >(null);
+  const [permissionOverride, setPermissionOverride] =
+    useState<NotificationPermission | null>(null);
   const [busy, setBusy] = useState(false);
   const cleanupInFlight = useRef(false);
 
@@ -281,7 +282,9 @@ export function NotificationsClient({
       if (!subscription) {
         subscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(publicKey) as BufferSource,
+          applicationServerKey: urlBase64ToUint8Array(
+            publicKey,
+          ) as BufferSource,
         });
       }
       const json = subscription.toJSON();
@@ -354,19 +357,33 @@ export function NotificationsClient({
         className="space-y-6"
       >
         <div className="space-y-2 border-b border-border pb-5">
-          <div aria-hidden="true" className="skeleton-shimmer h-7 w-72 max-w-full rounded-md" />
-          <div aria-hidden="true" className="skeleton-shimmer h-4 w-56 max-w-full rounded-md" />
+          <div
+            aria-hidden="true"
+            className="skeleton-shimmer h-7 w-72 max-w-full rounded-md"
+          />
+          <div
+            aria-hidden="true"
+            className="skeleton-shimmer h-4 w-56 max-w-full rounded-md"
+          />
         </div>
-        <div aria-hidden="true" className="skeleton-shimmer h-28 w-full rounded-2xl" />
-        <div aria-hidden="true" className="skeleton-shimmer h-44 w-full rounded-2xl" />
-        <div aria-hidden="true" className="skeleton-shimmer h-28 w-full rounded-2xl" />
+        <div
+          aria-hidden="true"
+          className="skeleton-shimmer h-28 w-full rounded-2xl"
+        />
+        <div
+          aria-hidden="true"
+          className="skeleton-shimmer h-44 w-full rounded-2xl"
+        />
+        <div
+          aria-hidden="true"
+          className="skeleton-shimmer h-28 w-full rounded-2xl"
+        />
       </div>
     );
   }
 
   const deviceBlocked =
-    (isIOS && !device.iosPushSupported) ||
-    (isIOS && !device.standalone);
+    (isIOS && !device.iosPushSupported) || (isIOS && !device.standalone);
   const permission = permissionOverride ?? device.permission;
   const permissionMeta = getNotificationPermissionMeta(permission);
   const permissionTone =
@@ -409,7 +426,9 @@ export function NotificationsClient({
           <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
             Permissão
           </p>
-          <p className={`mt-1 flex items-center gap-2 text-sm font-medium ${permissionTone}`}>
+          <p
+            className={`mt-1 flex items-center gap-2 text-sm font-medium ${permissionTone}`}
+          >
             <span
               className={
                 permissionMeta.tone === "success"
@@ -434,7 +453,10 @@ export function NotificationsClient({
         ) : null}
       </section>
 
-      <section aria-label="Instalação do aplicativo" className="surface space-y-4 p-5 sm:p-6">
+      <section
+        aria-label="Instalação do aplicativo"
+        className="surface space-y-4 p-5 sm:p-6"
+      >
         {steps.length > 0 ? (
           <InstallStepsGuide steps={steps} />
         ) : (
@@ -442,18 +464,24 @@ export function NotificationsClient({
             <h2 className="section-title">Instalar app no telemóvel</h2>
             {device.standalone ? (
               <p className="text-sm leading-relaxed text-muted-foreground">
-                O Cântico já está instalado neste dispositivo. Ative as notificações abaixo para receber os lembretes das escalas.
+                O Cântico já está instalado neste dispositivo. Ative as
+                notificações abaixo para receber os lembretes das escalas.
               </p>
             ) : (
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Para receber lembretes no telemóvel, instale o app: abra o Cântico no Safari (iPhone) ou no Chrome (Android) e adicione-o à ecrã inicial. No computador, o app funciona direto no navegador.
+                Para receber lembretes no telemóvel, instale o app: abra o
+                Cântico no Safari (iPhone) ou no Chrome (Android) e adicione-o à
+                ecrã inicial. No computador, o app funciona direto no navegador.
               </p>
             )}
           </>
         )}
       </section>
 
-      <section aria-label="Ativar notificações" className="surface space-y-3 p-5 sm:p-6">
+      <section
+        aria-label="Ativar notificações"
+        className="surface space-y-3 p-5 sm:p-6"
+      >
         <h2 className="section-title">Notificações neste dispositivo</h2>
         {deviceBlocked ? (
           <p className="rounded-xl bg-secondary/70 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
@@ -492,7 +520,10 @@ export function NotificationsClient({
         </div>
       </section>
 
-      <section aria-label="Dispositivos inscritos" className="surface space-y-4 p-5 sm:p-6">
+      <section
+        aria-label="Dispositivos inscritos"
+        className="surface space-y-4 p-5 sm:p-6"
+      >
         <div className="flex items-center justify-between gap-2">
           <h2 className="section-title">Dispositivos inscritos</h2>
           <span className="chip font-mono tabular-nums">

@@ -26,7 +26,10 @@ import {
 import { navigateWithViewTransition } from "@/lib/motion/view-transition";
 
 function roleLabel(role: string): string {
-  return ORGANIZATION_ROLE_LABELS[role as keyof typeof ORGANIZATION_ROLE_LABELS] ?? role;
+  return (
+    ORGANIZATION_ROLE_LABELS[role as keyof typeof ORGANIZATION_ROLE_LABELS] ??
+    role
+  );
 }
 
 export function OrganizationLauncher({
@@ -62,7 +65,10 @@ export function OrganizationLauncher({
 
   return (
     <div className="space-y-6">
-      <section className="space-y-2" style={{ viewTransitionName: "home-stage" }}>
+      <section
+        className="space-y-2"
+        style={{ viewTransitionName: "home-stage" }}
+      >
         <p className="meta-label flex items-center gap-1.5">
           <Building2 className="size-3.5" aria-hidden="true" />
           Organização principal
@@ -128,7 +134,11 @@ export function OrganizationLauncher({
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.06, duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+            transition={{
+              delay: 0.06,
+              duration: 0.42,
+              ease: [0.16, 1, 0.3, 1],
+            }}
             className="surface divide-y divide-border overflow-hidden"
           >
             {suborganizations.map((organization, index) => {

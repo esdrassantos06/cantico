@@ -10,9 +10,9 @@ export function isObjectStorageConfigured(): boolean {
   const env = parseServerEnv();
   return Boolean(
     env.S3_ENDPOINT &&
-      env.S3_ACCESS_KEY_ID &&
-      env.S3_SECRET_ACCESS_KEY &&
-      env.S3_BUCKET,
+    env.S3_ACCESS_KEY_ID &&
+    env.S3_SECRET_ACCESS_KEY &&
+    env.S3_BUCKET,
   );
 }
 
@@ -66,7 +66,9 @@ export async function uploadPublicObject(input: {
   return mediaUrlForKey(input.key);
 }
 
-export async function deletePublicObjectByUrl(url: string | null): Promise<void> {
+export async function deletePublicObjectByUrl(
+  url: string | null,
+): Promise<void> {
   const key = keyFromMediaUrl(url);
   if (!key) return;
   const env = parseServerEnv();

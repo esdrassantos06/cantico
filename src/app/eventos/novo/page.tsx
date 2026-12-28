@@ -7,7 +7,11 @@ import { EventForm } from "@/components/events/event-form";
 import { PageHeader } from "@/components/ui/page-header";
 import { SongFormPageSkeleton } from "@/components/ui/skeletons";
 import { requireLeader, requireModule } from "@/lib/auth/session";
-import { getEventDates, getEventDetail, getUsersList } from "@/lib/events/queries";
+import {
+  getEventDates,
+  getEventDetail,
+  getUsersList,
+} from "@/lib/events/queries";
 import { getOrganizationSettings } from "@/lib/settings/installation";
 
 export const metadata: Metadata = buildPageMetadata(

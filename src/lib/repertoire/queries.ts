@@ -62,12 +62,7 @@ export async function getSongsByBank(
     })
     .from(song)
     .leftJoin(songVersion, eq(songVersion.songId, song.id))
-    .where(
-      and(
-        eq(song.bank, bank),
-        eq(song.organizationId, organizationId),
-      ),
-    )
+    .where(and(eq(song.bank, bank), eq(song.organizationId, organizationId)))
     .orderBy(asc(song.title), asc(songVersion.createdAt));
 
   const [tagRows, lastSungRows] = await Promise.all([
@@ -163,9 +158,7 @@ export async function getUserPreferredKeys(
     .from(userSongPreference)
     .where(eq(userSongPreference.userId, userId));
 
-  return Object.fromEntries(
-    rows.map((row) => [row.songId, row.preferredKey]),
-  );
+  return Object.fromEntries(rows.map((row) => [row.songId, row.preferredKey]));
 }
 
 export async function getSongById(songId: string, organizationId: string) {
@@ -182,9 +175,7 @@ export async function getSongById(songId: string, organizationId: string) {
       chordsVerified: song.chordsVerified,
     })
     .from(song)
-    .where(
-      and(eq(song.id, songId), eq(song.organizationId, organizationId)),
-    )
+    .where(and(eq(song.id, songId), eq(song.organizationId, organizationId)))
     .limit(1);
   if (!found) return null;
 

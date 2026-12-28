@@ -179,8 +179,7 @@ const YOUTUBE_MUSIC_STOP_WORDS = new Set([
 function getFlexColumnText(columns: unknown[], index: number): string {
   const column = columns[index] as Record<string, unknown> | undefined;
   const rendererColumn = column?.musicResponsiveListItemFlexColumnRenderer as
-    | Record<string, unknown>
-    | undefined;
+    Record<string, unknown> | undefined;
   const text = rendererColumn?.text as Record<string, unknown> | undefined;
   const runs = Array.isArray(text?.runs) ? text.runs : [];
   return runs
@@ -227,8 +226,10 @@ function extractYouTubeItemInfoMap(
     const renderer = record.musicResponsiveListItemRenderer;
     if (renderer && typeof renderer === "object") {
       const item = renderer as Record<string, unknown>;
-      const itemData = item.playlistItemData as Record<string, unknown> | undefined;
-      const videoId = typeof itemData?.videoId === "string" ? itemData.videoId : "";
+      const itemData = item.playlistItemData as
+        Record<string, unknown> | undefined;
+      const videoId =
+        typeof itemData?.videoId === "string" ? itemData.videoId : "";
       const columns = Array.isArray(item.flexColumns) ? item.flexColumns : [];
       const artist = getFlexColumnText(columns, 1).split(" • ")[0].trim();
       if (videoId && artist) {
@@ -244,7 +245,9 @@ function extractYouTubeItemInfoMap(
   return items;
 }
 
-export function extractYouTubeArtistMap(payload: unknown): Record<string, string> {
+export function extractYouTubeArtistMap(
+  payload: unknown,
+): Record<string, string> {
   return Object.fromEntries(
     Object.entries(extractYouTubeItemInfoMap(payload)).map(
       ([videoId, info]) => [videoId, info.artist],
@@ -328,14 +331,17 @@ async function fetchYouTubeMusicSearchArtist(
   queryTitle: string,
 ): Promise<string | null> {
   try {
-    const response = await fetch("https://music.youtube.com/youtubei/v1/search", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        context: YOUTUBE_MUSIC_CONTEXT,
-        query: queryTitle,
-      }),
-    });
+    const response = await fetch(
+      "https://music.youtube.com/youtubei/v1/search",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          context: YOUTUBE_MUSIC_CONTEXT,
+          query: queryTitle,
+        }),
+      },
+    );
     if (!response.ok) return null;
     const data: unknown = await response.json();
     return pickYouTubeMusicSearchArtist(data, queryTitle);
@@ -353,7 +359,8 @@ function extractYouTubeContinuationToken(payload: unknown): string | null {
       return;
     }
     const record = node as Record<string, unknown>;
-    const command = record.continuationCommand as Record<string, unknown> | undefined;
+    const command = record.continuationCommand as
+      Record<string, unknown> | undefined;
     if (typeof command?.token === "string") {
       token = command.token;
       return;
@@ -375,15 +382,18 @@ async function fetchYouTubeMusicItemInfoMap(
   const seenTokens = new Set<string>();
   let continuation: string | null = null;
   while (true) {
-    const response = await fetch("https://music.youtube.com/youtubei/v1/browse", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(
-        continuation
-          ? { context: YOUTUBE_MUSIC_CONTEXT, continuation }
-          : { context: YOUTUBE_MUSIC_CONTEXT, browseId: `VL${playlistId}` },
-      ),
-    });
+    const response = await fetch(
+      "https://music.youtube.com/youtubei/v1/browse",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(
+          continuation
+            ? { context: YOUTUBE_MUSIC_CONTEXT, continuation }
+            : { context: YOUTUBE_MUSIC_CONTEXT, browseId: `VL${playlistId}` },
+        ),
+      },
+    );
     if (!response.ok) break;
     const data: unknown = await response.json();
     Object.assign(items, extractYouTubeItemInfoMap(data));
@@ -503,7 +513,9 @@ type SpotifyTrackPayload = {
   external_urls?: { spotify?: string };
 };
 
-function mapSpotifyTrack(track: SpotifyTrackPayload | null | undefined): ImportedTrack | null {
+function mapSpotifyTrack(
+  track: SpotifyTrackPayload | null | undefined,
+): ImportedTrack | null {
   if (!track?.name || !track.external_urls?.spotify) return null;
   return {
     title: track.name.trim(),
@@ -556,9 +568,7 @@ async function fetchSpotifyTrack(
   if (!response.ok) {
     throw new Error(`Falha ao consultar o Spotify (${response.status}).`);
   }
-  const track = mapSpotifyTrack(
-    (await response.json()) as SpotifyTrackPayload,
-  );
+  const track = mapSpotifyTrack((await response.json()) as SpotifyTrackPayload);
   if (!track) throw new Error("Música do Spotify não encontrada.");
   return [track];
 }
@@ -621,9 +631,7 @@ export async function fetchImportTracks(
 ): Promise<{ provider: "youtube" | "spotify"; tracks: ImportedTrack[] }> {
   const parsed = parseImportUrl(inputUrl);
   if (!parsed) {
-    throw new Error(
-      "Use um link de música ou playlist do YouTube ou Spotify.",
-    );
+    throw new Error("Use um link de música ou playlist do YouTube ou Spotify.");
   }
   if (parsed.provider === "youtube") {
     if (!env.YOUTUBE_API_KEY) {

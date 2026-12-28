@@ -51,13 +51,16 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
   });
 
   async function createTestUser() {
-    await db.insert(user).values({
-      id: userId,
-      name: "Teste Integração",
-      email: `test-${suffix}@example.test`,
-      emailVerified: true,
-      role: "user",
-    }).onConflictDoNothing();
+    await db
+      .insert(user)
+      .values({
+        id: userId,
+        name: "Teste Integração",
+        email: `test-${suffix}@example.test`,
+        emailVerified: true,
+        role: "user",
+      })
+      .onConflictDoNothing();
   }
 
   it("sincroniza jobs de notificação com idempotência, reagendamento e remoção de membro", async () => {
@@ -274,13 +277,12 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
       })
       .from(notificationJob)
       .where(eq(notificationJob.eventId, createdEvent.id));
-    expect(
-      afterCancel.filter((job) => job.status === "pending"),
-    ).toEqual([{ type: "event_cancelled", status: "pending" }]);
+    expect(afterCancel.filter((job) => job.status === "pending")).toEqual([
+      { type: "event_cancelled", status: "pending" },
+    ]);
     expect(
       afterCancel.filter(
-        (job) =>
-          job.type !== "event_cancelled" && job.status !== "cancelled",
+        (job) => job.type !== "event_cancelled" && job.status !== "cancelled",
       ),
     ).toEqual([]);
 
@@ -406,8 +408,7 @@ describe.skipIf(!runIntegration)("integração com PostgreSQL", () => {
       .where(eq(notificationJob.eventId, createdEvent.id));
     expect(
       afterCancel.filter(
-        (job) =>
-          job.type === "member_available" && job.status === "pending",
+        (job) => job.type === "member_available" && job.status === "pending",
       ),
     ).toEqual([]);
   });

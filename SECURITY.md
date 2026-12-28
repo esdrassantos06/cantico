@@ -3,9 +3,9 @@
 ## Versões suportadas
 
 | Versão | Suporte de segurança |
-|---|---|
-| 1.1.x | Sim |
-| < 1.1 | Não |
+| ------ | -------------------- |
+| 1.1.x  | Sim                  |
+| < 1.1  | Não                  |
 
 ## Reportar uma vulnerabilidade
 

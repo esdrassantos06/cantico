@@ -8,7 +8,10 @@ import {
   normalizeEmail,
   type AcceptInviteLinkInput,
 } from "@/lib/auth/policy";
-import { hashInviteLinkToken, isInviteLinkUsable } from "@/lib/auth/invite-links";
+import {
+  hashInviteLinkToken,
+  isInviteLinkUsable,
+} from "@/lib/auth/invite-links";
 import { getDb } from "@/lib/db";
 import { inviteLink, pendingMember, user } from "@/lib/db/schema";
 import {

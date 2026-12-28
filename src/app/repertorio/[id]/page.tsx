@@ -124,7 +124,10 @@ async function EditSongView({ id }: { id: string }) {
         </div>
       </section>
 
-      <section aria-label="Adicionar versão" className="surface space-y-4 p-5 sm:p-6">
+      <section
+        aria-label="Adicionar versão"
+        className="surface space-y-4 p-5 sm:p-6"
+      >
         <h2 className="section-title">Adicionar versão</h2>
         <VersionAddForm songId={song.id} />
       </section>

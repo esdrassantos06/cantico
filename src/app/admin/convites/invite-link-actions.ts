@@ -66,7 +66,11 @@ export async function createMemberInviteLinkAction(): Promise<InviteLinkActionSt
   });
   revalidatePath("/admin/convites");
   const appUrl = parsePublicEnv().NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
-  return { ok: true, linkId: created.id, url: `${appUrl}/convite/link/${token}` };
+  return {
+    ok: true,
+    linkId: created.id,
+    url: `${appUrl}/convite/link/${token}`,
+  };
 }
 
 export async function revokeMemberInviteLinkAction(input: {
@@ -150,9 +154,7 @@ export async function approvePendingMemberAction(input: {
           role: "member",
         })
         .onConflictDoNothing();
-      await tx
-        .delete(pendingMember)
-        .where(eq(pendingMember.id, pending.id));
+      await tx.delete(pendingMember).where(eq(pendingMember.id, pending.id));
     });
   } catch {
     return { error: "Não foi possível aprovar o membro." };

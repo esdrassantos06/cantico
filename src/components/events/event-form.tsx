@@ -4,10 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  createEventAction,
-  updateEventAction,
-} from "@/app/eventos/actions";
+import { createEventAction, updateEventAction } from "@/app/eventos/actions";
 import { FieldLabelRow, FormField } from "@/components/ui/form-field";
 import { FormDateField, FormTimeField } from "@/components/ui/form-controls";
 import { RhfSelect } from "@/components/ui/form-select";
@@ -81,11 +78,7 @@ export function EventForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="space-y-5"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       <FormField
         id="name"
         label="Nome do evento"

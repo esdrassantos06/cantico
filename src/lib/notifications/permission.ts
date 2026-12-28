@@ -1,6 +1,5 @@
 export type NotificationPermissionState =
-  | NotificationPermission
-  | "unsupported";
+  NotificationPermission | "unsupported";
 
 export type NotificationPermissionMeta = {
   label: string;

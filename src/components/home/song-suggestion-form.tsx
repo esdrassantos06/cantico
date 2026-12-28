@@ -33,7 +33,10 @@ export function SongSuggestionForm() {
     <form ref={formRef} onSubmit={handleSubmit} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <label htmlFor="suggestion-title" className="text-xs font-medium text-muted-foreground">
+          <label
+            htmlFor="suggestion-title"
+            className="text-xs font-medium text-muted-foreground"
+          >
             Título da música
           </label>
           <input
@@ -48,7 +51,10 @@ export function SongSuggestionForm() {
           />
         </div>
         <div className="space-y-1">
-          <label htmlFor="suggestion-artist" className="text-xs font-medium text-muted-foreground">
+          <label
+            htmlFor="suggestion-artist"
+            className="text-xs font-medium text-muted-foreground"
+          >
             Artista (opcional)
           </label>
           <input
@@ -61,7 +67,10 @@ export function SongSuggestionForm() {
           />
         </div>
         <div className="space-y-1 sm:col-span-2">
-          <label htmlFor="suggestion-link" className="text-xs font-medium text-muted-foreground">
+          <label
+            htmlFor="suggestion-link"
+            className="text-xs font-medium text-muted-foreground"
+          >
             Link YouTube ou Spotify (opcional)
           </label>
           <input
@@ -75,7 +84,10 @@ export function SongSuggestionForm() {
           />
         </div>
         <div className="space-y-1 sm:col-span-2">
-          <label htmlFor="suggestion-note" className="text-xs font-medium text-muted-foreground">
+          <label
+            htmlFor="suggestion-note"
+            className="text-xs font-medium text-muted-foreground"
+          >
             Nota (opcional)
           </label>
           <textarea
@@ -89,7 +101,11 @@ export function SongSuggestionForm() {
           />
         </div>
       </div>
-      <button type="submit" disabled={pending} className="btn btn-secondary btn-sm">
+      <button
+        type="submit"
+        disabled={pending}
+        className="btn btn-secondary btn-sm"
+      >
         {pending ? (
           "A enviar..."
         ) : (
@@ -100,9 +116,9 @@ export function SongSuggestionForm() {
         )}
       </button>
       <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <Lightbulb className="size-3.5" aria-hidden="true" />
-        A sugestão fica visível para a equipa. Líderes e admins podem depois
-        adicioná-la ao repertório.
+        <Lightbulb className="size-3.5" aria-hidden="true" />A sugestão fica
+        visível para a equipa. Líderes e admins podem depois adicioná-la ao
+        repertório.
       </p>
     </form>
   );

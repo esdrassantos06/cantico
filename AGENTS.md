@@ -47,16 +47,16 @@ Para alterações de base de dados, corre também `pnpm test:integration` com Po
 
 ## Documentação por tipo de alteração
 
-| Alteração | Documentos a atualizar |
-|---|---|
-| Autenticação, sessões, convites, recuperação de senha | `docs/AUTHENTICATION.md`, `docs/SECURITY.md` |
-| Esquema ou migrations | `docs/DATABASE.md`, `docs/BUSINESS-RULES.md` |
-| Rotas, cache, arquitetura | `docs/ARCHITECTURE.md` |
-| Testes, CI, verificações | `docs/TESTING.md`, `.github/workflows/ci.yml` |
-| Variáveis de ambiente ou setup | `.env.example`, `docs/ENVIRONMENT.md`, `README.md` |
-| Regras de negócio | `docs/BUSINESS-RULES.md` |
-| Deploy, infraestrutura, worker | `docs/DEPLOYMENT.md`, `docs/INFRASTRUCTURE.md`, `docs/NOTIFICATIONS.md` |
-| Qualquer alteração relevante | `docs/CHANGELOG.md`, `docs/PROJECT-STATUS.md`, versão dos `package.json` |
+| Alteração                                             | Documentos a atualizar                                                   |
+| ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| Autenticação, sessões, convites, recuperação de senha | `docs/AUTHENTICATION.md`, `docs/SECURITY.md`                             |
+| Esquema ou migrations                                 | `docs/DATABASE.md`, `docs/BUSINESS-RULES.md`                             |
+| Rotas, cache, arquitetura                             | `docs/ARCHITECTURE.md`                                                   |
+| Testes, CI, verificações                              | `docs/TESTING.md`, `.github/workflows/ci.yml`                            |
+| Variáveis de ambiente ou setup                        | `.env.example`, `docs/ENVIRONMENT.md`, `README.md`                       |
+| Regras de negócio                                     | `docs/BUSINESS-RULES.md`                                                 |
+| Deploy, infraestrutura, worker                        | `docs/DEPLOYMENT.md`, `docs/INFRASTRUCTURE.md`, `docs/NOTIFICATIONS.md`  |
+| Qualquer alteração relevante                          | `docs/CHANGELOG.md`, `docs/PROJECT-STATUS.md`, versão dos `package.json` |
 
 ## Segurança
 

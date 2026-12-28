@@ -55,9 +55,7 @@
         "installation_setting_key_unique": {
           "name": "installation_setting_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "key"
-          ]
+          "columns": ["key"]
         }
       },
       "policies": {},

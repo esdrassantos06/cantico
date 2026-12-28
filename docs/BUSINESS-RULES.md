@@ -1,6 +1,7 @@
 # Regras de Negócio
 
 ## Repertório
+
 - Dois bancos independentes: Oficial e Externas (`song.bank`), apresentados no repertório em blocos expansíveis com descrição do papel de cada banco, pesquisa e filtros de tags aplicados a ambos.
 - Cada música tem várias versões/gravações; cada versão pode ter nome e intérprete opcionais, tom e cifra próprios e links de mídia YouTube, YouTube Music e Spotify (pelo menos um obrigatório), com URLs http(s) até 2048 caracteres. A cifra é um link separado para tocar.
 - A primeira versão é criada apenas com o link e recebe o nome predefinido `Original`.
@@ -19,6 +20,7 @@
 - A exportação CSV do repertório inclui uma linha por música, tags e dados da primeira versão; a importação CSV aceita `titulo`, `artista` e `versao_url` e campos opcionais de tom, cifra e cifra verificada. Exportação, importação CSV e impressão têm rate limit por utilizador.
 
 ## Eventos
+
 - Eventos podem ser do tipo `service` ou `meeting`; reuniões têm subtipo Reunião Extraordinária, Reunião Mensal ou Ensaio Técnico (apenas admins/líderes criam).
 - Ensaio Técnico aceita apenas músicas externas até 2; as restantes reuniões não têm setlist.
 - A equipa aceita o participante fixo `Convidado(a)` sem conta, podendo existir uma escala só com convidados.
@@ -29,6 +31,7 @@
 - Duplicar copia nome, responsável, membros, atribuições e setlist, mas nunca a data; exige nova data e avisa se já existir evento nessa data.
 
 ## Escalas e permissões contextuais
+
 - O administrador escala membros e define os instrumentos/funções reais de cada um no evento, podendo selecionar várias tags de instrumentos e habilidades e acrescentar `Outro instrumento` com texto livre.
 - Escalas publicadas (`finalized`) são visíveis para todos os utilizadores autenticados na Agenda, Home, Eventos e detalhe do evento, mesmo sem estarem escalados; a atribuição pessoal fica em destaque. Rascunhos (`draft`) ficam restritos a administradores.
 - `isMinister` é uma permissão contextual por evento, não um papel global.
@@ -36,6 +39,7 @@
 - Tags pessoais de instrumentos do perfil não concedem permissão nem definem a escala.
 
 ## Setlist e limites
+
 - Até 10 músicas numeradas.
 - Categorias especiais fora da numeração: Oferta, Ceia e Pós Palavra, máximo 1 cada.
 - Músicas externas:
@@ -48,6 +52,7 @@
 - Não é permitida a mesma música repetida no setlist do evento (por música de origem, URL da versão ou título + artista).
 
 ## Indisponibilidade por evento (Bloco E)
+
 - A indisponibilidade é sempre registada para um evento específico (`member_unavailability`), sem intervalos que afetem outros eventos.
 - Pode marcar indisponibilidade qualquer membro escalado no evento, ministro ou não, desde que o evento esteja publicado e não tenha passado.
 - O membro pode desmarcar e voltar a estar disponível enquanto não tiver sido substituído. Depois de o admin o substituir, a indisponibilidade fica marcada como substituída e o membro já não pode voltar a marcar disponibilidade nem indisponibilidade para esse evento.
@@ -56,6 +61,7 @@
 - Cancelar o evento cancela jobs pendentes de disponibilidade. Remover o membro da equipa limpa a indisponibilidade e resolve o aviso pendente.
 
 ## Snapshots históricos
+
 - Cada item do setlist guarda snapshot de título, artista principal, nome e intérprete da versão, link, tom, banco de origem, posição e categoria.
 - Alterações ou exclusões futuras no repertório não alteram eventos já realizados.
 - O setlist guarda também o BPM no snapshot, visível no repertório, no evento, no histórico, na home e nas páginas públicas.
@@ -66,6 +72,7 @@
 - Em `/eventos`, eventos passados aparecem depois dos próximos, com chip "Passado", e o clique abre o detalhe do histórico (`/historico/[id]`). Eventos de hoje, futuros e rascunhos continuam a abrir `/eventos/[id]`.
 
 ## Página inicial e sugestões (Bloco L)
+
 - Líderes/admins podem publicar um aviso na página inicial da organização; todos os membros o veem.
 - O admin define até 10 opções de dízimos e ofertas (nome do método e dados/descrição), com três opções padrão. Cada opção exige método e dados; opções incompletas não são guardadas nem aparecem na página inicial.
 - Qualquer membro pode sugerir louvores com título, artista, link e nota; as sugestões recentes ficam visíveis para a organização, até 50 mais recentes com scroll interno e contagem total.
@@ -76,12 +83,14 @@
 - Temas por utilizador são guardados apenas no dispositivo (`localStorage`), não na base de dados, e incluem esquemas completos para claro e escuro: Verde-água, Azul, Violeta, Rosa, Âmbar, Ardósia e OLED/Off-white.
 
 ## Convites por link (Bloco K)
+
 - Administradores podem criar um link de convite reutilizável e ilimitado, válido por 1 hora e revogável a qualquer momento; o token só é mostrado na criação e a base guarda apenas o hash SHA-256.
 - Quem se registar pelo link escolhe nome, email e palavra-passe e fica em `pending_member`; não consegue entrar até um admin aprovar. A aprovação cria a conta e adiciona como `member`; a rejeição remove o pedido.
 - Convites por email continuam a criar acesso imediato.
 - Criação e utilização do link têm rate limit e auditoria (`invite_link.create/revoke`, `member.approve/reject`).
 
 ## Organizações e papéis (Bloco G)
+
 - A organização principal é o tenant (igreja, banda ou projeto). Suborganizações agrupam áreas como Louvor, Diaconia ou Kids e não têm admin próprio.
 - Cada organização/suborganização tem módulos ativos; a navegação e o acesso às rotas respeitam esses módulos. Início está sempre ativo.
 - Papéis na organização principal: `admin`, `leader`, `minister` e `member`. Admin master é global, vê e gere todas as organizações e suborganizações e pode atribuir esse papel.
@@ -90,12 +99,14 @@
 - Os dados existentes pertencem à organização principal inicial criada na migração.
 
 ## Ensaios (Bloco H)
+
 - Ensaios fixos são semanais (`weekday` + hora) e só líderes/admins os criam, editam ou cancelam.
 - Ensaios extraordinários têm data e hora e podem ser criados por ministros, líderes e admins; podem substituir temporariamente um ensaio fixo.
 - Um ensaio fixo substituído por um extraordinário com data futura aparece riscado com a descrição e data do extraordinário até essa data passar.
 - Ensaios fixos são definidos por dia/hora e os lembretes vão apenas para membros escalados em eventos desse dia; ensaios extraordinários podem selecionar membros a notificar, notificando todos os membros da organização quando a seleção fica vazia. Notificações de substituição, alteração e cancelamento seguem as mesmas regras, validadas no worker.
 
 ## Partilha pública e privacidade
+
 - O link público só pode ser criado para eventos finalizados e é revogável de imediato.
 - O token em claro é mostrado apenas uma vez na criação. A base de dados guarda apenas o respetivo hash SHA-256; ao recarregar a página o administrador só pode revogar ou gerar um novo link.
 - O QR code é gerado localmente a partir de `NEXT_PUBLIC_APP_URL` e só aparece no momento da criação do link.

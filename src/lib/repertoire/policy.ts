@@ -143,7 +143,13 @@ export const youtubeUrlSchema = z
       .url("Informe uma URL válida.")
       .max(2048, "URL muito longa.")
       .refine(
-        (value) => hostMatches(value, ["youtube.com", "m.youtube.com", "youtu.be", "youtube-nocookie.com"]),
+        (value) =>
+          hostMatches(value, [
+            "youtube.com",
+            "m.youtube.com",
+            "youtu.be",
+            "youtube-nocookie.com",
+          ]),
         "Informe um link do YouTube.",
       ),
   ])
@@ -227,12 +233,20 @@ export const createSongSchema = z
   })
   .superRefine((data, ctx) => {
     if (data.version) {
-      requireMediaLink(data.version as typeof data.version & { youtubeUrl?: string; youtubeMusicUrl?: string; spotifyUrl?: string }, ctx);
+      requireMediaLink(
+        data.version as typeof data.version & {
+          youtubeUrl?: string;
+          youtubeMusicUrl?: string;
+          spotifyUrl?: string;
+        },
+        ctx,
+      );
     } else if (!data.versionUrl) {
       ctx.addIssue({
         code: "custom",
         path: ["versionUrl"],
-        message: "Informe pelo menos um link YouTube, YouTube Music ou Spotify.",
+        message:
+          "Informe pelo menos um link YouTube, YouTube Music ou Spotify.",
       });
     }
     for (const [index, extra] of (data.extraVersions ?? []).entries()) {
@@ -324,4 +338,3 @@ export const importDraftItemSchema = z.object({
   chordsVerified: z.boolean().optional(),
 });
 export type ImportDraftItem = z.infer<typeof importDraftItemSchema>;
-

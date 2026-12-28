@@ -61,7 +61,8 @@ async function OrganizationsSettingsView({
       const rightRoot = right.parentId === null ? 0 : 1;
       if (leftRoot !== rightRoot) return leftRoot - rightRoot;
       if (left.parentId === null && left.id === admin.organizationId) return -1;
-      if (right.parentId === null && right.id === admin.organizationId) return 1;
+      if (right.parentId === null && right.id === admin.organizationId)
+        return 1;
       return left.name.localeCompare(right.name);
     });
 

@@ -3,7 +3,10 @@ import { SITE_NAME } from "@/lib/metadata";
 function replaceBrandSuffix(text: string, brandName: string): string {
   return text
     .replaceAll(` · ${SITE_NAME}`, ` · ${brandName}`)
-    .replace(new RegExp(`^${SITE_NAME.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} · `), `${brandName} · `);
+    .replace(
+      new RegExp(`^${SITE_NAME.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} · `),
+      `${brandName} · `,
+    );
 }
 
 export function syncBrandMetadataInDocument(
@@ -29,10 +32,7 @@ export function syncBrandMetadataInDocument(
     const element = doc.querySelector<HTMLMetaElement>(selector);
     const content = element?.getAttribute("content");
     if (element && content) {
-      element.setAttribute(
-        "content",
-        replaceBrandSuffix(content, brandName),
-      );
+      element.setAttribute("content", replaceBrandSuffix(content, brandName));
     }
   }
 }

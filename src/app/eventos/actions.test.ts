@@ -80,8 +80,14 @@ function mockDeleteDb(returningRows: unknown[]) {
 describe("event form actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
-    mocks.requireLeader.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireAdmin.mockResolvedValue({
+      id: "admin-1",
+      organizationId: "org-1",
+    });
+    mocks.requireLeader.mockResolvedValue({
+      id: "admin-1",
+      organizationId: "org-1",
+    });
     mocks.requireUser.mockResolvedValue({ id: "admin-1", role: "admin" });
     mocks.recordAudit.mockResolvedValue(undefined);
     mocks.syncEventNotifications.mockResolvedValue(undefined);
@@ -146,9 +152,7 @@ describe("event form actions", () => {
   it("prepara a duplicação devolvendo o evento de origem", async () => {
     mockSelectDb([{ id: eventId }]);
 
-    const result = await duplicateEventAction(
-      eventForm({ eventId }),
-    );
+    const result = await duplicateEventAction(eventForm({ eventId }));
 
     expect(result).toEqual({
       success: "Escolha a nova data para duplicar.",
@@ -252,9 +256,7 @@ describe("event form actions", () => {
 
     mockRemoveDb([]);
     expect(
-      await removeEventMinisterAction(
-        eventForm({ eventId, userId: "user-1" }),
-      ),
+      await removeEventMinisterAction(eventForm({ eventId, userId: "user-1" })),
     ).toEqual({ error: "Membro não encontrado na equipa." });
   });
 

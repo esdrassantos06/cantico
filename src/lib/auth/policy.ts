@@ -73,7 +73,10 @@ export const acceptInviteSchema = z.object({
   name: z
     .string()
     .max(120, "Nome muito longo.")
-    .refine((value) => value.trim().length >= 2, "Informe o seu nome completo."),
+    .refine(
+      (value) => value.trim().length >= 2,
+      "Informe o seu nome completo.",
+    ),
   password: z
     .string()
     .min(8, "A palavra-passe precisa de ter pelo menos 8 caracteres.")
@@ -86,7 +89,10 @@ export const acceptInviteLinkSchema = z.object({
   name: z
     .string()
     .max(120, "Nome muito longo.")
-    .refine((value) => value.trim().length >= 2, "Informe o seu nome completo."),
+    .refine(
+      (value) => value.trim().length >= 2,
+      "Informe o seu nome completo.",
+    ),
   email: z.email("Email inválido.").max(254, "Email muito longo."),
   password: z
     .string()
@@ -120,6 +126,9 @@ export const updateNameSchema = z.object({
   name: z
     .string()
     .max(120, "Nome muito longo.")
-    .refine((value) => value.trim().length >= 2, "Informe o seu nome completo."),
+    .refine(
+      (value) => value.trim().length >= 2,
+      "Informe o seu nome completo.",
+    ),
 });
 export type UpdateNameInput = z.infer<typeof updateNameSchema>;

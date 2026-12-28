@@ -8,15 +8,30 @@ import {
 
 describe("notifications policy", () => {
   it("calcula instantes no fuso Europe/Lisbon com horário de verão", () => {
-    const winter = getEventInstant("2026-01-10", "10:00", "Europe/Lisbon", "10:00");
+    const winter = getEventInstant(
+      "2026-01-10",
+      "10:00",
+      "Europe/Lisbon",
+      "10:00",
+    );
     expect(winter.toISOString()).toBe("2026-01-10T10:00:00.000Z");
 
-    const summer = getEventInstant("2026-07-10", "10:00", "Europe/Lisbon", "10:00");
+    const summer = getEventInstant(
+      "2026-07-10",
+      "10:00",
+      "Europe/Lisbon",
+      "10:00",
+    );
     expect(summer.toISOString()).toBe("2026-07-10T09:00:00.000Z");
   });
 
   it("usa o horário padrão quando o evento não tem hora", () => {
-    const instant = getEventInstant("2026-01-10", null, "Europe/Lisbon", "09:30");
+    const instant = getEventInstant(
+      "2026-01-10",
+      null,
+      "Europe/Lisbon",
+      "09:30",
+    );
     expect(instant.toISOString()).toBe("2026-01-10T09:30:00.000Z");
   });
 
@@ -27,7 +42,9 @@ describe("notifications policy", () => {
       "Europe/Lisbon",
       "10:00",
     );
-    expect(schedule.reminderDayAt.toISOString()).toBe("2026-01-10T10:00:00.000Z");
+    expect(schedule.reminderDayAt.toISOString()).toBe(
+      "2026-01-10T10:00:00.000Z",
+    );
     expect(schedule.reminder24hAt.toISOString()).toBe(
       "2026-01-09T10:00:00.000Z",
     );

@@ -211,7 +211,8 @@ export function renderPasswordResetEmail(input: {
     ctaLabel: "Redefinir palavra-passe",
     ctaUrl: input.url,
     afterCtaHtml,
-    footerNote: "Este email foi enviado porque alguém pediu a redefinição de palavra-passe.",
+    footerNote:
+      "Este email foi enviado porque alguém pediu a redefinição de palavra-passe.",
     brandName,
     brandLogoUrl: input.brandLogoUrl,
   });

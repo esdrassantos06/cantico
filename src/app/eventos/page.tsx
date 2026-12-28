@@ -14,7 +14,11 @@ import { requireModule } from "@/lib/auth/session";
 import { parseServerEnv } from "@/lib/env";
 import { orderAgendaEvents } from "@/lib/events/agenda";
 import { getEventsList } from "@/lib/events/queries";
-import { buildPaginationHref, paginate, parsePageParam } from "@/lib/pagination";
+import {
+  buildPaginationHref,
+  paginate,
+  parsePageParam,
+} from "@/lib/pagination";
 
 export const metadata: Metadata = buildPageMetadata(
   "Eventos",
@@ -44,7 +48,8 @@ async function EventsView({ page }: { page: number }) {
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
-  const canManage = user.role === "master" || user.role === "admin" || user.role === "leader";
+  const canManage =
+    user.role === "master" || user.role === "admin" || user.role === "leader";
   const events = await getEventsList({
     organizationId: user.organizationId,
     suborganizationId: user.isSuborganization
@@ -63,7 +68,11 @@ async function EventsView({ page }: { page: number }) {
         description="Cultos, ensaios e escalas da igreja."
         actions={
           canManage ? (
-            <Link href="/eventos/novo" prefetch className="btn btn-primary btn-sm">
+            <Link
+              href="/eventos/novo"
+              prefetch
+              className="btn btn-primary btn-sm"
+            >
               <Plus className="size-4" aria-hidden="true" />
               Novo evento
             </Link>
@@ -82,7 +91,11 @@ async function EventsView({ page }: { page: number }) {
           }
           action={
             canManage ? (
-              <Link href="/eventos/novo" prefetch className="btn btn-brand btn-sm">
+              <Link
+                href="/eventos/novo"
+                prefetch
+                className="btn btn-brand btn-sm"
+              >
                 <Plus className="size-4" aria-hidden="true" />
                 Criar evento
               </Link>

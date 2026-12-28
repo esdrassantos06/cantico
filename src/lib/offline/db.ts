@@ -80,8 +80,13 @@ export async function saveOfflineSnapshot(
     for (const store of stores) store.clear();
 
     const prefix = keyPrefix(userId);
-    const [eventsStore, detailsStore, setlistsStore, repertoireStore, metaStore] =
-      stores;
+    const [
+      eventsStore,
+      detailsStore,
+      setlistsStore,
+      repertoireStore,
+      metaStore,
+    ] = stores;
     for (const item of snapshot.events) {
       eventsStore.put(item, `${prefix}event:${item.id}`);
     }

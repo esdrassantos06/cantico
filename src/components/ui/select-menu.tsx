@@ -3,10 +3,7 @@
 import type { ReactNode } from "react";
 import { Select } from "@base-ui/react/select";
 import { Check, ChevronDown } from "lucide-react";
-import {
-  MENU_ITEM_CLASS,
-  MENU_POPUP_CLASS,
-} from "@/components/ui/menu-styles";
+import { MENU_ITEM_CLASS, MENU_POPUP_CLASS } from "@/components/ui/menu-styles";
 import { cn } from "@/lib/utils";
 
 export type SelectMenuOption = {
@@ -97,10 +94,7 @@ export function SelectMenu({
                   key={option.value}
                   value={option.value}
                   disabled={disabled || option.disabled}
-                  className={cn(
-                    MENU_ITEM_CLASS,
-                    option.indent && "pl-7",
-                  )}
+                  className={cn(MENU_ITEM_CLASS, option.indent && "pl-7")}
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     {option.icon ? (

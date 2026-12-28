@@ -1,8 +1,5 @@
 import { defineConfig } from "drizzle-kit";
-import {
-  createDatabaseSslConfig,
-  stripSslModeFromUrl,
-} from "./src/lib/db/ssl";
+import { createDatabaseSslConfig, stripSslModeFromUrl } from "./src/lib/db/ssl";
 
 const databaseUrl =
   process.env.DATABASE_URL ??

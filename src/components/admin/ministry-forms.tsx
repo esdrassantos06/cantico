@@ -167,7 +167,9 @@ export function MinistryAssignForm({
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, startTransition] = useTransition();
-  const [ministryId, setMinistryId] = useState(availableMinistries[0]?.id ?? "");
+  const [ministryId, setMinistryId] = useState(
+    availableMinistries[0]?.id ?? "",
+  );
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -187,9 +189,7 @@ export function MinistryAssignForm({
   }
 
   const single = availableMinistries.length === 1;
-  const targetName = single
-    ? availableMinistries[0]?.name
-    : "a suborganização";
+  const targetName = single ? availableMinistries[0]?.name : "a suborganização";
 
   return (
     <form

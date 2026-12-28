@@ -17,9 +17,7 @@ import { buildShareQrSvg } from "@/lib/sharing/qr";
 
 const eventIdSchema = z.uuid();
 
-export async function createEventShareAction(
-  eventId: string,
-): Promise<{
+export async function createEventShareAction(eventId: string): Promise<{
   ok?: boolean;
   token?: string;
   shareUrl?: string;
@@ -53,10 +51,7 @@ export async function createEventShareAction(
       .update(eventShare)
       .set({ revokedAt: new Date() })
       .where(
-        and(
-          eq(eventShare.eventId, parsed.data),
-          isNull(eventShare.revokedAt),
-        ),
+        and(eq(eventShare.eventId, parsed.data), isNull(eventShare.revokedAt)),
       );
     token = generateShareToken();
     const [created] = await tx

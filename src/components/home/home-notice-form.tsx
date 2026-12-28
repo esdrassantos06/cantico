@@ -7,7 +7,11 @@ import { toast } from "sonner";
 import { updateHomeNoticeAction } from "@/app/home/actions";
 import { textareaClassName } from "@/components/ui/form-field";
 
-export function HomeNoticeForm({ initialNotice }: { initialNotice: string | null }) {
+export function HomeNoticeForm({
+  initialNotice,
+}: {
+  initialNotice: string | null;
+}) {
   const router = useRouter();
   const [notice, setNotice] = useState(initialNotice ?? "");
   const [pending, startTransition] = useTransition();
@@ -33,7 +37,10 @@ export function HomeNoticeForm({ initialNotice }: { initialNotice: string | null
       }}
       className="space-y-3"
     >
-      <label htmlFor="home-notice" className="text-xs font-medium text-muted-foreground">
+      <label
+        htmlFor="home-notice"
+        className="text-xs font-medium text-muted-foreground"
+      >
         Aviso para a página inicial
       </label>
       <textarea
@@ -47,7 +54,11 @@ export function HomeNoticeForm({ initialNotice }: { initialNotice: string | null
         className={textareaClassName}
       />
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} className="btn btn-primary btn-sm">
+        <button
+          type="submit"
+          disabled={pending}
+          className="btn btn-primary btn-sm"
+        >
           <Save className="size-3.5" aria-hidden="true" />
           {pending ? "A guardar..." : "Guardar aviso"}
         </button>

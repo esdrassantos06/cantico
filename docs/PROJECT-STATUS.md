@@ -1,11 +1,13 @@
 # Estado do Projeto
 
 - **Versão atual**: 1.33.2
+- **Versão atual**: 1.33.1
 - **Fase atual**: Blocos A-M concluídos (presença online adicionada)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
 
 ## Funcionalidades Concluídas
+
 - Menu e painel `/admin/master` exclusivos do admin master, com resumo global, pesquisa de organizações, totais de membros com suborganizações, ligação direta às configurações, troca de contexto e identificação do admin atual; página `/admin/membros` com seletor customizado de organização, filtros por suborganização e tags visíveis.
 - Página inicial com presença online (`user_presence`, heartbeat a cada 45 s), sugestões de louvores com adição pré-preenchida ao repertório, apagar individual/apagar todas e gestão de dízimos/ofertas obrigatoriamente completos.
 - Temas completos para claro e escuro (Verde-água, Azul, Violeta, Rosa, Âmbar, Ardósia e OLED/Off-white), guardados localmente e aplicados a toda a aplicação antes do primeiro render.
@@ -52,17 +54,21 @@
 - Tour de instalação do PWA na ecrã inicial do telemóvel (fora do modo instalado): bottom sheet em passos com ilustrações animadas, adaptado a Safari, Chrome, Samsung Internet e outros navegadores no iPhone. Desktop inalterado; `/notificacoes` reutiliza o mesmo guia.
 
 ## Plano de Evolução
+
 O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, convidados, temas por utilizador e melhorias da home, está registado em `docs/EVOLUTION-PLAN.md`.
 
 ## Funcionalidades em Desenvolvimento
+
 - Fase 7 concluída em código/automação; faltam verificações manuais em dispositivos reais, deploy, backups automáticos e alertas operacionais.
 
 ## Pendências Conhecidas
+
 - Verificações manuais: Android/iPhone reais, Web Push em segundo plano, deploy Vercel/Coolify e teste de restauro de backup.
 - Verificações manuais da Fase 7: dispositivos reais, deploy, backups/restauro e alertas.
 - OAuth de utilizador para playlists privadas e verificação automática de cifras CifraClub.
 
 ## Últimas Migrations
+
 - `drizzle/0000_demonic_baron_strucker.sql` (`installation_setting`)
 - `drizzle/0001_soft_lifeguard.sql` (autenticação e `invitation`)
 - `drizzle/0002_flashy_shocker.sql` (`song`, `song_version`, `user_song_preference`)
@@ -90,15 +96,18 @@ O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, c
 - `drizzle/0026_user_presence.sql` (`user_presence`)
 
 ## Últimas Decisões Arquiteturais
+
 - Links públicos usam token aleatório guardado apenas como hash SHA-256, com revogação imediata e verificação por pedido sem cache partilhado; o token em claro só aparece na criação.
 - Apenas eventos finalizados são acessíveis publicamente.
 - Páginas públicas usam DTOs sanitizados sem emails nem dados privados.
 - Ecrãs autenticadas usam cache privado no navegador (`use cache: private` com `cacheLife("minutes")`), nunca cache partilhado no servidor; mutações limpam a cache de cliente com `revalidatePath`/`revalidateEventViews` e dados de outras sessões refrescam na navegação após a janela de stale.
 - Rate limiting partilhado em Redis com TLS estrito e script Lua atómico no proxy e no Better Auth, com fallback em memória quando o Redis falha ou excede o timeout.
+- Qualidade de código: Prettier configurado globalmente, `eslint-config-prettier` para evitar conflitos, ESLint sem avisos, scripts `format`/`format:check`/`lint:fix` e verificação de formato no CI.
 
 ## Instruções para Retomar o Desenvolvimento
+
 1. Entrar em `/Volumes/Z Code/programming/louvor-app`.
-2. Confirmar que `pnpm typecheck && pnpm lint && pnpm test && pnpm build` passam.
+2. Confirmar que `pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build` passam.
 3. Com PostgreSQL local ativo, executar `pnpm test:integration`.
 4. Confirmar que as migrations estão aplicadas (`pnpm build` já as aplica no deploy; localmente `pnpm db:migrate`).
 5. Executar o checklist de produção em `docs/DEPLOYMENT.md`.

@@ -15,14 +15,20 @@ vi.mock("@/lib/db", () => ({
       return {
         from: (...fromArgs: unknown[]) => {
           mocks.from(...fromArgs);
-          return { where: (...whereArgs: unknown[]) => mocks.where(...whereArgs) };
+          return {
+            where: (...whereArgs: unknown[]) => mocks.where(...whereArgs),
+          };
         },
       };
     },
   }),
 }));
 vi.mock("@/lib/db/schema", () => ({
-  installationSetting: { key: "key", value: "value", organizationId: "organizationId" },
+  installationSetting: {
+    key: "key",
+    value: "value",
+    organizationId: "organizationId",
+  },
 }));
 vi.mock("@/lib/settings/installation", () => ({
   getOrganizationSettings: vi.fn(),
@@ -62,7 +68,6 @@ describe("filterVisibleGivingOptions", () => {
     ).toEqual([]);
   });
 });
-
 
 describe("getHomeSettings", () => {
   beforeEach(() => {

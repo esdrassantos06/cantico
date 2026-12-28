@@ -69,7 +69,9 @@ export function LoginForm() {
       callbackURL: "/",
     });
     if (result.error) {
-      toast.error(result.error.message ?? "Não foi possível entrar com o Google.");
+      toast.error(
+        result.error.message ?? "Não foi possível entrar com o Google.",
+      );
       setGooglePending(false);
     }
   }
@@ -78,11 +80,7 @@ export function LoginForm() {
 
   return (
     <div className="space-y-6">
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        noValidate
-        className="space-y-5"
-      >
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
         <FormField
           id="email"
           label="Email"
@@ -119,9 +117,7 @@ export function LoginForm() {
           <div className="w-full border-t border-border" />
         </div>
         <div className="relative flex justify-center">
-          <span className="bg-card px-3 text-xs text-muted-foreground">
-            ou
-          </span>
+          <span className="bg-card px-3 text-xs text-muted-foreground">ou</span>
         </div>
       </div>
 

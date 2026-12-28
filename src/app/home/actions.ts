@@ -44,7 +44,11 @@ export async function updateGivingOptionsAction(input: {
       options: z
         .array(
           z.object({
-            method: z.string().trim().min(1, "Nome do método obrigatório.").max(80),
+            method: z
+              .string()
+              .trim()
+              .min(1, "Nome do método obrigatório.")
+              .max(80),
             details: z
               .string()
               .trim()
@@ -114,7 +118,6 @@ export async function submitSongSuggestionAction(
   revalidatePath("/");
   return { ok: true };
 }
-
 
 export async function deleteSongSuggestionAction(input: {
   suggestionId: string;

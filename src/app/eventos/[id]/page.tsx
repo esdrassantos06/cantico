@@ -32,10 +32,7 @@ import { EventDetailPageSkeleton } from "@/components/ui/skeletons";
 import { EventShareControls } from "@/components/events/event-share-controls";
 import { requireUser } from "@/lib/auth/session";
 import { PrintButton } from "@/components/sharing/print-button";
-import {
-  canManageEventSetlist,
-  canViewEventStatus,
-} from "@/lib/events/access";
+import { canManageEventSetlist, canViewEventStatus } from "@/lib/events/access";
 import {
   EVENT_STATUS_LABELS,
   EVENT_TYPE_LABELS,
@@ -45,10 +42,7 @@ import {
   SPECIAL_CATEGORIES,
 } from "@/lib/events/policy";
 import { getEventDetail, getUsersList } from "@/lib/events/queries";
-import {
-  getSongsByBank,
-  getUserPreferredKeys,
-} from "@/lib/repertoire/queries";
+import { getSongsByBank, getUserPreferredKeys } from "@/lib/repertoire/queries";
 import { getActiveEventShare } from "@/lib/sharing/queries";
 import { buildPageMetadata } from "@/lib/metadata";
 import { parseServerEnv } from "@/lib/env";
@@ -123,7 +117,9 @@ async function EventDetailView({ id }: { id: string }) {
   if (!event || !canViewEventStatus(event.status, currentUser.role)) notFound();
 
   const isAdmin =
-    currentUser.role === "master" || currentUser.role === "admin" || currentUser.role === "leader";
+    currentUser.role === "master" ||
+    currentUser.role === "admin" ||
+    currentUser.role === "leader";
   const canEditSetlist = await canManageEventSetlist(event.id, currentUser);
   const [officialSongs, externalSongs, users, preferredKeys, activeShare] =
     await Promise.all([
@@ -133,9 +129,7 @@ async function EventDetailView({ id }: { id: string }) {
       canEditSetlist
         ? getSongsByBank("external", currentUser.organizationId)
         : Promise.resolve([]),
-      isAdmin
-        ? getUsersList(currentUser.organizationId)
-        : Promise.resolve([]),
+      isAdmin ? getUsersList(currentUser.organizationId) : Promise.resolve([]),
       getUserPreferredKeys(currentUser.id),
       isAdmin ? getActiveEventShare(event.id) : Promise.resolve(null),
     ]);
@@ -147,9 +141,8 @@ async function EventDetailView({ id }: { id: string }) {
     day: "2-digit",
   }).format(new Date());
   const myUnavailability =
-    event.unavailabilities.find(
-      (item) => item.userId === currentUser.id,
-    ) ?? null;
+    event.unavailabilities.find((item) => item.userId === currentUser.id) ??
+    null;
   const isScheduled = event.ministers.some(
     (minister) => minister.userId === currentUser.id,
   );
@@ -365,82 +358,86 @@ async function EventDetailView({ id }: { id: string }) {
       </section>
 
       {!isMeeting || isTechnicalRehearsal ? (
-      <>
-      <section aria-label="Setlist numerado" className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="section-title flex items-center gap-2">
-            <ListMusic className="size-4 text-primary" aria-hidden="true" />
-            Setlist numerado
-          </h2>
-          <span className="chip font-mono tabular-nums">
-            {numbered.length}/10
-          </span>
-        </div>
-        {numbered.length === 0 ? (
-          <div className="surface divide-y divide-border px-4 sm:px-5">
-            {[1, 2, 3, 4].map((position) => (
-              <div key={position} className="flex min-h-14 items-center gap-3 py-3.5">
-                <span className="w-5 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-                  {position}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  Posição disponível por defeito. Adicione uma música abaixo até 10.
-                </span>
+        <>
+          <section aria-label="Setlist numerado" className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="section-title flex items-center gap-2">
+                <ListMusic className="size-4 text-primary" aria-hidden="true" />
+                Setlist numerado
+              </h2>
+              <span className="chip font-mono tabular-nums">
+                {numbered.length}/10
+              </span>
+            </div>
+            {numbered.length === 0 ? (
+              <div className="surface divide-y divide-border px-4 sm:px-5">
+                {[1, 2, 3, 4].map((position) => (
+                  <div
+                    key={position}
+                    className="flex min-h-14 items-center gap-3 py-3.5"
+                  >
+                    <span className="w-5 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                      {position}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      Posição disponível por defeito. Adicione uma música abaixo
+                      até 10.
+                    </span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        ) : canEditSetlist ? (
-          <div className="surface px-4 sm:px-5">
-            <SortableSetlist eventId={event.id} items={numbered} />
-          </div>
-        ) : (
-          <div className="surface divide-y divide-border px-4 sm:px-5">
-            {numbered.map((item, index) => (
-              <EventSongRow
-                key={item.id}
-                eventId={event.id}
-                item={item}
-                label={String(item.position ?? index + 1)}
-                canEdit={false}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section aria-label="Categorias especiais" className="space-y-3">
-        <h2 className="section-title flex items-center gap-2">
-          <Music2 className="size-4 text-primary" aria-hidden="true" />
-          Categorias especiais
-        </h2>
-        <div className="surface divide-y divide-border px-4 sm:px-5">
-          {SPECIAL_CATEGORIES.map((category) => {
-            const item = special(category);
-            return item ? (
-              <EventSongRow
-                key={category}
-                eventId={event.id}
-                item={item}
-                label={SETLIST_CATEGORY_LABELS[category]}
-                canEdit={canEditSetlist}
-              />
+            ) : canEditSetlist ? (
+              <div className="surface px-4 sm:px-5">
+                <SortableSetlist eventId={event.id} items={numbered} />
+              </div>
             ) : (
-              <div
-                key={category}
-                className="flex min-h-14 items-center gap-3 py-3.5"
-              >
-                <span className="w-16 shrink-0 text-[10px] leading-tight font-semibold tracking-wide text-muted-foreground uppercase">
-                  {SETLIST_CATEGORY_LABELS[category]}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  Slot disponível
-                </span>
+              <div className="surface divide-y divide-border px-4 sm:px-5">
+                {numbered.map((item, index) => (
+                  <EventSongRow
+                    key={item.id}
+                    eventId={event.id}
+                    item={item}
+                    label={String(item.position ?? index + 1)}
+                    canEdit={false}
+                  />
+                ))}
               </div>
-            );
-          })}
-        </div>
-      </section>
-      </>
+            )}
+          </section>
+
+          <section aria-label="Categorias especiais" className="space-y-3">
+            <h2 className="section-title flex items-center gap-2">
+              <Music2 className="size-4 text-primary" aria-hidden="true" />
+              Categorias especiais
+            </h2>
+            <div className="surface divide-y divide-border px-4 sm:px-5">
+              {SPECIAL_CATEGORIES.map((category) => {
+                const item = special(category);
+                return item ? (
+                  <EventSongRow
+                    key={category}
+                    eventId={event.id}
+                    item={item}
+                    label={SETLIST_CATEGORY_LABELS[category]}
+                    canEdit={canEditSetlist}
+                  />
+                ) : (
+                  <div
+                    key={category}
+                    className="flex min-h-14 items-center gap-3 py-3.5"
+                  >
+                    <span className="w-16 shrink-0 text-[10px] leading-tight font-semibold tracking-wide text-muted-foreground uppercase">
+                      {SETLIST_CATEGORY_LABELS[category]}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      Slot disponível
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </>
       ) : null}
 
       {canEditSetlist && (!isMeeting || isTechnicalRehearsal) ? (

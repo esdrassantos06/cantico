@@ -1,15 +1,18 @@
 # Autenticação e Permissões
 
 ## Motor
+
 - Better Auth com adaptador Drizzle/PostgreSQL (`src/lib/auth/server.ts`).
 - Cliente em `src/lib/auth/client.ts`.
 
 ## Login
+
 - Email e palavra-passe: `disableSignUp = true`; só entram contas criadas por convite ou bootstrap.
 - Google OAuth: opcional, ativo quando `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` existem.
 - Criar primeiro administrador: `ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm auth:create-admin`.
 
 ## Recuperação de palavra-passe
+
 - Apenas administradores podem enviar o email de recuperação, em `/admin/membros` (botão "Recuperar palavra-passe").
 - O link expira em 1 hora e abre `/redefinir?token=...`, onde o utilizador define a nova palavra-passe.
 - Token e envio geridos pelo Better Auth (`requestPasswordReset`); email enviado via Brevo.
@@ -18,11 +21,13 @@
 - O envio tem cooldown de 1 minuto por membro, guardado em memória por instância.
 
 ## Sessões
+
 - `expiresIn`: 90 dias.
 - `updateAge`: 30 dias.
 - Cookie httpOnly gerido pelo Better Auth com plugin `nextCookies`.
 
 ## Convites
+
 - Criados por administradores em `/admin/convites`.
 - Token aleatório de 32 bytes, expiração de 7 dias e uso único.
 - Envio por email via Brevo (API gratuita; verificar remetente em Senders).
@@ -30,6 +35,7 @@
 - Convites pendentes podem ser revogados pelo administrador em `/admin/convites`; o link deixa de funcionar imediatamente.
 
 ## Papéis e permissões
+
 - Papéis globais: `admin` e `user`.
 - `user.role` é campo adicional do Better Auth, não editável pelo cliente.
 - `requireUser` e `requireAdmin` em `src/lib/auth/session.ts`.
@@ -37,16 +43,19 @@
 - Tags de instrumentos não concedem permissões.
 
 ## Proteção de rotas e ações
+
 - `src/proxy.ts` faz verificação otimista do cookie de sessão e redireciona para `/login`.
 - Todas as Server Actions revalidam sessão e papel no servidor.
 - Operações administrativas exigem `requireAdmin`; edição de setlist exige administrador ou ministro autorizado no evento.
 
 ## Rate limiting
+
 - `src/proxy.ts` limita mutações por IP em memória: 60/min por rota, 20/10 min no aceite de convite e 30/min em `/redefinir`.
 - O Better Auth limita login (`/sign-in/email`, 5 pedidos/10 s), login social, reset de palavra-passe e logout; `/api/auth/*` não passa pelo limite do proxy.
 - O limite é local por instância. Em serverless cada instância tem contadores próprios, por isso reduz abuso simples mas não é distribuído.
 
 ## Variáveis de ambiente
+
 - `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BREVO_API_KEY`, `EMAIL_FROM`.
 
 ## Convites por link (Bloco K)

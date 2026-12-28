@@ -1,4 +1,5 @@
-export type ManualImportField = "title" | "mainArtist" | "versionUrl" | "originalKey" | "chordsUrl";
+export type ManualImportField =
+  "title" | "mainArtist" | "versionUrl" | "originalKey" | "chordsUrl";
 
 export const MANUAL_IMPORT_FIELDS: {
   key: ManualImportField;

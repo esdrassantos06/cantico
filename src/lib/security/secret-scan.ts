@@ -21,7 +21,8 @@ const SECRET_PATTERNS: { name: string; pattern: RegExp }[] = [
   },
   {
     name: "hardcoded database password",
-    pattern: /postgres(?:ql)?:\/\/[^:\s]+:(?!change_me_local_password)(?!\[REDACTED\])[^@\s]{8,}@/i,
+    pattern:
+      /postgres(?:ql)?:\/\/[^:\s]+:(?!change_me_local_password)(?!\[REDACTED\])[^@\s]{8,}@/i,
   },
 ];
 

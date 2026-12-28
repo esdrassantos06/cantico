@@ -14,7 +14,10 @@ import {
   ClearSuggestionsButton,
   DeleteSuggestionButton,
 } from "@/components/home/suggestion-admin-actions";
-import { getHomeCommunityData, getOnlineOrganizationMembers } from "@/lib/home/queries";
+import {
+  getHomeCommunityData,
+  getOnlineOrganizationMembers,
+} from "@/lib/home/queries";
 import {
   formatRehearsalDate,
   formatRehearsalWhen,
@@ -75,12 +78,16 @@ export async function HomeExtras({
         className="surface flex flex-wrap items-center justify-between gap-3 px-4 py-3.5"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <span className="presence-pulse inline-flex size-5 items-center justify-center" aria-hidden="true">
+          <span
+            className="presence-pulse inline-flex size-5 items-center justify-center"
+            aria-hidden="true"
+          >
             <span className="size-2.5 rounded-full bg-success" />
           </span>
           <div className="min-w-0">
             <p className="text-sm font-medium" aria-live="polite">
-              {online.count} {online.count === 1 ? "membro online" : "membros online"}
+              {online.count}{" "}
+              {online.count === 1 ? "membro online" : "membros online"}
             </p>
             <p className="text-[11px] text-muted-foreground">
               Atividade nos últimos 2 minutos
@@ -123,7 +130,10 @@ export async function HomeExtras({
         <section aria-label="Ensaios" className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-              <CalendarClock className="size-4 text-primary" aria-hidden="true" />
+              <CalendarClock
+                className="size-4 text-primary"
+                aria-hidden="true"
+              />
               Ensaios
             </h2>
             <Link
@@ -175,7 +185,9 @@ export async function HomeExtras({
                   <p className="truncate text-sm font-medium">{item.name}</p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     {formatRehearsalWhen(item)}
-                    {item.replacesName ? ` · substitui ${item.replacesName}` : ""}
+                    {item.replacesName
+                      ? ` · substitui ${item.replacesName}`
+                      : ""}
                   </p>
                 </div>
                 <span className="shrink-0 text-[10px] font-semibold tracking-wide text-primary uppercase">
@@ -274,7 +286,10 @@ export async function HomeExtras({
                             aria-label={`Ouvir ${item.title} numa nova janela`}
                             className="inline-flex min-h-8 shrink-0 items-center gap-1 font-medium text-primary underline underline-offset-4"
                           >
-                            <ExternalLink className="size-3" aria-hidden="true" />
+                            <ExternalLink
+                              className="size-3"
+                              aria-hidden="true"
+                            />
                             Ouvir ligação
                           </a>
                         ) : null}

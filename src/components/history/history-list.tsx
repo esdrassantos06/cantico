@@ -79,7 +79,9 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
         {filtered.length === 0
           ? "Nenhum evento encontrado."
           : `${filtered.length} ${
-              filtered.length === 1 ? "evento encontrado" : "eventos encontrados"
+              filtered.length === 1
+                ? "evento encontrado"
+                : "eventos encontrados"
             }.`}
       </p>
 
@@ -194,7 +196,7 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
                                   {item.versionPerformer
                                     ? ` · ${item.versionPerformer}`
                                     : ""}
-                                                                    {item.songBank === "external"
+                                  {item.songBank === "external"
                                     ? " · Externa"
                                     : ""}
                                 </p>

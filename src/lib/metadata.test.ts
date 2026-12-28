@@ -36,7 +36,6 @@ describe("buildPageMetadata", () => {
   });
 });
 
-
 describe("buildPageMetadata com marca da organização", () => {
   it("usa título absoluto e ícones da organização", () => {
     const metadata = buildPageMetadata("Evento", "Descrição", {

@@ -87,7 +87,11 @@ function AssetForm({
           </button>
         </div>
       ) : null}
-      <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-2 sm:flex-row sm:items-center"
+      >
         <FileField
           name="file"
           required
@@ -96,7 +100,11 @@ function AssetForm({
           aria-label={`Ficheiro de ${label.toLowerCase()}`}
           className="flex-1"
         />
-        <button type="submit" disabled={pending} className="btn btn-secondary btn-sm shrink-0">
+        <button
+          type="submit"
+          disabled={pending}
+          className="btn btn-secondary btn-sm shrink-0"
+        >
           <Upload className="size-3.5" aria-hidden="true" />
           {pending ? "A enviar..." : "Enviar"}
         </button>
@@ -117,8 +125,12 @@ export function OrganizationIdentityForm({
   return (
     <div className="space-y-4">
       <p className="flex items-start gap-2 rounded-xl bg-secondary/50 px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
-        <ImageIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-        O nome da organização (<span className="font-medium text-foreground">{organizationName}</span>)
+        <ImageIcon
+          className="mt-0.5 size-4 shrink-0 text-primary"
+          aria-hidden="true"
+        />
+        O nome da organização (
+        <span className="font-medium text-foreground">{organizationName}</span>)
         substitui o Cântico na aplicação, páginas públicas e emails. As imagens
         são guardadas em object storage S3-compatible (Garage) e servidas pela
         aplicação como logo e favicon.

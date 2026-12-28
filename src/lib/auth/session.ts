@@ -97,19 +97,13 @@ export async function requireLeader(): Promise<CurrentUser> {
   return user;
 }
 
-export function canManageOrganization(user: {
-  role: UserRole;
-}): boolean {
+export function canManageOrganization(user: { role: UserRole }): boolean {
   return (
-    user.role === "master" ||
-    user.role === "admin" ||
-    user.role === "leader"
+    user.role === "master" || user.role === "admin" || user.role === "leader"
   );
 }
 
-export function canAdministerOrganization(user: {
-  role: UserRole;
-}): boolean {
+export function canAdministerOrganization(user: { role: UserRole }): boolean {
   return user.role === "master" || user.role === "admin";
 }
 

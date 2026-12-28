@@ -8,10 +8,7 @@ import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { DateField } from "@/components/ui/form-controls";
 import { fieldClassName } from "@/components/ui/form-field";
 import { requireAdmin } from "@/lib/auth/session";
-import {
-  AUDIT_PAGE_SIZE_VALUE,
-  listAuditLogs,
-} from "@/lib/security/audit";
+import { AUDIT_PAGE_SIZE_VALUE, listAuditLogs } from "@/lib/security/audit";
 import { parsePageParam } from "@/lib/pagination";
 import { buildPageMetadata } from "@/lib/metadata";
 
@@ -171,7 +168,11 @@ async function AuditView({
             className="flex items-center justify-between gap-2"
           >
             {page > 1 ? (
-              <Link href={pageHref(page - 1)} prefetch className="btn btn-outline btn-sm">
+              <Link
+                href={pageHref(page - 1)}
+                prefetch
+                className="btn btn-outline btn-sm"
+              >
                 Anterior
               </Link>
             ) : (
@@ -181,7 +182,11 @@ async function AuditView({
               Página {page} · {AUDIT_PAGE_SIZE_VALUE} por página
             </span>
             {result.hasNext ? (
-              <Link href={pageHref(page + 1)} prefetch className="btn btn-outline btn-sm">
+              <Link
+                href={pageHref(page + 1)}
+                prefetch
+                className="btn btn-outline btn-sm"
+              >
                 Seguinte
               </Link>
             ) : (

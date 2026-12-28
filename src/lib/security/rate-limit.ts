@@ -71,10 +71,7 @@ function consumeMemory(
   if (current.count >= rule.max) {
     return {
       allowed: false,
-      retryAfterSeconds: Math.max(
-        1,
-        Math.ceil((current.resetAt - now) / 1000),
-      ),
+      retryAfterSeconds: Math.max(1, Math.ceil((current.resetAt - now) / 1000)),
     };
   }
 
@@ -90,10 +87,7 @@ export function hashRateLimitKey(key: string): string {
   return createHash("sha256").update(key).digest("hex");
 }
 
-export function buildRateLimitRedisKey(
-  key: string,
-  prefix?: string,
-): string {
+export function buildRateLimitRedisKey(key: string, prefix?: string): string {
   const envPrefix = process.env.REDIS_KEY_PREFIX?.trim();
   const resolvedPrefix =
     prefix ??
@@ -208,7 +202,11 @@ export function resetRateLimits(): void {
 }
 
 export function getClientIp(headers: Headers): string {
-  for (const name of ["x-vercel-forwarded-for", "x-forwarded-for", "x-real-ip"]) {
+  for (const name of [
+    "x-vercel-forwarded-for",
+    "x-forwarded-for",
+    "x-real-ip",
+  ]) {
     const value = headers.get(name);
     if (!value) continue;
     const candidate = value.split(",")[0]?.trim();

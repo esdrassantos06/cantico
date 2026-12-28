@@ -25,7 +25,8 @@ export async function generateMetadata({
     );
   }
 
-  const bank = song.bank === "official" ? "Repertório Oficial" : "Músicas Externas";
+  const bank =
+    song.bank === "official" ? "Repertório Oficial" : "Músicas Externas";
   const key = song.originalKey ? ` · Tom original ${song.originalKey}` : "";
   const bpm = formatBpm(song.bpm);
   return buildPageMetadata(
@@ -70,7 +71,9 @@ async function PublicSongContent({
         <PageHeader
           badge={
             <span className="chip bg-accent text-accent-foreground">
-              {song.bank === "official" ? "Repertório Oficial" : "Músicas Externas"}
+              {song.bank === "official"
+                ? "Repertório Oficial"
+                : "Músicas Externas"}
             </span>
           }
           title={song.title}
@@ -119,12 +122,13 @@ async function PublicSongContent({
                   <div className="flex min-h-10 items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">
-                        {version.label ??
-                          (index === 0 ? "Original" : "Versão")}
+                        {version.label ?? (index === 0 ? "Original" : "Versão")}
                       </p>
                       <p className="mt-0.5 truncate text-xs text-muted-foreground">
                         {version.performer ?? song.mainArtist}
-                        {version.musicalKey ? ` · Tom ${version.musicalKey}` : ""}
+                        {version.musicalKey
+                          ? ` · Tom ${version.musicalKey}`
+                          : ""}
                       </p>
                       {version.chordsUrl ? (
                         <a

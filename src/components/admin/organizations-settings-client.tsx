@@ -80,14 +80,15 @@ export function OrganizationsSettingsClient({
     initialOpenRootId &&
     organizations.some(
       (organization) =>
-        organization.id === initialOpenRootId &&
-        organization.parentId === null,
+        organization.id === initialOpenRootId && organization.parentId === null,
     )
       ? initialOpenRootId
       : null,
   );
   const [openChildId, setOpenChildId] = useState<string | null>(null);
-  const roots = organizations.filter((organization) => organization.parentId === null);
+  const roots = organizations.filter(
+    (organization) => organization.parentId === null,
+  );
   const children = organizations.filter(
     (organization) => organization.parentId !== null,
   );
@@ -180,9 +181,7 @@ export function OrganizationsSettingsClient({
                     </h3>
                     {suborganizations.length === 0 ? (
                       <div className="rounded-xl border border-dashed border-border bg-card px-4 py-4 text-sm text-muted-foreground">
-                        <p>
-                          Ainda não existem suborganizações em {root.name}.
-                        </p>
+                        <p>Ainda não existem suborganizações em {root.name}.</p>
                         <Link
                           href="/admin/membros"
                           prefetch
@@ -224,7 +223,9 @@ export function OrganizationsSettingsClient({
                                 <OpenButton
                                   open={childOpen}
                                   label="Abrir configurações"
-                                  onClick={() => toggleChild(suborganization.id)}
+                                  onClick={() =>
+                                    toggleChild(suborganization.id)
+                                  }
                                   controls={`org-settings-${suborganization.id}`}
                                 />
                               </div>

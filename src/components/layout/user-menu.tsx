@@ -63,13 +63,11 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
   const role = (data?.user as { role?: string } | undefined)?.role;
   const isMaster = organizationData?.role === "master";
   const isAdmin =
-    role === "admin" ||
-    organizationData?.role === "admin" ||
-    isMaster;
+    role === "admin" || organizationData?.role === "admin" || isMaster;
   const showSwitcher = Boolean(
     organizationData &&
-      (organizationData.organizations.length > 1 ||
-        organizationData.role === "master"),
+    (organizationData.organizations.length > 1 ||
+      organizationData.role === "master"),
   );
   const initials = getInitials(displayName);
 
@@ -218,9 +216,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
 
           {showSwitcher || isAdmin ? (
             <>
-              <p className={cn(sectionLabelClassName, "pt-2")}>
-                Organização
-              </p>
+              <p className={cn(sectionLabelClassName, "pt-2")}>Organização</p>
               {showSwitcher ? (
                 <OrganizationSwitcher
                   className="mx-1 mb-1.5"
@@ -245,9 +241,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
             </>
           ) : null}
 
-          <p className={cn(sectionLabelClassName, "pt-2")}>
-            Conta
-          </p>
+          <p className={cn(sectionLabelClassName, "pt-2")}>Conta</p>
           <Link
             href="/perfil"
             prefetch
@@ -268,18 +262,13 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
             onClick={() => setOpen(false)}
             className={itemClassName}
           >
-            <Bell
-              className="size-4 text-muted-foreground"
-              aria-hidden="true"
-            />
+            <Bell className="size-4 text-muted-foreground" aria-hidden="true" />
             Notificações e dispositivos
           </Link>
 
           {isAdmin ? (
             <>
-              <p className={sectionLabelClassName}>
-                Administração
-              </p>
+              <p className={sectionLabelClassName}>Administração</p>
               <Link
                 href="/admin/membros"
                 prefetch
@@ -350,9 +339,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
 
           {isMaster ? (
             <>
-              <p className={sectionLabelClassName}>
-                Admin master
-              </p>
+              <p className={sectionLabelClassName}>Admin master</p>
               <Link
                 href="/admin/master"
                 prefetch
@@ -360,10 +347,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
                 onClick={() => setOpen(false)}
                 className={itemClassName}
               >
-                <Crown
-                  className="size-4 text-primary"
-                  aria-hidden="true"
-                />
+                <Crown className="size-4 text-primary" aria-hidden="true" />
                 Painel do admin master
               </Link>
               <Link
@@ -382,9 +366,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
             </>
           ) : null}
 
-          <p className={sectionLabelClassName}>
-            Sessão
-          </p>
+          <p className={sectionLabelClassName}>Sessão</p>
           <button
             type="button"
             role="menuitem"

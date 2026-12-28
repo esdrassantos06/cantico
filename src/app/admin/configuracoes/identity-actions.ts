@@ -82,7 +82,8 @@ export async function uploadOrganizationIdentityAction(
       .from(organization)
       .where(eq(organization.id, admin.organizationId))
       .limit(1);
-    const previousUrl = kind === "logo" ? current?.logoUrl : current?.faviconUrl;
+    const previousUrl =
+      kind === "logo" ? current?.logoUrl : current?.faviconUrl;
     await getDb()
       .update(organization)
       .set({

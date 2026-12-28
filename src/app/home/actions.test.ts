@@ -94,7 +94,10 @@ describe("clearSongSuggestionsAction", () => {
   });
 
   it("limpa todas as sugestões da organização e registra auditoria", async () => {
-    mockDeleteDb([{ id: suggestionId }, { id: "2b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f" }]);
+    mockDeleteDb([
+      { id: suggestionId },
+      { id: "2b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f" },
+    ]);
 
     const result = await clearSongSuggestionsAction();
 
@@ -108,7 +111,6 @@ describe("clearSongSuggestionsAction", () => {
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
   });
 });
-
 
 describe("updateGivingOptionsAction", () => {
   beforeEach(() => {

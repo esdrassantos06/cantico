@@ -69,7 +69,11 @@ export function TagManager({
           aria-label="Cor da tag"
           disabled={pending}
         />
-        <button type="submit" disabled={pending} className="btn btn-primary shrink-0">
+        <button
+          type="submit"
+          disabled={pending}
+          className="btn btn-primary shrink-0"
+        >
           <Plus className="size-4" aria-hidden="true" />
           {pending ? "Adicionando..." : "Adicionar tag"}
         </button>

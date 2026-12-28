@@ -2,7 +2,14 @@
 version: 1
 slug: "src-app-page-tsx"
 primary_target: "src/app/page.tsx"
-related_targets: ["src/app/repertorio/page.tsx","src/app/eventos/page.tsx","src/app/historico/page.tsx","src/app/notificacoes/page.tsx","src/app/perfil/page.tsx"]
+related_targets:
+  [
+    "src/app/repertorio/page.tsx",
+    "src/app/eventos/page.tsx",
+    "src/app/historico/page.tsx",
+    "src/app/notificacoes/page.tsx",
+    "src/app/perfil/page.tsx",
+  ]
 ---
 
 # Surface Brief — Cântico (Superfícies Principais)

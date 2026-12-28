@@ -3,7 +3,10 @@ import { syncBrandMetadataInDocument } from "./metadata";
 
 describe("syncBrandMetadataInDocument", () => {
   it("substitui Cântico pelo nome da organização no título e metadados", () => {
-    const metas = new Map<string, { setAttribute: ReturnType<typeof vi.fn>; value: string }>();
+    const metas = new Map<
+      string,
+      { setAttribute: ReturnType<typeof vi.fn>; value: string }
+    >();
     const createMeta = (selector: string, content: string) => {
       const element = {
         value: content,

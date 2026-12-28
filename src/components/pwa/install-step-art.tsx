@@ -126,9 +126,7 @@ function ShareIcon({
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path
-        d={`M${cx - 5} ${cy - 1}v-4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4`}
-      />
+      <path d={`M${cx - 5} ${cy - 1}v-4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4`} />
       <path d={`M${cx} ${cy + 4}v-12`} />
       <path d={`M${cx - 3.5} ${cy - 4.5}L${cx} ${cy - 8}l3.5 3.5`} />
     </g>
@@ -335,7 +333,12 @@ function AddToHomeIllustration() {
         reduced={reduced}
         color="var(--accent-foreground)"
       />
-      <TapDot cx={272} cy={151} reduced={reduced} color="var(--accent-foreground)" />
+      <TapDot
+        cx={272}
+        cy={151}
+        reduced={reduced}
+        color="var(--accent-foreground)"
+      />
     </DrawFrame>
   );
 }
@@ -358,7 +361,14 @@ function ConfirmAddIllustration() {
         stroke="var(--border)"
         strokeWidth={1.5}
       />
-      <rect x={144} y={30} width={32} height={32} rx={9} fill="var(--primary)" />
+      <rect
+        x={144}
+        y={30}
+        width={32}
+        height={32}
+        rx={9}
+        fill="var(--primary)"
+      />
       <BrandBars x={151} y={40.5} />
       <text
         x={160}
@@ -508,7 +518,12 @@ function HomeScreenIllustration() {
         Cântico
       </text>
       <PulseRing cx={135} cy={83} r={20} reduced={reduced} />
-      <TapDot cx={135} cy={83} reduced={reduced} color="var(--primary-foreground)" />
+      <TapDot
+        cx={135}
+        cy={83}
+        reduced={reduced}
+        color="var(--primary-foreground)"
+      />
       <rect
         x={58}
         y={136}
@@ -635,8 +650,21 @@ function ChromeMenuIllustration() {
         stroke="var(--border)"
         strokeWidth={1.5}
       />
-      <rect x={32} y={21} width={196} height={22} rx={11} fill="var(--secondary)" />
-      <circle cx={44} cy={32} r={3} fill="var(--muted-foreground)" opacity={0.6} />
+      <rect
+        x={32}
+        y={21}
+        width={196}
+        height={22}
+        rx={11}
+        fill="var(--secondary)"
+      />
+      <circle
+        cx={44}
+        cy={32}
+        r={3}
+        fill="var(--muted-foreground)"
+        opacity={0.6}
+      />
       <rect
         x={54}
         y={29}
@@ -670,7 +698,14 @@ function ChromeMenuIllustration() {
         fill="var(--foreground)"
         opacity={0.16}
       />
-      <rect x={42} y={104} width={100} height={5} rx={2.5} fill="var(--border)" />
+      <rect
+        x={42}
+        y={104}
+        width={100}
+        height={5}
+        rx={2.5}
+        fill="var(--border)"
+      />
       <rect
         x={42}
         y={122}
@@ -697,8 +732,21 @@ function SamsungMenuIllustration() {
         stroke="var(--border)"
         strokeWidth={1.5}
       />
-      <rect x={34} y={23} width={182} height={18} rx={9} fill="var(--secondary)" />
-      <circle cx={45} cy={32} r={2.5} fill="var(--muted-foreground)" opacity={0.6} />
+      <rect
+        x={34}
+        y={23}
+        width={182}
+        height={18}
+        rx={9}
+        fill="var(--secondary)"
+      />
+      <circle
+        cx={45}
+        cy={32}
+        r={2.5}
+        fill="var(--muted-foreground)"
+        opacity={0.6}
+      />
       <rect
         x={54}
         y={30}
@@ -763,7 +811,11 @@ function SamsungMenuIllustration() {
   );
 }
 
-function InstallMenuIllustration({ variant }: { variant: "chrome" | "samsung" }) {
+function InstallMenuIllustration({
+  variant,
+}: {
+  variant: "chrome" | "samsung";
+}) {
   const reduced = Boolean(useReducedMotion());
   const label =
     variant === "samsung"
@@ -848,7 +900,12 @@ function InstallMenuIllustration({ variant }: { variant: "chrome" | "samsung" })
         reduced={reduced}
         color="var(--accent-foreground)"
       />
-      <TapDot cx={279} cy={92} reduced={reduced} color="var(--accent-foreground)" />
+      <TapDot
+        cx={279}
+        cy={92}
+        reduced={reduced}
+        color="var(--accent-foreground)"
+      />
       <rect
         x={114}
         y={136}
@@ -857,14 +914,7 @@ function InstallMenuIllustration({ variant }: { variant: "chrome" | "samsung" })
         rx={5}
         fill="var(--secondary)"
       />
-      <rect
-        x={142}
-        y={142}
-        width={78}
-        height={6}
-        rx={3}
-        fill="var(--border)"
-      />
+      <rect x={142} y={142} width={78} height={6} rx={3} fill="var(--border)" />
     </DrawFrame>
   );
 }
@@ -895,7 +945,14 @@ function ConfirmInstallIllustration() {
       >
         Instalar aplicativo?
       </text>
-      <rect x={106} y={68} width={28} height={28} rx={8} fill="var(--primary)" />
+      <rect
+        x={106}
+        y={68}
+        width={28}
+        height={28}
+        rx={8}
+        fill="var(--primary)"
+      />
       <BrandBars x={113} y={76.5} />
       <text
         x={144}

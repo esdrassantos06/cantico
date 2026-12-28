@@ -29,8 +29,7 @@ async function RehearsalsView() {
   ]);
   const canManageFixed =
     user.role === "master" || user.role === "admin" || user.role === "leader";
-  const canManageExtraordinary =
-    canManageFixed || user.role === "minister";
+  const canManageExtraordinary = canManageFixed || user.role === "minister";
   const fixedOptions = data.fixed.map((item) => ({
     id: item.id,
     name: item.name,
@@ -84,7 +83,10 @@ async function RehearsalsView() {
         <div className="flex items-start justify-between gap-2">
           <div>
             <h2 className="section-title flex items-center gap-2">
-              <CalendarClock className="size-4 text-primary" aria-hidden="true" />
+              <CalendarClock
+                className="size-4 text-primary"
+                aria-hidden="true"
+              />
               Próximos ensaios extraordinários
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -116,7 +118,10 @@ async function RehearsalsView() {
       </section>
 
       {canManageFixed ? (
-        <section aria-label="Novo ensaio fixo" className="surface space-y-4 p-5 sm:p-6">
+        <section
+          aria-label="Novo ensaio fixo"
+          className="surface space-y-4 p-5 sm:p-6"
+        >
           <div>
             <h2 className="section-title">Novo ensaio fixo</h2>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -128,7 +133,10 @@ async function RehearsalsView() {
       ) : null}
 
       {canManageExtraordinary ? (
-        <section aria-label="Novo ensaio extraordinário" className="surface space-y-4 p-5 sm:p-6">
+        <section
+          aria-label="Novo ensaio extraordinário"
+          className="surface space-y-4 p-5 sm:p-6"
+        >
           <div>
             <h2 className="section-title">Novo ensaio extraordinário</h2>
             <p className="mt-1 text-xs text-muted-foreground">

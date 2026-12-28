@@ -55,9 +55,8 @@ export async function recordAudit(input: RecordAuditInput): Promise<void> {
   let organizationId = input.organizationId;
   if (!organizationId && input.actorUserId) {
     try {
-      organizationId = (
-        await getActiveOrganizationForUser(input.actorUserId)
-      )?.organizationId;
+      organizationId = (await getActiveOrganizationForUser(input.actorUserId))
+        ?.organizationId;
     } catch {
       organizationId = undefined;
     }
@@ -115,17 +114,18 @@ export async function listAuditLogs(
   }
   if (filters.entityType?.trim()) {
     conditions.push(
-      ilike(
-        auditLog.entityType,
-        `%${escapeLike(filters.entityType.trim())}%`,
-      ),
+      ilike(auditLog.entityType, `%${escapeLike(filters.entityType.trim())}%`),
     );
   }
   if (filters.from && /^\d{4}-\d{2}-\d{2}$/.test(filters.from)) {
-    conditions.push(gte(auditLog.createdAt, new Date(`${filters.from}T00:00:00.000Z`)));
+    conditions.push(
+      gte(auditLog.createdAt, new Date(`${filters.from}T00:00:00.000Z`)),
+    );
   }
   if (filters.to && /^\d{4}-\d{2}-\d{2}$/.test(filters.to)) {
-    conditions.push(lte(auditLog.createdAt, new Date(`${filters.to}T23:59:59.999Z`)));
+    conditions.push(
+      lte(auditLog.createdAt, new Date(`${filters.to}T23:59:59.999Z`)),
+    );
   }
 
   const page = Math.max(1, filters.page ?? 1);

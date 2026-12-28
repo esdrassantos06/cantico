@@ -12,7 +12,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("@/lib/auth/session", () => ({ requireAdmin: mocks.requireAdmin }));
 vi.mock("@/lib/auth/server", () => ({
-  getAuth: () => ({ api: { requestPasswordReset: mocks.requestPasswordReset } }),
+  getAuth: () => ({
+    api: { requestPasswordReset: mocks.requestPasswordReset },
+  }),
 }));
 vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
 vi.mock("@/lib/cache", () => ({
@@ -82,7 +84,10 @@ describe("sendPasswordResetAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     resetRateLimits();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireAdmin.mockResolvedValue({
+      id: "admin-1",
+      organizationId: "org-1",
+    });
     mocks.parseServerEnv.mockReturnValue({
       BETTER_AUTH_URL: "https://app.example.com",
     });
@@ -139,7 +144,10 @@ describe("sendPasswordResetAction", () => {
 describe("deleteMemberAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireAdmin.mockResolvedValue({
+      id: "admin-1",
+      organizationId: "org-1",
+    });
   });
 
   it("impede apagar a própria conta", async () => {
@@ -180,7 +188,10 @@ describe("deleteMemberAction", () => {
 describe("anonymizeMemberAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireAdmin.mockResolvedValue({
+      id: "admin-1",
+      organizationId: "org-1",
+    });
   });
 
   function mockAnonymizeDb(member: { id: string; name: string }[]) {
@@ -215,9 +226,7 @@ describe("anonymizeMemberAction", () => {
 
   it("exige confirmação explícita", async () => {
     const db = mockAnonymizeDb([]);
-    const result = await anonymizeMemberAction(
-      anonymizeForm("user-1", "sim"),
-    );
+    const result = await anonymizeMemberAction(anonymizeForm("user-1", "sim"));
     expect(result.error).toMatch(/ANONIMIZAR/);
     expect(db.transaction).not.toHaveBeenCalled();
   });
@@ -346,15 +355,16 @@ describe("ministry actions", () => {
 describe("setUserRoleAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireAdmin.mockResolvedValue({ id: "admin-1", organizationId: "org-1" });
+    mocks.requireAdmin.mockResolvedValue({
+      id: "admin-1",
+      organizationId: "org-1",
+    });
   });
 
   it("mostra erro quando o membro não existe", async () => {
     const db = mockDb({ updated: [] });
 
-    const result = await setUserRoleAction(
-      formData("missing-user", "admin"),
-    );
+    const result = await setUserRoleAction(formData("missing-user", "admin"));
 
     expect(result).toEqual({ error: "Membro não encontrado." });
     expect(db.update).toHaveBeenCalled();

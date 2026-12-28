@@ -19,7 +19,12 @@ export async function updateOrganizationAction(
   const kindValue = formData.get("kind");
   const parsed = z
     .object({
-      organizationId: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, "Organização inválida."),
+      organizationId: z
+        .string()
+        .regex(
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+          "Organização inválida.",
+        ),
       name: z.string().trim().min(2, "Nome muito curto.").max(80),
       kind: z
         .enum(["church", "band", "other", "suborganization"])
@@ -117,7 +122,9 @@ export async function deleteOrganizationAction(input: {
 
   if (target.parentId === null) {
     if (admin.role !== "master") {
-      return { error: "Só um admin master pode apagar uma organização principal." };
+      return {
+        error: "Só um admin master pode apagar uma organização principal.",
+      };
     }
     const roots = await db
       .select({ id: organization.id })

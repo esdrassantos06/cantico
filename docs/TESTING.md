@@ -113,7 +113,8 @@ Para a recuperação de palavra-passe em E2E, `BREVO_API_URL` aponta para o serv
 ```bash
 pnpm typecheck
 pnpm lint
+pnpm format:check
 pnpm build
 ```
 
-`pnpm build` aplica primeiro as migrations pendentes (`drizzle-kit migrate`) e só depois gera o build de produção. No CI, a etapa de migrations já corre antes dos testes de integração, pelo que a repetição no build é idempotente. O E2E corre depois do build, com PostgreSQL do serviço.
+`pnpm lint` corre ESLint em modo estrito (`--max-warnings=0`) e `pnpm format:check` valida a formatação com Prettier. `pnpm build` aplica primeiro as migrations pendentes (`drizzle-kit migrate`) e só depois gera o build de produção. No CI, a etapa de migrations já corre antes dos testes de integração, pelo que a repetição no build é idempotente. O E2E corre depois do build, com PostgreSQL do serviço.
