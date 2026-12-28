@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado
+- Checkbox "Cifra verificada" ao criar músicas em `/repertorio/nova` e em cada item da pré-visualização de importação em `/repertorio/importar`, incluindo o estado `chordsVerified` nos schemas, ações de servidor e testes.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.3.0.
+
 ## [1.2.0] - 2026-12-28
 
 ### Adicionado (toasts, navegação instantânea e avisos no computador)
