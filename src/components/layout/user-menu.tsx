@@ -387,7 +387,7 @@ export function UserMenu({ variant, organizationData }: UserMenuProps) {
             disabled={pending}
             className={cn(
               MENU_ITEM_CLASS,
-              "w-full justify-start text-sm text-destructive hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50",
+              "w-full justify-start text-destructive hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50",
               variant === "mobile" ? "min-h-12 gap-3 px-3" : "min-h-11 gap-2.5",
             )}
           >
