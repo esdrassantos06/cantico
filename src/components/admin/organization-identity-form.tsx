@@ -126,13 +126,13 @@ export function OrganizationIdentityForm({
       <AssetForm
         kind="logo"
         label="Logo da organização"
-        description="PNG, JPG, WEBP ou SVG até 2 MB. Aparece na navegação, páginas públicas e emails."
+        description="PNG, JPG, WEBP ou SVG até 1 MB, entre 32 e 2000 px e com proporção até 4:1. Aparece na navegação, páginas públicas e emails."
         currentUrl={logoUrl}
       />
       <AssetForm
         kind="favicon"
         label="Favicon"
-        description="PNG, SVG ou ICO até 2 MB. Usado no separador do navegador e metadados públicos."
+        description="PNG, JPG, WEBP, SVG ou ICO até 1 MB, quadrado e entre 16 e 1024 px. Usado no separador do navegador e metadados públicos."
         currentUrl={faviconUrl}
       />
     </div>

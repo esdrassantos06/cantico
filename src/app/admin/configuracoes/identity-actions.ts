@@ -8,6 +8,10 @@ import { getDb } from "@/lib/db";
 import { organization } from "@/lib/db/schema";
 import { recordAudit } from "@/lib/security/audit";
 import {
+  validateIdentityImage,
+  type IdentityAssetKind,
+} from "@/lib/storage/image-validation";
+import {
   deletePublicObjectByUrl,
   isObjectStorageConfigured,
   uploadPublicObject,
@@ -30,16 +34,23 @@ export async function uploadOrganizationIdentityAction(
   formData: FormData,
 ): Promise<IdentityActionState> {
   const admin = await requireAdmin();
-  const kind = formData.get("kind") === "favicon" ? "favicon" : "logo";
+  const kind: IdentityAssetKind =
+    formData.get("kind") === "favicon" ? "favicon" : "logo";
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) {
     return { error: "Escolha uma imagem." };
   }
-  if (file.size > 1024 * 1024) {
-    return { error: "A imagem deve ter no máximo 1 MB." };
-  }
   if (!ALLOWED.has(file.type)) {
     return { error: "Use PNG, JPG, WEBP, SVG ou ICO." };
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const imageError = validateIdentityImage({
+    kind,
+    bytes,
+    mimeType: file.type,
+  });
+  if (imageError) {
+    return { error: imageError };
   }
   if (!isObjectStorageConfigured()) {
     return {
@@ -60,7 +71,7 @@ export async function uploadOrganizationIdentityAction(
   try {
     const url = await uploadPublicObject({
       key: `organizations/${admin.organizationId}/${kind}-${randomUUID()}.${extension}`,
-      body: new Uint8Array(await file.arrayBuffer()),
+      body: bytes,
       contentType: file.type,
     });
     const [current] = await getDb()
