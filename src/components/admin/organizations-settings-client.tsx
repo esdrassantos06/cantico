@@ -109,7 +109,6 @@ export function OrganizationsSettingsClient({
                     <Building2 className="size-4.5" />
                   </span>
                   <div className="min-w-0">
-                    <p className="meta-label">Organização principal</p>
                     <h2 className="truncate text-base font-semibold">
                       {root.name}
                     </h2>
@@ -137,19 +136,19 @@ export function OrganizationsSettingsClient({
                   <div className="rounded-xl border border-border bg-card p-4">
                     <h3 className="mb-3 flex items-center gap-2 text-xs font-semibold">
                       <Settings2 className="size-3.5" aria-hidden="true" />
-                      Configurações da organização principal
+                      Configurações de {root.name}
                     </h3>
                     <OrganizationSettingsForm organization={root} />
                   </div>
 
                   <div className="space-y-2">
                     <h3 className="text-xs font-semibold">
-                      Suborganizações desta organização
+                      Suborganizações de {root.name}
                     </h3>
                     {suborganizations.length === 0 ? (
                       <p className="rounded-xl border border-dashed border-border bg-card px-4 py-4 text-sm text-muted-foreground">
-                        Ainda não existem suborganizações. Crie uma em
-                        Membros e suborganizações.
+                        Ainda não existem suborganizações em {root.name}.
+                        Crie uma em Membros e suborganizações.
                       </p>
                     ) : (
                       <div className="overflow-hidden rounded-xl border border-border bg-card">
