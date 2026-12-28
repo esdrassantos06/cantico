@@ -65,6 +65,7 @@ async function PublicSongContent({
     <PublicShell
       brandName={song.organizationName}
       brandLogoUrl={song.organizationLogoUrl}
+      brandFaviconUrl={song.organizationFaviconUrl}
     >
       <div className="space-y-8">
         <PageHeader

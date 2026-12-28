@@ -35,3 +35,23 @@ describe("buildPageMetadata", () => {
     });
   });
 });
+
+describe("buildPageMetadata com marca da organização", () => {
+  it("usa título absoluto e ícones da organização", () => {
+    const metadata = buildPageMetadata("Evento", "Descrição", {
+      brandName: "Igreja A",
+      brandLogoUrl: "/api/media/logo.png",
+      faviconUrl: "/api/media/favicon.png",
+    });
+
+    expect(metadata.title).toEqual({ absolute: "Evento · Igreja A" });
+    expect(metadata.icons).toEqual({
+      icon: [{ url: "/api/media/favicon.png" }],
+      apple: [{ url: "/api/media/favicon.png" }],
+    });
+    expect(metadata.openGraph).toMatchObject({
+      title: "Evento · Igreja A",
+      siteName: "Igreja A",
+    });
+  });
+});

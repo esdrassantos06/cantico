@@ -19,7 +19,7 @@
 1. Criar o serviço Garage no Coolify a partir do template, com um bucket `default` e as chaves de acesso geradas pelo template.
 2. Expor três subdomínios longos de `portfolioesdras.com` (ou do domínio da instalação): S3 API, web console e admin API. O domínio da S3 API é usado como `S3_ENDPOINT`.
 3. Definir na Vercel `S3_ENDPOINT`, `S3_REGION=garage`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` e `S3_BUCKET=default`, além dos restantes `S3_*` do `.env.example`.
-4. Confirmar que o bucket está criado e que o upload em `/admin/configuracoes` aceita PNG, JPG, WEBP, SVG ou ICO até 1 MB. A logo deve ter entre 32 e 2000 px e proporção máxima 4:1; o favicon deve ser quadrado entre 16 e 1024 px.
+4. Confirmar que o bucket está criado e que o upload em `/admin/configuracoes` aceita PNG, JPG, WEBP, SVG ou ICO até 1 MB. A logo deve ter entre 32 x 32 e 4096 x 2048 px e proporção máxima 20:1; o favicon deve ser quadrado entre 16 e 1024 px.
 5. As imagens são servidas pela aplicação em `/api/media/[...key]` com cache longo; o Garage não precisa de leitura anónima pública.
 
 ## PostgreSQL e Worker (Coolify na VPS)

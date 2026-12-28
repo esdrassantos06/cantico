@@ -32,6 +32,7 @@ pnpm test:watch
 - `src/components/events/event-song-row.test.tsx`: rótulos de tom e remoção específicos por música.
 - `src/components/system/status-screen.test.tsx`: estados 404 e erro de rota, ações de recuperação e referência de erro.
 - `src/components/layout/theme-toggle.test.tsx`: label estável e ícones do alternador de tema.
+- `src/lib/brand/favicon.test.ts`: ícones predefinidos, favicon personalizado e limpeza de links antigos.
 - `src/lib/theme/themes.test.ts`: esquemas claros/escuros, parse e migração das cores antigas e script precoce.
 - `src/lib/storage/image-validation.test.ts`: leitura de dimensões de PNG, JPEG, WEBP, ICO e SVG, limites da logo/favicon e rejeição de ficheiros inválidos.
 - `src/lib/navigation/organization-admin.test.ts`: administração visível apenas a admins/master fora de suborganizações.

@@ -28,7 +28,7 @@ Requisitos: Node.js 22+, pnpm 12+ e Docker apenas se usares a base de dados loca
 3. **Lint**: `pnpm lint`.
 4. **Segredos**: `pnpm check:secrets`.
 5. **Documentação**: atualiza os documentos afetados em `docs/` e o `README.md` quando o comportamento, setup ou comandos mudarem. A documentação faz parte da alteração, não é opcional.
-6. **Versão e changelog**: atualiza `version` em `package.json` e `worker/package.json` (SemVer) e regista a alteração em `docs/CHANGELOG.md` na secção `[Não lançado]`. Usa bump de patch para correções, minor para funcionalidades novas compatíveis e major para breaking changes.
+6. **Versão e changelog**: atualiza `version` em `package.json` e `worker/package.json` (SemVer) e regista a alteração em `docs/CHANGELOG.md` numa secção com a versão e a data (ex.: `## [1.33.1] - 2026-12-28`). Ao abrir um PR, não usar `[Não lançado]`: colocar sempre a versão e a data. Usa bump de patch para correções, minor para funcionalidades novas compatíveis e major para breaking changes.
 7. **Grafo (se instalado)**: corre `graphify update .` para manter `graphify-out/` atualizado. A pasta é ignorada pelo Git; se a ferramenta não existir no ambiente, salta este passo.
 8. **Commit**: usa Conventional Commits (`feat(scope): ...`, `fix(scope): ...`, `docs: ...`) no idioma do repositório (português). Não faças push sem autorização explícita de quem pediu a alteração.
 

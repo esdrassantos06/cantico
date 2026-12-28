@@ -62,6 +62,7 @@ async function PublicEventContent({
     <PublicShell
       brandName={event.organizationName}
       brandLogoUrl={event.organizationLogoUrl}
+      brandFaviconUrl={event.organizationFaviconUrl}
     >
       <div className="space-y-8">
         <PageHeader
