@@ -203,10 +203,24 @@ export async function getActiveOrganizationForUser(
     }
   }
 
+  const roots = organizations.filter((item) => item.parentId === null);
+  const suborganizations = organizations.filter(
+    (item) => item.parentId !== null,
+  );
+  const isPrivileged = roots.some(
+    (item) =>
+      item.role === "master" ||
+      item.role === "admin" ||
+      item.role === "leader",
+  );
+  const defaultOrganization =
+    !isPrivileged && suborganizations.length === 1
+      ? suborganizations[0]
+      : organizations[0];
   const active =
     organizations.find((item) => item.id === requestedOrganizationId) ??
     organizations.find((item) => item.id === cookieOrganizationId) ??
-    organizations[0];
+    defaultOrganization;
 
   return {
     organizationId: active.rootOrganizationId,
