@@ -51,23 +51,29 @@ const QUICK_ACTIONS: {
 export function HomeQuickActions({
   modules,
   canManage,
+  includeRehearsals = true,
+  heading = "Ações rápidas",
 }: {
   modules: OrganizationModule[];
   canManage: boolean;
+  includeRehearsals?: boolean;
+  heading?: string;
 }) {
   const actions = QUICK_ACTIONS.filter(
     (action) =>
-      modules.includes(action.module) && (!action.manageOnly || canManage),
+      modules.includes(action.module) &&
+      (!action.manageOnly || canManage) &&
+      (includeRehearsals || action.module !== "rehearsals"),
   );
   if (actions.length === 0) return null;
 
   return (
-    <nav aria-label="Ações rápidas" className="space-y-2">
+    <nav aria-label={heading} className="space-y-2">
       <p className="meta-label flex items-center gap-1.5">
         <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
-        Ações rápidas
+        {heading}
       </p>
-      <div className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1">
+      <div className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pt-1.5 pb-2">
         {actions.map((action, index) => {
           const Icon = action.icon;
           return (
