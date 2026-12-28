@@ -44,7 +44,7 @@ export async function uploadOrganizationIdentityAction(
   if (!isObjectStorageConfigured()) {
     return {
       error:
-        "Armazenamento de imagens não configurado. Define R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET e R2_PUBLIC_URL.",
+        "Armazenamento de imagens não configurado. Define S3_ENDPOINT, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, S3_BUCKET e S3_REGION.",
     };
   }
   const extension =

@@ -120,8 +120,8 @@ export function OrganizationIdentityForm({
         <ImageIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
         O nome da organização (<span className="font-medium text-foreground">{organizationName}</span>)
         substitui o Cântico na aplicação, páginas públicas e emails. As imagens
-        são guardadas em object storage (Cloudflare R2) e usadas como logo e
-        favicon.
+        são guardadas em object storage S3-compatible (Garage) e servidas pela
+        aplicação como logo e favicon.
       </p>
       <AssetForm
         kind="logo"

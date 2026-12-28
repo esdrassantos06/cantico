@@ -122,4 +122,4 @@ Concluído: QR local, ICS RFC 5545, impressão, estado `cancelled`, notificaçõ
 - Opção para mudar o favicon da organização/instalação.
 - Configurar nome e logo da organização: substituem `Cântico` no shell, autenticação, emails e metadados quando o contexto é dessa organização.
 - SEO dinâmico por organização: páginas públicas de eventos e músicas partilhadas usam nome, descrição, imagem/logo e Open Graph/Twitter da organização do link, não os globais do Cântico.
-- Armazenamento de imagens (logo/favicon) em object storage configurado no Coolify ou serviço externo adequado, e configuração do Redis no Coolify/Vercel para rate limiting distribuído (a fazer no Bloco M com os MCP de Coolify/Vercel).
+- Armazenamento de imagens (logo/favicon) em Garage S3-compatible no Coolify (`cantico-garage-object-storage-media.portfolioesdras.com`), com web console e admin API em subdomínios próprios; variáveis S3_* configuradas na Vercel. Redis do Coolify ainda precisa de SSL ativado na UI para ligar à Vercel.

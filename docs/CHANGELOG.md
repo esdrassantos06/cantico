@@ -8,7 +8,7 @@
 
 ### Adicionado (Bloco M: identidade da organização, temas e favicon)
 - Identidade da organização: `organization.logo_url` e `organization.favicon_url`, nome da organização a substituir o `Cântico` na navegação, cabeçalho público, rodapé, metadados e templates de email; favicon aplicado dinamicamente no contexto ativo.
-- Upload de logo/favicon em `/admin/configuracoes` para Cloudflare R2 via S3-compatible (`@aws-sdk/client-s3`), com validação de tipo/tamanho, remoção, auditoria e mensagem clara quando o armazenamento não está configurado.
+- Upload de logo/favicon em `/admin/configuracoes` para armazenamento S3-compatible (Garage no Coolify, com suporte genérico a R2/MinIO via `S3_*`), servido por `/api/media/[...key]` com cache; validação de tipo/tamanho, remoção do objeto antigo, auditoria e mensagem clara quando não configurado.
 - SEO dinâmico por organização nos links públicos de eventos e músicas: nome, descrição, logo, favicon, Open Graph e Twitter da organização do link; locale PT-PT e Open Graph `pt_PT`.
 - Temas por utilizador: presets e cor principal personalizável para modo claro e escuro, guardada localmente (`localStorage`), aplicada antes do primeiro render e reativa às mudanças de tema.
 - Templates de email atualizados para usar nome/logo da organização; assunto/palavras e conteúdo em PT-PT.
