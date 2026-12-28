@@ -32,6 +32,8 @@ async function NotificationsContent() {
   );
 }
 
+export const instant = false;
+
 export default function NotificationsPage() {
   return (
     <AppShell>

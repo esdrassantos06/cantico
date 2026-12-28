@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Building2,
   ChevronRight,
@@ -34,6 +35,7 @@ export function OrganizationLauncher({
   suborganizations: UserOrganization[];
   canManage: boolean;
 }) {
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   function openSuborganization(organizationId: string) {
@@ -44,7 +46,8 @@ export function OrganizationLauncher({
         toast.error(result.error);
         return;
       }
-      window.location.replace(`${window.location.origin}/`);
+      router.replace("/");
+      router.refresh();
     });
   }
 

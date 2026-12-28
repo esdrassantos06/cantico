@@ -31,6 +31,8 @@ async function ImportContent() {
   );
 }
 
+export const instant = false;
+
 export default function ImportSongsPage() {
   return (
     <AppShell>

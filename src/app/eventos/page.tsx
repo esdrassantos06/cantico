@@ -115,6 +115,8 @@ async function EventsView({ page }: { page: number }) {
   );
 }
 
+export const instant = false;
+
 export default function EventsPage({
   searchParams,
 }: {

@@ -325,6 +325,8 @@ async function AgendaView({ monthParam }: { monthParam?: string }) {
   );
 }
 
+export const instant = false;
+
 export default function AgendaPage({
   searchParams,
 }: {

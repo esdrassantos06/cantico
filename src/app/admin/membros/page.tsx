@@ -183,6 +183,8 @@ async function MembersView({ page }: { page: number }) {
   );
 }
 
+export const instant = false;
+
 export default function AdminMembersPage({
   searchParams,
 }: {

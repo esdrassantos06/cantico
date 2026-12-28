@@ -157,7 +157,7 @@ async function HomeContent() {
             prefetch
             className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-xs font-medium text-primary transition-colors hover:text-primary/80"
           >
-            Trocar contexto
+            Mudar de organização
             <ChevronRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
@@ -436,6 +436,8 @@ async function HomeContent() {
     </div>
   );
 }
+
+export const instant = false;
 
 export default function HomePage() {
   return (

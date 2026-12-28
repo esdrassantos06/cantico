@@ -22,6 +22,8 @@ async function OrganizationsContent() {
   );
 }
 
+export const instant = false;
+
 export default function OrganizationsPage() {
   return (
     <AppShell>

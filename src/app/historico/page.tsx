@@ -35,6 +35,8 @@ async function HistoryContent() {
   return <HistoryList events={events} />;
 }
 
+export const instant = false;
+
 export default function HistoryPage() {
   return (
     <AppShell>

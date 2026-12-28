@@ -89,6 +89,8 @@ async function OrganizationsSettingsView() {
   );
 }
 
+export const instant = false;
+
 export default function AdminOrganizationsPage() {
   return (
     <AppShell>

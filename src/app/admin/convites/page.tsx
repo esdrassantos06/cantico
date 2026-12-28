@@ -241,6 +241,8 @@ async function AdminView({
   );
 }
 
+export const instant = false;
+
 export default function AdminInvitesPage({
   searchParams,
 }: {

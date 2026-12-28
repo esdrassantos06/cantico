@@ -22,9 +22,10 @@ import {
 } from "@/lib/organizations/labels";
 import { cn } from "@/lib/utils";
 
-type SwitcherData = {
+export type OrganizationSwitcherData = {
   activeOrganizationId: string;
   role: string;
+  enabledModules: string[];
   organizations: {
     id: string;
     name: string;
@@ -60,25 +61,35 @@ function orderOrganizations<
   return ordered;
 }
 
-export function OrganizationSwitcher({ className }: { className?: string }) {
+export function OrganizationSwitcher({
+  className,
+  initialData,
+}: {
+  className?: string;
+  initialData?: OrganizationSwitcherData;
+}) {
   const router = useRouter();
-  const [data, setData] = useState<SwitcherData | null>(null);
+  const [fetchedData, setFetchedData] =
+    useState<OrganizationSwitcherData | null>(null);
   const [pending, startTransition] = useTransition();
+  const data = initialData ?? fetchedData;
 
   useEffect(() => {
+    if (initialData) return;
     let active = true;
     void getOrganizationSwitcherAction().then((result) => {
       if (!active || "error" in result) return;
-      setData({
+      setFetchedData({
         activeOrganizationId: result.activeOrganizationId,
         role: result.role,
+        enabledModules: result.enabledModules,
         organizations: result.organizations,
       });
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialData]);
 
   if (
     !data ||
@@ -100,12 +111,8 @@ export function OrganizationSwitcher({ className }: { className?: string }) {
         toast.error(result.error);
         return;
       }
-      setData((current) =>
-        current
-          ? { ...current, activeOrganizationId: organizationId }
-          : current,
-      );
-      window.location.replace(`${window.location.origin}/`);
+      router.replace("/");
+      router.refresh();
     });
   }
 

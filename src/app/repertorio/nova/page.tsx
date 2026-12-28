@@ -34,6 +34,8 @@ async function NewSongContent() {
   );
 }
 
+export const instant = false;
+
 export default function NewSongPage() {
   return (
     <AppShell>

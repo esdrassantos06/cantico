@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { setActiveOrganizationAction } from "@/app/organizacoes/actions";
@@ -10,6 +11,7 @@ export function OrganizationExitButton({
 }: {
   rootOrganizationId: string;
 }) {
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   function handleExit() {
@@ -20,7 +22,8 @@ export function OrganizationExitButton({
         toast.error(result.error);
         return;
       }
-      window.location.replace(`${window.location.origin}/`);
+      router.replace("/");
+      router.refresh();
     });
   }
 

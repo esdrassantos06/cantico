@@ -34,6 +34,8 @@ async function RepertoireContent() {
   );
 }
 
+export const instant = false;
+
 export default function RepertoirePage() {
   return (
     <AppShell>

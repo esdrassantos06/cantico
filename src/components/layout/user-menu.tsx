@@ -15,7 +15,10 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { OrganizationSwitcher } from "@/components/layout/organization-switcher";
+import {
+  OrganizationSwitcher,
+  type OrganizationSwitcherData,
+} from "@/components/layout/organization-switcher";
 import { authClient } from "@/lib/auth/client";
 import { signOutAndRedirect } from "@/lib/auth/sign-out-client";
 import { TRANSITION_BASE, TRANSITION_FAST } from "@/lib/motion";
@@ -23,6 +26,7 @@ import { cn } from "@/lib/utils";
 
 interface UserMenuProps {
   variant: "sidebar" | "mobile";
+  organizationData?: OrganizationSwitcherData;
 }
 
 function getInitials(name: string) {
@@ -33,7 +37,7 @@ function getInitials(name: string) {
   return `${first}${last}`.toUpperCase();
 }
 
-export function UserMenu({ variant }: UserMenuProps) {
+export function UserMenu({ variant, organizationData }: UserMenuProps) {
   const { data } = authClient.useSession();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -170,7 +174,10 @@ export function UserMenu({ variant }: UserMenuProps) {
               : "fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] origin-bottom rounded-2xl p-2 shadow-xl",
           )}
         >
-          <OrganizationSwitcher className="mx-1 mb-1.5" />
+          <OrganizationSwitcher
+            className="mx-1 mb-1.5"
+            initialData={organizationData}
+          />
           {variant === "mobile" ? (
             <div className="mb-1.5 flex items-center gap-3 border-b border-border px-3 pt-2 pb-3">
               <span

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   Building2,
@@ -46,6 +47,7 @@ export function OrganizationList({
   activeOrganizationId: string;
   role: string;
 }) {
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [query, setQuery] = useState("");
 
@@ -143,7 +145,8 @@ export function OrganizationList({
         toast.error(result.error);
         return;
       }
-      window.location.replace(`${window.location.origin}/`);
+      router.push("/");
+      router.refresh();
     });
   }
 

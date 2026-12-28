@@ -67,6 +67,8 @@ async function NewEventView({ duplicateFromId }: { duplicateFromId?: string }) {
   );
 }
 
+export const instant = false;
+
 export default function NewEventPage({
   searchParams,
 }: {

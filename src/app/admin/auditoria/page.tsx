@@ -203,6 +203,8 @@ async function AuditView({
   );
 }
 
+export const instant = false;
+
 export default function AuditPage({
   searchParams,
 }: {
