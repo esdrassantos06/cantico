@@ -9,6 +9,10 @@ import {
 } from "lucide-react";
 import { HomeNoticeForm } from "@/components/home/home-notice-form";
 import { SongSuggestionForm } from "@/components/home/song-suggestion-form";
+import {
+  ClearSuggestionsButton,
+  DeleteSuggestionButton,
+} from "@/components/home/suggestion-admin-actions";
 import { getHomeCommunityData, getOnlineOrganizationMembers } from "@/lib/home/queries";
 import {
   formatRehearsalDate,
@@ -188,18 +192,30 @@ export async function HomeExtras({
       ) : null}
 
       <section aria-label="Sugestões de louvores" className="space-y-3">
-        <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-          <Music2 className="size-4 text-primary" aria-hidden="true" />
-          Sugestões de louvores
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+            <Music2 className="size-4 text-primary" aria-hidden="true" />
+            Sugestões de louvores
+          </h2>
+          {canManage && data.suggestionsTotal > 0 ? (
+            <ClearSuggestionsButton total={data.suggestionsTotal} />
+          ) : null}
+        </div>
         <div className="surface space-y-4 p-4 sm:p-5">
           <SongSuggestionForm />
           {data.suggestions.length > 0 ? (
             <div className="space-y-2 border-t border-border pt-4">
-              <p className="text-xs font-medium text-muted-foreground">
-                Sugestões recentes
-              </p>
-              <div className="divide-y divide-border rounded-xl border border-border">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Sugestões recentes
+                </p>
+                <p className="text-[11px] text-muted-foreground tabular-nums">
+                  {data.suggestionsTotal > data.suggestions.length
+                    ? `A mostrar ${data.suggestions.length} de ${data.suggestionsTotal}`
+                    : `${data.suggestionsTotal} ${data.suggestionsTotal === 1 ? "sugestão" : "sugestões"}`}
+                </p>
+              </div>
+              <div className="max-h-[30rem] divide-y divide-border overflow-y-auto rounded-xl border border-border">
                 {data.suggestions.map((item) => (
                   <div key={item.id} className="px-3.5 py-2.5">
                     <div className="flex items-start justify-between gap-2">
@@ -234,17 +250,25 @@ export async function HomeExtras({
                           </a>
                         ) : null}
                       </p>
-                      {canAddToRepertoire ? (
-                        <Link
-                          href={suggestionSongHref(item)}
-                          prefetch
-                          aria-label={`Adicionar ${item.title} ao repertório`}
-                          className="btn btn-secondary btn-sm"
-                        >
-                          <Plus className="size-3.5" aria-hidden="true" />
-                          Adicionar ao repertório
-                        </Link>
-                      ) : null}
+                      <div className="flex items-center gap-1">
+                        {canAddToRepertoire ? (
+                          <Link
+                            href={suggestionSongHref(item)}
+                            prefetch
+                            aria-label={`Adicionar ${item.title} ao repertório`}
+                            className="btn btn-secondary btn-sm"
+                          >
+                            <Plus className="size-3.5" aria-hidden="true" />
+                            Adicionar ao repertório
+                          </Link>
+                        ) : null}
+                        {canManage ? (
+                          <DeleteSuggestionButton
+                            suggestionId={item.id}
+                            title={item.title}
+                          />
+                        ) : null}
+                      </div>
                     </div>
                   </div>
                 ))}

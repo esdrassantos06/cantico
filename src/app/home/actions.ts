@@ -1,5 +1,6 @@
 "use server";
 
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin, requireLeader, requireUser } from "@/lib/auth/session";
@@ -106,6 +107,66 @@ export async function submitSongSuggestionAction(
       link: parsed.data.link || null,
       note: parsed.data.note || null,
     });
+  revalidatePath("/");
+  return { ok: true };
+}
+
+
+export async function deleteSongSuggestionAction(input: {
+  suggestionId: string;
+}): Promise<HomeActionState> {
+  const user = await requireLeader();
+  const parsed = z.object({ suggestionId: z.uuid() }).safeParse(input);
+  if (!parsed.success) return { error: "Sugestão inválida." };
+  const limit = await consumeRateLimit(
+    `song-suggestion-delete:${user.id}`,
+    RATE_LIMIT_RULES.serverAction,
+  );
+  if (!limit.allowed) {
+    return { error: rateLimitErrorMessage(limit.retryAfterSeconds ?? 60) };
+  }
+  const deleted = await getDb()
+    .delete(songSuggestion)
+    .where(
+      and(
+        eq(songSuggestion.id, parsed.data.suggestionId),
+        eq(songSuggestion.organizationId, user.organizationId),
+      ),
+    )
+    .returning({ id: songSuggestion.id });
+  if (deleted.length === 0) return { error: "Sugestão não encontrada." };
+  await recordAudit({
+    actorUserId: user.id,
+    organizationId: user.organizationId,
+    action: "home.suggestion.delete",
+    entityType: "song_suggestion",
+    entityId: parsed.data.suggestionId,
+  });
+  revalidatePath("/");
+  return { ok: true };
+}
+
+export async function clearSongSuggestionsAction(): Promise<HomeActionState> {
+  const user = await requireLeader();
+  const limit = await consumeRateLimit(
+    `song-suggestion-clear:${user.id}`,
+    RATE_LIMIT_RULES.serverAction,
+  );
+  if (!limit.allowed) {
+    return { error: rateLimitErrorMessage(limit.retryAfterSeconds ?? 60) };
+  }
+  const removed = await getDb()
+    .delete(songSuggestion)
+    .where(eq(songSuggestion.organizationId, user.organizationId))
+    .returning({ id: songSuggestion.id });
+  await recordAudit({
+    actorUserId: user.id,
+    organizationId: user.organizationId,
+    action: "home.suggestion.clear",
+    entityType: "organization",
+    entityId: user.organizationId,
+    metadata: { removed: removed.length },
+  });
   revalidatePath("/");
   return { ok: true };
 }

@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Adicionado
+- Gestão de sugestões para líderes/admins: apagar uma sugestão com confirmação, limpar todas as sugestões da organização e lista com contagem total, limite de 50 recentes e scroll interno para não estender a home.
+- O botão de adicionar sugestão ao repertório deteta automaticamente links do YouTube, YouTube Music e Spotify e pré-preenche o campo de mídia correspondente; outros domínios são ignorados e o campo fica para preencher manualmente.
+- Versão `1.30.0` em `package.json` e `worker/package.json`.
+
+
 ### Corrigido
 - Campo de BPM com controlo de incremento/decremento integrado no próprio campo, com separador visual, área de toque de 44px e estados de hover, foco e erro alinhados com os restantes inputs. Versão `1.29.2`.
 

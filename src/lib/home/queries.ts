@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { count, desc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { songSuggestion, user } from "@/lib/db/schema";
 import { getRehearsals } from "@/lib/rehearsals/queries";
@@ -9,7 +9,7 @@ export async function getHomeCommunityData(
   suborganizationId: string | null,
   includeRehearsals: boolean,
 ) {
-  const [settings, rehearsals, suggestions] = await Promise.all([
+  const [settings, rehearsals, suggestions, suggestionCount] = await Promise.all([
     getHomeSettings(organizationId),
     includeRehearsals
       ? getRehearsals(organizationId, suborganizationId)
@@ -28,7 +28,11 @@ export async function getHomeCommunityData(
       .innerJoin(user, eq(user.id, songSuggestion.userId))
       .where(eq(songSuggestion.organizationId, organizationId))
       .orderBy(desc(songSuggestion.createdAt))
-      .limit(12),
+      .limit(50),
+    getDb()
+      .select({ value: count() })
+      .from(songSuggestion)
+      .where(eq(songSuggestion.organizationId, organizationId)),
   ]);
   return {
     notice: settings.notice,
@@ -38,6 +42,7 @@ export async function getHomeCommunityData(
       ...item,
       createdAt: item.createdAt.toISOString(),
     })),
+    suggestionsTotal: suggestionCount[0]?.value ?? 0,
   };
 }
 
