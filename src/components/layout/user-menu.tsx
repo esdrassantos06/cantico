@@ -438,7 +438,7 @@ export function UserMenu({
             config={avatarConfig}
             size={34}
             decorative
-            className="h-auto w-[34px] shrink-0"
+            className="h-auto w-8.5 shrink-0"
           />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">

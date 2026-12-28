@@ -810,7 +810,7 @@ export function AvatarEditor({
               glowColor={glowColor}
               decorative
               animateGlow={false}
-              className="w-[112px] sm:w-[132px]"
+              className="w-28 sm:w-33"
             />
             {shuffling ? (
               <p className="mt-0.5 text-center text-[10px] font-medium text-primary motion-safe:animate-pulse">
