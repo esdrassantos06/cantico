@@ -1,6 +1,6 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.25.0
+- **Versão atual**: 1.25.1
 - **Fase atual**: Bloco M implementado em código (identidade/SEO/temas/favicon; R2 e Redis a configurar)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`

@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Alterado
+- Upload de logo/favicon limitado a 1 MB e remoção do objeto antigo no R2 ao substituir ou remover, para manter o armazenamento previsível. Versão `1.25.1`.
+
+
 ### Adicionado (Bloco M: identidade da organização, temas e favicon)
 - Identidade da organização: `organization.logo_url` e `organization.favicon_url`, nome da organização a substituir o `Cântico` na navegação, cabeçalho público, rodapé, metadados e templates de email; favicon aplicado dinamicamente no contexto ativo.
 - Upload de logo/favicon em `/admin/configuracoes` para Cloudflare R2 via S3-compatible (`@aws-sdk/client-s3`), com validação de tipo/tamanho, remoção, auditoria e mensagem clara quando o armazenamento não está configurado.

@@ -8,6 +8,7 @@ import { getDb } from "@/lib/db";
 import { organization } from "@/lib/db/schema";
 import { recordAudit } from "@/lib/security/audit";
 import {
+  deletePublicObjectByUrl,
   isObjectStorageConfigured,
   uploadPublicObject,
 } from "@/lib/storage/object-storage";
@@ -34,8 +35,8 @@ export async function uploadOrganizationIdentityAction(
   if (!(file instanceof File) || file.size === 0) {
     return { error: "Escolha uma imagem." };
   }
-  if (file.size > 2 * 1024 * 1024) {
-    return { error: "A imagem deve ter no máximo 2 MB." };
+  if (file.size > 1024 * 1024) {
+    return { error: "A imagem deve ter no máximo 1 MB." };
   }
   if (!ALLOWED.has(file.type)) {
     return { error: "Use PNG, JPG, WEBP, SVG ou ICO." };
@@ -62,6 +63,15 @@ export async function uploadOrganizationIdentityAction(
       body: new Uint8Array(await file.arrayBuffer()),
       contentType: file.type,
     });
+    const [current] = await getDb()
+      .select({
+        logoUrl: organization.logoUrl,
+        faviconUrl: organization.faviconUrl,
+      })
+      .from(organization)
+      .where(eq(organization.id, admin.organizationId))
+      .limit(1);
+    const previousUrl = kind === "logo" ? current?.logoUrl : current?.faviconUrl;
     await getDb()
       .update(organization)
       .set({
@@ -69,6 +79,9 @@ export async function uploadOrganizationIdentityAction(
         updatedAt: new Date(),
       })
       .where(eq(organization.id, admin.organizationId));
+    if (previousUrl && previousUrl !== url) {
+      await deletePublicObjectByUrl(previousUrl);
+    }
     await recordAudit({
       actorUserId: admin.id,
       organizationId: admin.organizationId,
@@ -94,6 +107,15 @@ export async function clearOrganizationIdentityAction(
   kind: "logo" | "favicon",
 ): Promise<IdentityActionState> {
   const admin = await requireAdmin();
+  const [current] = await getDb()
+    .select({
+      logoUrl: organization.logoUrl,
+      faviconUrl: organization.faviconUrl,
+    })
+    .from(organization)
+    .where(eq(organization.id, admin.organizationId))
+    .limit(1);
+  const previousUrl = kind === "logo" ? current?.logoUrl : current?.faviconUrl;
   await getDb()
     .update(organization)
     .set({
@@ -101,6 +123,7 @@ export async function clearOrganizationIdentityAction(
       updatedAt: new Date(),
     })
     .where(eq(organization.id, admin.organizationId));
+  await deletePublicObjectByUrl(previousUrl ?? null);
   await recordAudit({
     actorUserId: admin.id,
     organizationId: admin.organizationId,
