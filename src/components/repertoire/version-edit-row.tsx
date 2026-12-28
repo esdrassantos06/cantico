@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { ExternalLink, Pencil, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import {
   deleteVersionAction,
   updateVersionAction,
-  type SongFormState,
 } from "@/app/repertorio/actions";
-import { FormField, FormMessage } from "@/components/ui/form-field";
+import { FormField } from "@/components/ui/form-field";
 import {
   updateVersionSchema,
   type UpdateVersionInput,
@@ -37,7 +37,6 @@ export function VersionEditRow({
   const router = useRouter();
   const idPrefix = useId();
   const [editing, setEditing] = useState(false);
-  const [result, setResult] = useState<SongFormState | null>(null);
   const {
     register,
     handleSubmit,
@@ -59,7 +58,6 @@ export function VersionEditRow({
     version.label ?? (versionIndex === 0 ? "Original" : "Versão");
 
   function startEditing() {
-    setResult(null);
     reset({
       songId,
       versionId: version.id,
@@ -71,10 +69,13 @@ export function VersionEditRow({
   }
 
   async function onSubmit(values: UpdateVersionInput) {
-    setResult(null);
     const response = await updateVersionAction(values);
-    setResult(response);
+    if (response?.error) {
+      toast.error(response.error);
+      return;
+    }
     if (response?.success) {
+      toast.success(response.success);
       setEditing(false);
       router.refresh();
     }
@@ -116,10 +117,6 @@ export function VersionEditRow({
           error={errors.url?.message}
           {...register("url")}
         />
-        <FormMessage
-          message={result?.error ?? undefined}
-          tone="error"
-        />
         <div className="flex flex-wrap gap-2">
           <button
             type="submit"
@@ -131,10 +128,7 @@ export function VersionEditRow({
           <button
             type="button"
             disabled={isSubmitting}
-            onClick={() => {
-              setEditing(false);
-              setResult(null);
-            }}
+            onClick={() => setEditing(false)}
             className="btn btn-secondary btn-sm"
           >
             Cancelar

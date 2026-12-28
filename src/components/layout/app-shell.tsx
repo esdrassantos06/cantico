@@ -55,6 +55,7 @@ export function AppShell({ children }: AppShellProps) {
         <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-4">
           <Link
             href="/"
+            prefetch
             className="rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Logo size={30} wordmarkClassName="text-lg" />
@@ -77,7 +78,7 @@ export function AppShell({ children }: AppShellProps) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  prefetch={item.href === "/agenda" ? true : undefined}
+                  prefetch
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
                     "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
@@ -107,6 +108,7 @@ export function AppShell({ children }: AppShellProps) {
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 px-5 backdrop-blur-md md:hidden">
           <Link
             href="/"
+            prefetch
             className="rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Logo size={28} wordmarkClassName="text-base" />
@@ -114,6 +116,7 @@ export function AppShell({ children }: AppShellProps) {
           <div className="flex items-center gap-1">
             <Link
               href="/notificacoes"
+              prefetch
               aria-label="Notificações e instalação do aplicativo"
               aria-current={pathname === "/notificacoes" ? "page" : undefined}
               className={cn(
@@ -149,7 +152,7 @@ export function AppShell({ children }: AppShellProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                prefetch={item.href === "/agenda" ? true : undefined}
+                prefetch
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "group flex flex-col items-center justify-center gap-1 text-[10px] transition-colors",

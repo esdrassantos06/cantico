@@ -1,13 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import {
-  acceptInviteAction,
-  type AcceptInviteState,
-} from "@/app/convite/[token]/actions";
-import { FormField, FormMessage } from "@/components/ui/form-field";
+import { toast } from "sonner";
+import { acceptInviteAction } from "@/app/convite/[token]/actions";
+import { FormField } from "@/components/ui/form-field";
 import {
   acceptInviteSchema,
   type AcceptInviteInput,
@@ -19,7 +16,6 @@ interface InviteAcceptFormProps {
 }
 
 export function InviteAcceptForm({ token, email }: InviteAcceptFormProps) {
-  const [result, setResult] = useState<AcceptInviteState | null>(null);
   const {
     register,
     handleSubmit,
@@ -31,9 +27,8 @@ export function InviteAcceptForm({ token, email }: InviteAcceptFormProps) {
   });
 
   async function onSubmit(values: AcceptInviteInput) {
-    setResult(null);
     const response = await acceptInviteAction(values);
-    if (response?.error) setResult(response);
+    if (response?.error) toast.error(response.error);
   }
 
   return (
@@ -75,8 +70,6 @@ export function InviteAcceptForm({ token, email }: InviteAcceptFormProps) {
         error={errors.password?.message}
         {...register("password")}
       />
-
-      <FormMessage message={result?.error} />
 
       <button
         type="submit"

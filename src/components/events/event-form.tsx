@@ -1,17 +1,15 @@
 "use client";
 
-import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
 import {
   createEventAction,
   updateEventAction,
-  type EventFormState,
 } from "@/app/eventos/actions";
 import {
   FieldLabelRow,
   FormField,
-  FormMessage,
   fieldClassName,
 } from "@/components/ui/form-field";
 import {
@@ -38,7 +36,6 @@ export function EventForm({
   users,
   existingDates,
 }: EventFormProps) {
-  const [result, setResult] = useState<EventFormState | null>(null);
   const {
     register,
     handleSubmit,
@@ -55,7 +52,6 @@ export function EventForm({
     Boolean(selectedDate) && existingDates.includes(selectedDate);
 
   async function onSubmit(values: EventDetailsInput) {
-    setResult(null);
     const response =
       mode === "create"
         ? await createEventAction({
@@ -63,7 +59,9 @@ export function EventForm({
             duplicateFromId: duplicateFromId ?? "",
           })
         : await updateEventAction({ ...values, id: eventId ?? "" });
-    if (response?.error || response?.success) setResult(response);
+    if (response?.error) toast.error(response.error);
+    else if (response?.warning) toast.warning(response.warning);
+    else if (response?.success) toast.success(response.success);
   }
 
   return (
@@ -141,11 +139,6 @@ export function EventForm({
           data para o novo evento.
         </p>
       ) : null}
-
-      <FormMessage
-        message={result?.error ?? result?.success}
-        tone={result?.error ? "error" : "success"}
-      />
 
       <button
         type="submit"

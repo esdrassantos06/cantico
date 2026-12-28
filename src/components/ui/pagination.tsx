@@ -34,7 +34,7 @@ function PaginationAction({
   }
   if (href) {
     return (
-      <Link href={href} className="btn btn-secondary btn-sm">
+      <Link href={href} prefetch className="btn btn-secondary btn-sm">
         {children}
       </Link>
     );

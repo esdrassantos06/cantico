@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
 import {
   Check,
   Drum,
@@ -23,7 +24,7 @@ import {
 } from "@/app/perfil/actions";
 import { AdminLink } from "@/components/auth/admin-link";
 import { SignOutButton } from "@/components/auth/sign-out-button";
-import { FormField, FormMessage } from "@/components/ui/form-field";
+import { FormField } from "@/components/ui/form-field";
 import { PageHeader } from "@/components/ui/page-header";
 import { updateNameSchema, type UpdateNameInput } from "@/lib/auth/policy";
 import { INSTRUMENT_TAGS } from "@/lib/events/policy";
@@ -64,12 +65,7 @@ export function ProfileClient({
   ministries,
 }: ProfileClientProps) {
   const [selectedTags, setSelectedTags] = useState<string[]>(initialTags);
-  const [error, setError] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState(user.name);
-  const [nameResult, setNameResult] = useState<{
-    error?: string;
-    success?: string;
-  } | null>(null);
   const {
     register,
     handleSubmit,
@@ -86,14 +82,16 @@ export function ProfileClient({
     trimmedName.length >= 2 && trimmedName !== displayName.trim();
 
   async function onSubmitName(values: UpdateNameInput) {
-    setNameResult(null);
     const result = await updateProfileNameAction(values);
-    setNameResult(result);
+    if (result?.error) {
+      toast.error(result.error);
+      return;
+    }
+    toast.success(result?.success ?? "Nome atualizado.");
     if (result?.success) setDisplayName(values.name.trim());
   }
 
   async function toggleTag(tag: string) {
-    setError(null);
     const previous = selectedTags;
     const next = previous.includes(tag)
       ? previous.filter((item) => item !== tag)
@@ -101,13 +99,13 @@ export function ProfileClient({
     setSelectedTags(next);
     const result = await updateInstrumentTagsAction(next);
     if (result?.error) {
-      setError(result.error);
+      toast.error(result.error);
       setSelectedTags(previous);
     }
   }
 
   return (
-    <div className="stagger-enter space-y-8">
+    <div className="space-y-8">
       <PageHeader
         title={displayName}
         description={`${user.email} · ${user.role === "admin" ? "Administrador" : "Membro"}`}
@@ -169,10 +167,6 @@ export function ProfileClient({
             error={errors.name?.message}
             {...register("name")}
           />
-          <FormMessage
-            message={nameResult?.error ?? nameResult?.success}
-            tone={nameResult?.error ? "error" : "success"}
-          />
           <button
             type="submit"
             disabled={isSubmitting || !canSaveName}
@@ -226,11 +220,6 @@ export function ProfileClient({
           })}
         </div>
 
-        {error ? (
-          <p role="alert" className="text-xs text-destructive">
-            {error}
-          </p>
-        ) : null}
       </section>
 
       <section
@@ -242,7 +231,7 @@ export function ProfileClient({
             <KeyRound className="size-4 text-primary" aria-hidden="true" />
             Meus tons preferidos
           </h2>
-          <Link href="/repertorio" className="btn btn-secondary btn-sm">
+          <Link href="/repertorio" prefetch className="btn btn-secondary btn-sm">
             <Tags className="size-3.5" aria-hidden="true" />
             Abrir repertório
           </Link>

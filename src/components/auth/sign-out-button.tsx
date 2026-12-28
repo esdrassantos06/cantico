@@ -2,6 +2,7 @@
 
 import { LogOut } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { signOutAndRedirect } from "@/lib/auth/sign-out-client";
 
 export function SignOutButton() {
@@ -12,6 +13,7 @@ export function SignOutButton() {
     try {
       await signOutAndRedirect();
     } catch {
+      toast.error("Não foi possível sair. Tente novamente.");
       setPending(false);
     }
   }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { FormField, FormMessage } from "@/components/ui/form-field";
 import { authClient } from "@/lib/auth/client";
 import { resetPasswordSchema, type ResetPasswordInput } from "@/lib/auth/policy";
@@ -13,7 +14,6 @@ interface ResetPasswordFormProps {
 }
 
 export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
-  const [serverError, setServerError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const {
     register,
@@ -26,7 +26,6 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   });
 
   async function onSubmit(values: ResetPasswordInput) {
-    setServerError(null);
     const result = await authClient.resetPassword({
       token: values.token,
       newPassword: values.newPassword,
@@ -34,7 +33,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
     if (result.error) {
       const message = result.error.message ?? "";
-      setServerError(
+      toast.error(
         /token|invalid|expired/i.test(message)
           ? "Link inválido ou expirado. Peça um novo email a um administrador."
           : "Não foi possível redefinir a senha. Tente novamente.",
@@ -42,6 +41,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       return;
     }
 
+    toast.success("Senha redefinida. Já pode entrar com a nova senha.");
     setDone(true);
   }
 
@@ -52,7 +52,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           tone="success"
           message="Senha redefinida. Já pode entrar com a nova senha."
         />
-        <Link href="/login" className="btn btn-primary w-full">
+        <Link href="/login" prefetch className="btn btn-primary w-full">
           Ir para o login
         </Link>
       </div>
@@ -86,8 +86,6 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         error={errors.confirmPassword?.message}
         {...register("confirmPassword")}
       />
-
-      <FormMessage message={serverError ?? undefined} />
 
       <button
         type="submit"

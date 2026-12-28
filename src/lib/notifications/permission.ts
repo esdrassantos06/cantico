@@ -34,3 +34,26 @@ export function shouldHideReminderBanner(
 ): boolean {
   return permission === "granted" && hasSubscription;
 }
+
+export type ReminderBannerCopy = {
+  ariaLabel: string;
+  title: string;
+  description: string;
+};
+
+export function getReminderBannerCopy(
+  platform: "ios" | "android" | "desktop",
+): ReminderBannerCopy {
+  if (platform === "desktop") {
+    return {
+      ariaLabel: "Ativar notificações no computador",
+      title: "Ativar notificações no computador",
+      description: "Receba avisos 24h antes da escala direto neste navegador.",
+    };
+  }
+  return {
+    ariaLabel: "Lembretes no celular",
+    title: "Lembretes no celular",
+    description: "Instale o app e ative avisos 24h antes da escala.",
+  };
+}

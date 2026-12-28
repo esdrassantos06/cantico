@@ -4,16 +4,13 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Send } from "lucide-react";
-import {
-  createInvitationAction,
-  type InviteActionState,
-} from "@/app/admin/convites/actions";
-import { FormField, FormMessage, fieldClassName } from "@/components/ui/form-field";
+import { toast } from "sonner";
+import { createInvitationAction } from "@/app/admin/convites/actions";
+import { FormField, fieldClassName } from "@/components/ui/form-field";
 import { createInviteSchema, type CreateInviteInput } from "@/lib/auth/policy";
 import { cn } from "@/lib/utils";
 
 export function InviteAdminForm() {
-  const [result, setResult] = useState<InviteActionState | null>(null);
   const [justSent, setJustSent] = useState(false);
   const {
     register,
@@ -27,11 +24,14 @@ export function InviteAdminForm() {
   });
 
   async function onSubmit(values: CreateInviteInput) {
-    setResult(null);
     setJustSent(false);
     const response = await createInvitationAction(values);
-    setResult(response);
+    if (response?.error) {
+      toast.error(response.error);
+      return;
+    }
     if (response?.success) {
+      toast.success(response.success);
       setJustSent(true);
       reset();
     }
@@ -86,11 +86,6 @@ export function InviteAdminForm() {
           </select>
         </div>
       </div>
-
-      <FormMessage
-        message={result?.error ?? result?.success}
-        tone={result?.error ? "error" : "success"}
-      />
 
       <button
         type="submit"

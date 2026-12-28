@@ -4,7 +4,8 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { FormField, FormMessage } from "@/components/ui/form-field";
+import { toast } from "sonner";
+import { FormField } from "@/components/ui/form-field";
 import { authClient } from "@/lib/auth/client";
 import { loginSchema, type LoginInput } from "@/lib/auth/policy";
 
@@ -38,7 +39,6 @@ function GoogleIcon() {
 
 export function LoginForm() {
   const router = useRouter();
-  const [serverError, setServerError] = useState<string | null>(null);
   const [googlePending, setGooglePending] = useState(false);
   const {
     register,
@@ -51,11 +51,10 @@ export function LoginForm() {
   });
 
   async function onSubmit(values: LoginInput) {
-    setServerError(null);
     const result = await authClient.signIn.email(values);
 
     if (result.error) {
-      setServerError(result.error.message ?? "Não foi possível entrar.");
+      toast.error(result.error.message ?? "Não foi possível entrar.");
       return;
     }
 
@@ -64,14 +63,13 @@ export function LoginForm() {
   }
 
   async function handleGoogle() {
-    setServerError(null);
     setGooglePending(true);
     const result = await authClient.signIn.social({
       provider: "google",
       callbackURL: "/",
     });
     if (result.error) {
-      setServerError(result.error.message ?? "Não foi possível entrar com o Google.");
+      toast.error(result.error.message ?? "Não foi possível entrar com o Google.");
       setGooglePending(false);
     }
   }
@@ -106,8 +104,6 @@ export function LoginForm() {
           error={errors.password?.message}
           {...register("password")}
         />
-
-        <FormMessage message={serverError ?? undefined} />
 
         <button
           type="submit"

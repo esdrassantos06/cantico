@@ -4,13 +4,10 @@ import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { Check, Search } from "lucide-react";
-import {
-  addEventSongAction,
-  type EventFormState,
-} from "@/app/eventos/actions";
+import { toast } from "sonner";
+import { addEventSongAction } from "@/app/eventos/actions";
 import {
   FieldLabelRow,
-  FormMessage,
   fieldClassName,
 } from "@/components/ui/form-field";
 import {
@@ -37,7 +34,6 @@ export function AddExistingSongForm({
   songs,
   preferredKeys,
 }: AddExistingSongFormProps) {
-  const [result, setResult] = useState<EventFormState | null>(null);
   const [query, setQuery] = useState("");
   const {
     register,
@@ -98,10 +94,13 @@ export function AddExistingSongForm({
   }
 
   async function onSubmit(values: AddEventSongInput) {
-    setResult(null);
     const response = await addEventSongAction(values);
-    setResult(response);
+    if (response?.error) {
+      toast.error(response.error);
+      return;
+    }
     if (response?.success) {
+      toast.success(response.success);
       reset({
         eventId,
         songId: "",
@@ -328,11 +327,6 @@ export function AddExistingSongForm({
           </div>
         </div>
       ) : null}
-
-      <FormMessage
-        message={result?.error ?? result?.success}
-        tone={result?.error ? "error" : "success"}
-      />
 
       <button
         type="submit"

@@ -13,6 +13,11 @@
 
 Instantes calculados em `src/lib/notifications/policy.ts` usando `APP_TIMEZONE` e `DEFAULT_EVENT_TIME` para eventos sem hora.
 
+## Banner de lembretes da home
+- O banner aparece enquanto o utilizador não tiver permissão concedida e inscrição push ativa.
+- No celular pede para instalar o app e ativar os avisos; no computador pede para ativar as notificações direto no navegador.
+- A deteção usa o mesmo contexto de instalação do tour PWA (`src/lib/pwa/install-tutorial.ts`).
+
 ## Regras e ressincronização
 - Ao finalizar: criar `event_published` uma única vez (chave `event_published:eventId:userId`) e lembretes com chave que inclui o instante do evento.
 - Ao alterar data/hora: lembretes pendentes antigos são cancelados e criados novos com o novo instante.

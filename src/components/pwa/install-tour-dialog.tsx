@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, Copy, X } from "lucide-react";
+import { toast } from "sonner";
 import { InstallStepArt } from "@/components/pwa/install-step-art";
 import {
   getInstallTourSteps,
@@ -43,9 +44,11 @@ function CopyAddressButton() {
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
+      toast.success("Endereço copiado.");
       window.setTimeout(() => setCopied(false), 2400);
     } catch {
       setCopied(false);
+      toast.error("Não foi possível copiar o endereço.");
     }
   }
 

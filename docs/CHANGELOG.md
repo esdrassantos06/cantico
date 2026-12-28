@@ -2,6 +2,15 @@
 
 ## [Não lançado]
 
+## [1.2.0] - 2026-12-28
+
+### Adicionado (toasts, navegação instantânea e avisos no computador)
+- Sistema de toasts do shadcn (Sonner) em todo o app (`src/components/ui/sonner.tsx`, `Toaster` no layout raiz), usado para sucesso, erro, aviso e informação em autenticação, perfil, notificações, repertório, eventos, administração e tour PWA.
+- Banner de lembretes da home adapta o texto à plataforma: no computador pede para ativar notificações no navegador; no celular mantém a instrução de instalação do app.
+- Navegação mais rápida: remoção das animações de entrada que atrasavam a troca de rota (`PageTransition` sem opacidade/deslocamento e fim do `stagger-enter`) e prefetch em todos os links internos de navegação.
+- Testes da cópia do banner por plataforma em `src/lib/notifications/permission.test.ts`.
+- Versões de `package.json` e `worker/package.json` atualizadas para 1.2.0.
+
 ### Adicionado (recuperação de senha)
 - Recuperação de senha gerida por administradores em `/admin/membros`: botão "Recuperar senha" envia o link por email via Better Auth e Brevo, com cooldown de 1 minuto por membro.
 - Página pública `/redefinir` para definir nova senha com token de uso único válido por 1 hora e confirmação de senha.

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
+import { toast } from "sonner";
 import {
   ChevronDown,
   ExternalLink,
@@ -47,7 +48,6 @@ export function RepertoireClient({
   const [page, setPage] = useState(1);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [preferredKeys, setPreferredKeys] = useState(initialPreferredKeys);
-  const [error, setError] = useState<string | null>(null);
   const prefersReduced = useReducedMotion();
 
   const songs = bank === "official" ? officialSongs : externalSongs;
@@ -65,7 +65,6 @@ export function RepertoireClient({
   const result = paginate(filtered, page, 20);
 
   async function handleKeyChange(songId: string, value: string) {
-    setError(null);
     const previous = preferredKeys[songId];
     setPreferredKeys((current) => {
       const next = { ...current };
@@ -79,7 +78,7 @@ export function RepertoireClient({
       key: value || null,
     });
     if (result?.error) {
-      setError(result.error);
+      toast.error(result.error);
       setPreferredKeys((current) => {
         const next = { ...current };
         if (previous) next[songId] = previous;
@@ -166,12 +165,6 @@ export function RepertoireClient({
                   : "músicas encontradas"
               }.`}
         </p>
-        {error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
-
       {filtered.length === 0 ? (
         <EmptyState
           icon={Search}

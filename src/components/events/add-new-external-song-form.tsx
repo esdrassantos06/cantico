@@ -3,14 +3,11 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import {
-  addNewExternalEventSongAction,
-  type EventFormState,
-} from "@/app/eventos/actions";
+import { toast } from "sonner";
+import { addNewExternalEventSongAction } from "@/app/eventos/actions";
 import {
   FieldLabelRow,
   FormField,
-  FormMessage,
   fieldClassName,
 } from "@/components/ui/form-field";
 import {
@@ -29,7 +26,6 @@ interface AddNewExternalSongFormProps {
 export function AddNewExternalSongForm({
   eventId,
 }: AddNewExternalSongFormProps) {
-  const [result, setResult] = useState<EventFormState | null>(null);
   const [justAdded, setJustAdded] = useState(false);
   const {
     register,
@@ -51,11 +47,14 @@ export function AddNewExternalSongForm({
   });
 
   async function onSubmit(values: AddNewExternalEventSongInput) {
-    setResult(null);
     setJustAdded(false);
     const response = await addNewExternalEventSongAction(values);
-    setResult(response);
+    if (response?.error) {
+      toast.error(response.error);
+      return;
+    }
     if (response?.success) {
+      toast.success(response.success);
       setJustAdded(true);
       reset({
         eventId,
@@ -170,11 +169,6 @@ export function AddNewExternalSongForm({
           {...register("bpm")}
         />
       </div>
-
-      <FormMessage
-        message={result?.error ?? result?.success}
-        tone={result?.error ? "error" : "success"}
-      />
 
       <button
         type="submit"

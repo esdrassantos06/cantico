@@ -3,6 +3,7 @@ import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { SwRegister } from "@/components/pwa/sw-register";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 import { parsePublicEnv } from "@/lib/env";
 import {
   SITE_DESCRIPTION,
@@ -96,6 +97,7 @@ export default function RootLayout({
           <MotionProvider>
             <SwRegister />
             {children}
+            <Toaster position="top-center" richColors closeButton />
           </MotionProvider>
         </ThemeProvider>
       </body>

@@ -32,7 +32,7 @@ export default function RouteError({
             <RotateCw className="size-4" aria-hidden="true" />
             Tentar novamente
           </button>
-          <Link href="/" className="btn btn-outline">
+          <Link href="/" prefetch className="btn btn-outline">
             Ir para o início
           </Link>
         </>

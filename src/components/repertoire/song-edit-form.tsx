@@ -1,16 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import {
-  updateSongAction,
-  type SongFormState,
-} from "@/app/repertorio/actions";
+import { toast } from "sonner";
+import { updateSongAction } from "@/app/repertorio/actions";
 import {
   FieldLabelRow,
   FormField,
-  FormMessage,
   fieldClassName,
 } from "@/components/ui/form-field";
 import {
@@ -41,7 +37,6 @@ export function SongEditForm({
   chordsUrl,
   chordsVerified,
 }: SongEditFormProps) {
-  const [result, setResult] = useState<SongFormState | null>(null);
   const {
     register,
     handleSubmit,
@@ -62,9 +57,9 @@ export function SongEditForm({
   });
 
   async function onSubmit(values: SongDetailsInput) {
-    setResult(null);
     const response = await updateSongAction(values);
-    setResult(response);
+    if (response?.error) toast.error(response.error);
+    else if (response?.success) toast.success(response.success);
   }
 
   return (
@@ -168,11 +163,6 @@ export function SongEditForm({
           Cifra verificada
         </label>
       </div>
-
-      <FormMessage
-        message={result?.error ?? result?.success}
-        tone={result?.error ? "error" : "success"}
-      />
 
       <div>
         <button

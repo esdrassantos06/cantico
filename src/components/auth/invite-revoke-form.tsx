@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Ban } from "lucide-react";
+import { toast } from "sonner";
 import { revokeInvitationAction } from "@/app/admin/convites/actions";
-import { FormMessage } from "@/components/ui/form-field";
 
 interface InviteRevokeFormProps {
   invitationId: string;
@@ -16,7 +16,6 @@ export function InviteRevokeForm({
   email,
 }: InviteRevokeFormProps) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   function handleRevoke() {
@@ -31,30 +30,27 @@ export function InviteRevokeForm({
 
     const data = new FormData();
     data.set("invitationId", invitationId);
-    setError(null);
     startTransition(async () => {
       const result = await revokeInvitationAction(data);
       if (result.error) {
-        setError(result.error);
+        toast.error(result.error);
         return;
       }
+      toast.success("Convite revogado.");
       router.refresh();
     });
   }
 
   return (
-    <div className="space-y-1.5">
-      <button
-        type="button"
-        onClick={handleRevoke}
-        disabled={pending}
-        aria-label={`Revogar convite para ${email}`}
-        className="btn btn-danger btn-sm"
-      >
-        <Ban className="size-3.5" aria-hidden="true" />
-        {pending ? "A revogar..." : "Revogar"}
-      </button>
-      <FormMessage message={error ?? undefined} />
-    </div>
+    <button
+      type="button"
+      onClick={handleRevoke}
+      disabled={pending}
+      aria-label={`Revogar convite para ${email}`}
+      className="btn btn-danger btn-sm"
+    >
+      <Ban className="size-3.5" aria-hidden="true" />
+      {pending ? "A revogar..." : "Revogar"}
+    </button>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { MinisterBadge } from "@/components/events/assignment-badges";
 import {
   removeEventMinisterAction,
@@ -25,11 +26,9 @@ export function EventMinisterRow({
   const [assignment, setAssignment] = useState(minister.assignment);
   const [isMinister, setIsMinister] = useState(minister.isMinister);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   async function save() {
     setPending(true);
-    setError(null);
     const result = await upsertEventMinisterAction({
       eventId,
       userId: minister.userId,
@@ -38,16 +37,16 @@ export function EventMinisterRow({
     });
     setPending(false);
     if (result?.error) {
-      setError(result.error);
+      toast.error(result.error);
       return;
     }
+    toast.success("Equipe atualizada.");
     setEditing(false);
   }
 
   function cancel() {
     setAssignment(minister.assignment);
     setIsMinister(minister.isMinister);
-    setError(null);
     setEditing(false);
   }
 
@@ -160,11 +159,6 @@ export function EventMinisterRow({
               </button>
             </div>
           </div>
-          {error ? (
-            <p role="alert" className="text-xs font-medium text-destructive">
-              {error}
-            </p>
-          ) : null}
         </form>
       ) : null}
     </div>

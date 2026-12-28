@@ -33,6 +33,7 @@ export function PageHeader({
         {back ? (
           <Link
             href={back.href}
+            prefetch
             className="-my-2 -ml-1 inline-flex min-h-11 items-center gap-1 rounded-full px-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             <ChevronLeft className="size-3.5" aria-hidden="true" />

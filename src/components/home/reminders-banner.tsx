@@ -1,12 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
-import { shouldHideReminderBanner } from "@/lib/notifications/permission";
+import {
+  getReminderBannerCopy,
+  shouldHideReminderBanner,
+} from "@/lib/notifications/permission";
+import {
+  detectInstallContext,
+  readInstallProbe,
+  type InstallPlatform,
+} from "@/lib/pwa/install-tutorial";
+
+let cachedPlatform: InstallPlatform | undefined;
+
+function subscribePlatform(): () => void {
+  return () => undefined;
+}
+
+function getPlatformSnapshot(): InstallPlatform {
+  if (cachedPlatform === undefined) {
+    const probe = readInstallProbe();
+    cachedPlatform = probe ? detectInstallContext(probe).platform : "desktop";
+  }
+  return cachedPlatform;
+}
+
+function getServerPlatformSnapshot(): InstallPlatform {
+  return "desktop";
+}
 
 export function RemindersBanner() {
   const [hidden, setHidden] = useState(true);
+  const platform = useSyncExternalStore(
+    subscribePlatform,
+    getPlatformSnapshot,
+    getServerPlatformSnapshot,
+  );
+  const copy = getReminderBannerCopy(platform);
 
   useEffect(() => {
     let active = true;
@@ -52,7 +84,7 @@ export function RemindersBanner() {
 
   return (
     <section
-      aria-label="Lembretes no celular"
+      aria-label={copy.ariaLabel}
       className="flex items-center justify-between gap-4 rounded-xl border border-primary/15 bg-accent/70 p-4"
     >
       <div className="flex min-w-0 items-start gap-3">
@@ -60,13 +92,17 @@ export function RemindersBanner() {
           <Bell className="size-4" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-medium">Lembretes no celular</p>
+          <p className="text-sm font-medium">{copy.title}</p>
           <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-            Instale o app e ative avisos 24h antes da escala.
+            {copy.description}
           </p>
         </div>
       </div>
-      <Link href="/notificacoes" className="btn btn-secondary btn-sm shrink-0">
+      <Link
+        href="/notificacoes"
+        prefetch
+        className="btn btn-secondary btn-sm shrink-0"
+      >
         Ativar
       </Link>
     </section>
