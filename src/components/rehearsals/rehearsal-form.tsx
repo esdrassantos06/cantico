@@ -22,13 +22,7 @@ export type RehearsalFormDefaults = {
   participantIds: string[];
 };
 
-export function RehearsalForm({
-  kind,
-  users = [],
-  fixedOptions,
-  defaults,
-  onSaved,
-}: {
+interface RehearsalFormProps {
   kind: RehearsalKind;
   users?: { id: string; name: string }[];
   fixedOptions: {
@@ -39,7 +33,15 @@ export function RehearsalForm({
   }[];
   defaults?: RehearsalFormDefaults;
   onSaved?: () => void;
-}) {
+}
+
+export function RehearsalForm({
+  kind,
+  users = [],
+  fixedOptions,
+  defaults,
+  onSaved,
+}: RehearsalFormProps) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, startTransition] = useTransition();
@@ -63,13 +65,17 @@ export function RehearsalForm({
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      className="min-w-0 max-w-full space-y-4"
+    >
       <input type="hidden" name="kind" value={kind} />
       {defaults?.id ? (
         <input type="hidden" name="id" value={defaults.id} />
       ) : null}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+        <div className="min-w-0 space-y-1.5">
           <label
             htmlFor={`rehearsal-name-${defaults?.id ?? kind}`}
             className="text-sm font-medium"
@@ -89,7 +95,7 @@ export function RehearsalForm({
             className={fieldClassName}
           />
         </div>
-        <div className="space-y-1.5">
+        <div className="min-w-0 space-y-1.5">
           <label
             htmlFor={`rehearsal-time-${defaults?.id ?? kind}`}
             className="text-sm font-medium"
@@ -105,7 +111,7 @@ export function RehearsalForm({
           />
         </div>
         {kind === "fixed" ? (
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <label
               htmlFor={`rehearsal-weekday-${defaults?.id ?? kind}`}
               className="text-sm font-medium"
@@ -126,7 +132,7 @@ export function RehearsalForm({
           </div>
         ) : (
           <>
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <label
                 htmlFor={`rehearsal-date-${defaults?.id ?? kind}`}
                 className="text-sm font-medium"
@@ -141,7 +147,7 @@ export function RehearsalForm({
                 disabled={pending}
               />
             </div>
-            <div className="space-y-1.5 sm:col-span-2">
+            <div className="min-w-0 space-y-1.5 sm:col-span-2">
               <label
                 htmlFor={`rehearsal-replaces-${defaults?.id ?? kind}`}
                 className="text-sm font-medium"
@@ -166,7 +172,7 @@ export function RehearsalForm({
           </>
         )}
       </div>
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <label
           htmlFor={`rehearsal-description-${defaults?.id ?? kind}`}
           className="text-sm font-medium"

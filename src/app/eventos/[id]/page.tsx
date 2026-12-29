@@ -170,7 +170,6 @@ async function EventDetailView({ id }: { id: string }) {
     (minister) => minister.userId === currentUser.id,
   );
   const isMeeting = event.eventType === "meeting";
-  const isTechnicalRehearsal = event.meetingType === "technical_rehearsal";
   const availabilityState: AvailabilityState | null =
     event.status === "finalized" && event.eventDate >= today
       ? myUnavailability?.substitutedAt
@@ -222,8 +221,10 @@ async function EventDetailView({ id }: { id: string }) {
         title={event.name}
         meta={
           <p className="font-mono text-sm text-muted-foreground tabular-nums">
-            {event.eventType === "meeting" && event.meetingType
-              ? `${EVENT_TYPE_LABELS.meeting} · ${MEETING_TYPE_LABELS[event.meetingType]} · `
+            {event.eventType === "meeting" && event.meetingTypes.length > 0
+              ? `${EVENT_TYPE_LABELS.meeting} · ${event.meetingTypes
+                  .map((type) => MEETING_TYPE_LABELS[type])
+                  .join(" · ")} · `
               : ""}
             {formatEventDate(event.eventDate)}
             {event.startTime ? ` · ${event.startTime}` : ""}
@@ -261,7 +262,7 @@ async function EventDetailView({ id }: { id: string }) {
         }
       />
 
-      {availabilityState ? (
+      {!isMeeting && availabilityState ? (
         <EventAvailabilityPanel
           eventId={event.id}
           eventName={event.name}
@@ -310,169 +311,168 @@ async function EventDetailView({ id }: { id: string }) {
         </section>
       ) : null}
 
-      <section aria-label="Equipa escalada" className="space-y-3">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h2 className="section-title flex items-center gap-2">
-              <Users className="size-4 text-primary" aria-hidden="true" />
-              Equipa e atribuições
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Membros escalados para este evento, com os respetivos instrumentos
-              ou funções. Para editar ou remover, use os ícones de cada linha.
-            </p>
-          </div>
-          <span className="chip shrink-0 font-mono tabular-nums">
-            {event.ministers.length}
-          </span>
-        </div>
-        <div className="surface space-y-4 p-4 sm:p-5">
-          {event.ministers.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Nenhum membro escalado ainda.
-            </p>
-          ) : (
-            <div className="divide-y divide-border">
-              {event.ministers.map((minister) => (
-                <EventMinisterRow
-                  key={minister.id}
-                  eventId={event.id}
-                  minister={minister}
-                  canEdit={isAdmin}
-                  unavailable={
-                    Boolean(minister.userId) &&
-                    unavailableByUser.has(minister.userId as string)
-                  }
-                />
-              ))}
-            </div>
-          )}
-
-          {isAdmin ? (
-            <div className="space-y-4 border-t border-border pt-4">
-              <EventMinisterForm
-                eventId={event.id}
-                users={users}
-                existingMinisters={event.ministers
-                  .filter(
-                    (
-                      minister,
-                    ): minister is typeof minister & { userId: string } =>
-                      !minister.isGuest && Boolean(minister.userId),
-                  )
-                  .map((minister) => ({
-                    userId: minister.userId,
-                    assignment: minister.assignment,
-                    isMinister: minister.isMinister,
-                  }))}
-              />
-              {event.ministers.length > 0 &&
-              users.some(
-                (userOption) =>
-                  !event.ministers.some(
-                    (minister) => minister.userId === userOption.id,
-                  ),
-              ) ? (
-                <EventSubstituteForm
-                  eventId={event.id}
-                  ministers={substitutableMinisters}
-                  users={users.filter(
-                    (userOption) =>
-                      !event.ministers.some(
-                        (minister) => minister.userId === userOption.id,
-                      ),
-                  )}
-                />
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-      </section>
-
-      {!isMeeting || isTechnicalRehearsal ? (
-        <>
-          <section aria-label="Setlist numerado" className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
+      {!isMeeting ? (
+        <section aria-label="Equipa escalada" className="space-y-3">
+          <div className="flex items-start justify-between gap-2">
+            <div>
               <h2 className="section-title flex items-center gap-2">
-                <ListMusic className="size-4 text-primary" aria-hidden="true" />
-                Setlist numerado
+                <Users className="size-4 text-primary" aria-hidden="true" />
+                Equipa e atribuições
               </h2>
-              <span className="chip font-mono tabular-nums">
-                {numbered.length}/10
-              </span>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Membros escalados para este evento, com os respetivos
+                instrumentos ou funções. Para editar ou remover, use os ícones
+                de cada linha.
+              </p>
             </div>
-            {numbered.length === 0 ? (
-              <div className="surface divide-y divide-border px-4 sm:px-5">
-                {[1, 2, 3, 4].map((position) => (
-                  <div
-                    key={position}
-                    className="flex min-h-14 items-center gap-3 py-3.5"
-                  >
-                    <span className="w-5 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-                      {position}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      Posição disponível por defeito. Adicione uma música abaixo
-                      até 10.
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : canEditSetlist ? (
-              <div className="surface px-4 sm:px-5">
-                <SortableSetlist eventId={event.id} items={numbered} />
-              </div>
+            <span className="chip shrink-0 font-mono tabular-nums">
+              {event.ministers.length}
+            </span>
+          </div>
+          <div className="surface space-y-4 p-4 sm:p-5">
+            {event.ministers.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Nenhum membro escalado ainda.
+              </p>
             ) : (
-              <div className="surface divide-y divide-border px-4 sm:px-5">
-                {numbered.map((item, index) => (
-                  <EventSongRow
-                    key={item.id}
+              <div className="divide-y divide-border">
+                {event.ministers.map((minister) => (
+                  <EventMinisterRow
+                    key={minister.id}
                     eventId={event.id}
-                    item={item}
-                    label={String(item.position ?? index + 1)}
-                    canEdit={false}
+                    minister={minister}
+                    canEdit={isAdmin}
+                    unavailable={
+                      Boolean(minister.userId) &&
+                      unavailableByUser.has(minister.userId as string)
+                    }
                   />
                 ))}
               </div>
             )}
-          </section>
 
-          <section aria-label="Categorias especiais" className="space-y-3">
-            <h2 className="section-title flex items-center gap-2">
-              <Music2 className="size-4 text-primary" aria-hidden="true" />
-              Categorias especiais
-            </h2>
-            <div className="surface divide-y divide-border px-4 sm:px-5">
-              {SPECIAL_CATEGORIES.map((category) => {
-                const item = special(category);
-                return item ? (
-                  <EventSongRow
-                    key={category}
+            {isAdmin ? (
+              <div className="space-y-4 border-t border-border pt-4">
+                <EventMinisterForm
+                  eventId={event.id}
+                  users={users}
+                  existingMinisters={event.ministers
+                    .filter(
+                      (
+                        minister,
+                      ): minister is typeof minister & { userId: string } =>
+                        !minister.isGuest && Boolean(minister.userId),
+                    )
+                    .map((minister) => ({
+                      userId: minister.userId,
+                      assignment: minister.assignment,
+                      isMinister: minister.isMinister,
+                    }))}
+                />
+                {event.ministers.length > 0 &&
+                users.some(
+                  (userOption) =>
+                    !event.ministers.some(
+                      (minister) => minister.userId === userOption.id,
+                    ),
+                ) ? (
+                  <EventSubstituteForm
                     eventId={event.id}
-                    item={item}
-                    label={SETLIST_CATEGORY_LABELS[category]}
-                    canEdit={canEditSetlist}
+                    ministers={substitutableMinisters}
+                    users={users.filter(
+                      (userOption) =>
+                        !event.ministers.some(
+                          (minister) => minister.userId === userOption.id,
+                        ),
+                    )}
                   />
-                ) : (
-                  <div
-                    key={category}
-                    className="flex min-h-14 items-center gap-3 py-3.5"
-                  >
-                    <span className="w-16 shrink-0 text-[10px] leading-tight font-semibold tracking-wide text-muted-foreground uppercase">
-                      {SETLIST_CATEGORY_LABELS[category]}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      Slot disponível
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        </>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </section>
       ) : null}
 
-      {canEditSetlist && (!isMeeting || isTechnicalRehearsal) ? (
+      <section aria-label="Setlist numerado" className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="section-title flex items-center gap-2">
+            <ListMusic className="size-4 text-primary" aria-hidden="true" />
+            Setlist numerado
+          </h2>
+          <span className="chip font-mono tabular-nums">
+            {numbered.length}/10
+          </span>
+        </div>
+        {numbered.length === 0 ? (
+          <div className="surface divide-y divide-border px-4 sm:px-5">
+            {[1, 2, 3, 4].map((position) => (
+              <div
+                key={position}
+                className="flex min-h-14 items-center gap-3 py-3.5"
+              >
+                <span className="w-5 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                  {position}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  Posição disponível por defeito. Adicione uma música abaixo até
+                  10.
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : canEditSetlist ? (
+          <div className="surface px-4 sm:px-5">
+            <SortableSetlist eventId={event.id} items={numbered} />
+          </div>
+        ) : (
+          <div className="surface divide-y divide-border px-4 sm:px-5">
+            {numbered.map((item, index) => (
+              <EventSongRow
+                key={item.id}
+                eventId={event.id}
+                item={item}
+                label={String(item.position ?? index + 1)}
+                canEdit={false}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section aria-label="Categorias especiais" className="space-y-3">
+        <h2 className="section-title flex items-center gap-2">
+          <Music2 className="size-4 text-primary" aria-hidden="true" />
+          Categorias especiais
+        </h2>
+        <div className="surface divide-y divide-border px-4 sm:px-5">
+          {SPECIAL_CATEGORIES.map((category) => {
+            const item = special(category);
+            return item ? (
+              <EventSongRow
+                key={category}
+                eventId={event.id}
+                item={item}
+                label={SETLIST_CATEGORY_LABELS[category]}
+                canEdit={canEditSetlist}
+              />
+            ) : (
+              <div
+                key={category}
+                className="flex min-h-14 items-center gap-3 py-3.5"
+              >
+                <span className="w-16 shrink-0 text-[10px] leading-tight font-semibold tracking-wide text-muted-foreground uppercase">
+                  {SETLIST_CATEGORY_LABELS[category]}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  Slot disponível
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {canEditSetlist ? (
         <section
           aria-label="Adicionar músicas ao setlist"
           className="space-y-3"

@@ -1,6 +1,7 @@
 import { parseServerEnv } from "@/lib/env";
 import {
   renderInviteEmail,
+  renderNoticeEmail,
   renderPasswordResetEmail,
 } from "@/lib/email/templates";
 
@@ -88,6 +89,35 @@ export async function sendPasswordResetEmail(input: {
   const { subject, text, html } = renderPasswordResetEmail({
     name: input.name,
     url: input.url,
+    brandName: input.brandName,
+    brandLogoUrl: input.brandLogoUrl,
+  });
+  await sendEmail({
+    to: input.to,
+    subject,
+    text,
+    html,
+  });
+}
+
+export async function sendNoticeEmail(input: {
+  to: string;
+  eyebrow?: string;
+  title: string;
+  message: string;
+  ctaLabel?: string;
+  ctaUrl: string;
+  footerNote?: string;
+  brandName?: string;
+  brandLogoUrl?: string | null;
+}): Promise<void> {
+  const { subject, text, html } = renderNoticeEmail({
+    eyebrow: input.eyebrow,
+    title: input.title,
+    message: input.message,
+    ctaLabel: input.ctaLabel,
+    ctaUrl: input.ctaUrl,
+    footerNote: input.footerNote,
     brandName: input.brandName,
     brandLogoUrl: input.brandLogoUrl,
   });

@@ -1,18 +1,17 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createEventAction, updateEventAction } from "@/app/eventos/actions";
+import { MeetingTypeField } from "@/components/events/meeting-type-field";
 import { FieldLabelRow, FormField } from "@/components/ui/form-field";
 import { FormDateField, FormTimeField } from "@/components/ui/form-controls";
 import { RhfSelect } from "@/components/ui/form-select";
 import {
   EVENT_TYPES,
   EVENT_TYPE_LABELS,
-  MEETING_TYPES,
-  MEETING_TYPE_LABELS,
   eventDetailsSchema,
   type EventDetailsInput,
 } from "@/lib/events/policy";
@@ -78,7 +77,11 @@ export function EventForm({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="min-w-0 max-w-full space-y-5"
+    >
       <FormField
         id="name"
         label="Nome do evento"
@@ -89,8 +92,8 @@ export function EventForm({
         {...register("name")}
       />
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="space-y-1.5">
+      <div className="grid min-w-0 gap-5 sm:grid-cols-2">
+        <div className="min-w-0 space-y-1.5">
           <FormDateField
             id="eventDate"
             label="Data"
@@ -116,8 +119,8 @@ export function EventForm({
         />
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="space-y-1.5">
+      <div className="flex min-w-0 flex-col gap-5">
+        <div className="min-w-0 flex-1 space-y-1.5">
           <label htmlFor="eventType" className="text-sm font-medium">
             Tipo
           </label>
@@ -134,22 +137,19 @@ export function EventForm({
           />
         </div>
         {selectedEventType === "meeting" ? (
-          <div className="space-y-1.5">
-            <label htmlFor="meetingType" className="text-sm font-medium">
-              Tipo de reunião
-            </label>
-            <RhfSelect
-              id="meetingType"
-              control={control}
-              name="meetingType"
-              options={MEETING_TYPES.map((type) => ({
-                value: type,
-                label: MEETING_TYPE_LABELS[type],
-              }))}
-              ariaLabel="Tipo de reunião"
-              error={errors.meetingType?.message}
-            />
-          </div>
+          <Controller
+            control={control}
+            name="meetingTypes"
+            render={({ field }) => (
+              <MeetingTypeField
+                id="meetingTypes"
+                value={field.value ?? []}
+                onChangeValue={field.onChange}
+                disabled={isSubmitting}
+                error={errors.meetingTypes?.message}
+              />
+            )}
+          />
         ) : null}
       </div>
 

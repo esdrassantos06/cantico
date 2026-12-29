@@ -8,16 +8,28 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Smartphone, Trash2 } from "lucide-react";
+import {
+  Bell,
+  CheckCheck,
+  ChevronDown,
+  ChevronRight,
+  Smartphone,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { InstallStepsGuide } from "@/components/pwa/install-steps-guide";
 import { PageHeader } from "@/components/ui/page-header";
 import {
+  markAllNotificationsReadAction,
+  markNotificationReadAction,
   removePushSubscriptionAction,
   removePushSubscriptionByEndpointAction,
   savePushSubscriptionAction,
 } from "@/app/notificacoes/actions";
+import type { NotificationInboxItem } from "@/lib/notifications/queries";
 import {
   getNotificationPermissionMeta,
   shouldResetPushSubscription,
@@ -143,10 +155,14 @@ function getServerDeviceSnapshot(): DetectedDevice | null {
 
 export function NotificationsClient({
   initialSubscriptions,
+  initialNotifications,
 }: {
   initialSubscriptions: SubscriptionItem[];
+  initialNotifications: NotificationInboxItem[];
 }) {
   const router = useRouter();
+  const [notifications, setNotifications] = useState(initialNotifications);
+  const [markingAll, setMarkingAll] = useState(false);
   const device = useSyncExternalStore(
     subscribeDevice,
     getDeviceSnapshot,
@@ -332,6 +348,39 @@ export function NotificationsClient({
     }
   }
 
+  async function handleMarkRead(id: string) {
+    setNotifications((current) =>
+      current.map((item) =>
+        item.id === id && !item.readAt
+          ? { ...item, readAt: new Date().toISOString() }
+          : item,
+      ),
+    );
+    await markNotificationReadAction(id);
+    router.refresh();
+  }
+
+  async function handleMarkAllRead() {
+    if (markingAll) return;
+    setMarkingAll(true);
+    try {
+      const result = await markAllNotificationsReadAction();
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      const readAt = new Date().toISOString();
+      setNotifications((current) =>
+        current.map((item) => (item.readAt ? item : { ...item, readAt })),
+      );
+      router.refresh();
+    } catch {
+      toast.error("Não foi possível marcar as notificações como lidas.");
+    } finally {
+      setMarkingAll(false);
+    }
+  }
+
   async function handleRemoveSubscription(id: string) {
     setBusy(true);
     try {
@@ -393,14 +442,155 @@ export function NotificationsClient({
         ? "text-destructive"
         : "text-foreground";
 
+  const unreadCount = notifications.filter((item) => !item.readAt).length;
+  const installedAndConfigured =
+    device.standalone && permission === "granted" && Boolean(currentEndpoint);
+  const installSection = (
+    <details className="surface group overflow-hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-xs font-medium text-foreground transition-colors hover:bg-secondary/50 [&::-webkit-details-marker]:hidden">
+        <span className="flex min-w-0 items-center gap-2">
+          <Smartphone
+            className="size-4 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <span className="min-w-0">
+            {device.standalone
+              ? "Aplicação instalada"
+              : "Instalar app no telemóvel"}
+          </span>
+        </span>
+        <ChevronDown
+          className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+          aria-hidden="true"
+        />
+      </summary>
+      <div className="space-y-4 border-t border-border p-4 sm:p-5">
+        {steps.length > 0 ? (
+          <InstallStepsGuide steps={steps} />
+        ) : (
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {device.standalone
+              ? "O Cântico já está instalado neste dispositivo. Ative as notificações abaixo para receber os lembretes das escalas."
+              : "Para receber lembretes no telemóvel, instale o app: abra o Cântico no Safari (iPhone) ou no Chrome (Android) e adicione-o à ecrã inicial. No computador, o app funciona direto no navegador."}
+          </p>
+        )}
+      </div>
+    </details>
+  );
+  const notificationCenter = (
+    <section
+      aria-label="Central de notificações"
+      className="surface overflow-hidden"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border p-5 sm:p-6">
+        <div className="flex min-w-0 items-start gap-3">
+          <span
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground"
+            aria-hidden="true"
+          >
+            <Bell className="size-4.5" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="section-title">Central de notificações</h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              {unreadCount > 0
+                ? `${unreadCount} ${unreadCount === 1 ? "notificação por ler" : "notificações por ler"}.`
+                : "Estás em dia com as notificações."}
+            </p>
+          </div>
+        </div>
+        {unreadCount > 0 ? (
+          <button
+            type="button"
+            onClick={() => void handleMarkAllRead()}
+            disabled={markingAll}
+            className="btn btn-secondary btn-sm shrink-0"
+          >
+            <CheckCheck className="size-3.5" aria-hidden="true" />
+            {markingAll ? "A marcar..." : "Marcar todas como lidas"}
+          </button>
+        ) : null}
+      </div>
+      {notifications.length === 0 ? (
+        <p className="px-5 py-8 text-center text-sm text-muted-foreground sm:px-6">
+          Sem notificações por agora.
+        </p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {notifications.map((item) => {
+            const unread = !item.readAt;
+            return (
+              <li key={item.id} className={cn(unread && "bg-accent/30")}>
+                <Link
+                  href={item.href}
+                  prefetch
+                  onClick={() => {
+                    if (unread) void handleMarkRead(item.id);
+                  }}
+                  className="flex min-h-16 items-start gap-3 px-5 py-4 transition-colors hover:bg-secondary/40 sm:px-6"
+                >
+                  <span
+                    className={cn(
+                      "mt-1.5 size-2 shrink-0 rounded-full",
+                      unread ? "bg-primary" : "bg-border",
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                      <span
+                        className={cn(
+                          "text-sm",
+                          unread
+                            ? "font-semibold text-foreground"
+                            : "font-medium text-muted-foreground",
+                        )}
+                      >
+                        {item.title}
+                      </span>
+                      <time className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
+                        {new Date(item.createdAt).toLocaleString("pt-PT", {
+                          day: "2-digit",
+                          month: "2-digit",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </time>
+                    </span>
+                    <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                      {item.body}
+                    </span>
+                  </span>
+                  <ChevronRight
+                    className="mt-1 size-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Notificações e instalação"
+        title="Notificações"
         description={`${device.platformLabel} · ${device.browser} · ${
           device.standalone ? "App instalada" : "No navegador"
         }`}
       />
+
+      {installedAndConfigured ? (
+        notificationCenter
+      ) : (
+        <div className="space-y-4">
+          {installSection}
+          {notificationCenter}
+        </div>
+      )}
 
       <section
         aria-label="Estado do dispositivo"
@@ -451,31 +641,6 @@ export function NotificationsClient({
             consultar as suas escalas diretamente na aplicação.
           </p>
         ) : null}
-      </section>
-
-      <section
-        aria-label="Instalação da aplicação"
-        className="surface space-y-4 p-5 sm:p-6"
-      >
-        {steps.length > 0 ? (
-          <InstallStepsGuide steps={steps} />
-        ) : (
-          <>
-            <h2 className="section-title">Instalar app no telemóvel</h2>
-            {device.standalone ? (
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                O Cântico já está instalado neste dispositivo. Ative as
-                notificações abaixo para receber os lembretes das escalas.
-              </p>
-            ) : (
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Para receber lembretes no telemóvel, instale o app: abra o
-                Cântico no Safari (iPhone) ou no Chrome (Android) e adicione-o à
-                ecrã inicial. No computador, o app funciona direto no navegador.
-              </p>
-            )}
-          </>
-        )}
       </section>
 
       <section

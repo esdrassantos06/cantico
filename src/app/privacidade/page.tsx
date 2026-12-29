@@ -97,10 +97,11 @@ export default function PrivacyPage() {
               </li>
               <li>
                 Dados locais de navegação: cookie de sessão, cookie da
-                organização ativa, tema, última aba, rascunho local do avatar e
-                cópias offline de eventos e repertório no IndexedDB. O rascunho
-                do avatar, a última aba e os dados offline são limpos no logout
-                ou pelo botão próprio em /perfil.
+                organização ativa, tema, última aba, estado dos primeiros passos
+                ignorados, rascunho local do avatar e cópias offline de eventos
+                e repertório no IndexedDB. O estado dos primeiros passos, o
+                rascunho do avatar, a última aba e os dados offline são limpos
+                no logout ou pelo botão próprio em /perfil.
               </li>
             </ul>
           </section>

@@ -75,13 +75,13 @@ Registo de ações sensíveis: `actor_user_id` (FK `user.id`, set null), `action
 ### `push_subscription`, `notification_job`, `notification_log`
 
 - `push_subscription`: inscrição por dispositivo (`endpoint` único, `p256dh`, `auth`, `device_label`, `user_agent`, `revoked_at`).
-- `notification_job`: agendamento (`event_id`, `user_id`, `notification_type`, `scheduled_at`, `status`, `idempotency_key` único, `attempts`, `next_attempt_at`, `locked_at`, `sent_at`, `error_message`). Tipos: `event_published`, `reminder_24h`, `reminder_day`, `event_updated`, `event_cancelled`, `member_unavailable`, `member_available`.
+- `notification_job`: agendamento (`event_id`, `rehearsal_id`, `organization_id`, `user_id`, `notification_type`, `scheduled_at`, `read_at`, `status`, `idempotency_key` único, `attempts`, `next_attempt_at`, `locked_at`, `sent_at`, `error_message`). Tipos: `event_published`, `reminder_24h`, `reminder_day`, `event_updated`, `event_cancelled`, `member_unavailable`, `member_available`, `rehearsal_created`, `rehearsal_replaced`, `rehearsal_updated`, `rehearsal_cancelled`, `rehearsal_reminder_24h`, `setlist_review_requested`, `setlist_review_approved`, `setlist_review_rejected`, `song_suggestion_created`, `song_suggestion_added`, `song_suggestion_removed`, `member_approval_requested` e `member_substituted`. `organization_id` identifica notificações ao nível da organização e `read_at` a leitura na central de notificações.
 - `notification_log`: histórico de envio por subscrição (`status`, `sent_at`, `error_message`), com índice em `created_at` para retenção.
 - `notification_job`: índice composto em `(updated_at, status)` para a limpeza de jobs terminais.
 
 ### `event`, `event_minister`, `event_song`
 
-- `event.event_type` (`service`/`meeting`) e `event.meeting_type` (`extraordinary_meeting`/`monthly_meeting`/`technical_rehearsal`).
+- `event.event_type` (`service`/`meeting`) e `event.meeting_type` (um ou mais tipos entre `extraordinary_meeting`, `monthly_meeting` e `technical_rehearsal`, guardados como lista JSON em texto; valores únicos antigos continuam legíveis).
 - `event_minister.is_guest` identifica o participante fixo `Convidado(a)`, com `user_id` opcional.
 
 - `event`: nome, `event_date` obrigatória, `start_time` opcional, responsável, estado (`draft`/`finalized`/`cancelled`), `calendar_sequence` (incrementado quando o evento finalizado muda, para `SEQUENCE` do ICS) e auditoria.
@@ -159,6 +159,8 @@ Armazena configurações por organização (avisos, dízimos/ofertas, horário p
 - `drizzle/0029_organization_logo_invert.sql`: Adiciona `organization.logo_invert_theme` para a inversão da logo por tema.
 - `drizzle/0033_organization_logo_large.sql`: Adiciona `organization.logo_large_url` e `organization.logo_large_invert_theme` para a logo grande e a sua inversão independente.
 - `drizzle/0034_organization_hide_brand_name.sql`: Adiciona `organization.hide_brand_name` para ocultar o nome da organização no cabeçalho.
+- `drizzle/0035_notifications_org_and_feedback.sql`: Adiciona `notification_job.organization_id` para notificações ao nível da organização.
+- `drizzle/0036_notification_inbox_read_at.sql`: Adiciona `notification_job.read_at` e índice `(user_id, read_at)` para a central de notificações.
 - `drizzle/0030_user_bio.sql`: Adiciona `user.bio` para a descrição curta do perfil.
 - `drizzle/0031_organization_ministry_type.sql`: Adiciona `organization.ministry_type` e preenche o tipo das suborganizações existentes pelo nome (`worship`, `diaconate`, `kids` ou `other`).
 - `drizzle/0032_organization_ministry_icon.sql`: Adiciona `organization.ministry_icon` e define os ícones iniciais conforme o tipo de ministério.

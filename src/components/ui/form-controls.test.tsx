@@ -17,8 +17,14 @@ describe("form-controls", () => {
 
     expect(dateHtml).toContain('type="date"');
     expect(dateHtml).toContain("tabular-nums");
+    expect(dateHtml).toContain("min-w-0");
+    expect(dateHtml).toContain("max-w-full");
+    expect(dateHtml).toContain("appearance-none");
     expect(timeHtml).toContain('type="time"');
     expect(timeHtml).toContain("tabular-nums");
+    expect(timeHtml).toContain("min-w-0");
+    expect(timeHtml).toContain("max-w-full");
+    expect(timeHtml).toContain("appearance-none");
   });
 
   it("renderiza número com botões de incremento e decremento", () => {
@@ -30,6 +36,8 @@ describe("form-controls", () => {
     expect(html).toContain('inputMode="numeric"');
     expect(html).toContain('aria-label="Diminuir"');
     expect(html).toContain('aria-label="Aumentar"');
+    expect(html).toContain("min-w-0");
+    expect(html).toContain("max-w-full");
   });
 
   it("integra campos numéricos em formulários com label e erro", () => {
@@ -57,5 +65,6 @@ describe("form-controls", () => {
     expect(colorHtml).toContain('type="color"');
     expect(fileHtml).toContain('type="file"');
     expect(fileHtml).toContain("min-h-11");
+    expect(fileHtml).toContain("max-w-full");
   });
 });

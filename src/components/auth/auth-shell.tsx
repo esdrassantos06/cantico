@@ -8,7 +8,7 @@ interface AuthShellProps {
 
 export function AuthShell({ children }: AuthShellProps) {
   return (
-    <main className="min-h-dvh bg-background text-foreground lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <main className="min-h-dvh min-w-0 max-w-full bg-background text-foreground lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <section className="page-enter relative hidden overflow-hidden border-r border-border bg-sidebar p-10 lg:flex lg:flex-col lg:justify-between xl:p-14">
         <Logo size={34} wordmarkClassName="text-xl" />
         <div className="relative z-10 max-w-md space-y-4">

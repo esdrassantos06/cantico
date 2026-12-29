@@ -518,6 +518,10 @@ html.dark[data-theme-dark="oled"] {
   }
   html {
     @apply font-sans scroll-smooth;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
     scroll-padding-top: 5rem;
     scroll-padding-bottom: 5rem;
     -webkit-text-size-adjust: 100%;
@@ -529,8 +533,41 @@ html.dark[data-theme-dark="oled"] {
   }
   body {
     @apply bg-background text-foreground selection:bg-primary/20 selection:text-foreground;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-wrap: break-word;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+  }
+  main {
+    min-width: 0;
+  }
+  .grid > * {
+    min-width: 0;
+  }
+  input,
+  select,
+  textarea {
+    min-width: 0;
+    max-width: 100%;
+  }
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="month"],
+  input[type="week"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="time"]::-webkit-date-and-time-value {
+    text-align: left;
   }
   a,
   button,
@@ -620,14 +657,24 @@ html.dark[data-theme-dark="oled"] {
 }
 
 .skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--secondary);
+}
+
+.skeleton-shimmer::after {
+  position: absolute;
+  inset: 0;
   background-image: linear-gradient(
     90deg,
-    var(--secondary) 0%,
+    transparent 0%,
     color-mix(in oklab, var(--secondary), var(--foreground) 7%) 50%,
-    var(--secondary) 100%
+    transparent 100%
   );
-  background-size: 200% 100%;
-  animation: shimmer 1.6s ease-in-out infinite;
+  content: "";
+  transform: translateX(-100%);
+  animation: shimmer 1.4s ease-in-out infinite;
+  will-change: transform;
 }
 
 .page-enter {
@@ -691,10 +738,10 @@ html.dark[data-theme-dark="oled"] {
 
 @keyframes shimmer {
   0% {
-    background-position: 200% 0;
+    transform: translateX(-100%);
   }
   100% {
-    background-position: -200% 0;
+    transform: translateX(100%);
   }
 }
 
@@ -720,6 +767,7 @@ html.dark[data-theme-dark="oled"] {
   transform-box: fill-box;
   transform-origin: 55% 75%;
   animation: avatar-instrument-play 560ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
 }
 
 @keyframes home-avatar-idle {
@@ -738,10 +786,11 @@ html.dark[data-theme-dark="oled"] {
   }
 }
 
-.home-avatar-motion [data-avatar-character="true"] {
+.avatar-motion[data-idle="true"] [data-avatar-character="true"] {
   transform-box: fill-box;
   transform-origin: 50% 92%;
   animation: home-avatar-idle 5.2s ease-in-out infinite;
+  will-change: transform;
 }
 
 @keyframes avatar-step-pop {
@@ -833,15 +882,16 @@ html.dark[data-theme-dark="oled"] {
     animation: none !important;
   }
   .avatar-instrument-play,
-  .home-avatar-motion [data-avatar-character="true"],
+  .avatar-motion[data-idle="true"] [data-avatar-character="true"],
   .avatar-step-node-chosen {
     animation: none;
   }
   .agenda-detail-enter {
     animation: none;
   }
-  .skeleton-shimmer {
+  .skeleton-shimmer::after {
     animation: none;
+    opacity: 0;
   }
   .page-enter,
   .motion-rise,

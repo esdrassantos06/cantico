@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
   Bell,
+  CircleHelp,
   Building2,
   CalendarClock,
   CalendarDays,
@@ -109,6 +110,7 @@ const ADMIN_NAV_ITEMS: {
     label: "Registo de auditoria",
     icon: ShieldCheck,
   },
+  { href: "/admin/ajuda", label: "Guia de administração", icon: CircleHelp },
 ];
 
 let launchChecked = false;
@@ -143,6 +145,7 @@ function useActivePathname() {
 export type AppShellContext = OrganizationSwitcherData & {
   userId: string;
   avatarConfig: AvatarConfig;
+  unreadNotifications: number;
   activeOrganizationName: string;
   brandName: string;
   brandLogoSmallUrl: string | null;
@@ -188,32 +191,62 @@ export function AppShellClient({ children, context }: AppShellProps) {
     context.isSuborganization,
   );
   const isOrganizationLeader = isRootContext && context.role === "leader";
-  const adminNav = isOrganizationAdmin
-    ? [
-        context.role === "master"
-          ? { href: "/admin/master", label: "Admin master", icon: Crown }
-          : {
-              href: "/admin/organizacoes",
-              label: "Organização e módulos",
-              icon: Building2,
-            },
-        ...ADMIN_NAV_ITEMS,
-        ...(context.role === "master"
-          ? [
+  const canAccessHelp =
+    context.role === "master" ||
+    context.role === "admin" ||
+    context.role === "leader";
+  const adminNavSections: {
+    label: string;
+    items: { href: string; label: string; icon: typeof CalendarDays }[];
+  }[] = isOrganizationAdmin
+    ? context.role === "master"
+      ? [
+          { label: "Administração", items: ADMIN_NAV_ITEMS },
+          {
+            label: "Admin master",
+            items: [
+              {
+                href: "/admin/master",
+                label: "Painel do admin master",
+                icon: Crown,
+              },
               {
                 href: "/admin/organizacoes",
-                label: "Organizações",
+                label: "Organizações e módulos",
                 icon: Building2,
               },
-            ]
-          : []),
-      ]
+            ],
+          },
+        ]
+      : [
+          {
+            label: "Organização",
+            items: [
+              {
+                href: "/admin/organizacoes",
+                label: "Organização e módulos",
+                icon: Building2,
+              },
+            ],
+          },
+          { label: "Administração", items: ADMIN_NAV_ITEMS },
+        ]
     : isOrganizationLeader
       ? [
           {
-            href: "/admin/convites",
-            label: "Convites e adesões",
-            icon: Mail,
+            label: "Gestão",
+            items: [
+              {
+                href: "/admin/convites",
+                label: "Convites e adesões",
+                icon: Mail,
+              },
+              {
+                href: "/admin/ajuda",
+                label: "Guia de administração",
+                icon: CircleHelp,
+              },
+            ],
           },
         ]
       : [];
@@ -307,7 +340,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
   };
 
   return (
-    <div className="min-h-dvh flex flex-col md:flex-row bg-background text-foreground">
+    <div className="flex min-h-dvh min-w-0 max-w-full flex-col overflow-x-clip bg-background text-foreground md:flex-row">
       <OfflineSync
         userId={context.userId}
         contextId={context.activeOrganizationId}
@@ -330,7 +363,24 @@ export function AppShellClient({ children, context }: AppShellProps) {
           >
             {brandMark(false)}
           </Link>
-          <span className="ml-2 shrink-0">
+          <span className="ml-2 flex shrink-0 items-center gap-0.5">
+            {canAccessHelp ? (
+              <Link
+                href="/admin/ajuda"
+                prefetch
+                aria-label="Guia de administração"
+                title="Guia de administração"
+                aria-current={pathname === "/admin/ajuda" ? "page" : undefined}
+                className={cn(
+                  "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors",
+                  pathname === "/admin/ajuda"
+                    ? "bg-accent text-accent-foreground"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                )}
+              >
+                <CircleHelp className="size-4.5" aria-hidden="true" />
+              </Link>
+            ) : null}
             <ThemeToggle />
           </span>
         </div>
@@ -376,19 +426,31 @@ export function AppShellClient({ children, context }: AppShellProps) {
                     <Icon className="size-4.5" />
                   </span>
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                  {item.href === "/notificacoes" &&
+                  context.unreadNotifications > 0 ? (
+                    <span
+                      className="inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary-foreground tabular-nums"
+                      aria-label={`${context.unreadNotifications} notificações não lidas`}
+                    >
+                      {context.unreadNotifications > 9
+                        ? "+9"
+                        : context.unreadNotifications}
+                    </span>
+                  ) : null}
                 </Link>
               );
             })}
           </div>
 
-          {adminNav.length > 0 ? (
-            <div className="mt-4 space-y-1 border-t border-sidebar-border pt-3">
+          {adminNavSections.map((section) => (
+            <div
+              key={section.label}
+              className="mt-4 space-y-1 border-t border-sidebar-border pt-3"
+            >
               <p className="px-2.5 pb-1 text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">
-                {isOrganizationLeader && !isOrganizationAdmin
-                  ? "Convites"
-                  : "Administração"}
+                {section.label}
               </p>
-              {adminNav.map((item) => {
+              {section.items.map((item) => {
                 const Icon = item.icon;
                 const isActive = isRouteActive(pathname, item.href);
                 return (
@@ -422,7 +484,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
                 );
               })}
             </div>
-          ) : null}
+          ))}
         </nav>
 
         <UserMenu
@@ -432,9 +494,9 @@ export function AppShellClient({ children, context }: AppShellProps) {
         />
       </aside>
 
-      <div className="flex-1 flex flex-col md:pl-64 pb-20 md:pb-0">
+      <div className="flex min-w-0 flex-1 flex-col pb-20 md:pl-64 md:pb-0">
         <OfflineStatus />
-        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-border bg-background/90 px-4 py-2 backdrop-blur-xl sm:px-5 md:hidden">
+        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-border bg-background px-4 py-2 sm:px-5 md:hidden">
           <Link
             href="/"
             prefetch
@@ -448,13 +510,30 @@ export function AppShellClient({ children, context }: AppShellProps) {
                   className="mt-1 size-1.5 shrink-0 rounded-full bg-primary/70"
                   aria-hidden="true"
                 />
-                <span className="min-w-0 break-words">
+                <span className="min-w-0 wrap-break-word">
                   {activeContextLabel}
                 </span>
               </span>
             ) : null}
           </Link>
           <div className="flex shrink-0 items-center gap-1">
+            {canAccessHelp ? (
+              <Link
+                href="/admin/ajuda"
+                prefetch
+                aria-label="Guia de administração"
+                title="Guia de administração"
+                aria-current={pathname === "/admin/ajuda" ? "page" : undefined}
+                className={cn(
+                  "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors",
+                  pathname === "/admin/ajuda"
+                    ? "bg-accent text-accent-foreground"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                )}
+              >
+                <CircleHelp className="size-5" aria-hidden="true" />
+              </Link>
+            ) : null}
             {notificationsEnabled ? (
               <Link
                 href="/notificacoes"
@@ -462,13 +541,23 @@ export function AppShellClient({ children, context }: AppShellProps) {
                 aria-label="Notificações e instalação da aplicação"
                 aria-current={pathname === "/notificacoes" ? "page" : undefined}
                 className={cn(
-                  "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 active:scale-95",
+                  "relative inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 active:scale-95",
                   pathname === "/notificacoes"
                     ? "bg-accent text-accent-foreground"
                     : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                 )}
               >
                 <Bell className="size-5" aria-hidden="true" />
+                {context.unreadNotifications > 0 ? (
+                  <span
+                    className="absolute top-1 right-1 inline-flex min-w-4.5 items-center justify-center rounded-full bg-primary px-1 font-mono text-[9px] leading-4 font-semibold text-primary-foreground tabular-nums"
+                    aria-label={`${context.unreadNotifications} notificações não lidas`}
+                  >
+                    {context.unreadNotifications > 9
+                      ? "+9"
+                      : context.unreadNotifications}
+                  </span>
+                ) : null}
               </Link>
             ) : null}
             <ThemeToggle />
@@ -478,7 +567,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
         <main
           id="conteudo"
           className={cn(
-            "mx-auto w-full flex-1 px-5 py-5 pb-8 md:px-10 md:py-10",
+            "mx-auto w-full min-w-0 max-w-full flex-1 px-5 py-5 pb-8 md:px-10 md:py-10",
             isWidePage ? "max-w-5xl" : "max-w-3xl",
           )}
         >
@@ -487,7 +576,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
       </div>
 
       <nav
-        className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-md md:hidden"
+        className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background md:hidden"
         aria-label="Navegação móvel"
       >
         <div

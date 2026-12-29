@@ -6,6 +6,7 @@ import { clearOfflineData } from "@/lib/offline/db";
 import { clearLastTab } from "@/lib/navigation/last-tab";
 import { clearAllAvatarDrafts } from "@/lib/avatar/draft";
 import { clearAvatarMorphOrigin } from "@/lib/avatar/morph";
+import { clearAllFirstStepsIgnored } from "@/lib/home/first-steps";
 
 export async function signOutWithCleanup(): Promise<void> {
   try {
@@ -32,5 +33,6 @@ export async function signOutAndRedirect(): Promise<void> {
   clearLastTab();
   clearAllAvatarDrafts();
   clearAvatarMorphOrigin();
+  clearAllFirstStepsIgnored();
   window.location.replace("/login");
 }

@@ -246,6 +246,20 @@
       "when": 1798501309773,
       "tag": "0034_organization_hide_brand_name",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1798505231443,
+      "tag": "0035_notifications_org_and_feedback",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798505699362,
+      "tag": "0036_notification_inbox_read_at",
+      "breakpoints": true
     }
   ]
 }

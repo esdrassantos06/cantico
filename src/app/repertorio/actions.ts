@@ -8,6 +8,7 @@ import {
 } from "@/lib/cache";
 import { requireLeader, requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
+import { notifySongSuggestionAdded } from "@/lib/notifications/service";
 import { recordAudit } from "@/lib/security/audit";
 import {
   song,
@@ -55,6 +56,7 @@ export async function createSongAction(input: unknown): Promise<SongFormState> {
   const db = getDb();
   let songId = "";
   let removedSuggestion = false;
+  let suggestionOwnerId: string | null = null;
   await db.transaction(async (tx) => {
     const [created] = await tx
       .insert(song)
@@ -119,8 +121,9 @@ export async function createSongAction(input: unknown): Promise<SongFormState> {
             eq(songSuggestion.organizationId, admin.organizationId),
           ),
         )
-        .returning({ id: songSuggestion.id });
+        .returning({ id: songSuggestion.id, userId: songSuggestion.userId });
       removedSuggestion = deleted.length > 0;
+      suggestionOwnerId = deleted[0]?.userId ?? null;
     }
   });
 
@@ -133,6 +136,14 @@ export async function createSongAction(input: unknown): Promise<SongFormState> {
       entityId: parsed.data.suggestionId,
       metadata: { songId },
     });
+    if (suggestionOwnerId) {
+      await notifySongSuggestionAdded({
+        organizationId: admin.organizationId,
+        suggestionId: parsed.data.suggestionId,
+        recipientUserId: suggestionOwnerId,
+        actorUserId: admin.id,
+      });
+    }
   }
   invalidateBankCache(parsed.data.bank, songId);
   revalidatePath("/repertorio");

@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
   recordAudit: vi.fn(),
   saveGivingOptions: vi.fn(),
   saveHomeNotice: vi.fn(),
+  notifySongSuggestionCreated: vi.fn(),
+  notifySongSuggestionRemoved: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
@@ -21,6 +23,10 @@ vi.mock("@/lib/auth/session", () => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
 vi.mock("@/lib/security/audit", () => ({ recordAudit: mocks.recordAudit }));
+vi.mock("@/lib/notifications/service", () => ({
+  notifySongSuggestionCreated: mocks.notifySongSuggestionCreated,
+  notifySongSuggestionRemoved: mocks.notifySongSuggestionRemoved,
+}));
 vi.mock("@/lib/home/settings", () => ({
   saveGivingOptions: mocks.saveGivingOptions,
   saveHomeNotice: mocks.saveHomeNotice,
@@ -184,6 +190,10 @@ describe("submitSongSuggestionAction", () => {
         title: "Grande é o Senhor",
       }),
     );
+    expect(mocks.notifySongSuggestionCreated).toHaveBeenCalledWith({
+      organizationId: "org-1",
+      actorUserId: "member-1",
+    });
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
   });
 

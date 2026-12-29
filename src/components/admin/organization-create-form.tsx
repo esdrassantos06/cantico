@@ -8,15 +8,17 @@ import { createOrganizationAction } from "@/app/organizacoes/actions";
 import { FormField } from "@/components/ui/form-field";
 import { FormSelect } from "@/components/ui/form-select";
 
+interface OrganizationCreateFormProps {
+  onCreated?: () => void;
+  onPendingChange?: (pending: boolean) => void;
+  showHint?: boolean;
+}
+
 export function OrganizationCreateForm({
   onCreated,
   onPendingChange,
   showHint = true,
-}: {
-  onCreated?: () => void;
-  onPendingChange?: (pending: boolean) => void;
-  showHint?: boolean;
-} = {}) {
+}: OrganizationCreateFormProps = {}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 

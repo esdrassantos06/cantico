@@ -32,7 +32,7 @@ const snapshot: OfflineSnapshot = {
       responsibleId: "user-1",
       responsibleName: "Ana",
       eventType: "service",
-      meetingType: null,
+      meetingTypes: [],
       ministers: [
         {
           id: "em-1",

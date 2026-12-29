@@ -23,6 +23,7 @@ describe("página de privacidade", () => {
     expect(html).toContain("Avatar de músico");
     expect(html).toContain("avatar, descrição, tags");
     expect(html).toContain("Sugestões de louvores");
+    expect(html).toContain("primeiros passos ignorados");
     expect(html).toContain("Armazenamento de imagens S3-compatible");
     expect(html).toContain("90");
     expect(html).toContain("365");

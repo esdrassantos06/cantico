@@ -5,7 +5,10 @@ import { logWorker } from "./logger.js";
 import { sendNotification, setVapidDetails } from "./push.js";
 import {
   buildNotificationPayload,
+  buildOrganizationNotificationPayload,
   buildRehearsalNotificationPayload,
+  buildSetlistNotificationPayload,
+  buildSubstitutionNotificationPayload,
   computeBackoffSeconds,
   isSubscriptionGone,
   type WorkerNotificationType,
@@ -47,6 +50,7 @@ type JobRow = {
   id: string;
   event_id: string | null;
   rehearsal_id: string | null;
+  organization_id: string | null;
   user_id: string;
   notification_type: WorkerNotificationType;
   subject_user_id: string | null;
@@ -67,6 +71,7 @@ type RehearsalRow = {
 
 type EventRow = {
   organization_id: string;
+  suborganization_id: string | null;
   status: string;
   name: string;
   event_date: string;
@@ -105,7 +110,7 @@ async function claimJobs(pool: Pool, batchSize: number): Promise<JobRow[]> {
       `UPDATE notification_job
        SET status = 'processing', locked_at = now(), updated_at = now()
        WHERE id = ANY($1::uuid[])
-       RETURNING id, event_id, rehearsal_id, user_id, notification_type, subject_user_id, attempts`,
+       RETURNING id, event_id, rehearsal_id, organization_id, user_id, notification_type, subject_user_id, attempts`,
       [ids],
     );
     await client.query("COMMIT");
@@ -183,6 +188,7 @@ async function processJob(
   timeZone: string,
 ): Promise<string> {
   const isRehearsal =
+    job.notification_type === "rehearsal_created" ||
     job.notification_type === "rehearsal_replaced" ||
     job.notification_type === "rehearsal_updated" ||
     job.notification_type === "rehearsal_cancelled" ||
@@ -190,7 +196,142 @@ async function processJob(
   const isAvailability =
     job.notification_type === "member_unavailable" ||
     job.notification_type === "member_available";
+  const isSetlistRequested =
+    job.notification_type === "setlist_review_requested";
+  const isSetlistDecision =
+    job.notification_type === "setlist_review_approved" ||
+    job.notification_type === "setlist_review_rejected";
+  const isOrganizationNotification =
+    job.notification_type === "song_suggestion_created" ||
+    job.notification_type === "song_suggestion_added" ||
+    job.notification_type === "song_suggestion_removed" ||
+    job.notification_type === "member_approval_requested";
+  const isSubstituted = job.notification_type === "member_substituted";
   const isCancellation = job.notification_type === "event_cancelled";
+
+  if (isOrganizationNotification) {
+    const organization = job.organization_id
+      ? await pool.query<{ name: string }>(
+          `SELECT name FROM organization WHERE id = $1`,
+          [job.organization_id],
+        )
+      : null;
+    const organizationName = organization?.rows[0]?.name;
+    const recipient = organization?.rows[0]
+      ? await pool.query<{ allowed: boolean }>(
+          `SELECT (
+             EXISTS (
+               SELECT 1 FROM organization_member om
+               WHERE om.user_id = $1
+                 AND om.organization_id = $2
+                 ${
+                   job.notification_type === "song_suggestion_added" ||
+                   job.notification_type === "song_suggestion_removed"
+                     ? ""
+                     : "AND om.role IN ('master', 'admin', 'leader')"
+                 }
+             )
+             OR EXISTS (
+               SELECT 1 FROM "user" u
+               WHERE u.id = $1 AND u.is_master_admin = true
+             )
+           ) AS allowed`,
+          [job.user_id, job.organization_id],
+        )
+      : null;
+    if (!organizationName || !recipient?.rows[0]?.allowed) {
+      await completeJob(
+        pool,
+        job,
+        "cancelled",
+        "Destinatário não autorizado ou organização inválida",
+      );
+      return "cancelled";
+    }
+    const subscriptions = await pool.query<SubscriptionRow>(
+      `SELECT id, endpoint, p256dh, auth
+       FROM push_subscription
+       WHERE user_id = $1 AND revoked_at IS NULL`,
+      [job.user_id],
+    );
+    if (subscriptions.rows.length === 0) {
+      await completeJob(pool, job, "skipped");
+      return "skipped";
+    }
+    const payload = buildOrganizationNotificationPayload(
+      job.notification_type as
+        | "song_suggestion_created"
+        | "song_suggestion_added"
+        | "song_suggestion_removed"
+        | "member_approval_requested",
+      organizationName,
+    );
+    let orgSent = 0;
+    let orgFailed = 0;
+    let orgError = "";
+    for (const subscription of subscriptions.rows) {
+      try {
+        await sendNotification(
+          {
+            endpoint: subscription.endpoint,
+            keys: { p256dh: subscription.p256dh, auth: subscription.auth },
+          },
+          JSON.stringify(payload),
+          { TTL: 3600 },
+        );
+        orgSent += 1;
+        await pool.query(
+          "UPDATE push_subscription SET last_used_at = now(), updated_at = now() WHERE id = $1",
+          [subscription.id],
+        );
+        await pool.query(
+          `INSERT INTO notification_log
+           (user_id, event_id, rehearsal_id, notification_type, subscription_id, status, sent_at)
+           VALUES ($1, $2, $3, $4, $5, 'sent', now())`,
+          [
+            job.user_id,
+            job.event_id,
+            job.rehearsal_id,
+            job.notification_type,
+            subscription.id,
+          ],
+        );
+      } catch (caught) {
+        orgFailed += 1;
+        const statusCode =
+          typeof caught === "object" &&
+          caught !== null &&
+          "statusCode" in caught
+            ? Number((caught as { statusCode?: unknown }).statusCode)
+            : undefined;
+        orgError = `Push delivery failed (status ${statusCode ?? "unknown"})`;
+        if (isSubscriptionGone(statusCode)) {
+          await pool.query(
+            "UPDATE push_subscription SET revoked_at = now(), updated_at = now() WHERE id = $1",
+            [subscription.id],
+          );
+        }
+        await pool.query(
+          `INSERT INTO notification_log
+           (user_id, event_id, rehearsal_id, notification_type, subscription_id, status, error_message)
+           VALUES ($1, $2, $3, $4, $5, 'failed', $6)`,
+          [
+            job.user_id,
+            job.event_id,
+            job.rehearsal_id,
+            job.notification_type,
+            subscription.id,
+            orgError,
+          ],
+        );
+      }
+    }
+    if (orgSent > 0 || orgFailed === 0) {
+      await completeJob(pool, job, "sent");
+      return "sent";
+    }
+    return retryOrFailJob(pool, job, maxAttempts, orgError);
+  }
 
   if (isRehearsal) {
     const detail = await pool.query<RehearsalRow>(
@@ -214,7 +355,7 @@ async function processJob(
              EXISTS (
                SELECT 1 FROM rehearsal r
                JOIN organization_member om
-                 ON om.organization_id = r.organization_id
+                 ON om.organization_id = COALESCE(r.suborganization_id, r.organization_id)
                WHERE r.id = $1 AND om.user_id = $2
              )
              OR EXISTS (
@@ -251,6 +392,7 @@ async function processJob(
     }
     const payload = buildRehearsalNotificationPayload(
       job.notification_type as
+        | "rehearsal_created"
         | "rehearsal_replaced"
         | "rehearsal_updated"
         | "rehearsal_cancelled"
@@ -333,6 +475,7 @@ async function processJob(
 
   const detail = await pool.query<EventRow>(
     `SELECT e.organization_id,
+            e.suborganization_id,
             e.status,
             e.name,
             to_char(e.event_date, 'YYYY-MM-DD') AS event_date,
@@ -378,6 +521,56 @@ async function processJob(
       );
       return "cancelled";
     }
+  } else if (isSetlistRequested || isSetlistDecision) {
+    const recipient = event
+      ? await pool.query<{ allowed: boolean }>(
+          `SELECT (
+             EXISTS (
+               SELECT 1 FROM organization_member om
+               WHERE om.user_id = $1
+                 AND om.organization_id = ANY($2::uuid[])
+                 ${isSetlistRequested ? "AND om.role IN ('master', 'admin', 'leader')" : ""}
+             )
+             OR EXISTS (
+               SELECT 1 FROM "user" u
+               WHERE u.id = $1 AND u.is_master_admin = true
+             )
+             ${isSetlistDecision ? "OR $3::uuid IS NOT NULL" : ""}
+           ) AS allowed`,
+          [
+            job.user_id,
+            [event.organization_id, event.suborganization_id].filter(Boolean),
+            isSetlistDecision ? event.minister_id : null,
+          ],
+        )
+      : null;
+    if (
+      !event ||
+      event.status === "cancelled" ||
+      !recipient?.rows[0]?.allowed
+    ) {
+      await completeJob(
+        pool,
+        job,
+        "cancelled",
+        "Destinatário não autorizado ou evento em estado inválido",
+      );
+      return "cancelled";
+    }
+  } else if (isSubstituted) {
+    if (
+      !event ||
+      event.status === "cancelled" ||
+      job.user_id !== job.subject_user_id
+    ) {
+      await completeJob(
+        pool,
+        job,
+        "cancelled",
+        "Destinatário não autorizado ou evento em estado inválido",
+      );
+      return "cancelled";
+    }
   } else if (
     !event ||
     !event.minister_id ||
@@ -405,21 +598,35 @@ async function processJob(
     return "skipped";
   }
 
-  const payload = buildNotificationPayload(
-    job.notification_type,
-    {
-      id: job.event_id ?? "",
-      name: event.name,
-      eventDate: event.event_date,
-    },
-    isAvailability
-      ? {
-          name: event.subject_name ?? "Um membro",
-          startDate: event.event_date,
-          endDate: event.event_date,
-        }
-      : undefined,
-  );
+  const payload = isSubstituted
+    ? buildSubstitutionNotificationPayload({
+        id: job.event_id ?? "",
+        name: event.name,
+      })
+    : isSetlistRequested || isSetlistDecision
+      ? buildSetlistNotificationPayload(
+          job.notification_type as
+            | "setlist_review_requested"
+            | "setlist_review_approved"
+            | "setlist_review_rejected",
+          { id: job.event_id ?? "", name: event.name },
+          event.subject_name,
+        )
+      : buildNotificationPayload(
+          job.notification_type,
+          {
+            id: job.event_id ?? "",
+            name: event.name,
+            eventDate: event.event_date,
+          },
+          isAvailability
+            ? {
+                name: event.subject_name ?? "Um membro",
+                startDate: event.event_date,
+                endDate: event.event_date,
+              }
+            : undefined,
+        );
   let sentCount = 0;
   let failedCount = 0;
   let lastError = "";

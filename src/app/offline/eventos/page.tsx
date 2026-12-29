@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CalendarDays, Music2, Users } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { OfflineEventsPageSkeleton } from "@/components/ui/skeletons";
 import { getOfflineUserId, loadOfflineSnapshot } from "@/lib/offline/db";
 import type { OfflineSnapshot } from "@/lib/offline/types";
 
@@ -37,8 +38,8 @@ export default function OfflineEventsPage() {
 
   if (loading) {
     return (
-      <main className="mx-auto w-full max-w-3xl px-5 py-10 text-sm text-muted-foreground">
-        A carregar eventos offline...
+      <main className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-8">
+        <OfflineEventsPageSkeleton />
       </main>
     );
   }

@@ -1,5 +1,235 @@
 # Changelog
 
+## [1.49.5] - 2026-12-29
+
+### Alterado
+
+- Classes Tailwind escritas com valores arbitrários passaram às formas canónicas equivalentes (`w-17`, `sm:w-19`, `max-w-52.5`, `max-w-55` e `ease-out`), sem alterar o resultado visual.
+
+### Documentação
+
+- Versão `1.49.5` em `package.json` e `worker/package.json`.
+
+## [1.49.4] - 2026-12-29
+
+### Corrigido
+
+- Consultas da central de notificações usam `now()` do PostgreSQL em vez de `new Date()` no servidor, evitando o erro de prerender do Next.js com `cacheComponents`.
+
+### Documentação
+
+- Versão `1.49.4` em `package.json` e `worker/package.json`.
+
+## [1.49.3] - 2026-12-29
+
+### Corrigido
+
+- Notificações e lembretes de ensaios passam a ser limitados à suborganização do ensaio: membros de outras suborganizações, como Diaconia, deixam de receber avisos de ensaios de Louvor. A validação do worker também confirma a associação à suborganização antes do envio e cancela jobs antigos indevidos.
+- Navegação lateral de administração separada por ordem e grupos: `Administração` com membros, convites, estatísticas, configurações, auditoria e ajuda; `Admin master` com o painel e organizações; administradores veem `Organização` antes de `Administração`.
+
+### Documentação
+
+- Versão `1.49.3` em `package.json` e `worker/package.json`.
+
+## [1.49.2] - 2026-12-29
+
+### Adicionado
+
+- Botão `Trocar organização` no bloco `Organização em gestão` de `/admin/membros`, com ligação à escolha de contextos.
+
+### Documentação
+
+- Versão `1.49.2` em `package.json` e `worker/package.json`.
+
+## [1.49.1] - 2026-12-29
+
+### Corrigido
+
+- Animação de fecho dos cartões substituída por um colapso CSS estável (`Collapsible`), corrigindo o bug da configuração inicial ao concluir e os cartões recolhíveis de organizações, suborganizações, configurações de organizações e repertório.
+- Removidas as animações de `height: auto` e `layout` do Motion nesses cartões, mantendo transições suaves de altura e opacidade sem saltos ou conteúdo sobreposto.
+- Animações otimizadas em todo o site: o balanço contínuo do avatar fica restrito aos avatares principais (o pulse do instrumento continua em todos), removidos `backdrop-filter` decorativos de cabeçalhos, navegação, menus e diálogos, shimmer dos skeletons passa a usar `transform` em vez de `background-position` e o editor de avatar deixa de animar `filter: blur` em SVGs grandes.
+
+### Documentação
+
+- Versão `1.49.1` em `package.json` e `worker/package.json`.
+
+## [1.49.0] - 2026-12-29
+
+### Alterado
+
+- Notificações de ensaios clarificadas na central e no push: criação usa `rehearsal_created` com título `Novo ensaio`, em vez de `Ensaio atualizado`; alteração usa `Ensaio alterado`; cancelamento inclui nome, data ou dia da semana e hora; substituição indica qual ensaio fixo foi substituído e pelo ensaio extraordinário.
+- A central de notificações de ensaios resolve o nome do ensaio fixo substituído para deixar de mostrar mensagens ambíguas.
+
+### Documentação
+
+- Versão `1.49.0` em `package.json` e `worker/package.json`.
+
+## [1.48.1] - 2026-12-29
+
+### Corrigido
+
+- Ações do contexto de suborganização na Home clarificadas: `Voltar à organização principal` para regressar ao contexto raiz e `Ver todas as organizações` para abrir a lista de contextos, eliminando a ambiguidade entre os dois botões.
+
+### Documentação
+
+- Versão `1.48.1` em `package.json` e `worker/package.json`.
+
+## [1.48.0] - 2026-12-29
+
+### Adicionado
+
+- Central de notificações em `/notificacoes` com lista de notificações, estado lido/não lido, data, ligação ao evento/ensaio/página e ações `Marcar todas como lidas`.
+- Contador de notificações por ler no sino do cabeçalho móvel e na navegação lateral de administração, mostrando o número até 9 e `+9` acima disso.
+- `notification_job.read_at` e migração `0036_notification_inbox_read_at.sql`, marcando notificações antigas como lidas na migração.
+- Notificação `song_suggestion_removed` para o autor quando líderes eliminam sugestões de louvores.
+- Notificação `member_substituted` para o membro substituído num evento.
+- Emails de pedido de adesão para líderes e administradores, de decisão de adesão para o candidato, de remoção da organização e de anonimização da conta.
+
+### Alterado
+
+- Em `/notificacoes`, quando o dispositivo já está instalado e com notificações configuradas, a central de notificações aparece em primeiro lugar e o bloco de instalação desaparece.
+- Sem instalação/configuração, o bloco de instalação passa a ser um separador recolhível compacto e a central de notificações aparece por baixo.
+
+### Documentação
+
+- Versão `1.48.0` em `package.json` e `worker/package.json`.
+
+## [1.47.0] - 2026-12-29
+
+### Alterado
+
+- Os `Primeiros passos` da Home são diferentes por papel: admin master vê gestão de organizações e membros; administrador vê configurações e membros; líder vê convites e criação de eventos; ministro vê escalas e repertório; membro vê eventos, repertório e agenda conforme os módulos ativos.
+
+### Documentação
+
+- Versão `1.47.0` em `package.json` e `worker/package.json`.
+
+## [1.46.0] - 2026-12-29
+
+### Alterado
+
+- Eventos do tipo Reunião deixam de mostrar equipa, atribuições e disponibilidade; mantêm apenas o setlist, que passa a estar disponível para todas as reuniões com as regras normais de setlist.
+- Ajuda de administração atualizada com a regra de reuniões sem equipa nem atribuições.
+
+### Documentação
+
+- Versão `1.46.0` em `package.json` e `worker/package.json`.
+
+## [1.45.0] - 2026-12-29
+
+### Adicionado
+
+- Fluxo completo de notificações bidirecionais entre membros e liderança: quando um ministro propõe alterações ao setlist, administradores, líderes e admin masters recebem `setlist_review_requested`; ao aceitar ou rejeitar, o autor do pedido recebe `setlist_review_approved` ou `setlist_review_rejected`.
+- Sugestões de louvores: ao enviar uma sugestão, administradores, líderes e admin masters recebem `song_suggestion_created`; quando a sugestão é adicionada ao repertório, o autor recebe `song_suggestion_added`.
+- Pedidos de adesão por link: ao registar um pedido pendente, administradores, líderes e admin masters recebem `member_approval_requested`.
+- `notification_job.organization_id` e migração `0035_notifications_org_and_feedback.sql` para notificações ao nível da organização.
+- Novos payloads no worker para setlist, sugestões e pedidos de adesão, com verificação de autorização do destinatário.
+
+### Documentação
+
+- Versão `1.45.0` em `package.json` e `worker/package.json`.
+
+## [1.44.2] - 2026-12-29
+
+### Alterado
+
+- O ícone de acesso ao guia de administração passa a ser um ponto de interrogação no cabeçalho, na barra lateral, no menu da conta e no cartão do papel do guia.
+
+### Documentação
+
+- Versão `1.44.2` em `package.json` e `worker/package.json`.
+
+## [1.44.1] - 2026-12-29
+
+### Corrigido
+
+- Acesso ao guia de administração mais visível: botão de ajuda no cabeçalho móvel e no topo da barra lateral para administradores, admin masters e líderes, além dos links já existentes na navegação e no menu da conta.
+
+### Documentação
+
+- Versão `1.44.1` em `package.json` e `worker/package.json`.
+
+## [1.44.0] - 2026-12-29
+
+### Adicionado
+
+- Página `/admin/ajuda` para administradores, admin masters e líderes, com um guia por área que explica configurações, identidade, horários, dízimos e ofertas, tags, organizações e módulos, membros e papéis, convites, eventos, repertório, ensaios, agenda, notificações, página inicial, estatísticas, auditoria e painel de admin master, com ligações diretas a cada página e resumo de permissões por papel.
+- Link `Guia de administração` na navegação lateral, no menu da conta e no menu móvel para administradores, e na secção de gestão dos líderes.
+
+### Documentação
+
+- Versão `1.44.0` em `package.json` e `worker/package.json`.
+
+## [1.43.0] - 2026-12-29
+
+### Alterado
+
+- O campo `Tipo de reunião` no formulário de evento passa a ser uma seleção múltipla em chips, permitindo misturar Reunião Extraordinária, Reunião Mensal e Ensaio Técnico no mesmo evento, com pelo menos um tipo obrigatório. `Tipo` fica por cima, a ocupar a largura disponível (`flex-1`), e `Tipo de reunião` fica por baixo.
+- A lista de tipos de reunião é guardada em `event.meeting_type` como lista JSON em texto, mantendo compatibilidade com os valores únicos já existentes.
+- O detalhe do evento mostra todos os tipos selecionados e o setlist de Ensaio Técnico continua disponível quando esse tipo está incluído na mistura.
+
+### Documentação
+
+- Versão `1.43.0` em `package.json` e `worker/package.json`.
+
+## [1.42.0] - 2026-12-29
+
+### Adicionado
+
+- Secção `Primeiros passos` na página inicial, com passos adequados ao papel e aos módulos ativos do utilizador, incluindo configuração da organização para administradores, avatar, repertório, eventos ou agenda e notificações.
+- No telemóvel fora do modo instalado, os primeiros passos só aparecem depois de o tour de instalação PWA ser fechado ou concluído; no computador e na app instalada aparecem logo. A secção aparece sempre que o utilizador abre a Home enquanto não a tiver ignorado, só fecha pelo botão `Ignorar`, guarda esse estado em `localStorage` e o estado é removido no logout.
+- Os cartões de cada passo têm a mesma altura no telemóvel e no computador, com a descrição limitada a duas linhas.
+
+### Documentação
+
+- Versão `1.42.0` em `package.json` e `worker/package.json`.
+
+## [1.41.0] - 2026-12-29
+
+### Alterado
+
+- O movimento de palco do avatar, com balanço em repouso e pulse do instrumento ao passar o rato ou tocar, passa a estar presente em todos os locais com avatar de músico: diretório de membros, menu da conta no computador e no telemóvel, administração de membros, lista de convites e editor de avatar, incluindo a pré-visualização e as opções de cada camada.
+
+### Documentação
+
+- Versão `1.41.0` em `package.json` e `worker/package.json`.
+
+## [1.40.1] - 2026-12-29
+
+### Corrigido
+
+- `SelectMenu`, `RehearsalForm`, `AssignmentField` e `OrganizationCreateForm` declaram as props em interfaces nomeadas, eliminando os avisos do plugin TypeScript do Next.js sobre funções não serializáveis em ficheiros `"use client"`.
+
+### Documentação
+
+- Versão `1.40.1` em `package.json` e `worker/package.json`.
+
+## [1.40.0] - 2026-12-29
+
+### Adicionado
+
+- O avatar do perfil próprio e o avatar no perfil de outro membro usam o mesmo movimento de palco da página inicial: o personagem balança em repouso e o instrumento pulsa ao passar o rato ou tocar, com redução para movimento reduzido.
+
+### Documentação
+
+- Versão `1.40.0` em `package.json` e `worker/package.json`.
+
+## [1.39.3] - 2026-12-29
+
+### Corrigido
+
+- No telemóvel, a página deixa de permitir scroll horizontal e os campos de data, hora, número, seleção e ficheiro ficam limitados à largura do contentor, incluindo o horário do ensaio fixo e o horário padrão de eventos no iPhone.
+- Grelhas e colunas flexíveis deixam de expandir com o conteúdo intrínseco dos campos, mantendo apenas scroll vertical no telemóvel.
+- Cabeçalho público e logos passam a respeitar a largura disponível em ecrãs pequenos.
+
+### Adicionado
+
+- Skeletons de carregamento nas páginas offline de eventos e repertório, no estado de carregamento de `/offline`, em `/login` e em `/privacidade`, alinhados com a geometria do conteúdo final.
+
+### Documentação
+
+- Versão `1.39.3` em `package.json` e `worker/package.json`.
+
 ## [1.39.2] - 2026-12-29
 
 ### Alterado

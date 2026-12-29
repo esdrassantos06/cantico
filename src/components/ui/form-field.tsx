@@ -2,7 +2,7 @@ import type { InputHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 const baseFieldClassName =
-  "w-full h-11 rounded-lg border border-input bg-background px-3.5 text-sm transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full min-w-0 max-w-full h-11 rounded-lg border border-input bg-background px-3.5 text-sm transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50";
 
 const invalidFieldClassName =
   "user-invalid:border-destructive user-invalid:focus-visible:ring-destructive/30 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30";
@@ -10,7 +10,7 @@ const invalidFieldClassName =
 export const fieldClassName = `${baseFieldClassName} ${invalidFieldClassName}`;
 
 export const textareaClassName =
-  "w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 user-invalid:border-destructive user-invalid:focus-visible:ring-destructive/30 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30";
+  "w-full min-w-0 max-w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 user-invalid:border-destructive user-invalid:focus-visible:ring-destructive/30 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30";
 
 export function FormMessage({
   message,
@@ -45,10 +45,10 @@ export function FieldLabelRow({
   error?: string;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3">
+    <div className="flex min-w-0 items-baseline justify-between gap-3">
       <label
         htmlFor={id}
-        className="shrink-0 text-sm font-medium text-foreground"
+        className="min-w-0 text-sm font-medium text-foreground"
       >
         {label}
       </label>
@@ -56,7 +56,7 @@ export function FieldLabelRow({
         <p
           id={`${id}-error`}
           role="alert"
-          className="motion-fade text-right text-[11px] leading-4 font-medium text-destructive"
+          className="motion-fade min-w-0 text-right text-[11px] leading-4 font-medium text-destructive"
         >
           {error}
         </p>

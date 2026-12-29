@@ -35,6 +35,7 @@ import {
   createEventSchema,
   deleteEventSongSchema,
   eventMinisterSchema,
+  formatMeetingTypes,
   isDuplicateSetlistSong,
   moveEventSongSchema,
   reorderEventSongsSchema,
@@ -50,6 +51,9 @@ import {
   getSongWithVersionForEvent,
 } from "@/lib/events/queries";
 import {
+  notifyMemberSubstituted,
+  notifySetlistReviewDecision,
+  notifySetlistReviewRequested,
   queueMemberAvailabilityNotification,
   syncEventNotifications,
 } from "@/lib/notifications/service";
@@ -191,10 +195,11 @@ export async function createEventAction(
         responsibleId: parsed.data.responsibleId || null,
         status: "draft",
         eventType: parsed.data.eventType ?? "service",
-        meetingType:
+        meetingType: formatMeetingTypes(
           parsed.data.eventType === "meeting"
-            ? parsed.data.meetingType || null
-            : null,
+            ? (parsed.data.meetingTypes ?? [])
+            : [],
+        ),
         createdBy: admin.id,
       })
       .returning({ id: event.id });
@@ -283,10 +288,11 @@ export async function updateEventAction(
       startTime: parsed.data.startTime || null,
       responsibleId: parsed.data.responsibleId || null,
       eventType: parsed.data.eventType ?? "service",
-      meetingType:
+      meetingType: formatMeetingTypes(
         parsed.data.eventType === "meeting"
-          ? parsed.data.meetingType || null
-          : null,
+          ? (parsed.data.meetingTypes ?? [])
+          : [],
+      ),
     })
     .where(
       and(
@@ -677,6 +683,10 @@ export async function substituteEventMinisterAction(
       available: true,
     });
   }
+  await notifyMemberSubstituted({
+    eventId: parsed.data.eventId,
+    userId: parsed.data.fromUserId,
+  });
   await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
   await recordAudit({
     actorUserId: admin.id,
@@ -920,30 +930,7 @@ export async function addEventSongAction(
       return { error: "Evento não encontrado." } as const;
     }
 
-    const [eventMeta] = await tx
-      .select({ eventType: event.eventType, meetingType: event.meetingType })
-      .from(event)
-      .where(eq(event.id, parsed.data.eventId))
-      .limit(1);
-    if (eventMeta?.eventType === "meeting") {
-      if (eventMeta.meetingType !== "technical_rehearsal") {
-        return { error: "Só o Ensaio Técnico aceita músicas." } as const;
-      }
-      if (chosen.bank !== "external") {
-        return {
-          error: "O Ensaio Técnico aceita apenas músicas externas.",
-        } as const;
-      }
-    }
     const existingRows = await getSetlistRows(tx, parsed.data.eventId);
-    if (
-      eventMeta?.meetingType === "technical_rehearsal" &&
-      existingRows.filter((row) => row.songBank === "external").length >= 2
-    ) {
-      return {
-        error: "O Ensaio Técnico aceita no máximo 2 músicas externas.",
-      } as const;
-    }
     if (
       isDuplicateSetlistSong(existingRows, {
         songId: chosen.songId,
@@ -1044,6 +1031,11 @@ export async function addEventSongAction(
   });
   if (!needsApproval) {
     await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  } else {
+    await notifySetlistReviewRequested({
+      eventId: parsed.data.eventId,
+      requestedBy: currentUser.id,
+    });
   }
   revalidateEventViews(parsed.data.eventId);
   return {
@@ -1082,26 +1074,7 @@ export async function addNewExternalEventSongAction(
       return { error: "Evento não encontrado." } as const;
     }
 
-    const [eventMeta] = await tx
-      .select({ eventType: event.eventType, meetingType: event.meetingType })
-      .from(event)
-      .where(eq(event.id, parsed.data.eventId))
-      .limit(1);
-    if (
-      eventMeta?.eventType === "meeting" &&
-      eventMeta.meetingType !== "technical_rehearsal"
-    ) {
-      return { error: "Só o Ensaio Técnico aceita músicas." } as const;
-    }
     const existingRows = await getSetlistRows(tx, parsed.data.eventId);
-    if (
-      eventMeta?.meetingType === "technical_rehearsal" &&
-      existingRows.filter((row) => row.songBank === "external").length >= 2
-    ) {
-      return {
-        error: "O Ensaio Técnico aceita no máximo 2 músicas externas.",
-      } as const;
-    }
     if (
       isDuplicateSetlistSong(existingRows, {
         title: parsed.data.title.trim(),
@@ -1216,6 +1189,11 @@ export async function addNewExternalEventSongAction(
   invalidateExternalSongsCache(createdSongId);
   if (!needsApproval) {
     await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  } else {
+    await notifySetlistReviewRequested({
+      eventId: parsed.data.eventId,
+      requestedBy: currentUser.id,
+    });
   }
   revalidatePath("/repertorio");
   revalidateEventViews(parsed.data.eventId);
@@ -1306,6 +1284,11 @@ export async function deleteEventSongAction(input: {
   });
   if (!needsApproval) {
     await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  } else {
+    await notifySetlistReviewRequested({
+      eventId: parsed.data.eventId,
+      requestedBy: currentUser.id,
+    });
   }
   revalidateEventViews(parsed.data.eventId);
   return {
@@ -1393,6 +1376,11 @@ export async function moveEventSongAction(input: {
   });
   if (!needsApproval) {
     await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  } else {
+    await notifySetlistReviewRequested({
+      eventId: parsed.data.eventId,
+      requestedBy: currentUser.id,
+    });
   }
   revalidateEventViews(parsed.data.eventId);
   return {
@@ -1473,6 +1461,11 @@ export async function reorderEventSongsAction(input: {
   });
   if (!needsApproval) {
     await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  } else {
+    await notifySetlistReviewRequested({
+      eventId: parsed.data.eventId,
+      requestedBy: currentUser.id,
+    });
   }
   revalidateEventViews(parsed.data.eventId);
   return {
@@ -1542,6 +1535,11 @@ export async function updateEventSongKeyAction(
   });
   if (!needsApproval) {
     await syncEventNotifications(outcome.eventId, { notifyUpdate: true });
+  } else {
+    await notifySetlistReviewRequested({
+      eventId: outcome.eventId,
+      requestedBy: currentUser.id,
+    });
   }
   revalidateEventViews(outcome.eventId);
   return {
@@ -1599,6 +1597,13 @@ export async function approveEventSetlistAction(input: {
     metadata: { requestedBy: outcome.requestedBy },
   });
   await syncEventNotifications(parsed.data.eventId, { notifyUpdate: true });
+  if (outcome.requestedBy) {
+    await notifySetlistReviewDecision({
+      eventId: parsed.data.eventId,
+      requestedBy: outcome.requestedBy,
+      approved: true,
+    });
+  }
   revalidateEventViews(parsed.data.eventId);
   return { success: "Alterações ao setlist aceites." };
 }
@@ -1649,6 +1654,13 @@ export async function rejectEventSetlistAction(input: {
     entityId: parsed.data.eventId,
     metadata: { requestedBy: outcome.requestedBy },
   });
+  if (outcome.requestedBy) {
+    await notifySetlistReviewDecision({
+      eventId: parsed.data.eventId,
+      requestedBy: outcome.requestedBy,
+      approved: false,
+    });
+  }
   revalidateEventViews(parsed.data.eventId);
   return { success: "Alterações ao setlist rejeitadas." };
 }

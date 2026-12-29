@@ -257,7 +257,7 @@ export async function saveRehearsalAction(
     type:
       data.kind === "extraordinary" && data.replacesRehearsalId
         ? "rehearsal_replaced"
-        : "rehearsal_updated",
+        : "rehearsal_created",
   });
   await recordAudit({
     actorUserId: user.id,

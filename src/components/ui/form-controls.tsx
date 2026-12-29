@@ -45,7 +45,7 @@ type NativeInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
 export const DateField = forwardRef<HTMLInputElement, NativeInputProps>(
   function DateField({ className, ...props }, ref) {
     return (
-      <div className="relative">
+      <div className="relative w-full min-w-0 max-w-full">
         <CalendarDays
           className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
@@ -55,7 +55,7 @@ export const DateField = forwardRef<HTMLInputElement, NativeInputProps>(
           type="date"
           className={cn(
             fieldClassName,
-            "pl-10 tabular-nums [color-scheme:light] dark:[color-scheme:dark]",
+            "block w-full min-w-0 max-w-full overflow-hidden appearance-none pl-10 tabular-nums `scheme-light `scheme-dark",
             className,
           )}
           {...props}
@@ -78,7 +78,7 @@ export const TimeField = forwardRef<HTMLInputElement, NativeInputProps>(
           type="time"
           className={cn(
             fieldClassName,
-            "min-w-0 max-w-full pl-10 tabular-nums [color-scheme:light] dark:[color-scheme:dark]",
+            "block w-full min-w-0 max-w-full overflow-hidden appearance-none pl-10 tabular-nums scheme-light dark:scheme-dark",
             className,
           )}
           {...props}
@@ -121,7 +121,7 @@ export const NumberField = forwardRef<HTMLInputElement, NativeInputProps>(
     return (
       <div
         data-invalid={invalid || undefined}
-        className="flex min-h-11 w-full overflow-hidden rounded-lg border border-input bg-background transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/40 data-[invalid=true]:border-destructive data-[invalid=true]:focus-within:ring-destructive/30"
+        className="flex min-h-11 w-full min-w-0 max-w-full overflow-hidden rounded-lg border border-input bg-background transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/40 data-[invalid=true]:border-destructive data-[invalid=true]:focus-within:ring-destructive/30"
       >
         <input
           ref={assignRef}
@@ -258,7 +258,7 @@ export const ColorField = forwardRef<
       ref={ref}
       type="color"
       className={cn(
-        "h-11 w-16 shrink-0 cursor-pointer rounded-lg border border-input bg-background p-1 disabled:cursor-not-allowed disabled:opacity-50",
+        "h-11 w-16 max-w-full shrink-0 cursor-pointer rounded-lg border border-input bg-background p-1 disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
@@ -275,7 +275,7 @@ export const FileField = forwardRef<
       ref={ref}
       type="file"
       className={cn(
-        "block min-h-11 w-full min-w-0 cursor-pointer rounded-lg border border-input bg-background px-3 py-2 text-xs file:mr-3 file:rounded-full file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-secondary-foreground disabled:cursor-not-allowed disabled:opacity-50",
+        "block min-h-11 w-full min-w-0 max-w-full cursor-pointer overflow-hidden rounded-lg border border-input bg-background px-3 py-2 text-xs file:mr-3 file:rounded-full file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-secondary-foreground disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}

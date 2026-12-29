@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { toast } from "sonner";
 import {
   ChevronDown,
@@ -20,6 +20,7 @@ import {
 import { setPreferredKeyAction } from "@/app/repertorio/actions";
 import { MediaPreviewButton } from "@/components/repertoire/media-preview-button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Collapsible } from "@/components/ui/collapsible";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
@@ -78,7 +79,6 @@ function SongItem({
   isExpanded,
   onToggle,
   onKeyChange,
-  prefersReduced,
 }: {
   song: SongWithVersions;
   preferredKey: string | undefined;
@@ -86,7 +86,6 @@ function SongItem({
   isExpanded: boolean;
   onToggle: () => void;
   onKeyChange: (value: string) => void;
-  prefersReduced: boolean;
 }) {
   return (
     <div>
@@ -149,145 +148,130 @@ function SongItem({
         </div>
       </button>
 
-      {isExpanded ? (
-        <motion.div
-          id={`song-panel-${song.id}`}
-          initial={prefersReduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
-          animate={
-            prefersReduced ? { opacity: 1 } : { height: "auto", opacity: 1 }
-          }
-          transition={TRANSITION_BASE}
-          className="overflow-hidden"
-        >
-          <div className="space-y-3 pb-4">
-            <div className="space-y-1 rounded-xl border border-border bg-secondary/40 p-2">
-              {song.versions.length === 0 ? (
-                <p className="px-2 py-2 text-xs text-muted-foreground">
-                  Nenhuma versão registada.
-                </p>
-              ) : (
-                song.versions.map((version, versionIndex) => (
-                  <div
-                    key={version.id}
-                    className="flex items-start justify-between gap-3 rounded-lg px-2 py-1.5"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-medium">
-                        {version.label ??
-                          (versionIndex === 0 ? "Original" : "Versão")}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {version.performer ?? song.mainArtist}
-                        {version.musicalKey
-                          ? ` · Tom ${version.musicalKey}`
-                          : ""}
-                      </p>
-                      {version.chordsUrl ? (
-                        <a
-                          href={version.chordsUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
-                        >
-                          Cifra{version.chordsVerified ? " · verificada" : ""}
-                        </a>
-                      ) : null}
-                      {parseMediaUrl(version.url) ? (
-                        <MediaPreviewButton
-                          url={version.url}
-                          title={`${song.title} · ${version.label ?? "Original"}`}
-                        />
-                      ) : (
-                        <a
-                          href={version.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
-                        >
-                          Ouvir
-                          <ExternalLink
-                            className="size-3.5"
-                            aria-hidden="true"
-                          />
-                        </a>
-                      )}
-                    </div>
+      <Collapsible open={isExpanded} id={`song-panel-${song.id}`}>
+        <div className="space-y-3 pb-4">
+          <div className="space-y-1 rounded-xl border border-border bg-secondary/40 p-2">
+            {song.versions.length === 0 ? (
+              <p className="px-2 py-2 text-xs text-muted-foreground">
+                Nenhuma versão registada.
+              </p>
+            ) : (
+              song.versions.map((version, versionIndex) => (
+                <div
+                  key={version.id}
+                  className="flex items-start justify-between gap-3 rounded-lg px-2 py-1.5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-medium">
+                      {version.label ??
+                        (versionIndex === 0 ? "Original" : "Versão")}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {version.performer ?? song.mainArtist}
+                      {version.musicalKey ? ` · Tom ${version.musicalKey}` : ""}
+                    </p>
+                    {version.chordsUrl ? (
+                      <a
+                        href={version.chordsUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
+                      >
+                        Cifra{version.chordsVerified ? " · verificada" : ""}
+                      </a>
+                    ) : null}
+                    {parseMediaUrl(version.url) ? (
+                      <MediaPreviewButton
+                        url={version.url}
+                        title={`${song.title} · ${version.label ?? "Original"}`}
+                      />
+                    ) : (
+                      <a
+                        href={version.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
+                      >
+                        Ouvir
+                        <ExternalLink className="size-3.5" aria-hidden="true" />
+                      </a>
+                    )}
                   </div>
-                ))
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span className="text-xs text-muted-foreground">
-                Tom original:{" "}
-                <span className="font-mono font-medium text-foreground">
-                  {song.originalKey ?? "-"}
-                </span>
-              </span>
-              <span className="text-xs text-muted-foreground">
-                BPM:{" "}
-                <span className="font-mono font-medium text-foreground">
-                  {formatBpm(song.bpm) ?? "-"}
-                </span>
-              </span>
-              {song.lastSung ? (
-                <span className="text-xs text-muted-foreground">
-                  Última vez cantada:{" "}
-                  <span className="font-medium text-foreground">
-                    {formatDatePt(song.lastSung.date)}
-                  </span>
-                </span>
-              ) : (
-                <span className="text-xs text-muted-foreground">
-                  Ainda sem registo em eventos finalizados
-                </span>
-              )}
-              {song.chordsUrl ? (
-                <a
-                  href={song.chordsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
-                >
-                  Cifra{song.chordsVerified ? " · verificada" : ""}
-                </a>
-              ) : null}
-            </div>
-
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <label
-                  htmlFor={`key-${song.id}`}
-                  className="text-xs text-muted-foreground"
-                >
-                  Tom preferido
-                </label>
-                <SelectMenu
-                  id={`key-${song.id}`}
-                  value={preferredKey ?? ""}
-                  onValueChange={onKeyChange}
-                  ariaLabel={`Tom preferido: ${preferredKey || "Sem preferência"} — ${song.title}`}
-                  options={[
-                    { value: "", label: "Sem preferência" },
-                    ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
-                  ]}
-                  className="w-40 font-mono"
-                />
-              </div>
-              {isAdmin ? (
-                <Link
-                  href={`/repertorio/${song.id}`}
-                  prefetch
-                  className="btn btn-secondary btn-sm"
-                >
-                  <Pencil className="size-3.5" aria-hidden="true" />
-                  Editar
-                </Link>
-              ) : null}
-            </div>
+                </div>
+              ))
+            )}
           </div>
-        </motion.div>
-      ) : null}
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="text-xs text-muted-foreground">
+              Tom original:{" "}
+              <span className="font-mono font-medium text-foreground">
+                {song.originalKey ?? "-"}
+              </span>
+            </span>
+            <span className="text-xs text-muted-foreground">
+              BPM:{" "}
+              <span className="font-mono font-medium text-foreground">
+                {formatBpm(song.bpm) ?? "-"}
+              </span>
+            </span>
+            {song.lastSung ? (
+              <span className="text-xs text-muted-foreground">
+                Última vez cantada:{" "}
+                <span className="font-medium text-foreground">
+                  {formatDatePt(song.lastSung.date)}
+                </span>
+              </span>
+            ) : (
+              <span className="text-xs text-muted-foreground">
+                Ainda sem registo em eventos finalizados
+              </span>
+            )}
+            {song.chordsUrl ? (
+              <a
+                href={song.chordsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
+              >
+                Cifra{song.chordsVerified ? " · verificada" : ""}
+              </a>
+            ) : null}
+          </div>
+
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor={`key-${song.id}`}
+                className="text-xs text-muted-foreground"
+              >
+                Tom preferido
+              </label>
+              <SelectMenu
+                id={`key-${song.id}`}
+                value={preferredKey ?? ""}
+                onValueChange={onKeyChange}
+                ariaLabel={`Tom preferido: ${preferredKey || "Sem preferência"} — ${song.title}`}
+                options={[
+                  { value: "", label: "Sem preferência" },
+                  ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+                ]}
+                className="w-40 font-mono"
+              />
+            </div>
+            {isAdmin ? (
+              <Link
+                href={`/repertorio/${song.id}`}
+                prefetch
+                className="btn btn-secondary btn-sm"
+              >
+                <Pencil className="size-3.5" aria-hidden="true" />
+                Editar
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      </Collapsible>
     </div>
   );
 }
@@ -327,7 +311,6 @@ export function RepertoireClient({
   const [sortBy, setSortBy] = useState<
     "title_asc" | "title_desc" | "last_sung_desc" | "last_sung_asc"
   >("title_asc");
-  const prefersReduced = Boolean(useReducedMotion());
 
   const debouncedQuery = useDebouncedValue(query);
   const normalizedQuery = debouncedQuery.trim();
@@ -518,109 +501,94 @@ export function RepertoireClient({
             </span>
           </button>
         </h2>
-        <AnimatePresence initial={false}>
-          {open ? (
-            <motion.div
-              key="panel"
-              id={panelId}
-              initial={
-                prefersReduced ? { opacity: 0 } : { height: 0, opacity: 0 }
-              }
-              animate={
-                prefersReduced ? { opacity: 1 } : { height: "auto", opacity: 1 }
-              }
-              exit={prefersReduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              transition={TRANSITION_BASE}
-              className="overflow-hidden border-t border-border"
-            >
-              <div className="bg-background/30 px-4 py-3 sm:px-5">
-                {filteredSongs.length === 0 ? (
-                  <EmptyState
-                    icon={Search}
-                    title={
-                      emptyBank
-                        ? `Ainda sem músicas em ${copy.title}`
-                        : "Nenhuma música encontrada"
-                    }
-                    description={
-                      emptyBank
-                        ? bank === "official"
-                          ? "Adicione as músicas aprovadas da organização para ficarem disponíveis nas escalas."
-                          : "Adicione músicas usadas pontualmente fora do repertório oficial."
-                        : "Tente outro termo, limpe os filtros ou mude de banco."
-                    }
-                    action={
-                      emptyBank && isAdmin ? (
-                        <Link
-                          href="/repertorio/nova"
-                          prefetch
-                          className="btn btn-secondary btn-sm"
-                        >
-                          <Plus className="size-3.5" aria-hidden="true" />
-                          Adicionar música
-                        </Link>
-                      ) : undefined
-                    }
-                    className="border-0 bg-transparent"
-                  />
-                ) : (
-                  <div>
-                    <motion.div
-                      key={`${bank}-${debouncedQuery}-${selectedTagIds.join(",")}-${result.page}`}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={TRANSITION_BASE}
-                      className="divide-y divide-border"
+        <Collapsible
+          open={open}
+          id={panelId}
+          className="border-t border-border"
+        >
+          <div className="bg-background/30 px-4 py-3 sm:px-5">
+            {filteredSongs.length === 0 ? (
+              <EmptyState
+                icon={Search}
+                title={
+                  emptyBank
+                    ? `Ainda sem músicas em ${copy.title}`
+                    : "Nenhuma música encontrada"
+                }
+                description={
+                  emptyBank
+                    ? bank === "official"
+                      ? "Adicione as músicas aprovadas da organização para ficarem disponíveis nas escalas."
+                      : "Adicione músicas usadas pontualmente fora do repertório oficial."
+                    : "Tente outro termo, limpe os filtros ou mude de banco."
+                }
+                action={
+                  emptyBank && isAdmin ? (
+                    <Link
+                      href="/repertorio/nova"
+                      prefetch
+                      className="btn btn-secondary btn-sm"
                     >
-                      {result.items.map((song) => (
-                        <SongItem
-                          key={song.id}
-                          song={song}
-                          preferredKey={preferredKeys[song.id]}
-                          isAdmin={isAdmin}
-                          isExpanded={expandedId === song.id}
-                          onToggle={() =>
-                            setExpandedId(
-                              expandedId === song.id ? null : song.id,
-                            )
-                          }
-                          onKeyChange={(value) =>
-                            void handleKeyChange(song.id, value)
-                          }
-                          prefersReduced={prefersReduced}
-                        />
-                      ))}
-                    </motion.div>
-                    {result.totalPages > 1 ? (
-                      <div className="pt-3">
-                        <Pagination
-                          page={result.page}
-                          totalPages={result.totalPages}
-                          totalItems={result.totalItems}
-                          itemLabel="músicas"
-                          onPrevious={() => {
-                            setPages((current) => ({
-                              ...current,
-                              [bank]: result.page - 1,
-                            }));
-                            setExpandedId(null);
-                          }}
-                          onNext={() => {
-                            setPages((current) => ({
-                              ...current,
-                              [bank]: result.page + 1,
-                            }));
-                            setExpandedId(null);
-                          }}
-                        />
-                      </div>
-                    ) : null}
+                      <Plus className="size-3.5" aria-hidden="true" />
+                      Adicionar música
+                    </Link>
+                  ) : undefined
+                }
+                className="border-0 bg-transparent"
+              />
+            ) : (
+              <div>
+                <motion.div
+                  key={`${bank}-${debouncedQuery}-${selectedTagIds.join(",")}-${result.page}`}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={TRANSITION_BASE}
+                  className="divide-y divide-border"
+                >
+                  {result.items.map((song) => (
+                    <SongItem
+                      key={song.id}
+                      song={song}
+                      preferredKey={preferredKeys[song.id]}
+                      isAdmin={isAdmin}
+                      isExpanded={expandedId === song.id}
+                      onToggle={() =>
+                        setExpandedId(expandedId === song.id ? null : song.id)
+                      }
+                      onKeyChange={(value) =>
+                        void handleKeyChange(song.id, value)
+                      }
+                    />
+                  ))}
+                </motion.div>
+                {result.totalPages > 1 ? (
+                  <div className="pt-3">
+                    <Pagination
+                      page={result.page}
+                      totalPages={result.totalPages}
+                      totalItems={result.totalItems}
+                      itemLabel="músicas"
+                      onPrevious={() => {
+                        setPages((current) => ({
+                          ...current,
+                          [bank]: result.page - 1,
+                        }));
+                        setExpandedId(null);
+                      }}
+                      onNext={() => {
+                        setPages((current) => ({
+                          ...current,
+                          [bank]: result.page + 1,
+                        }));
+                        setExpandedId(null);
+                      }}
+                    />
                   </div>
-                )}
+                ) : null}
               </div>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
+            )}
+          </div>
+        </Collapsible>
       </section>
     );
   }

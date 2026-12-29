@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { updateAvatarAction } from "@/app/perfil/avatar-actions";
+import { AvatarMotion } from "@/components/avatar/avatar-motion";
 import { MusicianAvatar } from "@/components/avatar/musician-avatar";
 import { PageHeader } from "@/components/ui/page-header";
 import {
@@ -63,6 +64,7 @@ function AvatarLivePreview({
   config,
   label,
   instrumentPulseKey,
+  onPulse,
   glowColor,
   decorative = false,
   animateGlow = true,
@@ -72,6 +74,7 @@ function AvatarLivePreview({
   config: AvatarConfig;
   label?: string;
   instrumentPulseKey: number;
+  onPulse?: () => void;
   glowColor: string;
   decorative?: boolean;
   animateGlow?: boolean;
@@ -82,8 +85,10 @@ function AvatarLivePreview({
   const signature = JSON.stringify(config);
   return (
     <div
-      className={cn("relative aspect-220/260 w-full", className)}
+      className={cn("avatar-motion relative aspect-220/260 w-full", className)}
       data-avatar-preview-source={previewSource ? "true" : undefined}
+      onPointerEnter={onPulse}
+      onPointerDown={onPulse}
     >
       {animateGlow ? (
         <div
@@ -112,15 +117,13 @@ function AvatarLivePreview({
           key={signature}
           className="absolute inset-0 flex items-center justify-center"
           initial={
-            reducedMotion
-              ? false
-              : { opacity: 0, scale: 0.9, rotate: -2, filter: "blur(4px)" }
+            reducedMotion ? false : { opacity: 0, scale: 0.92, rotate: -1.5 }
           }
-          animate={{ opacity: 1, scale: 1, rotate: 0, filter: "blur(0px)" }}
+          animate={{ opacity: 1, scale: 1, rotate: 0 }}
           exit={
             reducedMotion
               ? { opacity: 0 }
-              : { opacity: 0, scale: 0.95, rotate: 1.5, filter: "blur(3px)" }
+              : { opacity: 0, scale: 0.96, rotate: 1 }
           }
           transition={
             reducedMotion
@@ -128,7 +131,6 @@ function AvatarLivePreview({
               : {
                   ...SPRING_SNAPPY,
                   opacity: { duration: 0.16, ease: EASE_OUT },
-                  filter: { duration: 0.16, ease: EASE_OUT },
                 }
           }
         >
@@ -549,6 +551,7 @@ export function AvatarEditor({
                 config={config}
                 label={`Pré-visualização do avatar de ${name}`}
                 instrumentPulseKey={instrumentPulseKey}
+                onPulse={() => pulseInstrument(config)}
                 glowColor={glowColor}
                 previewSource
                 className="max-w-87"
@@ -725,8 +728,9 @@ export function AvatarEditor({
                                 : "border-border bg-background text-foreground hover:border-input hover:bg-secondary/50",
                             )}
                           >
-                            <MusicianAvatar
+                            <AvatarMotion
                               config={previewConfig}
+                              name={option.label}
                               size={80}
                               decorative
                               className="h-auto w-20 max-w-full transition-transform duration-200 group-hover:scale-[1.03]"
@@ -803,7 +807,7 @@ export function AvatarEditor({
           aria-hidden="true"
           className="pointer-events-none fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 lg:hidden"
         >
-          <div className="rounded-2xl border border-border/80 bg-card/95 p-1.5 shadow-[0_18px_40px_-18px_rgb(var(--shadow-color)/0.45)] backdrop-blur-md">
+          <div className="rounded-2xl border border-border/80 bg-card p-1.5 shadow-[0_18px_40px_-18px_rgb(var(--shadow-color)/0.45)]">
             <AvatarLivePreview
               config={config}
               instrumentPulseKey={instrumentPulseKey}

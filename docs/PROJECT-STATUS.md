@@ -1,7 +1,6 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.36.0
-- **Versão atual**: 1.35.0
+- **Versão atual**: 1.49.5
 - **Fase atual**: Blocos A-M concluídos (presença online adicionada)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
@@ -13,6 +12,11 @@
 - Overdrive `Palco vivo` no editor de avatar, descrição curta de perfil até 100 caracteres, duas logos (pequena no computador e grande no telemóvel) com inversão independente por tema, favicon separado e opção de ocultar o nome no cabeçalho em `/admin/configuracoes`, metadados autenticados com a marca da organização e criação de organizações em diálogo modal.
 - Tipo de ministério explícito (`worship`, `diaconate`, `kids`, `other`) e ícone selecionável por suborganização, configuráveis na administração; o contexto de Louvor deixa de depender do nome.
 - Menu de conta móvel com toggle estável, aba de conta do mesmo tamanho das restantes e painel limitado pelas áreas seguras do iPhone.
+- Estabilidade móvel sem scroll horizontal: campos nativos de data e hora limitados ao contentor no iPhone, inputs e selects com largura máxima do contentor, grelhas flexíveis com `min-width: 0` e skeletons de carregamento nas páginas que ainda mostravam texto ou nada enquanto carregavam.
+- Avatar com animação de palco em todos os locais onde aparece, incluindo página inicial, perfil próprio, perfil de membro, diretório, menu da conta, administração de membros, convites e editor de avatar, com balanço em repouso e pulse do instrumento ao passar o rato ou tocar.
+- Primeiros passos na página inicial enquanto não forem ignorados, com conjuntos distintos por papel (admin master, administrador, líder, ministro e membro) e módulos ativos, mostrados depois do tour de instalação PWA no telemóvel e com o estado de `Ignorar` guardado em `localStorage` e limpo no logout.
+- Tipos de reunião em seleção múltipla no formulário de evento, permitindo misturar Reunião Extraordinária, Reunião Mensal e Ensaio Técnico, com compatibilidade para os valores únicos existentes.
+- Guia de administração em `/admin/ajuda` para administradores, admin masters e líderes, com explicação de todas as áreas geridas, ligações diretas e resumo de permissões por papel.
 - Menu e painel `/admin/master` exclusivos do admin master, com resumo global, pesquisa de organizações, totais de membros com suborganizações, ligação direta às configurações, troca de contexto e identificação do admin atual; página `/admin/membros` com seletor customizado de organização, filtros por suborganização e tags visíveis.
 - Página inicial com presença online (`user_presence`, heartbeat a cada 45 s), sugestões de louvores com adição pré-preenchida ao repertório, apagar individual/apagar todas e gestão de dízimos/ofertas obrigatoriamente completos.
 - Temas completos para claro e escuro (Verde-água, Azul, Violeta, Rosa, Âmbar, Ardósia e OLED/Off-white), guardados localmente e aplicados a toda a aplicação antes do primeiro render.
@@ -110,6 +114,8 @@ O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, c
 - `drizzle/0030_user_bio.sql` (`user.bio`)
 - `drizzle/0031_organization_ministry_type.sql` (`organization.ministry_type`)
 - `drizzle/0032_organization_ministry_icon.sql` (`organization.ministry_icon`)
+- `drizzle/0035_notifications_org_and_feedback.sql` (`notification_job.organization_id` para notificações de organização)
+- `drizzle/0036_notification_inbox_read_at.sql` (`notification_job.read_at` e índice para a central de notificações)
 
 ## Últimas Decisões Arquiteturais
 

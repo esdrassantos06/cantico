@@ -13,7 +13,7 @@ function event(id: string, name: string, eventDate: string): EventDetail {
     responsibleId: null,
     responsibleName: null,
     eventType: "service",
-    meetingType: null,
+    meetingTypes: [],
     ministers: [],
     songs: [],
     unavailabilities: [],

@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
   revalidateEventViews: vi.fn(),
   requestPasswordReset: vi.fn(),
   parseServerEnv: vi.fn(),
+  parsePublicEnv: vi.fn(),
+  sendNoticeEmail: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
@@ -20,7 +22,13 @@ vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
 vi.mock("@/lib/cache", () => ({
   revalidateEventViews: mocks.revalidateEventViews,
 }));
-vi.mock("@/lib/env", () => ({ parseServerEnv: mocks.parseServerEnv }));
+vi.mock("@/lib/env", () => ({
+  parseServerEnv: mocks.parseServerEnv,
+  parsePublicEnv: mocks.parsePublicEnv,
+}));
+vi.mock("@/lib/email/brevo", () => ({
+  sendNoticeEmail: mocks.sendNoticeEmail,
+}));
 vi.mock("@/lib/security/audit", () => ({
   recordAudit: vi.fn().mockResolvedValue(undefined),
 }));
@@ -62,12 +70,21 @@ function mockDb({
   return { update, set, updateWhere, returning, select, selectWhere };
 }
 
-function mockDeleteDb(deleted: { id: string }[]) {
+function mockDeleteDb(
+  deleted: { id: string }[],
+  member: { name: string; email: string }[] = [
+    { name: "Ana", email: "ana@igreja.org" },
+  ],
+) {
   const returning = vi.fn().mockResolvedValue(deleted);
   const where = vi.fn().mockReturnValue({ returning });
   const del = vi.fn().mockReturnValue({ where });
-  mocks.getDb.mockReturnValue({ delete: del });
-  return { delete: del, where, returning };
+  const limit = vi.fn().mockResolvedValue(member);
+  const selectWhere = vi.fn().mockReturnValue({ limit });
+  const from = vi.fn().mockReturnValue({ where: selectWhere });
+  const select = vi.fn().mockReturnValue({ from });
+  mocks.getDb.mockReturnValue({ select, delete: del });
+  return { delete: del, where, returning, select };
 }
 
 function mockFindMemberDb(member: { email: string }[]) {
@@ -147,7 +164,14 @@ describe("deleteMemberAction", () => {
     mocks.requireAdmin.mockResolvedValue({
       id: "admin-1",
       organizationId: "org-1",
+      brandName: "Cântico",
+      brandLogoLargeUrl: null,
+      brandLogoSmallUrl: null,
     });
+    mocks.parsePublicEnv.mockReturnValue({
+      NEXT_PUBLIC_APP_URL: "https://app.example.com",
+    });
+    mocks.sendNoticeEmail.mockResolvedValue(undefined);
   });
 
   it("impede apagar a própria conta", async () => {
@@ -179,6 +203,9 @@ describe("deleteMemberAction", () => {
 
     expect(result).toEqual({ ok: true });
     expect(db.delete).toHaveBeenCalled();
+    expect(mocks.sendNoticeEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "ana@igreja.org" }),
+    );
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/membros");
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/convites");
     expect(mocks.revalidateEventViews).toHaveBeenCalled();

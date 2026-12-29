@@ -35,7 +35,7 @@ export function OrganizationExitButton({
       className="btn btn-outline btn-sm disabled:cursor-not-allowed"
     >
       <ArrowLeft className="size-3.5" aria-hidden="true" />
-      {pending ? "A sair..." : "Organização principal"}
+      {pending ? "A voltar..." : "Voltar à organização principal"}
     </button>
   );
 }

@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import {
   Bell,
   BarChart3,
+  CircleHelp,
   Building2,
   ChevronUp,
   Crown,
@@ -38,7 +39,7 @@ import { signOutAndRedirect } from "@/lib/auth/sign-out-client";
 import { TRANSITION_BASE, TRANSITION_FAST } from "@/lib/motion";
 import { isRouteActive } from "@/lib/navigation/last-tab";
 import { cn } from "@/lib/utils";
-import { MusicianAvatar } from "@/components/avatar/musician-avatar";
+import { AvatarMotion } from "@/components/avatar/avatar-motion";
 import type { AvatarConfig } from "@/lib/avatar/config";
 
 type OverflowNavItem = {
@@ -175,7 +176,7 @@ export function UserMenu({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: TRANSITION_FAST }}
           transition={TRANSITION_BASE}
-          className="fixed inset-0 z-30 bg-foreground/20 backdrop-blur-[2px]"
+          className="fixed inset-0 z-30 bg-foreground/35"
           onClick={() => setOpen(false)}
         />
       ) : null}
@@ -214,10 +215,12 @@ export function UserMenu({
         >
           {variant === "mobile" ? (
             <div className="mb-1.5 flex items-center gap-3 border-b border-border px-3 pt-2 pb-3">
-              <MusicianAvatar
+              <AvatarMotion
                 config={avatarConfig}
+                name={displayName}
                 size={40}
                 decorative
+                containerClassName="shrink-0"
                 className="h-auto w-10 shrink-0"
               />
               <div className="min-w-0">
@@ -316,7 +319,7 @@ export function UserMenu({
 
           {canAccessInvites && !isAdmin ? (
             <>
-              <p className={sectionLabelClassName}>Convites</p>
+              <p className={sectionLabelClassName}>Gestão</p>
               <Link
                 href="/admin/convites"
                 prefetch
@@ -329,6 +332,19 @@ export function UserMenu({
                   aria-hidden="true"
                 />
                 Convites e adesões
+              </Link>
+              <Link
+                href="/admin/ajuda"
+                prefetch
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <CircleHelp
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Guia de administração
               </Link>
             </>
           ) : null}
@@ -400,6 +416,19 @@ export function UserMenu({
                   aria-hidden="true"
                 />
                 Registo de auditoria
+              </Link>
+              <Link
+                href="/admin/ajuda"
+                prefetch
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className={itemClassName}
+              >
+                <CircleHelp
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Guia de administração
               </Link>
             </>
           ) : null}
@@ -474,10 +503,12 @@ export function UserMenu({
           aria-controls={open ? menuId : undefined}
           className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-sidebar-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <MusicianAvatar
+          <AvatarMotion
             config={avatarConfig}
+            name={displayName}
             size={34}
             decorative
+            containerClassName="shrink-0"
             className="h-auto w-8.5 shrink-0"
           />
           <span className="min-w-0 flex-1">
@@ -526,10 +557,12 @@ export function UserMenu({
               : "bg-transparent text-muted-foreground group-hover:bg-secondary/70 group-hover:text-foreground group-active:scale-95",
           )}
         >
-          <MusicianAvatar
+          <AvatarMotion
             config={avatarConfig}
+            name={displayName}
             size={32}
             decorative
+            containerClassName="shrink-0"
             className={cn(
               "h-10 w-auto shrink-0 transition-transform duration-200",
               open && "scale-105",

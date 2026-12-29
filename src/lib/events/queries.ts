@@ -20,6 +20,7 @@ import type {
   EventSongDto,
   UserOption,
 } from "./types";
+import { parseMeetingTypes } from "./policy";
 
 export type AgendaItem = EventListItem & {
   assignment: string | null;
@@ -259,8 +260,10 @@ export async function getEventDetail(
     return (left.position ?? 0) - (right.position ?? 0);
   });
 
+  const { meetingType: rawMeetingType, ...eventFields } = found;
   return {
-    ...found,
+    ...eventFields,
+    meetingTypes: parseMeetingTypes(rawMeetingType),
     ministers: ministers.map((row) => ({
       id: row.id,
       userId: row.userId,

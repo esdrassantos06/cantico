@@ -16,6 +16,21 @@ export type SelectMenuOption = {
   disabled?: boolean;
 };
 
+interface SelectMenuProps {
+  id?: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  options: SelectMenuOption[];
+  ariaLabel: string;
+  disabled?: boolean;
+  placeholder?: string;
+  className?: string;
+  popupClassName?: string;
+  ariaInvalid?: boolean;
+  ariaDescribedBy?: string;
+  required?: boolean;
+}
+
 export function SelectMenu({
   id,
   value,
@@ -29,20 +44,7 @@ export function SelectMenu({
   ariaInvalid,
   ariaDescribedBy,
   required,
-}: {
-  id?: string;
-  value: string;
-  onValueChange: (value: string) => void;
-  options: SelectMenuOption[];
-  ariaLabel: string;
-  disabled?: boolean;
-  placeholder?: string;
-  className?: string;
-  popupClassName?: string;
-  ariaInvalid?: boolean;
-  ariaDescribedBy?: string;
-  required?: boolean;
-}) {
+}: SelectMenuProps) {
   const selected = options.find((option) => option.value === value);
   const selectedLabel = selected?.label ?? placeholder;
   const accessibleLabel =
@@ -62,7 +64,7 @@ export function SelectMenu({
         aria-describedby={ariaDescribedBy}
         aria-required={required ? true : undefined}
         className={cn(
-          "relative flex h-11 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-input bg-background pr-9 pl-3 text-left text-xs font-medium text-foreground transition-[border-color,box-shadow,background-color] hover:border-ring/60 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 data-popup-open:border-ring data-popup-open:ring-2 data-popup-open:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60",
+          "relative flex h-11 w-full min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-lg border border-input bg-background pr-9 pl-3 text-left text-xs font-medium text-foreground transition-[border-color,box-shadow,background-color] hover:border-ring/60 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 data-popup-open:border-ring data-popup-open:ring-2 data-popup-open:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60",
           ariaInvalid && "border-destructive/60",
           className,
         )}

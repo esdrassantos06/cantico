@@ -38,7 +38,7 @@ import { ClearOfflineDataButton } from "@/components/offline/clear-offline-data-
 import { ThemeSchemeSettings } from "@/components/profile/theme-scheme-settings";
 import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
 import { AvatarMorphFlight } from "@/components/avatar/avatar-morph-flight";
-import { MusicianAvatar } from "@/components/avatar/musician-avatar";
+import { AvatarMotion } from "@/components/avatar/avatar-motion";
 import { describeAvatar, type AvatarConfig } from "@/lib/avatar/config";
 
 const TAG_ICONS: Record<string, typeof Drum> = {
@@ -271,10 +271,11 @@ export function ProfileClient({
       >
         <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
           <div className="shrink-0" data-avatar-profile-target="true">
-            <MusicianAvatar
+            <AvatarMotion
               config={avatarConfig}
+              name={displayName}
               size={132}
-              label={`Avatar de ${displayName}`}
+              animateIdle
               className="h-auto w-33"
             />
           </div>
