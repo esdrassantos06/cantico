@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.50.3] - 2026-12-29
+
+### Alterado
+
+- Edição de versão no repertório com estado visual claro: cabeçalho `A editar versão <nome>`, selo `Em edição`, descrição de que a versão existente será substituída e botões `Guardar alterações` e `Cancelar edição`, distinguindo-a do formulário de adicionar nova versão.
+
+### Documentação
+
+- Versão `1.50.3` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.50.3`.
+
 ## [1.50.2] - 2026-12-29
 
 ### Alterado

@@ -130,10 +130,27 @@ export function VersionEditRow({
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
-        className="space-y-4 py-4"
+        className="my-2 space-y-4 rounded-xl border border-primary/30 bg-secondary/30 p-4"
       >
         <input type="hidden" {...register("songId")} />
         <input type="hidden" {...register("versionId")} />
+        <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3">
+          <div className="min-w-0 space-y-1">
+            <p className="section-title flex items-center gap-2">
+              <Pencil className="size-4 text-primary" aria-hidden="true" />
+              <span className="min-w-0 break-words">
+                A editar versão {versionTitle}
+              </span>
+            </p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Está a alterar uma versão já existente. Ao guardar, os dados
+              atuais desta versão são substituídos.
+            </p>
+          </div>
+          <span className="chip shrink-0 bg-accent text-accent-foreground">
+            Em edição
+          </span>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
             id={`${idPrefix}-label`}
@@ -188,7 +205,7 @@ export function VersionEditRow({
             disabled={isSubmitting}
             className="btn btn-primary btn-sm"
           >
-            {isSubmitting ? "A guardar..." : "Guardar versão"}
+            {isSubmitting ? "A guardar..." : "Guardar alterações"}
           </button>
           <button
             type="button"
@@ -196,7 +213,7 @@ export function VersionEditRow({
             onClick={() => setEditing(false)}
             className="btn btn-secondary btn-sm"
           >
-            Cancelar
+            Cancelar edição
           </button>
         </div>
       </form>
