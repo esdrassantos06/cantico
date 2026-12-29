@@ -175,6 +175,16 @@ function Makeup({ config }: { config: AvatarConfig }) {
   );
 }
 
+function fullBeardPath(head: AvatarConfig["head"]): string {
+  if (head === "round") {
+    return "M66 92 C66 113 77 128 93 135 C98 137 104 138 110 138 C116 138 122 137 127 135 C143 128 154 113 154 92 C151 103 146 111 139 117 C136 110 131 106 125 109 C123 112 122 120 119 123 Q110 126 101 123 C98 120 97 112 95 109 C89 106 84 110 81 117 C74 111 69 103 66 92 Z";
+  }
+  if (head === "oval") {
+    return "M68 93 C68 116 78 131 93 138 C98 140.5 104 142 110 142 C116 142 122 140.5 127 138 C142 131 152 116 152 93 C149 105 144 114 137 120 C134 112 129 107 124 110 C122 113 121 121 118 125 Q110 128 102 125 C99 121 98 113 96 110 C91 107 86 112 83 120 C76 114 71 105 68 93 Z";
+  }
+  return "M68 94 L68 111 C68 124 79 138 95 138 L125 138 C141 138 152 124 152 111 L152 94 C149 104 144 112 138 117 C135 110 130 106 124 109 C122 112 121 120 118 123 Q110 126 102 123 C99 120 98 112 96 109 C90 106 85 110 82 117 C76 112 71 104 68 94 Z";
+}
+
 function FacialHair({ config }: { config: AvatarConfig }) {
   if (config.facialHair === "none") return null;
   const color = avatarColor("hairColor", config.hairColor);
@@ -193,11 +203,7 @@ function FacialHair({ config }: { config: AvatarConfig }) {
   if (config.facialHair === "stubble") {
     return (
       <>
-        <path
-          d="M62 96 Q62 116 74 128 Q86 142 110 148 Q134 142 146 128 Q158 116 158 96 Q154 118 144 128 Q134 138 110 142 Q86 138 76 128 Q66 118 62 96 Z"
-          fill={color}
-          opacity="0.28"
-        />
+        <path d={fullBeardPath(config.head)} fill={color} opacity="0.28" />
         <path
           d="M95 112 Q102 107 110 111 Q118 107 125 112 Q118 116 110 114 Q102 116 95 112 Z"
           fill={color}
@@ -209,10 +215,7 @@ function FacialHair({ config }: { config: AvatarConfig }) {
   if (config.facialHair === "full") {
     return (
       <>
-        <path
-          d="M62 96 Q62 116 74 128 Q86 142 110 148 Q134 142 146 128 Q158 116 158 96 Q154 118 144 128 Q134 138 110 142 Q86 138 76 128 Q66 118 62 96 Z"
-          fill={color}
-        />
+        <path d={fullBeardPath(config.head)} fill={color} />
         {mustache}
       </>
     );
