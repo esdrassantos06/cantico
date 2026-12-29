@@ -53,7 +53,11 @@ export function TagManager({
 
   return (
     <div className="space-y-3">
-      <form onSubmit={handleCreate} className="flex flex-col gap-2 sm:flex-row">
+      <form
+        noValidate
+        onSubmit={handleCreate}
+        className="flex flex-col gap-2 sm:flex-row"
+      >
         <input
           name="name"
           required

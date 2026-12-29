@@ -60,7 +60,7 @@ export function OrganizationSettingsForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form noValidate onSubmit={handleSubmit} className="space-y-4">
       <input type="hidden" name="organizationId" value={organization.id} />
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_170px]">
         <label className="space-y-1.5 text-xs font-medium">

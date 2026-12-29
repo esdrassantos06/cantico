@@ -30,7 +30,12 @@ export function SongSuggestionForm() {
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="space-y-3">
+    <form
+      noValidate
+      ref={formRef}
+      onSubmit={handleSubmit}
+      className="space-y-3"
+    >
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <label

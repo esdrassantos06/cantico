@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.55.1] - 2026-12-30
+
+### Corrigido
+
+- Todos os formulários desativam a validação nativa do browser, evitando mensagens e bolhas nativas ao submeter.
+
+### Documentação
+
+- Versão `1.55.1` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.55.1`.
+
 ## [1.55.0] - 2026-12-30
 
 ### Alterado

@@ -105,7 +105,7 @@ export function EventMinisterRow({
             >
               <Pencil className="size-4" aria-hidden="true" />
             </button>
-            <form onSubmit={remove}>
+            <form noValidate onSubmit={remove}>
               <input type="hidden" name="eventId" value={eventId} />
               <input type="hidden" name="ministerId" value={minister.id} />
               {minister.userId ? (

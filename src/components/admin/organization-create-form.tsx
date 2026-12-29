@@ -49,6 +49,7 @@ export function OrganizationCreateForm({
 
   return (
     <form
+      noValidate
       onSubmit={handleSubmit}
       className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px_auto] sm:items-end"
     >

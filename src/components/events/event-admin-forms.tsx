@@ -36,7 +36,7 @@ export function EventDuplicateForm({ eventId }: { eventId: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form noValidate onSubmit={handleSubmit}>
       <input type="hidden" name="eventId" value={eventId} />
       <button
         type="submit"
@@ -94,6 +94,7 @@ export function EventStatusForm({ eventId, status }: EventStatusFormProps) {
 
   return (
     <form
+      noValidate
       onSubmit={handleSubmit}
       style={{ viewTransitionName: "event-status-control" }}
     >
@@ -183,7 +184,7 @@ export function EventDeleteForm({ eventId }: { eventId: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form noValidate onSubmit={handleSubmit}>
       <input type="hidden" name="eventId" value={eventId} />
       <button
         type="submit"
@@ -242,6 +243,7 @@ export function EventSubstituteForm({
 
   return (
     <form
+      noValidate
       id="substituir-membro"
       onSubmit={handleSubmit}
       className="scroll-mt-24 space-y-3 border-t border-border pt-4"

@@ -80,7 +80,10 @@ async function AuditView({
       />
 
       <section aria-label="Filtros de auditoria" className="surface p-5">
-        <form className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+        <form
+          noValidate
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end"
+        >
           <label className="space-y-1.5 text-xs font-medium">
             <span>Ação</span>
             <input

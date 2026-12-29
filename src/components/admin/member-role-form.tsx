@@ -68,6 +68,7 @@ export function MemberRoleForm({
 
   return (
     <form
+      noValidate
       onSubmit={handleSubmit}
       className="flex w-full items-center gap-2 sm:w-auto"
     >

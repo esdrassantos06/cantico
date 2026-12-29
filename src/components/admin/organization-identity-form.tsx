@@ -105,6 +105,7 @@ function AssetForm({
         </div>
       ) : null}
       <form
+        noValidate
         ref={formRef}
         onSubmit={handleSubmit}
         className="flex flex-col gap-2 sm:flex-row sm:items-center"

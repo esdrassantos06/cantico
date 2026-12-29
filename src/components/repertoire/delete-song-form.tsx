@@ -26,7 +26,7 @@ export function DeleteSongForm({ songId }: { songId: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form noValidate onSubmit={handleSubmit}>
       <input type="hidden" name="songId" value={songId} />
       <button
         type="submit"

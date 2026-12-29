@@ -253,7 +253,7 @@ export function VersionEditRow({
         >
           <Pencil className="size-4" aria-hidden="true" />
         </button>
-        <form onSubmit={onDelete}>
+        <form noValidate onSubmit={onDelete}>
           <input type="hidden" name="songId" value={songId} />
           <input type="hidden" name="versionId" value={version.id} />
           <button
