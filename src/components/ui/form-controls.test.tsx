@@ -11,20 +11,25 @@ import {
 } from "./form-controls";
 
 describe("form-controls", () => {
-  it("renderiza data e hora com ícone e campos padronizados", () => {
-    const dateHtml = renderToStaticMarkup(<DateField id="event-date" />);
+  it("renderiza data em dd/mm/aaaa com calendário e hora padronizados", () => {
+    const dateHtml = renderToStaticMarkup(
+      <DateField id="event-date" defaultValue="2026-12-31" />,
+    );
     const timeHtml = renderToStaticMarkup(<TimeField id="event-time" />);
 
+    expect(dateHtml).toContain('placeholder="dd/mm/aaaa"');
+    expect(dateHtml).toContain('value="31/12/2026"');
     expect(dateHtml).toContain('type="date"');
+    expect(dateHtml).toContain('aria-label="Abrir calendário"');
     expect(dateHtml).toContain("tabular-nums");
     expect(dateHtml).toContain("min-w-0");
     expect(dateHtml).toContain("max-w-full");
-    expect(dateHtml).toContain("appearance-none");
+    expect(timeHtml).toContain('placeholder="hh:mm"');
     expect(timeHtml).toContain('type="time"');
+    expect(timeHtml).toContain('aria-label="Abrir seletor de hora"');
     expect(timeHtml).toContain("tabular-nums");
     expect(timeHtml).toContain("min-w-0");
     expect(timeHtml).toContain("max-w-full");
-    expect(timeHtml).toContain("appearance-none");
   });
 
   it("renderiza número com botões de incremento e decremento", () => {

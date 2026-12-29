@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.53.0] - 2026-12-30
+
+### Adicionado
+
+- Novo input de calendário partilhado para todos os campos de data (eventos, ensaios e auditoria): estilo igual aos restantes campos da aplicação, formato fixo `dd/mm/aaaa`, ícone de calendário à direita e abertura do seletor nativo.
+
+### Documentação
+
+- Versão `1.53.0` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.53.0`.
+
 ## [1.52.0] - 2026-12-30
 
 ### Adicionado

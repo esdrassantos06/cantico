@@ -3,6 +3,7 @@
 import {
   forwardRef,
   useRef,
+  useState,
   type InputHTMLAttributes,
   type ReactNode,
 } from "react";
@@ -42,47 +43,335 @@ function FieldFrame({ id, label, error, hint, children }: FieldFrameProps) {
 
 type NativeInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
 
-export const DateField = forwardRef<HTMLInputElement, NativeInputProps>(
-  function DateField({ className, ...props }, ref) {
+function isValidDateParts(day: number, month: number, year: number): boolean {
+  if (
+    !Number.isInteger(day) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(year) ||
+    year < 1000 ||
+    year > 9999 ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > 31
+  ) {
+    return false;
+  }
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+function toIsoDate(day: number, month: number, year: number): string {
+  if (!isValidDateParts(day, month, year)) return "";
+  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function parseIsoOrBrDate(value: string | null | undefined): string {
+  if (!value) return "";
+  const trimmed = value.trim();
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (iso) {
+    return toIsoDate(Number(iso[3]), Number(iso[2]), Number(iso[1]));
+  }
+  const br = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmed);
+  if (br) {
+    return toIsoDate(Number(br[1]), Number(br[2]), Number(br[3]));
+  }
+  return "";
+}
+
+function formatIsoToBrDate(iso: string): string {
+  if (!iso) return "";
+  const [year, month, day] = iso.split("-");
+  return `${day}/${month}/${year}`;
+}
+
+function maskDateInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
+type DateFieldProps = Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "type" | "value" | "defaultValue" | "onChange"
+> & {
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: (value: string) => void;
+  calendarLabel?: string;
+};
+
+export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
+  function DateField(
+    {
+      id,
+      name,
+      value,
+      defaultValue,
+      onValueChange,
+      onBlur,
+      disabled,
+      required,
+      className,
+      "aria-invalid": ariaInvalid,
+      "aria-describedby": ariaDescribedBy,
+      calendarLabel = "Abrir calendário",
+      ...props
+    },
+    ref,
+  ) {
+    const initialIso = parseIsoOrBrDate(value ?? defaultValue);
+    const [state, setState] = useState({
+      iso: initialIso,
+      text: formatIsoToBrDate(initialIso),
+    });
+    const externalIso = value === undefined ? null : parseIsoOrBrDate(value);
+    const [lastExternalIso, setLastExternalIso] = useState(externalIso);
+    if (externalIso !== null && externalIso !== lastExternalIso) {
+      setLastExternalIso(externalIso);
+      if (externalIso !== state.iso) {
+        setState({
+          iso: externalIso,
+          text: formatIsoToBrDate(externalIso),
+        });
+      }
+    }
+    const pickerRef = useRef<HTMLInputElement>(null);
+    const iso = state.iso;
+    const text = state.text;
+
+    function handleTextChange(nextText: string) {
+      const masked = maskDateInput(nextText);
+      const nextIso = masked.length === 10 ? parseIsoOrBrDate(masked) : "";
+      setState((current) => ({
+        iso: nextIso === current.iso ? current.iso : nextIso,
+        text: masked,
+      }));
+      if (nextIso !== iso) onValueChange?.(nextIso);
+    }
+
+    function handlePickerChange(nextValue: string) {
+      const nextIso = parseIsoOrBrDate(nextValue);
+      setState({
+        iso: nextIso,
+        text: formatIsoToBrDate(nextIso),
+      });
+      onValueChange?.(nextIso);
+    }
+
+    function openPicker() {
+      if (disabled) return;
+      const picker = pickerRef.current;
+      if (!picker) return;
+      try {
+        if (typeof picker.showPicker === "function") {
+          picker.showPicker();
+        } else {
+          picker.focus();
+          picker.click();
+        }
+      } catch {
+        picker.focus();
+        picker.click();
+      }
+    }
+
     return (
       <div className="relative w-full min-w-0 max-w-full">
-        <CalendarDays
-          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
         <input
+          {...props}
           ref={ref}
-          type="date"
+          id={id}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="dd/mm/aaaa"
+          pattern="\d{2}/\d{2}/\d{4}"
+          title="Use o formato dd/mm/aaaa"
+          required={required}
+          disabled={disabled}
+          value={text}
+          onBlur={onBlur}
+          onChange={(event) => handleTextChange(event.target.value)}
+          aria-invalid={ariaInvalid}
+          aria-describedby={ariaDescribedBy}
           className={cn(
             fieldClassName,
-            "block w-full min-w-0 max-w-full overflow-hidden appearance-none pl-10 tabular-nums `scheme-light `scheme-dark",
+            "block w-full min-w-0 max-w-full pr-12 tabular-nums",
             className,
           )}
-          {...props}
         />
+        <input
+          ref={pickerRef}
+          type="date"
+          tabIndex={-1}
+          aria-hidden="true"
+          name={name}
+          value={iso}
+          disabled={disabled}
+          onChange={(event) => handlePickerChange(event.target.value)}
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
+        />
+        <button
+          type="button"
+          onClick={openPicker}
+          disabled={disabled}
+          aria-label={calendarLabel}
+          className="absolute top-1/2 right-1 inline-flex size-9 shrink-0 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+        >
+          <CalendarDays className="size-4" aria-hidden="true" />
+        </button>
       </div>
     );
   },
 );
 
-export const TimeField = forwardRef<HTMLInputElement, NativeInputProps>(
-  function TimeField({ className, ...props }, ref) {
+function parseTimeValue(value: string | null | undefined): string {
+  if (!value) return "";
+  const match = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
+  if (!match) return "";
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return "";
+  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
+
+function maskTimeInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 4);
+  if (digits.length <= 2) return digits;
+  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+}
+
+type TimeFieldProps = Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "type" | "value" | "defaultValue" | "onChange"
+> & {
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: (value: string) => void;
+  pickerLabel?: string;
+};
+
+export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
+  function TimeField(
+    {
+      id,
+      name,
+      value,
+      defaultValue,
+      onValueChange,
+      onBlur,
+      disabled,
+      required,
+      className,
+      "aria-invalid": ariaInvalid,
+      "aria-describedby": ariaDescribedBy,
+      pickerLabel = "Abrir seletor de hora",
+      ...props
+    },
+    ref,
+  ) {
+    const initialTime = parseTimeValue(value ?? defaultValue);
+    const [state, setState] = useState({
+      time: initialTime,
+      text: initialTime,
+    });
+    const externalTime = value === undefined ? null : parseTimeValue(value);
+    const [lastExternalTime, setLastExternalTime] = useState(externalTime);
+    if (externalTime !== null && externalTime !== lastExternalTime) {
+      setLastExternalTime(externalTime);
+      if (externalTime !== state.time) {
+        setState({ time: externalTime, text: externalTime });
+      }
+    }
+    const pickerRef = useRef<HTMLInputElement>(null);
+    const time = state.time;
+    const text = state.text;
+
+    function handleTextChange(nextText: string) {
+      const masked = maskTimeInput(nextText);
+      const nextTime = masked.length === 5 ? parseTimeValue(masked) : "";
+      setState((current) => ({
+        time: nextTime === current.time ? current.time : nextTime,
+        text: masked,
+      }));
+      if (nextTime !== time) onValueChange?.(nextTime);
+    }
+
+    function handlePickerChange(nextValue: string) {
+      const nextTime = parseTimeValue(nextValue);
+      setState({ time: nextTime, text: nextTime });
+      onValueChange?.(nextTime);
+    }
+
+    function openPicker() {
+      if (disabled) return;
+      const picker = pickerRef.current;
+      if (!picker) return;
+      try {
+        if (typeof picker.showPicker === "function") {
+          picker.showPicker();
+        } else {
+          picker.focus();
+          picker.click();
+        }
+      } catch {
+        picker.focus();
+        picker.click();
+      }
+    }
+
     return (
       <div className="relative w-full min-w-0 max-w-full">
-        <Clock
-          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
         <input
+          {...props}
           ref={ref}
-          type="time"
+          id={id}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="hh:mm"
+          pattern="\d{2}:\d{2}"
+          title="Use o formato hh:mm"
+          required={required}
+          disabled={disabled}
+          value={text}
+          onBlur={onBlur}
+          onChange={(event) => handleTextChange(event.target.value)}
+          aria-invalid={ariaInvalid}
+          aria-describedby={ariaDescribedBy}
           className={cn(
             fieldClassName,
-            "block w-full min-w-0 max-w-full overflow-hidden appearance-none pl-10 tabular-nums scheme-light dark:scheme-dark",
+            "block w-full min-w-0 max-w-full pr-12 tabular-nums",
             className,
           )}
-          {...props}
         />
+        <input
+          ref={pickerRef}
+          type="time"
+          tabIndex={-1}
+          aria-hidden="true"
+          name={name}
+          value={time}
+          disabled={disabled}
+          onChange={(event) => handlePickerChange(event.target.value)}
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
+        />
+        <button
+          type="button"
+          onClick={openPicker}
+          disabled={disabled}
+          aria-label={pickerLabel}
+          className="absolute top-1/2 right-1 inline-flex size-9 shrink-0 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+        >
+          <Clock className="size-4" aria-hidden="true" />
+        </button>
       </div>
     );
   },
@@ -169,18 +458,26 @@ type FormControlProps = NativeInputProps & {
   hint?: string;
 };
 
+type FormDateFieldProps = DateFieldProps & {
+  id: string;
+  label: string;
+  error?: string;
+  hint?: string;
+};
+
 export function FormDateField({
   id,
   label,
   error,
   hint,
   ...props
-}: FormControlProps) {
+}: FormDateFieldProps) {
   return (
     <FieldFrame id={id} label={label} error={error} hint={hint}>
       {(describedBy) => (
         <DateField
           id={id}
+          calendarLabel={`Abrir calendário de ${label}`}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           {...props}
@@ -190,18 +487,26 @@ export function FormDateField({
   );
 }
 
+type FormTimeFieldProps = TimeFieldProps & {
+  id: string;
+  label: string;
+  error?: string;
+  hint?: string;
+};
+
 export function FormTimeField({
   id,
   label,
   error,
   hint,
   ...props
-}: FormControlProps) {
+}: FormTimeFieldProps) {
   return (
     <FieldFrame id={id} label={label} error={error} hint={hint}>
       {(describedBy) => (
         <TimeField
           id={id}
+          pickerLabel={`Abrir seletor de hora de ${label}`}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           {...props}
