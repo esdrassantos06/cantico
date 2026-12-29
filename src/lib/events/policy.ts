@@ -2,6 +2,7 @@ import { z } from "zod";
 import { MUSICAL_KEYS, optionalBpmInputSchema } from "@/lib/repertoire/policy";
 
 export const MAX_NUMBERED_SONGS = 10;
+export const DEFAULT_VISIBLE_NUMBERED_SONGS = 4;
 export const MAX_EXTERNAL_SONGS = 3;
 
 export const SETLIST_CATEGORIES = [
