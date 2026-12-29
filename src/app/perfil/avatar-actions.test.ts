@@ -65,6 +65,7 @@ describe("updateAvatarAction", () => {
       target: expect.anything(),
       set: { config, updatedAt: expect.any(Date) },
     });
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/", "layout");
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/perfil");
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/perfil/avatar");

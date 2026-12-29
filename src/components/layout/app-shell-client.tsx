@@ -53,6 +53,7 @@ import {
   mobileNavLabelClass,
   mobileNavPillClass,
 } from "@/components/layout/nav-styles";
+import { splitMobileNav } from "@/lib/navigation/mobile-nav";
 import { cn } from "@/lib/utils";
 import type { AvatarConfig } from "@/lib/avatar/config";
 import { logoInvertClass, type LogoInvertTheme } from "@/lib/brand/logo-invert";
@@ -177,7 +178,9 @@ export function AppShellClient({ children, context }: AppShellProps) {
   const visibleNav = NAV_ITEMS.filter(isNavItemVisible);
   const visibleSidebar = SIDEBAR_ITEMS.filter(isNavItemVisible);
   const notificationsEnabled = modules.includes("notifications");
-  const compactMobileNav = visibleNav.length >= 7;
+  const { primary: mobilePrimaryNav, overflow: mobileOverflowNav } =
+    splitMobileNav(visibleNav);
+
   const isWidePage =
     pathname === "/perfil/avatar" || pathname.startsWith("/perfil/avatar/");
   const isOrganizationAdmin = canShowOrganizationAdminNav(
@@ -431,7 +434,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
 
       <div className="flex-1 flex flex-col md:pl-64 pb-20 md:pb-0">
         <OfflineStatus />
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur-xl sm:px-5 md:hidden">
+        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-border bg-background/90 px-4 py-2 backdrop-blur-xl sm:px-5 md:hidden">
           <Link
             href="/"
             prefetch
@@ -440,15 +443,14 @@ export function AppShellClient({ children, context }: AppShellProps) {
           >
             {brandMark(true)}
             {activeContextLabel !== context.brandName ? (
-              <span
-                className="mt-1 inline-flex max-w-[52vw] items-center gap-1.5 truncate text-[10px] leading-none text-muted-foreground"
-                title={activeContextLabel}
-              >
+              <span className="mt-1 flex min-w-0 items-start gap-1.5 text-[11px] leading-tight text-muted-foreground">
                 <span
-                  className="size-1.5 shrink-0 rounded-full bg-primary/70"
+                  className="mt-1 size-1.5 shrink-0 rounded-full bg-primary/70"
                   aria-hidden="true"
                 />
-                <span className="truncate">{activeContextLabel}</span>
+                <span className="min-w-0 break-words">
+                  {activeContextLabel}
+                </span>
               </span>
             ) : null}
           </Link>
@@ -491,10 +493,10 @@ export function AppShellClient({ children, context }: AppShellProps) {
         <div
           className="grid h-16 items-stretch px-0.5"
           style={{
-            gridTemplateColumns: `repeat(${visibleNav.length + 1}, minmax(0, 1fr))`,
+            gridTemplateColumns: `repeat(${mobilePrimaryNav.length + 1}, minmax(0, 1fr))`,
           }}
         >
-          {visibleNav.map((item) => {
+          {mobilePrimaryNav.map((item) => {
             const Icon = item.icon;
             const isActive = isRouteActive(pathname, item.href);
             return (
@@ -523,7 +525,6 @@ export function AppShellClient({ children, context }: AppShellProps) {
                   <span
                     className={cn(
                       mobileNavLabelClass,
-                      compactMobileNav && "text-[9px] tracking-[-0.02em]",
                       isActive ? "font-semibold" : "font-medium",
                     )}
                   >
@@ -537,7 +538,9 @@ export function AppShellClient({ children, context }: AppShellProps) {
             variant="mobile"
             organizationData={organizationData}
             avatarConfig={context.avatarConfig}
-            compact={compactMobileNav}
+            overflowNavItems={mobileOverflowNav.map(
+              ({ href, label, icon }) => ({ href, label, icon }),
+            )}
           />
         </div>
       </nav>

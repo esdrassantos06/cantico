@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import {
@@ -17,6 +18,7 @@ import {
   Settings2,
   ShieldCheck,
   Users,
+  type LucideIcon,
 } from "lucide-react";
 import {
   OrganizationSwitcher,
@@ -24,7 +26,6 @@ import {
 } from "@/components/layout/organization-switcher";
 import {
   mobileNavItemClass,
-  mobileNavLabelClass,
   mobileNavPillClass,
 } from "@/components/layout/nav-styles";
 import {
@@ -35,23 +36,31 @@ import {
 import { authClient } from "@/lib/auth/client";
 import { signOutAndRedirect } from "@/lib/auth/sign-out-client";
 import { TRANSITION_BASE, TRANSITION_FAST } from "@/lib/motion";
+import { isRouteActive } from "@/lib/navigation/last-tab";
 import { cn } from "@/lib/utils";
 import { MusicianAvatar } from "@/components/avatar/musician-avatar";
 import type { AvatarConfig } from "@/lib/avatar/config";
+
+type OverflowNavItem = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+};
 
 interface UserMenuProps {
   variant: "sidebar" | "mobile";
   organizationData?: OrganizationSwitcherData;
   avatarConfig: AvatarConfig;
-  compact?: boolean;
+  overflowNavItems?: OverflowNavItem[];
 }
 
 export function UserMenu({
   variant,
   organizationData,
   avatarConfig,
-  compact = false,
+  overflowNavItems = [],
 }: UserMenuProps) {
+  const pathname = usePathname();
   const { data } = authClient.useSession();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -246,6 +255,37 @@ export function UserMenu({
                   Organização e módulos
                 </Link>
               ) : null}
+            </>
+          ) : null}
+
+          {variant === "mobile" && overflowNavItems.length > 0 ? (
+            <>
+              <p className={cn(sectionLabelClassName, "pt-2")}>Navegação</p>
+              {overflowNavItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = isRouteActive(pathname, item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    prefetch
+                    role="menuitem"
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                    className={cn(
+                      itemClassName,
+                      isActive &&
+                        "bg-accent font-semibold text-accent-foreground",
+                    )}
+                  >
+                    <Icon
+                      className="size-4 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    {item.label}
+                  </Link>
+                );
+              })}
             </>
           ) : null}
 
@@ -488,22 +528,13 @@ export function UserMenu({
         >
           <MusicianAvatar
             config={avatarConfig}
-            size={20}
+            size={32}
             decorative
             className={cn(
-              "h-6 w-5 shrink-0 rounded-full transition-transform duration-200",
+              "h-10 w-auto shrink-0 transition-transform duration-200",
               open && "scale-105",
             )}
           />
-          <span
-            className={cn(
-              mobileNavLabelClass,
-              compact && "text-[9px] tracking-[-0.02em]",
-              open ? "font-semibold" : "font-medium",
-            )}
-          >
-            Menu
-          </span>
         </span>
       </button>
     </div>

@@ -1,9 +1,13 @@
 import { eq, inArray } from "drizzle-orm";
+import { cacheLife } from "next/cache";
 import { getDb } from "@/lib/db";
 import { userAvatar } from "@/lib/db/schema";
 import { parseAvatarConfig, type AvatarConfig } from "./config";
 
 export async function getUserAvatar(userId: string): Promise<AvatarConfig> {
+  "use cache: private";
+  cacheLife("hours");
+
   const [row] = await getDb()
     .select({ config: userAvatar.config })
     .from(userAvatar)
