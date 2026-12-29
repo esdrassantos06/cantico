@@ -93,7 +93,7 @@ export async function createSongAction(input: unknown): Promise<SongFormState> {
       spotifyUrl: first?.spotifyUrl?.trim() || null,
       originalKey: first?.originalKey?.trim() || null,
       bpm: parseBpm(first?.bpm),
-      musicalKey: first?.musicalKey?.trim() || null,
+      musicalKey: first?.originalKey?.trim() || null,
       chordsUrl: first?.chordsUrl?.trim() || null,
       chordsVerified: first?.chordsVerified ?? false,
     });
@@ -113,7 +113,7 @@ export async function createSongAction(input: unknown): Promise<SongFormState> {
           spotifyUrl: extra.spotifyUrl?.trim() || null,
           originalKey: extra.originalKey?.trim() || null,
           bpm: parseBpm(extra.bpm),
-          musicalKey: extra.musicalKey?.trim() || null,
+          musicalKey: extra.originalKey?.trim() || null,
           chordsUrl: extra.chordsUrl?.trim() || null,
           chordsVerified: extra.chordsVerified ?? false,
         })),
@@ -260,6 +260,7 @@ export async function addVersionAction(input: unknown): Promise<SongFormState> {
     return { error: "Esta versão já está registada para esta música." };
   }
 
+  const versionOriginalKey = parsed.data.originalKey?.trim() || null;
   const [createdVersion] = await db
     .insert(songVersion)
     .values({
@@ -270,9 +271,9 @@ export async function addVersionAction(input: unknown): Promise<SongFormState> {
       youtubeUrl: parsed.data.youtubeUrl?.trim() || null,
       youtubeMusicUrl: parsed.data.youtubeMusicUrl?.trim() || null,
       spotifyUrl: parsed.data.spotifyUrl?.trim() || null,
-      originalKey: parsed.data.originalKey?.trim() || null,
+      originalKey: versionOriginalKey,
       bpm: parseBpm(parsed.data.bpm),
-      musicalKey: parsed.data.musicalKey?.trim() || null,
+      musicalKey: versionOriginalKey,
       chordsUrl: parsed.data.chordsUrl?.trim() || null,
       chordsVerified: parsed.data.chordsVerified ?? false,
     })
@@ -288,7 +289,7 @@ export async function addVersionAction(input: unknown): Promise<SongFormState> {
     await db
       .update(song)
       .set({
-        originalKey: parsed.data.originalKey?.trim() || null,
+        originalKey: versionOriginalKey,
         bpm: parseBpm(parsed.data.bpm),
         chordsUrl: parsed.data.chordsUrl?.trim() || null,
         chordsVerified: parsed.data.chordsVerified ?? false,
@@ -379,7 +380,7 @@ export async function updateVersionAction(
       spotifyUrl: parsed.data.spotifyUrl?.trim() || null,
       originalKey: versionOriginalKey,
       bpm: versionBpm,
-      musicalKey: parsed.data.musicalKey?.trim() || null,
+      musicalKey: versionOriginalKey,
       chordsUrl: versionChordsUrl,
       chordsVerified: versionChordsVerified,
     })

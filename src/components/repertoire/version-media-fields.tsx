@@ -14,7 +14,6 @@ export function VersionMediaFields({
   registerSpotify,
   originalKeySelect,
   registerBpm,
-  keySelect,
   registerChords,
   registerChordsVerified,
   errors,
@@ -25,7 +24,6 @@ export function VersionMediaFields({
   registerSpotify: UseFormRegisterReturn;
   originalKeySelect: ReactNode;
   registerBpm: UseFormRegisterReturn;
-  keySelect: ReactNode;
   registerChords: UseFormRegisterReturn;
   registerChordsVerified: UseFormRegisterReturn;
   errors: {
@@ -34,7 +32,6 @@ export function VersionMediaFields({
     spotifyUrl?: string;
     originalKey?: string;
     bpm?: string;
-    musicalKey?: string;
     chordsUrl?: string;
   };
 }) {
@@ -134,15 +131,7 @@ export function VersionMediaFields({
             {...registerBpm}
           />
         </div>
-        <div className="space-y-1">
-          <FieldLabelRow
-            id={`${idPrefix}-key`}
-            label="Tom desta versão (opcional)"
-            error={errors.musicalKey}
-          />
-          {keySelect}
-        </div>
-        <div className="space-y-1">
+        <div className="space-y-1 sm:col-span-2">
           <FieldLabelRow
             id={`${idPrefix}-chords`}
             label="Link da cifra (opcional)"

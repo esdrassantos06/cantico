@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.51.1] - 2026-12-30
+
+### Corrigido
+
+- Cada versão passa a ter um único campo de tom (`Tom original`): removido o campo duplicado `Tom desta versão` dos formulários de criar música, adicionar versão e editar versão.
+- Dados antigos guardados em `song_version.musical_key` continuam a ser lidos como fallback quando `original_key` está vazio; ao guardar, os dois campos ficam sincronizados para não perder tons existentes.
+
+### Documentação
+
+- Versão `1.51.1` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.51.1`.
+
 ## [1.51.0] - 2026-12-29
 
 ### Adicionado

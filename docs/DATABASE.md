@@ -41,7 +41,8 @@
 
 - `original_key`: tom original opcional da versão.
 - `bpm`: andamento opcional da versão, inteiro entre 20 e 400.
-- `musical_key`, `chords_url`, `chords_verified`, `youtube_url`, `youtube_music_url` e `spotify_url`: dados próprios de cada versão.
+- `chords_url`, `chords_verified`, `youtube_url`, `youtube_music_url` e `spotify_url`: dados próprios de cada versão.
+- `musical_key`: campo legado mantido sincronizado com `original_key` para compatibilidade com tons já existentes; a interface usa apenas `original_key`.
 - A migração `0037_orange_nitro.sql` adiciona `original_key` e `bpm` às versões existentes a partir dos valores ao nível da música, sem perder dados antigos.
 
 ### `member_unavailability`

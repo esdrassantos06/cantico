@@ -168,7 +168,10 @@ function SongItem({
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {version.performer ?? song.mainArtist}
-                      {version.musicalKey ? ` · Tom ${version.musicalKey}` : ""}
+                      {version.originalKey
+                        ? ` · Tom ${version.originalKey}`
+                        : ""}
+                      {version.bpm ? ` · ${version.bpm} BPM` : ""}
                     </p>
                     {version.chordsUrl ? (
                       <a
@@ -360,7 +363,7 @@ export function RepertoireClient({
         const songKey =
           preferredKeys[song.id] ??
           song.originalKey ??
-          song.versions.find((version) => version.musicalKey)?.musicalKey ??
+          song.versions.find((version) => version.originalKey)?.originalKey ??
           "";
         if (songKey !== keyFilter) return false;
       }

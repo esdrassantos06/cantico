@@ -134,9 +134,6 @@ async function PublicSongContent({
                           ? ` · Tom original ${version.originalKey}`
                           : ""}
                         {version.bpm ? ` · ${version.bpm} BPM` : ""}
-                        {version.musicalKey
-                          ? ` · Tom ${version.musicalKey}`
-                          : ""}
                       </p>
                       {version.chordsUrl ? (
                         <a

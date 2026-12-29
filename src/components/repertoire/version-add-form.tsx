@@ -38,7 +38,6 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
       spotifyUrl: "",
       originalKey: "",
       bpm: "",
-      musicalKey: "",
       chordsUrl: "",
       chordsVerified: false,
     },
@@ -63,7 +62,6 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
         spotifyUrl: "",
         originalKey: "",
         bpm: "",
-        musicalKey: "",
         chordsUrl: "",
         chordsVerified: false,
       });
@@ -120,19 +118,6 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
           />
         }
         registerBpm={register("bpm")}
-        keySelect={
-          <RhfSelect
-            id="new-version-key"
-            control={control}
-            name="musicalKey"
-            ariaLabel="Tom desta versão"
-            placeholder="Sem tom definido"
-            options={[
-              { value: "", label: "Sem tom definido" },
-              ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
-            ]}
-          />
-        }
         registerChords={register("chordsUrl")}
         registerChordsVerified={register("chordsVerified")}
         errors={{
@@ -141,7 +126,6 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
           spotifyUrl: errors.spotifyUrl?.message,
           originalKey: errors.originalKey?.message,
           bpm: errors.bpm?.message,
-          musicalKey: errors.musicalKey?.message,
           chordsUrl: errors.chordsUrl?.message,
         }}
       />

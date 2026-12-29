@@ -145,9 +145,8 @@ export async function getSongsByBank(
         youtubeUrl: row.versionYoutubeUrl,
         youtubeMusicUrl: row.versionYoutubeMusicUrl,
         spotifyUrl: row.versionSpotifyUrl,
-        originalKey: row.versionOriginalKey,
+        originalKey: row.versionMusicalKey ?? row.versionOriginalKey,
         bpm: row.versionBpm,
-        musicalKey: row.versionMusicalKey,
         chordsUrl: row.versionChordsUrl,
         chordsVerified: row.versionChordsVerified ?? false,
       });
@@ -189,7 +188,7 @@ export async function getSongById(songId: string, organizationId: string) {
     .limit(1);
   if (!found) return null;
 
-  const versions = await db
+  const versionRows = await db
     .select({
       id: songVersion.id,
       label: songVersion.label,
@@ -198,15 +197,21 @@ export async function getSongById(songId: string, organizationId: string) {
       youtubeUrl: songVersion.youtubeUrl,
       youtubeMusicUrl: songVersion.youtubeMusicUrl,
       spotifyUrl: songVersion.spotifyUrl,
-      originalKey: songVersion.originalKey,
+      versionOriginalKey: songVersion.originalKey,
+      versionMusicalKey: songVersion.musicalKey,
       bpm: songVersion.bpm,
-      musicalKey: songVersion.musicalKey,
       chordsUrl: songVersion.chordsUrl,
       chordsVerified: songVersion.chordsVerified,
     })
     .from(songVersion)
     .where(eq(songVersion.songId, songId))
     .orderBy(asc(songVersion.createdAt));
+  const versions = versionRows.map(
+    ({ versionOriginalKey, versionMusicalKey, ...version }) => ({
+      ...version,
+      originalKey: versionMusicalKey ?? versionOriginalKey,
+    }),
+  );
 
   const tags = await db
     .select({ id: songTag.id, name: songTag.name, color: songTag.color })

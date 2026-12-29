@@ -39,7 +39,6 @@ export function SongCreateForm({
     spotifyUrl: "",
     originalKey: "",
     bpm: "",
-    musicalKey: "",
     chordsUrl: "",
     chordsVerified: false,
   };
@@ -157,20 +156,6 @@ export function SongCreateForm({
             />
           }
           registerBpm={register("version.bpm")}
-          keySelect={
-            <RhfSelect
-              id="version-key"
-              control={control}
-              name="version.musicalKey"
-              ariaLabel="Tom desta versão"
-              placeholder="Sem tom definido"
-              options={[
-                { value: "", label: "Sem tom definido" },
-                ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
-              ]}
-              error={errors.version?.musicalKey?.message}
-            />
-          }
           registerChords={register("version.chordsUrl")}
           registerChordsVerified={register("version.chordsVerified")}
           errors={{
@@ -179,7 +164,6 @@ export function SongCreateForm({
             spotifyUrl: errors.version?.spotifyUrl?.message,
             originalKey: errors.version?.originalKey?.message,
             bpm: errors.version?.bpm?.message,
-            musicalKey: errors.version?.musicalKey?.message,
             chordsUrl: errors.version?.chordsUrl?.message,
           }}
         />
@@ -262,20 +246,6 @@ export function SongCreateForm({
                 />
               }
               registerBpm={register(`extraVersions.${index}.bpm`)}
-              keySelect={
-                <RhfSelect
-                  id={`extra-${index}-key`}
-                  control={control}
-                  name={`extraVersions.${index}.musicalKey`}
-                  ariaLabel="Tom desta versão"
-                  placeholder="Sem tom definido"
-                  options={[
-                    { value: "", label: "Sem tom definido" },
-                    ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
-                  ]}
-                  error={errors.extraVersions?.[index]?.musicalKey?.message}
-                />
-              }
               registerChords={register(`extraVersions.${index}.chordsUrl`)}
               registerChordsVerified={register(
                 `extraVersions.${index}.chordsVerified`,
@@ -288,7 +258,6 @@ export function SongCreateForm({
                 originalKey:
                   errors.extraVersions?.[index]?.originalKey?.message,
                 bpm: errors.extraVersions?.[index]?.bpm?.message,
-                musicalKey: errors.extraVersions?.[index]?.musicalKey?.message,
                 chordsUrl: errors.extraVersions?.[index]?.chordsUrl?.message,
               }}
             />

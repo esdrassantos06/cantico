@@ -191,7 +191,6 @@ const versionFieldsShape = {
   spotifyUrl: spotifyUrlSchema,
   originalKey: optionalOriginalKeySchema,
   bpm: optionalBpmInputSchema,
-  musicalKey: optionalOriginalKeySchema,
   chordsUrl: optionalChordsUrlSchema,
   chordsVerified: z.boolean().optional(),
 };

@@ -92,7 +92,6 @@ export type PublicSong = {
     spotifyUrl: string | null;
     originalKey: string | null;
     bpm: number | null;
-    musicalKey: string | null;
     chordsUrl: string | null;
     chordsVerified: boolean;
   }[];
@@ -308,7 +307,7 @@ export async function getPublicSongById(
     .limit(1);
   if (!found) return null;
 
-  const versions = await db
+  const versionRows = await db
     .select({
       id: songVersion.id,
       label: songVersion.label,
@@ -317,15 +316,21 @@ export async function getPublicSongById(
       youtubeUrl: songVersion.youtubeUrl,
       youtubeMusicUrl: songVersion.youtubeMusicUrl,
       spotifyUrl: songVersion.spotifyUrl,
-      originalKey: songVersion.originalKey,
+      versionOriginalKey: songVersion.originalKey,
+      versionMusicalKey: songVersion.musicalKey,
       bpm: songVersion.bpm,
-      musicalKey: songVersion.musicalKey,
       chordsUrl: songVersion.chordsUrl,
       chordsVerified: songVersion.chordsVerified,
     })
     .from(songVersion)
     .where(eq(songVersion.songId, songId))
     .orderBy(asc(songVersion.createdAt));
+  const versions = versionRows.map(
+    ({ versionOriginalKey, versionMusicalKey, ...version }) => ({
+      ...version,
+      originalKey: versionMusicalKey ?? versionOriginalKey,
+    }),
+  );
   return {
     ...found,
     organizationLogoSmallInvertTheme: parseLogoInvertTheme(

@@ -32,7 +32,6 @@ interface VersionEditRowProps {
     spotifyUrl?: string | null;
     originalKey?: string | null;
     bpm?: number | null;
-    musicalKey?: string | null;
     chordsUrl?: string | null;
     chordsVerified?: boolean;
   };
@@ -55,7 +54,6 @@ function initialMedia(version: VersionEditRowProps["version"]) {
       version.bpm !== null && version.bpm !== undefined
         ? String(version.bpm)
         : "",
-    musicalKey: version.musicalKey ?? "",
     chordsUrl: version.chordsUrl ?? "",
     chordsVerified: version.chordsVerified ?? false,
   };
@@ -197,19 +195,6 @@ export function VersionEditRow({
             />
           }
           registerBpm={register("bpm")}
-          keySelect={
-            <RhfSelect
-              id={`${idPrefix}-media-key`}
-              control={control}
-              name="musicalKey"
-              ariaLabel="Tom desta versão"
-              placeholder="Sem tom definido"
-              options={[
-                { value: "", label: "Sem tom definido" },
-                ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
-              ]}
-            />
-          }
           registerChords={register("chordsUrl")}
           registerChordsVerified={register("chordsVerified")}
           errors={{
@@ -218,7 +203,6 @@ export function VersionEditRow({
             spotifyUrl: errors.spotifyUrl?.message,
             originalKey: errors.originalKey?.message,
             bpm: errors.bpm?.message,
-            musicalKey: errors.musicalKey?.message,
             chordsUrl: errors.chordsUrl?.message,
           }}
         />

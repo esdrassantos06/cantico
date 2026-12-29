@@ -22,6 +22,8 @@ describe("SongCreateForm", () => {
     expect(html).not.toContain('id="bpm"');
     expect(html.match(/id="version-original-key"/g)).toHaveLength(1);
     expect(html.match(/id="version-bpm"/g)).toHaveLength(1);
+    expect(html).not.toContain('id="version-key"');
+    expect(html).not.toContain("Tom desta versão");
     expect(html).toContain("BPM (opcional)");
   });
 });
