@@ -1,5 +1,50 @@
 # Changelog
 
+## [1.39.2] - 2026-12-29
+
+### Alterado
+
+- No menu da conta da barra móvel, o texto `Menu` foi substituído por uma versão maior do avatar do músico.
+
+### Documentação
+
+- Versão `1.39.2` em `package.json` e `worker/package.json`.
+
+## [1.39.1] - 2026-12-29
+
+### Corrigido
+
+- Barba cheia e barba por fazer alinhadas com o contorno de cada rosto (redondo, oval e quadrado); a barba cheia passa a preencher bochechas e queixo em vez de ficar só no contorno.
+
+### Documentação
+
+- Versão `1.39.1` em `package.json` e `worker/package.json`.
+
+## [1.39.0] - 2026-12-29
+
+### Alterado
+
+- O contexto ativo no cabeçalho móvel deixa de ser cortado e passa a poder quebrar linha.
+- A barra de navegação móvel mostra apenas `Início`, `Repertório`, `Eventos`, `Membros` e o menu da conta; `Ensaios`, `Agenda` e `Histórico` passam para a secção `Navegação` do menu móvel.
+- O avatar é guardado em cache privada para acelerar o carregamento da shell de navegação, com invalidação do layout ao atualizar o avatar.
+
+### Documentação
+
+- Versão `1.39.0` em `package.json` e `worker/package.json`.
+
+## [1.38.0] - 2026-12-29
+
+### Alterado
+
+- No formulário de equipa do evento, marcar `Convidado(a) sem conta` limpa a seleção de membro e bloqueia a seleção de membro da organização até o convidado ser guardado ou a opção ser desmarcada.
+- O formulário de equipa é reposto depois de guardar com sucesso.
+
+### Documentação
+
+- `AGENTS.md` atualizado para exigir a leitura da documentação relevante antes de alterar código e para detalhar as convenções de commits, issues e Pull Requests definidas em `CONTRIBUTING.md`, incluindo `pnpm format:check` e `pnpm build` nas verificações obrigatórias.
+- `docs/BUSINESS-RULES.md` atualizado com o bloqueio da seleção de membro ao escolher convidado sem conta.
+- Versão `1.38.0` em `package.json` e `worker/package.json`.
+
 ## [1.37.0] - 2026-12-28
 
 ### Adicionado

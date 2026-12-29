@@ -24,6 +24,7 @@
 - Eventos podem ser do tipo `service` ou `meeting`; reuniões têm subtipo Reunião Extraordinária, Reunião Mensal ou Ensaio Técnico (apenas admins/líderes criam).
 - Ensaio Técnico aceita apenas músicas externas até 2; as restantes reuniões não têm setlist.
 - A equipa aceita o participante fixo `Convidado(a)` sem conta, podendo existir uma escala só com convidados.
+- Ao marcar `Convidado(a) sem conta` no formulário de equipa, a seleção de membro da organização fica bloqueada e a seleção anterior é limpa; volta a ficar disponível depois de guardar o convidado ou desmarcar a opção.
 - Tons disponíveis incluem maiores e menores; nas listas os menores aparecem abaixo dos maiores.
 - Convites recentes podem ser limpos por admin com registo de auditoria.
 - Nome obrigatório, data obrigatória (`AAAA-MM-DD`), hora opcional (`HH:MM`), responsável opcional, estado `draft` ou `finalized`.
