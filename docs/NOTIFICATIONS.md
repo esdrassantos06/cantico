@@ -97,5 +97,5 @@ Gerar chaves com `npx web-push generate-vapid-keys`. Nunca expor a chave privada
 - Logout tenta revogar a inscrição push do dispositivo atual antes de terminar sessão.
 - Service Worker (`public/sw.js`) mostra a notificação e abre/foca `/eventos/[id]` ao clicar.
 - Ao abrir a ecrã inicial (`/`) num telemóvel, Android ou iOS, fora do modo standalone, o tour de instalação abre automaticamente em bottom sheet. Fechar o tour vale apenas para a sessão aberta; ao abrir o app de novo o tour volta a aparecer enquanto não estiver instalado. No computador e no modo instalado não aparece. Os `Primeiros passos` da Home só são revelados depois de fechar ou concluir este tour na sessão aberta.
-- O tour adapta os desenhos e o texto ao navegador: Safari, outros navegadores no iPhone/iPad (passo para abrir no Safari, com copiar endereço), Chrome e Samsung Internet no Android.
+- O tour adapta os desenhos e o texto ao navegador: Safari no iPhone/iPad, Chrome no Android e um passo para abrir no Safari ou no Chrome, com copiar endereço, quando o utilizador está noutro navegador.
 - O guia em `/notificacoes` usa os mesmos passos e ilustrações do tour, com opção de rever as instruções. No desktop mostra apenas a orientação para instalar no telemóvel.

@@ -127,8 +127,7 @@ function getInstallContext(device: DetectedDevice): InstallContext {
   if (device.platform === "ios") {
     browser = device.browser === "Safari" ? "safari" : "other";
   } else if (device.platform === "android") {
-    if (device.browser === "Samsung Internet") browser = "samsung";
-    else if (device.browser === "Chrome") browser = "chrome";
+    browser = device.browser === "Chrome" ? "chrome" : "other";
   }
   return {
     platform: device.platform,

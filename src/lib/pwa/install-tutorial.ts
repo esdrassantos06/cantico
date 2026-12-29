@@ -1,5 +1,5 @@
 export type InstallPlatform = "ios" | "android" | "desktop";
-export type InstallBrowser = "safari" | "chrome" | "samsung" | "other";
+export type InstallBrowser = "safari" | "chrome" | "other";
 
 export type InstallContext = {
   platform: InstallPlatform;
@@ -20,10 +20,9 @@ export type InstallStepId =
   | "ios-add-to-home"
   | "ios-confirm-add"
   | "ios-open-app"
+  | "android-open-chrome"
   | "android-chrome-menu"
   | "android-install-app"
-  | "android-samsung-menu"
-  | "android-samsung-add-home"
   | "android-confirm-install"
   | "android-open-app";
 
@@ -56,7 +55,7 @@ function detectBrowser(
     const isOtherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|GSA|DuckDuckGo/i.test(ua);
     return /Safari/i.test(ua) && !isOtherBrowser ? "safari" : "other";
   }
-  if (/SamsungBrowser/i.test(ua)) return "samsung";
+  if (/SamsungBrowser/i.test(ua)) return "other";
   if (/Chrome|Chromium|EdgA|OPR/i.test(ua)) return "chrome";
   return "other";
 }
@@ -147,26 +146,7 @@ export function getInstallTourSteps(context: InstallContext): InstallStep[] {
     ];
   }
 
-  if (context.browser === "samsung") {
-    return [
-      {
-        id: "android-samsung-menu",
-        title: "Toque no menu do navegador",
-        description:
-          "No Samsung Internet, o menu fica no canto inferior direito, no ícone de três linhas.",
-      },
-      {
-        id: "android-samsung-add-home",
-        title: "Escolha Adicionar página à ecrã inicial",
-        description:
-          "Se aparecer Instalar aplicativo, também funciona: escolha essa opção.",
-      },
-      ANDROID_CONFIRM_STEP,
-      ANDROID_OPEN_STEP,
-    ];
-  }
-
-  return [
+  const chromeSteps: InstallStep[] = [
     {
       id: "android-chrome-menu",
       title: "Toque no menu do Chrome",
@@ -181,5 +161,17 @@ export function getInstallTourSteps(context: InstallContext): InstallStep[] {
     },
     ANDROID_CONFIRM_STEP,
     ANDROID_OPEN_STEP,
+  ];
+
+  if (context.browser === "chrome") return chromeSteps;
+
+  return [
+    {
+      id: "android-open-chrome",
+      title: "Abra o Cântico no Chrome",
+      description:
+        "No Android, o app é instalado pelo Chrome. Copie o endereço e abra-o no Chrome para seguir os próximos passos.",
+    },
+    ...chromeSteps,
   ];
 }

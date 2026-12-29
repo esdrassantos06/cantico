@@ -37,7 +37,7 @@ function ProgressSegments({
   );
 }
 
-function CopyAddressButton() {
+function CopyAddressButton({ browser }: { browser: "Safari" | "Chrome" }) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -67,7 +67,7 @@ function CopyAddressButton() {
         {copied ? "Endereço copiado" : "Copiar endereço"}
       </button>
       <p role="status" className="text-xs text-muted-foreground">
-        {copied ? "Cole o endereço na barra do Safari." : ""}
+        {copied ? `Cole o endereço na barra do ${browser}.` : ""}
       </p>
     </div>
   );
@@ -221,7 +221,11 @@ export function InstallTourDialog({
                   {step.description}
                 </p>
               </div>
-              {step.id === "ios-open-safari" ? <CopyAddressButton /> : null}
+              {step.id === "ios-open-safari" ? (
+                <CopyAddressButton browser="Safari" />
+              ) : step.id === "android-open-chrome" ? (
+                <CopyAddressButton browser="Chrome" />
+              ) : null}
             </motion.div>
           </AnimatePresence>
         </div>

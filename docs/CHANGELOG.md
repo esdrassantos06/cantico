@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.49.8] - 2026-12-29
+
+### Alterado
+
+- Tutorial de instalação PWA deixa de ter passos e ilustrações próprios do Samsung Internet: no Android fica orientado ao Chrome e, quando o utilizador está noutro navegador, mostra primeiro o passo `Abra o Cântico no Chrome` com opção de copiar o endereço. No iPhone/iPad mantém o fluxo do Safari, incluindo o passo para abrir no Safari noutros navegadores.
+- Guia de administração e documentação atualizados para refletir os tutoriais de Chrome no Android e Safari no iPhone/iPad.
+
+### Documentação
+
+- Versão `1.49.8` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.49.8`.
+
 ## [1.49.7] - 2026-12-29
 
 ### Corrigido

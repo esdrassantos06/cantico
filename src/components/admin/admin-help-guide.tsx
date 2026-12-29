@@ -211,7 +211,7 @@ const GROUPS: HelpGroup[] = [
           "Cada membro ativa ou desativa notificações neste dispositivo e pode remover dispositivos antigos.",
           "No iPhone, as notificações só estão disponíveis com a app instalada no ecrã inicial em iOS 16.4 ou superior.",
           "As notificações são automáticas: alterações de eventos, lembretes de ensaios e escalas, indisponibilidade e substituições.",
-          "O guia de instalação do PWA explica como adicionar a aplicação ao ecrã inicial no iPhone, Android e Samsung Internet.",
+          "O guia de instalação do PWA explica como adicionar a aplicação ao ecrã inicial no Safari do iPhone/iPad e no Chrome do Android.",
         ],
       },
       {

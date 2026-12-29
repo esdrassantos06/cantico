@@ -30,4 +30,16 @@ describe("InstallTourDialog", () => {
     expect(html).toContain("Abra o Cântico no Safari");
     expect(html).toContain("Copiar endereço");
   });
+
+  it("oferece copiar o endereço quando o Android está noutro navegador", () => {
+    const html = renderToStaticMarkup(
+      <InstallTourDialog
+        context={{ platform: "android", browser: "other", standalone: false }}
+        onCloseAction={() => undefined}
+      />,
+    );
+
+    expect(html).toContain("Abra o Cântico no Chrome");
+    expect(html).toContain("Copiar endereço");
+  });
 });
