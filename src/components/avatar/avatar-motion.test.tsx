@@ -10,7 +10,7 @@ describe("AvatarMotion", () => {
         config={{ ...AVATAR_DEFAULTS, instrument: "guitar" }}
         name="Ana Silva"
         size={72}
-        className="h-auto w-[68px]"
+        className="h-auto w-17"
       />,
     );
 

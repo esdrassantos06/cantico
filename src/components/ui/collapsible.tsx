@@ -18,7 +18,7 @@ export function Collapsible({
       aria-hidden={open ? undefined : true}
       inert={!open}
       className={cn(
-        "grid transition-[grid-template-rows,opacity] duration-200 ease-[var(--ease-out)]",
+        "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
         open
           ? "grid-rows-[1fr] opacity-100"
           : "pointer-events-none grid-rows-[0fr] opacity-0",

@@ -105,7 +105,7 @@ export function OnboardingPanel({
     <section
       aria-label="Configuração inicial"
       className={cn(
-        "surface overflow-hidden transition-[padding] duration-300 ease-[var(--ease-out)]",
+        "surface overflow-hidden transition-[padding] duration-300 ease-out",
         collapsed ? "p-4 sm:p-5" : "p-5 sm:p-6",
       )}
     >

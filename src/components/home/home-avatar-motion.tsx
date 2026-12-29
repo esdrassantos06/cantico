@@ -17,7 +17,7 @@ export function HomeAvatarMotion({
       size={72}
       animateIdle
       containerClassName="home-avatar-motion"
-      className="h-auto w-[68px] sm:w-[76px]"
+      className="h-auto w-17 sm:w-19"
     />
   );
 }

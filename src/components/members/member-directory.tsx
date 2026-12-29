@@ -171,13 +171,13 @@ export function MemberProfileView({
         aria-label="Avatar e instrumentos"
         className="surface grid gap-5 p-5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:items-center sm:p-6"
       >
-        <div className="mx-auto flex w-full max-w-[220px] items-center justify-center rounded-2xl bg-[radial-gradient(circle_at_50%_35%,var(--accent),transparent_72%)] px-3 py-2 sm:max-w-none">
+        <div className="mx-auto flex w-full max-w-55 items-center justify-center rounded-2xl bg-[radial-gradient(circle_at_50%_35%,var(--accent),transparent_72%)] px-3 py-2 sm:max-w-none">
           <AvatarMotion
             config={member.avatar}
             name={member.name}
             size={260}
             animateIdle
-            className="h-auto w-full max-w-[210px]"
+            className="h-auto w-full max-w-52.5"
           />
         </div>
 

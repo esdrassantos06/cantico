@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.49.5] - 2026-12-29
+
+### Alterado
+
+- Classes Tailwind escritas com valores arbitrários passaram às formas canónicas equivalentes (`w-17`, `sm:w-19`, `max-w-52.5`, `max-w-55` e `ease-out`), sem alterar o resultado visual.
+
+### Documentação
+
+- Versão `1.49.5` em `package.json` e `worker/package.json`.
+
 ## [1.49.4] - 2026-12-29
 
 ### Corrigido
