@@ -45,6 +45,7 @@ async function MembersView() {
         organizationName={organizationName}
         contextName={admin.organizationName}
         isSuborganization={admin.isSuborganization}
+        showSwitch
       />
 
       {admin.role === "master" ? (

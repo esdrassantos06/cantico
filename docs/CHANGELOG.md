@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.49.2] - 2026-12-29
+
+### Adicionado
+
+- Botão `Trocar organização` no bloco `Organização em gestão` de `/admin/membros`, com ligação à escolha de contextos.
+
+### Documentação
+
+- Versão `1.49.2` em `package.json` e `worker/package.json`.
+
 ## [1.49.1] - 2026-12-29
 
 ### Corrigido
