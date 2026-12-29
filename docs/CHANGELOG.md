@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.50.1] - 2026-12-29
+
+### Alterado
+
+- Links de mídia no setlist usam os ícones das plataformas: logótipos próprios para YouTube, YouTube Music e Spotify em vez de ícones genéricos.
+
+### Documentação
+
+- Versão `1.50.1` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.50.1`.
+
 ## [1.50.0] - 2026-12-29
 
 ### Adicionado

@@ -81,6 +81,9 @@ describe("EventSongRow", () => {
     expect(html).toContain("Ouvir Música de teste no YouTube");
     expect(html).toContain("Ouvir Música de teste no YouTube Music");
     expect(html).toContain("Ouvir Música de teste no Spotify");
+    expect(html).toContain('data-media-icon="youtube"');
+    expect(html).toContain('data-media-icon="youtube-music"');
+    expect(html).toContain('data-media-icon="spotify"');
     expect(html).toContain("Abrir cifra verificada de Música de teste");
   });
 
