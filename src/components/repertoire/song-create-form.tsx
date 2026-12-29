@@ -9,7 +9,7 @@ import { createSongAction } from "@/app/repertorio/actions";
 import { VersionMediaFields } from "@/components/repertoire/version-media-fields";
 import { RhfSelect } from "@/components/ui/form-select";
 import { FieldLabelRow, FormField } from "@/components/ui/form-field";
-import { Checkbox, FormNumberField } from "@/components/ui/form-controls";
+import { FormNumberField } from "@/components/ui/form-controls";
 import { mediaFieldsFromUrl } from "@/lib/repertoire/media";
 import {
   BPM_MAX,
@@ -62,8 +62,6 @@ export function SongCreateForm({
       mainArtist: prefill?.mainArtist ?? "",
       originalKey: "",
       bpm: "",
-      chordsUrl: "",
-      chordsVerified: false,
       version: { ...emptyVersion, ...prefilledVersion },
       extraVersions: [],
     },
@@ -165,23 +163,6 @@ export function SongCreateForm({
             error={errors.bank?.message}
           />
         </div>
-      </div>
-
-      <FormField
-        id="chordsUrl"
-        label="Link da cifra (CifraClub, opcional)"
-        type="url"
-        maxLength={2048}
-        placeholder="https://www.cifraclub.com.br/..."
-        error={errors.chordsUrl?.message}
-        {...register("chordsUrl")}
-      />
-
-      <div className="flex min-h-11 items-center gap-2.5">
-        <Checkbox id="chordsVerified" {...register("chordsVerified")} />
-        <label htmlFor="chordsVerified" className="cursor-pointer text-sm">
-          Cifra verificada
-        </label>
       </div>
 
       <div className="space-y-4 border-t border-border pt-5">

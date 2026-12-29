@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.49.9] - 2026-12-29
+
+### Corrigido
+
+- Formulário de criação de música deixa de duplicar os campos de cifra: o link e o estado `Cifra verificada` ficam apenas na primeira versão, tal como nas restantes versões. Ao guardar, a cifra da primeira versão é copiada para o resumo da música para manter o link no cabeçalho e no repertório.
+- Adicionado teste de regressão para impedir a duplicação dos campos de cifra no formulário de criação.
+
+### Documentação
+
+- Versão `1.49.9` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.49.9`.
+
 ## [1.49.8] - 2026-12-29
 
 ### Alterado

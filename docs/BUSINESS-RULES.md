@@ -8,7 +8,7 @@
 - O mesmo link não pode repetir-se na mesma música.
 - Cada utilizador escolhe o seu tom preferido por música; a preferência é individual e privada.
 - Tom original é opcional ao criar/editar/importar músicas; na falta de preferência pessoal, é usado ao adicionar ao setlist quando definido.
-- Cifra do CifraClub é opcional e pode ser marcada como verificada manualmente ao criar, editar ou importar músicas; cada item da importação tem a sua própria opção.
+- Cifra do CifraClub é opcional e pode ser marcada como verificada manualmente ao criar, editar ou importar músicas; cada item da importação tem a sua própria opção. Na criação, a cifra é preenchida uma única vez na primeira versão e copiada para o resumo da música.
 - BPM (batidas por minuto) é opcional, inteiro entre 20 e 400; é guardado na música e copiado como snapshot para o setlist. Músicas externas criadas diretamente no evento também aceitam BPM opcional.
 - Tons aceites: `C`, `C#`, `Db`, `D`, `Eb`, `E`, `F`, `F#`, `Gb`, `G`, `Ab`, `A`, `Bb`, `B`.
 - O repertório permite filtrar por tags, tom (preferido, original ou da versão), última vez cantada e ordenar por título ou última utilização.

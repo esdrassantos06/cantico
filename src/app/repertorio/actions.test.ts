@@ -146,6 +146,28 @@ describe("createSongAction", () => {
     expect(mocks.invalidateOfficialSongsCache).toHaveBeenCalledWith(songId);
   });
 
+  it("copia a cifra da primeira versão para o resumo da música", async () => {
+    const db = mockCreateDb();
+
+    await createSongAction({
+      bank: "official",
+      title: "Mais",
+      mainArtist: "Lagoinha Worship",
+      version: {
+        youtubeUrl: "https://www.youtube.com/watch?v=LwsaGDvSPuw",
+        chordsUrl: "https://www.cifraclub.com.br/lagoinha-worship/mais/",
+        chordsVerified: true,
+      },
+    });
+
+    expect(db.songValues).toHaveBeenCalledWith(
+      expect.objectContaining({
+        chordsUrl: "https://www.cifraclub.com.br/lagoinha-worship/mais/",
+        chordsVerified: true,
+      }),
+    );
+  });
+
   it("apaga a sugestão de louvores ao guardar no repertório", async () => {
     const db = mockCreateDb(true);
 

@@ -58,6 +58,7 @@ export async function createSongAction(input: unknown): Promise<SongFormState> {
   let removedSuggestion = false;
   let suggestionOwnerId: string | null = null;
   await db.transaction(async (tx) => {
+    const first = parsed.data.version;
     const [created] = await tx
       .insert(song)
       .values({
@@ -67,13 +68,14 @@ export async function createSongAction(input: unknown): Promise<SongFormState> {
         mainArtist: parsed.data.mainArtist.trim(),
         originalKey: parsed.data.originalKey || null,
         bpm: parseBpm(parsed.data.bpm),
-        chordsUrl: parsed.data.chordsUrl?.trim() || null,
-        chordsVerified: parsed.data.chordsVerified ?? false,
+        chordsUrl:
+          parsed.data.chordsUrl?.trim() || first?.chordsUrl?.trim() || null,
+        chordsVerified:
+          parsed.data.chordsVerified ?? first?.chordsVerified ?? false,
         createdBy: admin.id,
       })
       .returning({ id: song.id });
     songId = created.id;
-    const first = parsed.data.version;
     const firstUrl = primaryVersionUrl({
       youtubeUrl: first?.youtubeUrl,
       youtubeMusicUrl: first?.youtubeMusicUrl,
