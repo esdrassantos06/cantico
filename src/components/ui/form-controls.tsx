@@ -1104,7 +1104,7 @@ export const Checkbox = forwardRef<
         aria-hidden="true"
         className="pointer-events-none flex size-4 items-center justify-center rounded border border-input bg-background text-transparent transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-hover:border-ring peer-focus-visible:ring-2 peer-focus-visible:ring-ring/40 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
       >
-        <Check className="size-3 stroke-[3]" />
+        <Check className="size-3 stroke-3" />
       </span>
     </span>
   );

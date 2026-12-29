@@ -143,7 +143,7 @@ export function VersionEditRow({
           <div className="min-w-0 space-y-1">
             <p className="section-title flex items-center gap-2">
               <Pencil className="size-4 text-primary" aria-hidden="true" />
-              <span className="min-w-0 break-words">
+              <span className="min-w-0 wrap-break-word">
                 A editar versão {versionTitle}
               </span>
             </p>
