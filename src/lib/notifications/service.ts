@@ -407,6 +407,7 @@ async function getScheduledUserIdsForDate(
   tx: Tx,
   organizationId: string,
   date: string,
+  suborganizationId?: string | null,
 ) {
   const rows = await tx
     .selectDistinct({ userId: eventMinister.userId })
@@ -415,6 +416,9 @@ async function getScheduledUserIdsForDate(
     .where(
       and(
         eq(event.organizationId, organizationId),
+        ...(suborganizationId
+          ? [eq(event.suborganizationId, suborganizationId)]
+          : []),
         eq(event.eventDate, date),
         sql`${event.status} <> 'cancelled'`,
       ),
@@ -434,6 +438,7 @@ async function syncRehearsalReminderJobs(
     .select({
       id: rehearsal.id,
       organizationId: rehearsal.organizationId,
+      suborganizationId: rehearsal.suborganizationId,
       kind: rehearsal.kind,
       weekday: rehearsal.weekday,
       date: rehearsal.date,
@@ -458,13 +463,14 @@ async function syncRehearsalReminderJobs(
       ),
     );
   const desired = new Map<string, { userId: string; scheduledAt: Date }>();
+  const scopeId = row.suborganizationId ?? row.organizationId;
   if (!row.cancelledAt) {
     if (row.kind === "extraordinary" && row.date) {
       const participants = await getRehearsalParticipantIds(tx, rehearsalId);
       const recipients =
         participants.length > 0
           ? participants
-          : await getOrganizationMemberIds(tx, row.organizationId);
+          : await getOrganizationMemberIds(tx, scopeId);
       const schedule = getReminderSchedule(
         row.date,
         row.startTime,
@@ -505,6 +511,7 @@ async function syncRehearsalReminderJobs(
           tx,
           row.organizationId,
           date,
+          row.suborganizationId,
         );
         if (scheduled.length === 0) continue;
         const schedule = getReminderSchedule(
@@ -590,6 +597,7 @@ export async function notifyRehearsal(input: {
       .select({
         id: rehearsal.id,
         organizationId: rehearsal.organizationId,
+        suborganizationId: rehearsal.suborganizationId,
         kind: rehearsal.kind,
         weekday: rehearsal.weekday,
         date: rehearsal.date,
@@ -600,7 +608,8 @@ export async function notifyRehearsal(input: {
       .where(eq(rehearsal.id, input.rehearsalId))
       .limit(1);
     if (!row) return;
-    const orgMembers = await getOrganizationMemberIds(tx, row.organizationId);
+    const scopeId = row.suborganizationId ?? row.organizationId;
+    const orgMembers = await getOrganizationMemberIds(tx, scopeId);
     const recipientSet = new Set<string>();
     if (row.kind === "extraordinary") {
       const participants = await getRehearsalParticipantIds(
@@ -615,6 +624,7 @@ export async function notifyRehearsal(input: {
           tx,
           row.organizationId,
           row.date,
+          row.suborganizationId,
         );
         for (const id of replacedScheduled) recipientSet.add(id);
       }
@@ -624,6 +634,7 @@ export async function notifyRehearsal(input: {
           tx,
           row.organizationId,
           date,
+          row.suborganizationId,
         );
         for (const id of scheduled) recipientSet.add(id);
       }

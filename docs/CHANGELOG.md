@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.49.3] - 2026-12-29
+
+### Corrigido
+
+- Notificações e lembretes de ensaios passam a ser limitados à suborganização do ensaio: membros de outras suborganizações, como Diaconia, deixam de receber avisos de ensaios de Louvor. A validação do worker também confirma a associação à suborganização antes do envio e cancela jobs antigos indevidos.
+- Navegação lateral de administração separada por ordem e grupos: `Administração` com membros, convites, estatísticas, configurações, auditoria e ajuda; `Admin master` com o painel e organizações; administradores veem `Organização` antes de `Administração`.
+
+### Documentação
+
+- Versão `1.49.3` em `package.json` e `worker/package.json`.
+
 ## [1.49.2] - 2026-12-29
 
 ### Adicionado

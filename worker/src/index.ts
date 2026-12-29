@@ -355,7 +355,7 @@ async function processJob(
              EXISTS (
                SELECT 1 FROM rehearsal r
                JOIN organization_member om
-                 ON om.organization_id = r.organization_id
+                 ON om.organization_id = COALESCE(r.suborganization_id, r.organization_id)
                WHERE r.id = $1 AND om.user_id = $2
              )
              OR EXISTS (

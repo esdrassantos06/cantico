@@ -195,37 +195,58 @@ export function AppShellClient({ children, context }: AppShellProps) {
     context.role === "master" ||
     context.role === "admin" ||
     context.role === "leader";
-  const adminNav = isOrganizationAdmin
-    ? [
-        context.role === "master"
-          ? { href: "/admin/master", label: "Admin master", icon: Crown }
-          : {
-              href: "/admin/organizacoes",
-              label: "Organização e módulos",
-              icon: Building2,
-            },
-        ...ADMIN_NAV_ITEMS,
-        ...(context.role === "master"
-          ? [
+  const adminNavSections: {
+    label: string;
+    items: { href: string; label: string; icon: typeof CalendarDays }[];
+  }[] = isOrganizationAdmin
+    ? context.role === "master"
+      ? [
+          { label: "Administração", items: ADMIN_NAV_ITEMS },
+          {
+            label: "Admin master",
+            items: [
+              {
+                href: "/admin/master",
+                label: "Painel do admin master",
+                icon: Crown,
+              },
               {
                 href: "/admin/organizacoes",
-                label: "Organizações",
+                label: "Organizações e módulos",
                 icon: Building2,
               },
-            ]
-          : []),
-      ]
+            ],
+          },
+        ]
+      : [
+          {
+            label: "Organização",
+            items: [
+              {
+                href: "/admin/organizacoes",
+                label: "Organização e módulos",
+                icon: Building2,
+              },
+            ],
+          },
+          { label: "Administração", items: ADMIN_NAV_ITEMS },
+        ]
     : isOrganizationLeader
       ? [
           {
-            href: "/admin/convites",
-            label: "Convites e adesões",
-            icon: Mail,
-          },
-          {
-            href: "/admin/ajuda",
-            label: "Guia de administração",
-            icon: CircleHelp,
+            label: "Gestão",
+            items: [
+              {
+                href: "/admin/convites",
+                label: "Convites e adesões",
+                icon: Mail,
+              },
+              {
+                href: "/admin/ajuda",
+                label: "Guia de administração",
+                icon: CircleHelp,
+              },
+            ],
           },
         ]
       : [];
@@ -421,14 +442,15 @@ export function AppShellClient({ children, context }: AppShellProps) {
             })}
           </div>
 
-          {adminNav.length > 0 ? (
-            <div className="mt-4 space-y-1 border-t border-sidebar-border pt-3">
+          {adminNavSections.map((section) => (
+            <div
+              key={section.label}
+              className="mt-4 space-y-1 border-t border-sidebar-border pt-3"
+            >
               <p className="px-2.5 pb-1 text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">
-                {isOrganizationLeader && !isOrganizationAdmin
-                  ? "Gestão"
-                  : "Administração"}
+                {section.label}
               </p>
-              {adminNav.map((item) => {
+              {section.items.map((item) => {
                 const Icon = item.icon;
                 const isActive = isRouteActive(pathname, item.href);
                 return (
@@ -462,7 +484,7 @@ export function AppShellClient({ children, context }: AppShellProps) {
                 );
               })}
             </div>
-          ) : null}
+          ))}
         </nav>
 
         <UserMenu

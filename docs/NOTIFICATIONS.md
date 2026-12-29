@@ -60,6 +60,7 @@ Instantes calculados em `src/lib/notifications/policy.ts` usando `APP_TIMEZONE` 
 
 - Ficheiro: `worker/src/index.ts`.
 - Para `member_substituted`, o worker confirma que o destinatário é o próprio membro substituído (`user_id = subject_user_id`) e que o evento não está cancelado.
+- Notificações de ensaios são limitadas à suborganização do ensaio; para ensaios fixos, os lembretes procuram membros escalados apenas em eventos dessa suborganização.
 - Reclama lotes com `FOR UPDATE SKIP LOCKED`, marca `processing` e liberta a transação antes de chamar o serviço push.
 - Recupera jobs presos em `processing` há mais de 10 minutos.
 - Envia com `web-push` usando VAPID; resposta 404/410 revoca a inscrição.
