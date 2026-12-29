@@ -54,8 +54,12 @@ test("login acessível e criação, finalização e partilha de evento", async (
   const eventName = `Culto E2E ${Date.now()}`;
   await page.goto("/eventos/novo");
   await page.getByLabel("Nome do evento").fill(eventName);
-  await page.getByLabel("Data").fill("2027-06-15");
-  await page.getByLabel("Hora (opcional)").fill("10:00");
+  await page
+    .getByRole("textbox", { name: "Data", exact: true })
+    .fill("15/06/2027");
+  await page
+    .getByRole("textbox", { name: "Hora (opcional)", exact: true })
+    .fill("10:00");
   await page.getByRole("button", { name: "Criar evento" }).click();
   await expect(page).toHaveURL(/\/eventos\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { name: eventName })).toBeVisible();

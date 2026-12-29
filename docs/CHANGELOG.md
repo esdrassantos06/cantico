@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.58.2] - 2026-12-30
+
+### Corrigido
+
+- Teste E2E atualizado para os campos próprios de data e hora (`dd/mm/aaaa` e `hh:mm`) e seletores acessíveis sem ambiguidade.
+
+### Documentação
+
+- Versão `1.58.2` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.58.2`.
+
 ## [1.58.1] - 2026-12-30
 
 ### Corrigido
