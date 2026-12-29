@@ -28,6 +28,7 @@ import {
   clearAllNotificationsAction,
   deleteNotificationAction,
   markAllNotificationsReadAction,
+  markAllNotificationsUnreadAction,
   markNotificationReadAction,
   markNotificationUnreadAction,
   removePushSubscriptionAction,
@@ -167,6 +168,7 @@ export function NotificationsClient({
   const router = useRouter();
   const [notifications, setNotifications] = useState(initialNotifications);
   const [markingAll, setMarkingAll] = useState(false);
+  const [markingAllUnread, setMarkingAllUnread] = useState(false);
   const [pendingNotificationId, setPendingNotificationId] = useState<
     string | null
   >(null);
@@ -459,6 +461,26 @@ export function NotificationsClient({
     }
   }
 
+  async function handleMarkAllUnread() {
+    if (markingAllUnread) return;
+    setMarkingAllUnread(true);
+    try {
+      const result = await markAllNotificationsUnreadAction();
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      setNotifications((current) =>
+        current.map((item) => (item.readAt ? { ...item, readAt: null } : item)),
+      );
+      router.refresh();
+    } catch {
+      toast.error("Não foi possível marcar as notificações como não lidas.");
+    } finally {
+      setMarkingAllUnread(false);
+    }
+  }
+
   async function handleRemoveSubscription(id: string) {
     setBusy(true);
     try {
@@ -521,6 +543,7 @@ export function NotificationsClient({
         : "text-foreground";
 
   const unreadCount = notifications.filter((item) => !item.readAt).length;
+  const readCount = notifications.length - unreadCount;
   const installedAndConfigured =
     device.standalone && permission === "granted" && Boolean(currentEndpoint);
   const installSection = (
@@ -589,6 +612,19 @@ export function NotificationsClient({
               {markingAll ? "A marcar..." : "Marcar todas como lidas"}
             </button>
           ) : null}
+          {readCount > 0 ? (
+            <button
+              type="button"
+              onClick={() => void handleMarkAllUnread()}
+              disabled={markingAllUnread}
+              className="btn btn-secondary btn-sm"
+            >
+              <RotateCcw className="size-3.5" aria-hidden="true" />
+              {markingAllUnread
+                ? "A desmarcar..."
+                : "Marcar todas como não lidas"}
+            </button>
+          ) : null}
           {notifications.length > 0 ? (
             <button
               type="button"
@@ -614,7 +650,7 @@ export function NotificationsClient({
             return (
               <li
                 key={item.id}
-                className={cn("flex items-stretch", unread && "bg-accent/30")}
+                className={cn("py-3.5", unread && "bg-accent/30")}
               >
                 <Link
                   href={item.href}
@@ -622,7 +658,7 @@ export function NotificationsClient({
                   onClick={() => {
                     if (unread) void handleMarkRead(item.id);
                   }}
-                  className="flex min-h-16 min-w-0 flex-1 items-start gap-3 px-5 py-4 transition-colors hover:bg-secondary/40 sm:px-6"
+                  className="flex min-h-10 min-w-0 items-start gap-3 px-5 py-1 transition-colors hover:bg-secondary/40 sm:px-6"
                 >
                   <span
                     className={cn(
@@ -657,36 +693,28 @@ export function NotificationsClient({
                     </span>
                   </span>
                 </Link>
-                <div className="flex shrink-0 items-center gap-0.5 pr-2">
+                <div className="mt-2 flex flex-wrap items-center gap-2 px-5 pl-10 sm:px-6 sm:pl-11">
                   <button
                     type="button"
                     onClick={() => void handleToggleRead(item)}
                     disabled={pending}
-                    aria-label={
-                      unread
-                        ? `Marcar notificação ${item.title} como lida`
-                        : `Desmarcar notificação ${item.title} como não lida`
-                    }
-                    title={
-                      unread ? "Marcar como lida" : "Desmarcar como não lida"
-                    }
-                    className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                    className="btn btn-secondary btn-sm"
                   >
                     {unread ? (
-                      <Check className="size-4" aria-hidden="true" />
+                      <Check className="size-3.5" aria-hidden="true" />
                     ) : (
-                      <RotateCcw className="size-4" aria-hidden="true" />
+                      <RotateCcw className="size-3.5" aria-hidden="true" />
                     )}
+                    {unread ? "Marcar como lida" : "Desmarcar como não lida"}
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleDeleteNotification(item.id)}
                     disabled={pending}
-                    aria-label={`Apagar notificação ${item.title}`}
-                    title="Apagar notificação"
-                    className="inline-flex size-11 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="btn btn-danger btn-sm"
                   >
-                    <Trash2 className="size-4" aria-hidden="true" />
+                    <Trash2 className="size-3.5" aria-hidden="true" />
+                    Apagar
                   </button>
                 </div>
               </li>

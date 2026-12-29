@@ -16,6 +16,7 @@ vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
 import {
   clearAllNotificationsAction,
   deleteNotificationAction,
+  markAllNotificationsUnreadAction,
   markNotificationUnreadAction,
 } from "./actions";
 
@@ -41,6 +42,18 @@ describe("ações da central de notificações", () => {
     const db = mockDb();
 
     const result = await markNotificationUnreadAction(notificationId);
+
+    expect(result).toEqual({ ok: true });
+    expect(db.updateSet).toHaveBeenCalledWith(
+      expect.objectContaining({ readAt: null }),
+    );
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/notificacoes");
+  });
+
+  it("desmarca todas as notificações como não lidas", async () => {
+    const db = mockDb();
+
+    const result = await markAllNotificationsUnreadAction();
 
     expect(result).toEqual({ ok: true });
     expect(db.updateSet).toHaveBeenCalledWith(

@@ -180,6 +180,26 @@ export async function clearAllNotificationsAction(): Promise<{
   return { ok: true };
 }
 
+export async function markAllNotificationsUnreadAction(): Promise<{
+  ok?: boolean;
+  error?: string;
+}> {
+  const currentUser = await requireUser();
+  await getDb()
+    .update(notificationJob)
+    .set({ readAt: null, updatedAt: new Date() })
+    .where(
+      and(
+        eq(notificationJob.userId, currentUser.id),
+        lte(notificationJob.scheduledAt, new Date()),
+        ne(notificationJob.status, "cancelled"),
+      ),
+    );
+  revalidatePath("/notificacoes");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 export async function markAllNotificationsReadAction(): Promise<{
   ok?: boolean;
   error?: string;

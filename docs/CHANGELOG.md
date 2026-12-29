@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.54.1] - 2026-12-30
+
+### Adicionado
+
+- Ações globais na central de notificações para `Marcar todas como lidas` e `Marcar todas como não lidas`, além de `Limpar tudo`.
+- Ações por notificação com rótulos visíveis: `Marcar como lida`/`Desmarcar como não lida` e `Apagar`.
+
+### Documentação
+
+- Versão `1.54.1` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.54.1`.
+
 ## [1.54.0] - 2026-12-30
 
 ### Adicionado
