@@ -20,6 +20,11 @@ import {
   hashShareToken,
   isShareTokenFormat,
 } from "./policy";
+import {
+  EMPTY_EVENT_SONG_LINKS,
+  resolveEventSongLinks,
+  type EventSongLinkFields,
+} from "@/lib/events/song-links";
 
 export type PublicEventMinister = {
   name: string;
@@ -27,7 +32,7 @@ export type PublicEventMinister = {
   isMinister: boolean;
 };
 
-export type PublicEventSong = {
+export type PublicEventSong = EventSongLinkFields & {
   id: string;
   slot: string;
   category: "numbered" | "offering" | "communion" | "post_word";
@@ -154,6 +159,8 @@ export async function getPublicEventByToken(
         slot: eventSong.slot,
         category: eventSong.category,
         position: eventSong.position,
+        songId: eventSong.songId,
+        versionId: eventSong.versionId,
         title: eventSong.title,
         mainArtist: eventSong.mainArtist,
         versionLabel: eventSong.versionLabel,
@@ -161,8 +168,17 @@ export async function getPublicEventByToken(
         versionUrl: eventSong.versionUrl,
         musicalKey: eventSong.musicalKey,
         bpm: eventSong.bpm,
+        liveYoutubeUrl: songVersion.youtubeUrl,
+        liveYoutubeMusicUrl: songVersion.youtubeMusicUrl,
+        liveSpotifyUrl: songVersion.spotifyUrl,
+        liveVersionChordsUrl: songVersion.chordsUrl,
+        liveVersionChordsVerified: songVersion.chordsVerified,
+        liveSongChordsUrl: song.chordsUrl,
+        liveSongChordsVerified: song.chordsVerified,
       })
       .from(eventSong)
+      .leftJoin(songVersion, eq(songVersion.id, eventSong.versionId))
+      .leftJoin(song, eq(song.id, eventSong.songId))
       .where(eq(eventSong.eventId, row.eventId)),
     db
       .select({ snapshot: eventSetlistReview.snapshot })
@@ -177,8 +193,36 @@ export async function getPublicEventByToken(
     communion: 2,
     post_word: 3,
   };
+  const liveLinksByVersion = new Map<string, EventSongLinkFields>();
+  const liveLinksBySong = new Map<string, EventSongLinkFields>();
+  const songsWithLinks: PublicEventSong[] = songs.map((item) => {
+    const {
+      songId,
+      versionId,
+      liveYoutubeUrl,
+      liveYoutubeMusicUrl,
+      liveSpotifyUrl,
+      liveVersionChordsUrl,
+      liveVersionChordsVerified,
+      liveSongChordsUrl,
+      liveSongChordsVerified,
+      ...songFields
+    } = item;
+    const links = resolveEventSongLinks({
+      youtubeUrl: liveYoutubeUrl,
+      youtubeMusicUrl: liveYoutubeMusicUrl,
+      spotifyUrl: liveSpotifyUrl,
+      versionChordsUrl: liveVersionChordsUrl,
+      versionChordsVerified: liveVersionChordsVerified,
+      songChordsUrl: liveSongChordsUrl,
+      songChordsVerified: liveSongChordsVerified,
+    });
+    if (versionId) liveLinksByVersion.set(versionId, links);
+    if (songId) liveLinksBySong.set(songId, links);
+    return { ...songFields, ...links };
+  });
   const approvedSnapshot = reviewRows[0]?.snapshot;
-  const visibleSongs = approvedSnapshot
+  const visibleSongs: PublicEventSong[] = approvedSnapshot
     ? approvedSnapshot.map((item) => ({
         id: item.id,
         slot: item.slot,
@@ -191,8 +235,13 @@ export async function getPublicEventByToken(
         versionUrl: item.versionUrl,
         musicalKey: item.musicalKey,
         bpm: item.bpm,
+        ...((item.versionId
+          ? liveLinksByVersion.get(item.versionId)
+          : undefined) ??
+          (item.songId ? liveLinksBySong.get(item.songId) : undefined) ??
+          EMPTY_EVENT_SONG_LINKS),
       }))
-    : songs;
+    : songsWithLinks;
   visibleSongs.sort((left, right) => {
     const categoryDiff = order[left.category] - order[right.category];
     if (categoryDiff !== 0) return categoryDiff;

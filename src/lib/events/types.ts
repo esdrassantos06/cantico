@@ -4,6 +4,7 @@ import type {
   MeetingType,
   SetlistCategory,
 } from "./policy";
+import type { EventSongLinkFields } from "./song-links";
 
 export type EventListItem = {
   id: string;
@@ -25,7 +26,7 @@ export type EventMinisterDto = {
   isGuest: boolean;
 };
 
-export type EventSongDto = {
+export type EventSongDto = EventSongLinkFields & {
   id: string;
   eventId: string;
   slot: string;
@@ -64,4 +65,7 @@ export type UserOption = {
   email: string;
 };
 
-export type EventSongSnapshot = Omit<EventSongDto, "eventId">;
+export type EventSongSnapshot = Omit<
+  EventSongDto,
+  "eventId" | keyof EventSongLinkFields
+>;

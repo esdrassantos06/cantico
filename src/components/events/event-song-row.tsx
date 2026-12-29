@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ExternalLink, Play, X } from "lucide-react";
+import { Play, X } from "lucide-react";
 import { EventSongActions } from "@/components/events/event-song-actions";
 import { EventSongKeySelect } from "@/components/events/event-song-key-select";
+import { SongChordLink, SongMediaLinks } from "@/components/events/song-links";
 import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
 import type { EventSongDto } from "@/lib/events/types";
 import { MediaFrame } from "@/components/media/media-frame";
@@ -26,7 +27,12 @@ export function EventSongRow({
   dragHandle,
 }: EventSongRowProps) {
   const isNumbered = /^\d+$/.test(label);
-  const preview = parseMediaUrl(item.versionUrl);
+  const previewUrl =
+    item.youtubeUrl ??
+    item.youtubeMusicUrl ??
+    item.spotifyUrl ??
+    item.versionUrl;
+  const preview = parseMediaUrl(previewUrl);
   const [previewOpen, setPreviewOpen] = useState(false);
 
   return (
@@ -79,15 +85,18 @@ export function EventSongRow({
               )}
             </button>
           ) : null}
-          <a
-            href={item.versionUrl}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Ouvir ${item.title}`}
-            className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          >
-            <ExternalLink className="size-4" aria-hidden="true" />
-          </a>
+          <SongMediaLinks
+            title={item.title}
+            versionUrl={item.versionUrl}
+            youtubeUrl={item.youtubeUrl}
+            youtubeMusicUrl={item.youtubeMusicUrl}
+            spotifyUrl={item.spotifyUrl}
+          />
+          <SongChordLink
+            title={item.title}
+            chordsUrl={item.chordsUrl}
+            chordsVerified={item.chordsVerified}
+          />
           {canEdit ? (
             <>
               <EventSongKeySelect
@@ -113,7 +122,7 @@ export function EventSongRow({
       </div>
       {previewOpen && preview ? (
         <div className="mt-3">
-          <MediaFrame url={item.versionUrl} title={item.title} />
+          <MediaFrame url={previewUrl} title={item.title} />
         </div>
       ) : null}
     </div>

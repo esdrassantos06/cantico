@@ -37,6 +37,11 @@ function song(bpm: number | null) {
     versionUrl: "https://example.com/video",
     musicalKey: "G",
     bpm,
+    youtubeUrl: null,
+    youtubeMusicUrl: null,
+    spotifyUrl: null,
+    chordsUrl: null,
+    chordsVerified: false,
   };
 }
 

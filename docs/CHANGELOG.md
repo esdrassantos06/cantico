@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.50.0] - 2026-12-29
+
+### Adicionado
+
+- Link `Cifra` no setlist do detalhe do evento, no histórico e na página pública de eventos partilhados, com indicação quando a cifra está verificada.
+- Todos os links de mídia disponíveis na versão selecionada são mostrados na página do evento e na página pública: YouTube, YouTube Music e Spotify aparecem em separado quando existem, com fallback para o link original.
+
+### Corrigido
+
+- A cifra e os links de mídia do setlist passam a ser lidos do repertório atual em vez de ficarem presos ao snapshot da música: adicionar ou alterar a cifra e os links depois de a música já estar no setlist atualiza o detalhe do evento e o link público, sem alterar o tom definido no evento nem o snapshot de título, artista e versão.
+
+### Documentação
+
+- Versão `1.50.0` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.50.0`.
+
 ## [1.49.9] - 2026-12-29
 
 ### Corrigido
