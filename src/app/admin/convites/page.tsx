@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 import { Mail, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
-import { MusicianAvatar } from "@/components/avatar/musician-avatar";
+import { AvatarMotion } from "@/components/avatar/avatar-motion";
 import { InviteAdminForm } from "@/components/auth/invite-admin-form";
 import { InviteRevokeForm } from "@/components/auth/invite-revoke-form";
 import { ClearInvitationsButton } from "@/components/auth/clear-invitations-button";
@@ -278,8 +278,9 @@ async function AdminView({
                   className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-border"
                   aria-hidden="true"
                 >
-                  <MusicianAvatar
+                  <AvatarMotion
                     config={member.avatar}
+                    name={member.name}
                     size={40}
                     decorative
                     className="h-auto w-10 shrink-0"

@@ -10,7 +10,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
-import { MusicianAvatar } from "@/components/avatar/musician-avatar";
+import { AvatarMotion } from "@/components/avatar/avatar-motion";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { MinistryIcon } from "@/components/organizations/ministry-icon";
 import { MemberAnonymizeForm } from "@/components/admin/member-anonymize-form";
@@ -59,8 +59,9 @@ function MemberSummary({
         )}
         aria-hidden="true"
       >
-        <MusicianAvatar
+        <AvatarMotion
           config={member.avatar}
+          name={member.name}
           size={44}
           decorative
           className="h-auto w-11 shrink-0"

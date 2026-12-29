@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { updateAvatarAction } from "@/app/perfil/avatar-actions";
+import { AvatarMotion } from "@/components/avatar/avatar-motion";
 import { MusicianAvatar } from "@/components/avatar/musician-avatar";
 import { PageHeader } from "@/components/ui/page-header";
 import {
@@ -63,6 +64,7 @@ function AvatarLivePreview({
   config,
   label,
   instrumentPulseKey,
+  onPulse,
   glowColor,
   decorative = false,
   animateGlow = true,
@@ -72,6 +74,7 @@ function AvatarLivePreview({
   config: AvatarConfig;
   label?: string;
   instrumentPulseKey: number;
+  onPulse?: () => void;
   glowColor: string;
   decorative?: boolean;
   animateGlow?: boolean;
@@ -82,8 +85,10 @@ function AvatarLivePreview({
   const signature = JSON.stringify(config);
   return (
     <div
-      className={cn("relative aspect-220/260 w-full", className)}
+      className={cn("avatar-motion relative aspect-220/260 w-full", className)}
       data-avatar-preview-source={previewSource ? "true" : undefined}
+      onPointerEnter={onPulse}
+      onPointerDown={onPulse}
     >
       {animateGlow ? (
         <div
@@ -549,6 +554,7 @@ export function AvatarEditor({
                 config={config}
                 label={`Pré-visualização do avatar de ${name}`}
                 instrumentPulseKey={instrumentPulseKey}
+                onPulse={() => pulseInstrument(config)}
                 glowColor={glowColor}
                 previewSource
                 className="max-w-87"
@@ -725,8 +731,9 @@ export function AvatarEditor({
                                 : "border-border bg-background text-foreground hover:border-input hover:bg-secondary/50",
                             )}
                           >
-                            <MusicianAvatar
+                            <AvatarMotion
                               config={previewConfig}
+                              name={option.label}
                               size={80}
                               decorative
                               className="h-auto w-20 max-w-full transition-transform duration-200 group-hover:scale-[1.03]"

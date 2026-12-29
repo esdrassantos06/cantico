@@ -44,6 +44,7 @@ describe("MembersDirectory", () => {
     expect(html).toContain("<svg");
     expect(html).toContain("Você");
     expect(html).toContain("O email não é partilhado");
+    expect(html).toContain("avatar-motion");
   });
 
   it("apresenta estado vazio quando o ministério não tem membros", () => {
@@ -73,6 +74,8 @@ describe("MemberProfileView", () => {
     expect(html).toContain("Guitarra");
     expect(html).toContain("Vocal");
     expect(html).toContain("Março de 2026");
+    expect(html).toContain("avatar-motion");
+    expect(html).toContain("Avatar de Ana Silva");
     expect(html).not.toContain("segredo@igreja.example");
     expect(html).not.toContain("Editar avatar");
   });

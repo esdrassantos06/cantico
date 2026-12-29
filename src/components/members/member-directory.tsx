@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, Music2, Pencil, UsersRound } from "lucide-react";
-import { MusicianAvatar } from "@/components/avatar/musician-avatar";
+import { AvatarMotion } from "@/components/avatar/avatar-motion";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { ORGANIZATION_ROLE_LABELS } from "@/lib/organizations/labels";
@@ -82,10 +82,12 @@ export function MembersDirectory({
                     prefetch
                     className="group flex min-h-20 items-center gap-3 px-4 py-3 transition-colors hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-5"
                   >
-                    <MusicianAvatar
+                    <AvatarMotion
                       config={member.avatar}
+                      name={member.name}
                       size={56}
                       decorative
+                      containerClassName="shrink-0"
                       className="h-auto w-14 shrink-0 transition-transform duration-200 group-hover:scale-[1.03]"
                     />
                     <div className="min-w-0 flex-1">
@@ -170,10 +172,10 @@ export function MemberProfileView({
         className="surface grid gap-5 p-5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:items-center sm:p-6"
       >
         <div className="mx-auto flex w-full max-w-[220px] items-center justify-center rounded-2xl bg-[radial-gradient(circle_at_50%_35%,var(--accent),transparent_72%)] px-3 py-2 sm:max-w-none">
-          <MusicianAvatar
+          <AvatarMotion
             config={member.avatar}
+            name={member.name}
             size={260}
-            label={`Avatar de ${member.name}`}
             className="h-auto w-full max-w-[210px]"
           />
         </div>
