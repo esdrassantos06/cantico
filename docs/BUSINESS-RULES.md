@@ -21,8 +21,8 @@
 
 ## Eventos
 
-- Eventos podem ser do tipo `service` ou `meeting`; reuniões têm subtipo Reunião Extraordinária, Reunião Mensal ou Ensaio Técnico (apenas admins/líderes criam).
-- Ensaio Técnico aceita apenas músicas externas até 2; as restantes reuniões não têm setlist.
+- Eventos podem ser do tipo `service` ou `meeting`; reuniões podem misturar vários subtipos entre Reunião Extraordinária, Reunião Mensal e Ensaio Técnico, escolhidos em seleção múltipla (apenas admins/líderes criam).
+- Reuniões não têm equipa nem atribuições; apenas setlist.
 - A equipa aceita o participante fixo `Convidado(a)` sem conta, podendo existir uma escala só com convidados.
 - Ao marcar `Convidado(a) sem conta` no formulário de equipa, a seleção de membro da organização fica bloqueada e a seleção anterior é limpa; volta a ficar disponível depois de guardar o convidado ou desmarcar a opção.
 - Tons disponíveis incluem maiores e menores; nas listas os menores aparecem abaixo dos maiores.
@@ -37,7 +37,8 @@
 - Escalas publicadas (`finalized`) são visíveis para todos os utilizadores autenticados na Agenda, Home, Eventos e detalhe do evento, mesmo sem estarem escalados; a atribuição pessoal fica em destaque. Rascunhos (`draft`) ficam restritos a administradores.
 - `isMinister` é uma permissão contextual por evento, não um papel global.
 - Administradores, líderes e admin master podem adicionar/remover músicas, escolher tons e reordenar o setlist diretamente.
-- Ministros autorizados podem propor alterações ao setlist (adicionar, remover, alterar tom ou reordenar), mas ficam pendentes em `event_setlist_review` até aceitação de um líder, administrador ou admin master; rejeitar repõe o snapshot anterior e aprovar sincroniza notificações.
+- Ministros autorizados podem propor alterações ao setlist (adicionar, remover, alterar tom ou reordenar), mas ficam pendentes em `event_setlist_review` até aceitação de um líder, administrador ou admin master; rejeitar repõe o snapshot anterior e aprovar sincroniza notificações. Ao propor, administradores, líderes e admin masters recebem notificação; ao aceitar ou rejeitar, o autor do pedido recebe a decisão.
+- Ao enviar uma sugestão de louvor, líderes, administradores e admin masters recebem notificação; quando a sugestão é adicionada ao repertório ou eliminada por um líder, o autor recebe notificação. Pedidos de adesão por link notificam líderes, administradores e admin masters e enviam email; aprovação e rejeição enviam email ao candidato. A substituição de um membro avisa o membro substituído; a remoção da organização e a anonimização enviam email ao membro.
 - Tags pessoais de instrumentos do perfil não concedem permissão nem definem a escala.
 
 ## Setlist e limites

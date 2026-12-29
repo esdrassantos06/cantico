@@ -1,6 +1,6 @@
 {
   "name": "cantico-worker",
-  "version": "1.39.2",
+  "version": "1.49.1",
   "private": true,
   "type": "module",
   "scripts": {
