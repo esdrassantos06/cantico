@@ -25,12 +25,14 @@ interface AddExistingSongFormProps {
   eventId: string;
   songs: SongWithVersions[];
   preferredKeys: Record<string, string>;
+  emptyMessage?: string;
 }
 
 export function AddExistingSongForm({
   eventId,
   songs,
   preferredKeys,
+  emptyMessage = "Nenhuma música encontrada.",
 }: AddExistingSongFormProps) {
   const [query, setQuery] = useState("");
   const {
@@ -165,7 +167,7 @@ export function AddExistingSongForm({
         </p>
         {filtered.length === 0 ? (
           <p className="rounded-xl border border-dashed border-border px-4 py-3 text-xs text-muted-foreground">
-            Nenhuma música encontrada.
+            {emptyMessage}
           </p>
         ) : (
           <div

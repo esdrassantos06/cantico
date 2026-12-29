@@ -6,18 +6,28 @@ import { AddNewExternalSongForm } from "@/components/events/add-new-external-son
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import type { SongWithVersions } from "@/lib/repertoire/types";
 
+type AddSongMode = "official" | "external" | "new";
+
 interface AddSongPanelProps {
   eventId: string;
-  songs: SongWithVersions[];
+  officialSongs: SongWithVersions[];
+  externalSongs: SongWithVersions[];
   preferredKeys: Record<string, string>;
 }
 
 export function AddSongPanel({
   eventId,
-  songs,
+  officialSongs,
+  externalSongs,
   preferredKeys,
 }: AddSongPanelProps) {
-  const [mode, setMode] = useState<"existing" | "new">("existing");
+  const [mode, setMode] = useState<AddSongMode>("official");
+
+  const songs = mode === "official" ? officialSongs : externalSongs;
+  const emptyMessage =
+    mode === "official"
+      ? "Nenhuma música oficial no repertório."
+      : "Nenhuma música externa registada. Use Criar nova para adicionar uma.";
 
   return (
     <div className="space-y-5">
@@ -26,12 +36,13 @@ export function AddSongPanel({
         ariaLabel="Adicionar música ao setlist"
         layoutId="add-song-mode-pill"
         value={mode}
-        onValueChange={(nextMode) => setMode(nextMode as "existing" | "new")}
+        onValueChange={(nextMode) => setMode(nextMode as AddSongMode)}
         items={[
-          { value: "existing", label: "Do repertório" },
-          { value: "new", label: "Nova música externa" },
+          { value: "official", label: "Oficial" },
+          { value: "external", label: "Externa" },
+          { value: "new", label: "Criar nova" },
         ]}
-        className="grid w-full grid-cols-2 gap-1 rounded-xl bg-secondary p-1 sm:inline-grid sm:w-auto"
+        className="grid w-full grid-cols-3 gap-1 rounded-xl bg-secondary p-1 sm:inline-grid sm:w-auto"
       />
 
       <div
@@ -41,14 +52,15 @@ export function AddSongPanel({
         aria-labelledby={`event-song-mode-tab-${mode}`}
         className="tab-panel-enter"
       >
-        {mode === "existing" ? (
+        {mode === "new" ? (
+          <AddNewExternalSongForm eventId={eventId} />
+        ) : (
           <AddExistingSongForm
             eventId={eventId}
             songs={songs}
             preferredKeys={preferredKeys}
+            emptyMessage={emptyMessage}
           />
-        ) : (
-          <AddNewExternalSongForm eventId={eventId} />
         )}
       </div>
     </div>

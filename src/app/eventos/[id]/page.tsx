@@ -130,7 +130,6 @@ async function EventDetailView({ id }: { id: string }) {
     isAdmin ? getActiveEventShare(event.id) : Promise.resolve(null),
     getEventSetlistReview(event.id),
   ]);
-  const allSongs = [...officialSongs, ...externalSongs];
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: parseServerEnv().APP_TIMEZONE,
     year: "numeric",
@@ -415,7 +414,8 @@ async function EventDetailView({ id }: { id: string }) {
           <div className="surface p-4 sm:p-5">
             <AddSongPanel
               eventId={event.id}
-              songs={allSongs}
+              officialSongs={officialSongs}
+              externalSongs={externalSongs}
               preferredKeys={preferredKeys}
             />
           </div>

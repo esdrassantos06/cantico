@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.52.0] - 2026-12-30
+
+### Adicionado
+
+- Painel `Adicionar música` no detalhe do evento dividido em três abas: `Oficial` (repertório oficial), `Externa` (músicas externas) e `Criar nova` (nova música externa), cada uma com pesquisa e estado vazio próprios.
+
+### Documentação
+
+- Versão `1.52.0` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.52.0`.
+
 ## [1.51.4] - 2026-12-30
 
 ### Corrigido
