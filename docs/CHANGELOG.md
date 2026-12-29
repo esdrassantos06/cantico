@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.51.0] - 2026-12-29
+
+### Adicionado
+
+- Tom original e BPM passam a ser campos por versão, ao lado do tom, cifra e links de mídia. Os formulários de criar música, adicionar versão e editar versão incluem `Tom original` e `BPM` em cada versão.
+- Migração `0037_orange_nitro.sql`: adiciona `song_version.original_key` e `song_version.bpm` e preenche as versões existentes com os valores que estavam guardados na música, sem perder dados antigos.
+
+### Alterado
+
+- `Dados da música` passa a editar apenas título, artista e banco; tom original, BPM e cifra ficam nas versões e são sincronizados com o resumo da música quando a primeira versão é criada ou editada.
+- `getSongsByBank` passa a incluir os campos de cada versão (links de mídia, tons, BPM, cifra) na listagem do repertório.
+- Setlist ao adicionar música usa o BPM da versão selecionada, com fallback para o BPM do resumo da música.
+
+### Documentação
+
+- Versão `1.51.0` em `package.json` e `worker/package.json`.
+- Estado do projeto, base de dados e regras de negócio atualizados.
+
 ## [1.50.4] - 2026-12-29
 
 ### Corrigido

@@ -30,6 +30,8 @@ interface VersionEditRowProps {
     youtubeUrl?: string | null;
     youtubeMusicUrl?: string | null;
     spotifyUrl?: string | null;
+    originalKey?: string | null;
+    bpm?: number | null;
     musicalKey?: string | null;
     chordsUrl?: string | null;
     chordsVerified?: boolean;
@@ -48,6 +50,11 @@ function initialMedia(version: VersionEditRowProps["version"]) {
     youtubeUrl: version.youtubeUrl ?? (isYoutube ? url : ""),
     youtubeMusicUrl: version.youtubeMusicUrl ?? (isYoutubeMusic ? url : ""),
     spotifyUrl: version.spotifyUrl ?? (isSpotify ? url : ""),
+    originalKey: version.originalKey ?? "",
+    bpm:
+      version.bpm !== null && version.bpm !== undefined
+        ? String(version.bpm)
+        : "",
     musicalKey: version.musicalKey ?? "",
     chordsUrl: version.chordsUrl ?? "",
     chordsVerified: version.chordsVerified ?? false,
@@ -176,6 +183,20 @@ export function VersionEditRow({
           registerYoutube={register("youtubeUrl")}
           registerYoutubeMusic={register("youtubeMusicUrl")}
           registerSpotify={register("spotifyUrl")}
+          originalKeySelect={
+            <RhfSelect
+              id={`${idPrefix}-media-original-key`}
+              control={control}
+              name="originalKey"
+              ariaLabel="Tom original"
+              placeholder="Sem tom definido"
+              options={[
+                { value: "", label: "Sem tom definido" },
+                ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+              ]}
+            />
+          }
+          registerBpm={register("bpm")}
           keySelect={
             <RhfSelect
               id={`${idPrefix}-media-key`}
@@ -195,6 +216,8 @@ export function VersionEditRow({
             youtubeUrl: errors.youtubeUrl?.message,
             youtubeMusicUrl: errors.youtubeMusicUrl?.message,
             spotifyUrl: errors.spotifyUrl?.message,
+            originalKey: errors.originalKey?.message,
+            bpm: errors.bpm?.message,
             musicalKey: errors.musicalKey?.message,
             chordsUrl: errors.chordsUrl?.message,
           }}

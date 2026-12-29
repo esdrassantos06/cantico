@@ -56,6 +56,8 @@ export async function getSongsByBank(
       versionYoutubeUrl: songVersion.youtubeUrl,
       versionYoutubeMusicUrl: songVersion.youtubeMusicUrl,
       versionSpotifyUrl: songVersion.spotifyUrl,
+      versionOriginalKey: songVersion.originalKey,
+      versionBpm: songVersion.bpm,
       versionMusicalKey: songVersion.musicalKey,
       versionChordsUrl: songVersion.chordsUrl,
       versionChordsVerified: songVersion.chordsVerified,
@@ -140,6 +142,14 @@ export async function getSongsByBank(
         label: row.versionLabel ?? null,
         performer: row.versionPerformer ?? null,
         url: row.versionUrl ?? "",
+        youtubeUrl: row.versionYoutubeUrl,
+        youtubeMusicUrl: row.versionYoutubeMusicUrl,
+        spotifyUrl: row.versionSpotifyUrl,
+        originalKey: row.versionOriginalKey,
+        bpm: row.versionBpm,
+        musicalKey: row.versionMusicalKey,
+        chordsUrl: row.versionChordsUrl,
+        chordsVerified: row.versionChordsVerified ?? false,
       });
     }
   }
@@ -188,6 +198,8 @@ export async function getSongById(songId: string, organizationId: string) {
       youtubeUrl: songVersion.youtubeUrl,
       youtubeMusicUrl: songVersion.youtubeMusicUrl,
       spotifyUrl: songVersion.spotifyUrl,
+      originalKey: songVersion.originalKey,
+      bpm: songVersion.bpm,
       musicalKey: songVersion.musicalKey,
       chordsUrl: songVersion.chordsUrl,
       chordsVerified: songVersion.chordsVerified,

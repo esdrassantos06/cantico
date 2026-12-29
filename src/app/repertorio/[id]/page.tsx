@@ -79,8 +79,6 @@ async function EditSongView({ id }: { id: string }) {
           bank={song.bank}
           title={song.title}
           mainArtist={song.mainArtist}
-          originalKey={song.originalKey}
-          bpm={song.bpm}
         />
       </section>
 
@@ -117,6 +115,10 @@ async function EditSongView({ id }: { id: string }) {
                   mainArtist={song.mainArtist}
                   version={{
                     ...version,
+                    originalKey:
+                      version.originalKey ??
+                      (versionIndex === 0 ? song.originalKey : null),
+                    bpm: version.bpm ?? (versionIndex === 0 ? song.bpm : null),
                     chordsUrl:
                       version.chordsUrl ??
                       (versionIndex === 0 ? song.chordsUrl : null),

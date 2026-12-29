@@ -90,6 +90,8 @@ export type PublicSong = {
     youtubeUrl: string | null;
     youtubeMusicUrl: string | null;
     spotifyUrl: string | null;
+    originalKey: string | null;
+    bpm: number | null;
     musicalKey: string | null;
     chordsUrl: string | null;
     chordsVerified: boolean;
@@ -315,6 +317,8 @@ export async function getPublicSongById(
       youtubeUrl: songVersion.youtubeUrl,
       youtubeMusicUrl: songVersion.youtubeMusicUrl,
       spotifyUrl: songVersion.spotifyUrl,
+      originalKey: songVersion.originalKey,
+      bpm: songVersion.bpm,
       musicalKey: songVersion.musicalKey,
       chordsUrl: songVersion.chordsUrl,
       chordsVerified: songVersion.chordsVerified,

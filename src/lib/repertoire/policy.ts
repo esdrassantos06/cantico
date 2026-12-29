@@ -189,6 +189,8 @@ const versionFieldsShape = {
   youtubeUrl: youtubeUrlSchema,
   youtubeMusicUrl: youtubeMusicUrlSchema,
   spotifyUrl: spotifyUrlSchema,
+  originalKey: optionalOriginalKeySchema,
+  bpm: optionalBpmInputSchema,
   musicalKey: optionalOriginalKeySchema,
   chordsUrl: optionalChordsUrlSchema,
   chordsVerified: z.boolean().optional(),

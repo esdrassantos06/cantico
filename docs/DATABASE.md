@@ -32,10 +32,17 @@
 
 ### `song` (campos da Fase 8 e BPM)
 
-- `original_key`: tom original da música.
-- `chords_url`: link de cifra (CifraClub) opcional.
-- `chords_verified`: indica se a cifra foi verificada manualmente.
-- `bpm`: andamento opcional em batidas por minuto (inteiro entre 20 e 400).
+- `original_key`: resumo do tom original da primeira versão, usado em listagens e pesquisas.
+- `chords_url`: resumo do link de cifra da primeira versão.
+- `chords_verified`: indica se a cifra da primeira versão foi verificada manualmente.
+- `bpm`: resumo do andamento da primeira versão em batidas por minuto.
+
+### `song_version` (campos por versão)
+
+- `original_key`: tom original opcional da versão.
+- `bpm`: andamento opcional da versão, inteiro entre 20 e 400.
+- `musical_key`, `chords_url`, `chords_verified`, `youtube_url`, `youtube_music_url` e `spotify_url`: dados próprios de cada versão.
+- A migração `0037_orange_nitro.sql` adiciona `original_key` e `bpm` às versões existentes a partir dos valores ao nível da música, sem perder dados antigos.
 
 ### `member_unavailability`
 

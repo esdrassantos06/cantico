@@ -1,6 +1,6 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.50.4
+- **Versão atual**: 1.51.0
 - **Fase atual**: Blocos A-M concluídos (presença online adicionada)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
@@ -116,6 +116,7 @@ O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, c
 - `drizzle/0032_organization_ministry_icon.sql` (`organization.ministry_icon`)
 - `drizzle/0035_notifications_org_and_feedback.sql` (`notification_job.organization_id` para notificações de organização)
 - `drizzle/0036_notification_inbox_read_at.sql` (`notification_job.read_at` e índice para a central de notificações)
+- `drizzle/0037_orange_nitro.sql` (`song_version.original_key`, `song_version.bpm` e preenchimento das versões existentes com os valores ao nível da música)
 
 ## Últimas Decisões Arquiteturais
 

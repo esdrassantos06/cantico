@@ -423,6 +423,7 @@ export async function getSongWithVersionForEvent(
       versionLabel: songVersion.label,
       versionPerformer: songVersion.performer,
       versionUrl: songVersion.url,
+      versionBpm: songVersion.bpm,
       bpm: song.bpm,
     })
     .from(song)
@@ -436,7 +437,9 @@ export async function getSongWithVersionForEvent(
     )
     .limit(1);
 
-  return row ?? null;
+  if (!row) return null;
+  const { versionBpm, ...songFields } = row;
+  return { ...songFields, bpm: versionBpm ?? songFields.bpm };
 }
 
 export type EventMinisterRow = EventMinisterDto;

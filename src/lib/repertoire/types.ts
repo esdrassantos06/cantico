@@ -9,6 +9,8 @@ export type SongVersionDto = {
   youtubeMusicUrl?: string | null;
   spotifyUrl?: string | null;
   musicalKey?: string | null;
+  originalKey?: string | null;
+  bpm?: number | null;
   chordsUrl?: string | null;
   chordsVerified?: boolean;
 };

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 import { Checkbox } from "@/components/ui/form-controls";
 import { FieldLabelRow, fieldClassName } from "@/components/ui/form-field";
+import { BPM_MAX, BPM_MIN } from "@/lib/repertoire/policy";
 import { cn } from "@/lib/utils";
 
 export function VersionMediaFields({
@@ -11,6 +12,8 @@ export function VersionMediaFields({
   registerYoutube,
   registerYoutubeMusic,
   registerSpotify,
+  originalKeySelect,
+  registerBpm,
   keySelect,
   registerChords,
   registerChordsVerified,
@@ -20,6 +23,8 @@ export function VersionMediaFields({
   registerYoutube: UseFormRegisterReturn;
   registerYoutubeMusic: UseFormRegisterReturn;
   registerSpotify: UseFormRegisterReturn;
+  originalKeySelect: ReactNode;
+  registerBpm: UseFormRegisterReturn;
   keySelect: ReactNode;
   registerChords: UseFormRegisterReturn;
   registerChordsVerified: UseFormRegisterReturn;
@@ -27,6 +32,8 @@ export function VersionMediaFields({
     youtubeUrl?: string;
     youtubeMusicUrl?: string;
     spotifyUrl?: string;
+    originalKey?: string;
+    bpm?: string;
     musicalKey?: string;
     chordsUrl?: string;
   };
@@ -97,6 +104,36 @@ export function VersionMediaFields({
         para ouvir e usar o preview. A cifra é o link separado para tocar.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1">
+          <FieldLabelRow
+            id={`${idPrefix}-original-key`}
+            label="Tom original (opcional)"
+            error={errors.originalKey}
+          />
+          {originalKeySelect}
+        </div>
+        <div className="space-y-1">
+          <FieldLabelRow
+            id={`${idPrefix}-bpm`}
+            label="BPM (opcional)"
+            error={errors.bpm}
+          />
+          <input
+            id={`${idPrefix}-bpm`}
+            type="number"
+            inputMode="numeric"
+            min={BPM_MIN}
+            max={BPM_MAX}
+            step={1}
+            placeholder="Ex.: 120"
+            aria-invalid={errors.bpm ? true : undefined}
+            className={cn(
+              fieldClassName,
+              errors.bpm && "border-destructive/60",
+            )}
+            {...registerBpm}
+          />
+        </div>
         <div className="space-y-1">
           <FieldLabelRow
             id={`${idPrefix}-key`}

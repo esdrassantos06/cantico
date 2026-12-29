@@ -15,14 +15,14 @@ describe("SongEditForm", () => {
         bank="official"
         title="Teu Toque"
         mainArtist="Get Worship"
-        originalKey={null}
-        bpm={null}
       />,
     );
 
     expect(html).not.toContain("Link da cifra");
     expect(html).not.toContain("Cifra verificada");
     expect(html).not.toContain('id="chordsUrl"');
+    expect(html).not.toContain("Tom original");
+    expect(html).not.toContain('id="bpm"');
     expect(html).toContain("Guardar alterações");
   });
 });

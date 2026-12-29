@@ -36,6 +36,8 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
       youtubeUrl: "",
       youtubeMusicUrl: "",
       spotifyUrl: "",
+      originalKey: "",
+      bpm: "",
       musicalKey: "",
       chordsUrl: "",
       chordsVerified: false,
@@ -59,6 +61,8 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
         youtubeUrl: "",
         youtubeMusicUrl: "",
         spotifyUrl: "",
+        originalKey: "",
+        bpm: "",
         musicalKey: "",
         chordsUrl: "",
         chordsVerified: false,
@@ -102,6 +106,20 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
         registerYoutube={register("youtubeUrl")}
         registerYoutubeMusic={register("youtubeMusicUrl")}
         registerSpotify={register("spotifyUrl")}
+        originalKeySelect={
+          <RhfSelect
+            id="new-version-original-key"
+            control={control}
+            name="originalKey"
+            ariaLabel="Tom original"
+            placeholder="Sem tom definido"
+            options={[
+              { value: "", label: "Sem tom definido" },
+              ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+            ]}
+          />
+        }
+        registerBpm={register("bpm")}
         keySelect={
           <RhfSelect
             id="new-version-key"
@@ -121,6 +139,8 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
           youtubeUrl: errors.youtubeUrl?.message,
           youtubeMusicUrl: errors.youtubeMusicUrl?.message,
           spotifyUrl: errors.spotifyUrl?.message,
+          originalKey: errors.originalKey?.message,
+          bpm: errors.bpm?.message,
           musicalKey: errors.musicalKey?.message,
           chordsUrl: errors.chordsUrl?.message,
         }}

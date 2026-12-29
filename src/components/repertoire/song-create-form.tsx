@@ -9,11 +9,8 @@ import { createSongAction } from "@/app/repertorio/actions";
 import { VersionMediaFields } from "@/components/repertoire/version-media-fields";
 import { RhfSelect } from "@/components/ui/form-select";
 import { FieldLabelRow, FormField } from "@/components/ui/form-field";
-import { FormNumberField } from "@/components/ui/form-controls";
 import { mediaFieldsFromUrl } from "@/lib/repertoire/media";
 import {
-  BPM_MAX,
-  BPM_MIN,
   createSongSchema,
   MUSICAL_KEYS,
   type CreateSongInput,
@@ -40,6 +37,8 @@ export function SongCreateForm({
     youtubeUrl: "",
     youtubeMusicUrl: "",
     spotifyUrl: "",
+    originalKey: "",
+    bpm: "",
     musicalKey: "",
     chordsUrl: "",
     chordsVerified: false,
@@ -60,8 +59,6 @@ export function SongCreateForm({
       bank: hasPrefill ? "external" : "official",
       title: prefill?.title ?? "",
       mainArtist: prefill?.mainArtist ?? "",
-      originalKey: "",
-      bpm: "",
       version: { ...emptyVersion, ...prefilledVersion },
       extraVersions: [],
     },
@@ -117,60 +114,27 @@ export function SongCreateForm({
         {...register("mainArtist")}
       />
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="space-y-1.5">
-          <FieldLabelRow
-            id="originalKey"
-            label="Tom original (opcional)"
-            error={errors.originalKey?.message}
-          />
-          <RhfSelect
-            id="originalKey"
-            control={control}
-            name="originalKey"
-            ariaLabel="Tom original"
-            placeholder="Sem tom definido"
-            options={[
-              { value: "", label: "Sem tom definido" },
-              ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
-            ]}
-            error={errors.originalKey?.message}
-          />
-        </div>
-
-        <FormNumberField
-          id="bpm"
-          label="BPM (opcional)"
-          min={BPM_MIN}
-          max={BPM_MAX}
-          step={1}
-          placeholder="Ex.: 120"
-          error={errors.bpm?.message}
-          {...register("bpm")}
+      <div className="max-w-xs space-y-1.5">
+        <FieldLabelRow id="bank" label="Banco" error={errors.bank?.message} />
+        <RhfSelect
+          id="bank"
+          control={control}
+          name="bank"
+          ariaLabel="Banco"
+          options={[
+            { value: "official", label: "Oficial" },
+            { value: "external", label: "Externas" },
+          ]}
+          error={errors.bank?.message}
         />
-
-        <div className="space-y-1.5">
-          <FieldLabelRow id="bank" label="Banco" error={errors.bank?.message} />
-          <RhfSelect
-            id="bank"
-            control={control}
-            name="bank"
-            ariaLabel="Banco"
-            options={[
-              { value: "official", label: "Oficial" },
-              { value: "external", label: "Externas" },
-            ]}
-            error={errors.bank?.message}
-          />
-        </div>
       </div>
 
       <div className="space-y-4 border-t border-border pt-5">
         <div className="space-y-1">
           <p className="section-title">Primeira versão</p>
           <p className="text-xs text-muted-foreground">
-            Associe pelo menos um link de mídia e, se quiser, o tom e a cifra
-            desta versão.
+            Associe pelo menos um link de mídia e, se quiser, o tom original,
+            BPM, tom e cifra desta versão.
           </p>
         </div>
         <VersionMediaFields
@@ -178,6 +142,21 @@ export function SongCreateForm({
           registerYoutube={register("version.youtubeUrl")}
           registerYoutubeMusic={register("version.youtubeMusicUrl")}
           registerSpotify={register("version.spotifyUrl")}
+          originalKeySelect={
+            <RhfSelect
+              id="version-original-key"
+              control={control}
+              name="version.originalKey"
+              ariaLabel="Tom original"
+              placeholder="Sem tom definido"
+              options={[
+                { value: "", label: "Sem tom definido" },
+                ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+              ]}
+              error={errors.version?.originalKey?.message}
+            />
+          }
+          registerBpm={register("version.bpm")}
           keySelect={
             <RhfSelect
               id="version-key"
@@ -198,6 +177,8 @@ export function SongCreateForm({
             youtubeUrl: errors.version?.youtubeUrl?.message,
             youtubeMusicUrl: errors.version?.youtubeMusicUrl?.message,
             spotifyUrl: errors.version?.spotifyUrl?.message,
+            originalKey: errors.version?.originalKey?.message,
+            bpm: errors.version?.bpm?.message,
             musicalKey: errors.version?.musicalKey?.message,
             chordsUrl: errors.version?.chordsUrl?.message,
           }}
@@ -266,6 +247,21 @@ export function SongCreateForm({
                 `extraVersions.${index}.youtubeMusicUrl`,
               )}
               registerSpotify={register(`extraVersions.${index}.spotifyUrl`)}
+              originalKeySelect={
+                <RhfSelect
+                  id={`extra-${index}-original-key`}
+                  control={control}
+                  name={`extraVersions.${index}.originalKey`}
+                  ariaLabel="Tom original"
+                  placeholder="Sem tom definido"
+                  options={[
+                    { value: "", label: "Sem tom definido" },
+                    ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
+                  ]}
+                  error={errors.extraVersions?.[index]?.originalKey?.message}
+                />
+              }
+              registerBpm={register(`extraVersions.${index}.bpm`)}
               keySelect={
                 <RhfSelect
                   id={`extra-${index}-key`}
@@ -289,6 +285,9 @@ export function SongCreateForm({
                 youtubeMusicUrl:
                   errors.extraVersions?.[index]?.youtubeMusicUrl?.message,
                 spotifyUrl: errors.extraVersions?.[index]?.spotifyUrl?.message,
+                originalKey:
+                  errors.extraVersions?.[index]?.originalKey?.message,
+                bpm: errors.extraVersions?.[index]?.bpm?.message,
                 musicalKey: errors.extraVersions?.[index]?.musicalKey?.message,
                 chordsUrl: errors.extraVersions?.[index]?.chordsUrl?.message,
               }}

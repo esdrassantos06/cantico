@@ -150,7 +150,7 @@ describe("createSongAction", () => {
     expect(mocks.invalidateOfficialSongsCache).toHaveBeenCalledWith(songId);
   });
 
-  it("copia a cifra da primeira versão para o resumo da música", async () => {
+  it("copia tom original, bpm e cifra da primeira versão para o resumo da música", async () => {
     const db = mockCreateDb();
 
     await createSongAction({
@@ -159,6 +159,8 @@ describe("createSongAction", () => {
       mainArtist: "Lagoinha Worship",
       version: {
         youtubeUrl: "https://www.youtube.com/watch?v=LwsaGDvSPuw",
+        originalKey: "D",
+        bpm: "80",
         chordsUrl: "https://www.cifraclub.com.br/lagoinha-worship/mais/",
         chordsVerified: true,
       },
@@ -166,6 +168,8 @@ describe("createSongAction", () => {
 
     expect(db.songValues).toHaveBeenCalledWith(
       expect.objectContaining({
+        originalKey: "D",
+        bpm: 80,
         chordsUrl: "https://www.cifraclub.com.br/lagoinha-worship/mais/",
         chordsVerified: true,
       }),
@@ -271,11 +275,13 @@ describe("updateVersionAction", () => {
     expect(mocks.revalidatePath).toHaveBeenCalledWith(`/repertorio/${songId}`);
   });
 
-  it("sincroniza a cifra da primeira versão com o resumo da música", async () => {
+  it("sincroniza tom original, bpm e cifra da primeira versão com o resumo da música", async () => {
     const db = mockDb();
 
     await updateVersionAction(
       versionInput({
+        originalKey: "D",
+        bpm: "80",
         chordsUrl: "https://www.cifraclub.com.br/get-worship/teu-toque/",
         chordsVerified: true,
       }),
@@ -283,6 +289,8 @@ describe("updateVersionAction", () => {
 
     expect(db.updateSet).toHaveBeenLastCalledWith(
       expect.objectContaining({
+        originalKey: "D",
+        bpm: 80,
         chordsUrl: "https://www.cifraclub.com.br/get-worship/teu-toque/",
         chordsVerified: true,
       }),

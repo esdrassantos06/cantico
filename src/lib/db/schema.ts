@@ -391,6 +391,8 @@ export const songVersion = pgTable(
     youtubeUrl: text("youtube_url"),
     youtubeMusicUrl: text("youtube_music_url"),
     spotifyUrl: text("spotify_url"),
+    originalKey: text("original_key"),
+    bpm: integer("bpm"),
     musicalKey: text("musical_key"),
     chordsUrl: text("chords_url"),
     chordsVerified: boolean("chords_verified").default(false).notNull(),

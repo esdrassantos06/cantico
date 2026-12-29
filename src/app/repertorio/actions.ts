@@ -66,8 +66,9 @@ export async function createSongAction(input: unknown): Promise<SongFormState> {
         bank: parsed.data.bank,
         title: parsed.data.title.trim(),
         mainArtist: parsed.data.mainArtist.trim(),
-        originalKey: parsed.data.originalKey || null,
-        bpm: parseBpm(parsed.data.bpm),
+        originalKey:
+          parsed.data.originalKey || first?.originalKey?.trim() || null,
+        bpm: parseBpm(parsed.data.bpm) ?? parseBpm(first?.bpm),
         chordsUrl:
           parsed.data.chordsUrl?.trim() || first?.chordsUrl?.trim() || null,
         chordsVerified:
@@ -90,6 +91,8 @@ export async function createSongAction(input: unknown): Promise<SongFormState> {
       youtubeUrl: first?.youtubeUrl?.trim() || null,
       youtubeMusicUrl: first?.youtubeMusicUrl?.trim() || null,
       spotifyUrl: first?.spotifyUrl?.trim() || null,
+      originalKey: first?.originalKey?.trim() || null,
+      bpm: parseBpm(first?.bpm),
       musicalKey: first?.musicalKey?.trim() || null,
       chordsUrl: first?.chordsUrl?.trim() || null,
       chordsVerified: first?.chordsVerified ?? false,
@@ -108,6 +111,8 @@ export async function createSongAction(input: unknown): Promise<SongFormState> {
           youtubeUrl: extra.youtubeUrl?.trim() || null,
           youtubeMusicUrl: extra.youtubeMusicUrl?.trim() || null,
           spotifyUrl: extra.spotifyUrl?.trim() || null,
+          originalKey: extra.originalKey?.trim() || null,
+          bpm: parseBpm(extra.bpm),
           musicalKey: extra.musicalKey?.trim() || null,
           chordsUrl: extra.chordsUrl?.trim() || null,
           chordsVerified: extra.chordsVerified ?? false,
@@ -165,6 +170,8 @@ export async function updateSongAction(input: unknown): Promise<SongFormState> {
     .select({
       id: song.id,
       bank: song.bank,
+      originalKey: song.originalKey,
+      bpm: song.bpm,
       chordsUrl: song.chordsUrl,
       chordsVerified: song.chordsVerified,
     })
@@ -184,8 +191,14 @@ export async function updateSongAction(input: unknown): Promise<SongFormState> {
       bank: parsed.data.bank,
       title: parsed.data.title.trim(),
       mainArtist: parsed.data.mainArtist.trim(),
-      originalKey: parsed.data.originalKey || null,
-      bpm: parseBpm(parsed.data.bpm),
+      originalKey:
+        parsed.data.originalKey === undefined
+          ? existing.originalKey
+          : parsed.data.originalKey || null,
+      bpm:
+        parsed.data.bpm === undefined
+          ? existing.bpm
+          : parseBpm(parsed.data.bpm),
       chordsUrl:
         parsed.data.chordsUrl === undefined
           ? existing.chordsUrl
@@ -247,18 +260,41 @@ export async function addVersionAction(input: unknown): Promise<SongFormState> {
     return { error: "Esta versão já está registada para esta música." };
   }
 
-  await db.insert(songVersion).values({
-    songId: parsed.data.songId,
-    label: parsed.data.label?.trim() || null,
-    performer: parsed.data.performer?.trim() || null,
-    url,
-    youtubeUrl: parsed.data.youtubeUrl?.trim() || null,
-    youtubeMusicUrl: parsed.data.youtubeMusicUrl?.trim() || null,
-    spotifyUrl: parsed.data.spotifyUrl?.trim() || null,
-    musicalKey: parsed.data.musicalKey?.trim() || null,
-    chordsUrl: parsed.data.chordsUrl?.trim() || null,
-    chordsVerified: parsed.data.chordsVerified ?? false,
-  });
+  const [createdVersion] = await db
+    .insert(songVersion)
+    .values({
+      songId: parsed.data.songId,
+      label: parsed.data.label?.trim() || null,
+      performer: parsed.data.performer?.trim() || null,
+      url,
+      youtubeUrl: parsed.data.youtubeUrl?.trim() || null,
+      youtubeMusicUrl: parsed.data.youtubeMusicUrl?.trim() || null,
+      spotifyUrl: parsed.data.spotifyUrl?.trim() || null,
+      originalKey: parsed.data.originalKey?.trim() || null,
+      bpm: parseBpm(parsed.data.bpm),
+      musicalKey: parsed.data.musicalKey?.trim() || null,
+      chordsUrl: parsed.data.chordsUrl?.trim() || null,
+      chordsVerified: parsed.data.chordsVerified ?? false,
+    })
+    .returning({ id: songVersion.id });
+
+  const [firstVersion] = await db
+    .select({ id: songVersion.id })
+    .from(songVersion)
+    .where(eq(songVersion.songId, parsed.data.songId))
+    .orderBy(asc(songVersion.createdAt), asc(songVersion.id))
+    .limit(1);
+  if (createdVersion && firstVersion?.id === createdVersion.id) {
+    await db
+      .update(song)
+      .set({
+        originalKey: parsed.data.originalKey?.trim() || null,
+        bpm: parseBpm(parsed.data.bpm),
+        chordsUrl: parsed.data.chordsUrl?.trim() || null,
+        chordsVerified: parsed.data.chordsVerified ?? false,
+      })
+      .where(eq(song.id, parsed.data.songId));
+  }
 
   invalidateBankCache(existing.bank, parsed.data.songId);
   revalidatePath("/repertorio");
@@ -329,6 +365,8 @@ export async function updateVersionAction(
 
   const versionChordsUrl = parsed.data.chordsUrl?.trim() || null;
   const versionChordsVerified = parsed.data.chordsVerified ?? false;
+  const versionOriginalKey = parsed.data.originalKey?.trim() || null;
+  const versionBpm = parseBpm(parsed.data.bpm);
 
   await db
     .update(songVersion)
@@ -339,6 +377,8 @@ export async function updateVersionAction(
       youtubeUrl: parsed.data.youtubeUrl?.trim() || null,
       youtubeMusicUrl: parsed.data.youtubeMusicUrl?.trim() || null,
       spotifyUrl: parsed.data.spotifyUrl?.trim() || null,
+      originalKey: versionOriginalKey,
+      bpm: versionBpm,
       musicalKey: parsed.data.musicalKey?.trim() || null,
       chordsUrl: versionChordsUrl,
       chordsVerified: versionChordsVerified,
@@ -354,6 +394,8 @@ export async function updateVersionAction(
     await db
       .update(song)
       .set({
+        originalKey: versionOriginalKey,
+        bpm: versionBpm,
         chordsUrl: versionChordsUrl,
         chordsVerified: versionChordsVerified,
       })
