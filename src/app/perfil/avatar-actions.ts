@@ -51,6 +51,7 @@ export async function updateAvatarAction(
     },
   });
 
+  revalidatePath("/", "layout");
   revalidatePath("/");
   revalidatePath("/perfil");
   revalidatePath("/perfil/avatar");

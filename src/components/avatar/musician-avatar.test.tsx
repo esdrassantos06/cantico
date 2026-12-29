@@ -32,6 +32,25 @@ describe("MusicianAvatar", () => {
     expect(html).toContain("<ellipse");
   });
 
+  it("alinha a barba cheia e a barba por fazer com o contorno de cada rosto", () => {
+    const expectedStart = {
+      round: "M66 92",
+      oval: "M68 93",
+      square: "M68 94",
+    } as const;
+    for (const head of ["round", "oval", "square"] as const) {
+      for (const facialHair of ["full", "stubble"] as const) {
+        const html = renderToStaticMarkup(
+          <MusicianAvatar
+            decorative
+            config={parseAvatarConfig({ head, facialHair })}
+          />,
+        );
+        expect(html).toContain(`d="${expectedStart[head]}`);
+      }
+    }
+  });
+
   it("renderiza todas as opções de cada camada sem falhar", () => {
     const variants: Record<string, string[]> = {
       head: AVATAR_OPTIONS.head.map((item) => item.value),
