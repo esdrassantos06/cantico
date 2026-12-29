@@ -275,6 +275,7 @@ export function ProfileClient({
               config={avatarConfig}
               name={displayName}
               size={132}
+              animateIdle
               className="h-auto w-33"
             />
           </div>

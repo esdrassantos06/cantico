@@ -10,6 +10,7 @@ export function AvatarMotion({
   name,
   size = 72,
   decorative = false,
+  animateIdle = false,
   className,
   containerClassName,
 }: {
@@ -17,6 +18,7 @@ export function AvatarMotion({
   name: string;
   size?: number;
   decorative?: boolean;
+  animateIdle?: boolean;
   className?: string;
   containerClassName?: string;
 }) {
@@ -28,6 +30,7 @@ export function AvatarMotion({
 
   return (
     <div
+      data-idle={animateIdle ? "true" : undefined}
       className={cn(
         "avatar-motion inline-flex origin-bottom",
         containerClassName,

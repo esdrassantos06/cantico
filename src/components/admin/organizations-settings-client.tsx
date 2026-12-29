@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Building2, ChevronDown, Settings2 } from "lucide-react";
 import { DeleteOrganizationButton } from "@/components/admin/delete-organization-button";
+import { Collapsible } from "@/components/ui/collapsible";
 import { OrganizationSettingsForm } from "@/components/admin/organization-settings-form";
 import { MinistryIcon } from "@/components/organizations/ministry-icon";
 import { ORGANIZATION_KIND_LABELS } from "@/lib/organizations/labels";
@@ -128,7 +129,6 @@ export function OrganizationsSettingsClient({
           return (
             <motion.article
               key={root.id}
-              layout
               aria-label={root.name}
               whileHover={reducedMotion ? undefined : { y: -2 }}
               transition={SPRING_SNAPPY}
@@ -172,189 +172,151 @@ export function OrganizationsSettingsClient({
                 />
               </div>
 
-              <AnimatePresence initial={false}>
-                {rootOpen ? (
-                  <motion.div
-                    key="root-panel"
-                    id={`org-settings-${root.id}`}
-                    initial={reducedMotion ? false : { height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={
-                      reducedMotion
-                        ? { duration: 0 }
-                        : {
-                            ...SPRING_SNAPPY,
-                            opacity: { duration: 0.2 },
-                          }
-                    }
-                    className="overflow-hidden"
-                  >
-                    <div className="space-y-5 border-t border-border bg-background/40 p-4 sm:p-5">
-                      <div className="rounded-2xl border border-border bg-card p-4 shadow-[0_10px_30px_-24px_rgb(var(--shadow-color)/0.35)]">
-                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="flex items-center gap-2 text-xs font-semibold">
-                            <Settings2
-                              className="size-3.5 text-primary"
-                              aria-hidden="true"
-                            />
-                            Configurações de {root.name}
-                          </h3>
-                          {adminRole === "master" && roots.length > 1 ? (
-                            <DeleteOrganizationButton
-                              organizationId={root.id}
-                              name={root.name}
-                              isSuborganization={false}
-                            />
-                          ) : null}
-                        </div>
-                        <OrganizationSettingsForm organization={root} />
-                      </div>
+              <Collapsible
+                open={rootOpen}
+                id={`org-settings-${root.id}`}
+                className="overflow-hidden"
+              >
+                <div className="space-y-5 border-t border-border bg-background/40 p-4 sm:p-5">
+                  <div className="rounded-2xl border border-border bg-card p-4 shadow-[0_10px_30px_-24px_rgb(var(--shadow-color)/0.35)]">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="flex items-center gap-2 text-xs font-semibold">
+                        <Settings2
+                          className="size-3.5 text-primary"
+                          aria-hidden="true"
+                        />
+                        Configurações de {root.name}
+                      </h3>
+                      {adminRole === "master" && roots.length > 1 ? (
+                        <DeleteOrganizationButton
+                          organizationId={root.id}
+                          name={root.name}
+                          isSuborganization={false}
+                        />
+                      ) : null}
+                    </div>
+                    <OrganizationSettingsForm organization={root} />
+                  </div>
 
-                      <div className="space-y-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="text-xs font-semibold">
-                            Suborganizações de {root.name}
-                          </h3>
-                          <span className="chip font-mono text-[10px] tabular-nums">
-                            {suborganizations.length}
-                          </span>
-                        </div>
-                        {suborganizations.length === 0 ? (
-                          <div className="rounded-2xl border border-dashed border-border bg-card px-4 py-5 text-sm text-muted-foreground">
-                            <p>
-                              Ainda não existem suborganizações em {root.name}.
-                            </p>
-                            <Link
-                              href="/admin/membros"
-                              prefetch
-                              className="mt-2 inline-flex text-xs font-medium text-primary underline underline-offset-4"
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-xs font-semibold">
+                        Suborganizações de {root.name}
+                      </h3>
+                      <span className="chip font-mono text-[10px] tabular-nums">
+                        {suborganizations.length}
+                      </span>
+                    </div>
+                    {suborganizations.length === 0 ? (
+                      <div className="rounded-2xl border border-dashed border-border bg-card px-4 py-5 text-sm text-muted-foreground">
+                        <p>Ainda não existem suborganizações em {root.name}.</p>
+                        <Link
+                          href="/admin/membros"
+                          prefetch
+                          className="mt-2 inline-flex text-xs font-medium text-primary underline underline-offset-4"
+                        >
+                          Criar em Membros e suborganizações
+                        </Link>
+                      </div>
+                    ) : (
+                      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+                        {suborganizations.map((suborganization) => {
+                          const childOpen =
+                            rootOpen && openChildId === suborganization.id;
+                          return (
+                            <div
+                              key={suborganization.id}
+                              className="border-b border-border last:border-b-0"
                             >
-                              Criar em Membros e suborganizações
-                            </Link>
-                          </div>
-                        ) : (
-                          <div className="overflow-hidden rounded-2xl border border-border bg-card">
-                            {suborganizations.map((suborganization) => {
-                              const childOpen =
-                                rootOpen && openChildId === suborganization.id;
-                              return (
-                                <div
-                                  key={suborganization.id}
-                                  className="border-b border-border last:border-b-0"
-                                >
-                                  <div
+                              <div
+                                className={cn(
+                                  "flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors duration-200 sm:px-5",
+                                  childOpen
+                                    ? "bg-accent/25"
+                                    : "hover:bg-secondary/50",
+                                )}
+                              >
+                                <div className="flex min-w-0 items-center gap-3">
+                                  <span
                                     className={cn(
-                                      "flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors duration-200 sm:px-5",
+                                      "inline-flex size-9 shrink-0 items-center justify-center rounded-xl border transition-colors",
                                       childOpen
-                                        ? "bg-accent/25"
-                                        : "hover:bg-secondary/50",
+                                        ? "border-primary/30 bg-primary text-primary-foreground"
+                                        : "border-border bg-background text-primary",
                                     )}
+                                    aria-hidden="true"
                                   >
-                                    <div className="flex min-w-0 items-center gap-3">
-                                      <span
-                                        className={cn(
-                                          "inline-flex size-9 shrink-0 items-center justify-center rounded-xl border transition-colors",
-                                          childOpen
-                                            ? "border-primary/30 bg-primary text-primary-foreground"
-                                            : "border-border bg-background text-primary",
-                                        )}
-                                        aria-hidden="true"
-                                      >
-                                        <MinistryIcon
-                                          icon={suborganization.ministryIcon}
-                                          className="size-4"
-                                        />
+                                    <MinistryIcon
+                                      icon={suborganization.ministryIcon}
+                                      className="size-4"
+                                    />
+                                  </span>
+                                  <div className="min-w-0">
+                                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                                      <p className="truncate text-sm font-medium">
+                                        {suborganization.name}
+                                      </p>
+                                      <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-accent-foreground">
+                                        {
+                                          MINISTRY_TYPE_LABELS[
+                                            suborganization.ministryType
+                                          ]
+                                        }
                                       </span>
-                                      <div className="min-w-0">
-                                        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                                          <p className="truncate text-sm font-medium">
-                                            {suborganization.name}
-                                          </p>
-                                          <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-accent-foreground">
-                                            {
-                                              MINISTRY_TYPE_LABELS[
-                                                suborganization.ministryType
-                                              ]
-                                            }
-                                          </span>
-                                        </div>
-                                        <p className="mt-0.5 text-xs text-muted-foreground">
-                                          Suborganização de {root.name}
-                                        </p>
-                                        <div className="mt-1.5 flex flex-wrap gap-1">
-                                          {suborganization.enabledModules.map(
-                                            (module) => (
-                                              <span
-                                                key={module}
-                                                className="rounded-md bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
-                                              >
-                                                {MODULE_LABELS[module]}
-                                              </span>
-                                            ),
-                                          )}
-                                        </div>
-                                      </div>
                                     </div>
-                                    <OpenButton
-                                      open={childOpen}
-                                      label="Abrir configurações"
-                                      onClick={() =>
-                                        toggleChild(suborganization.id)
-                                      }
-                                      controls={`org-settings-${suborganization.id}`}
+                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                      Suborganização de {root.name}
+                                    </p>
+                                    <div className="mt-1.5 flex flex-wrap gap-1">
+                                      {suborganization.enabledModules.map(
+                                        (module) => (
+                                          <span
+                                            key={module}
+                                            className="rounded-md bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+                                          >
+                                            {MODULE_LABELS[module]}
+                                          </span>
+                                        ),
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                                <OpenButton
+                                  open={childOpen}
+                                  label="Abrir configurações"
+                                  onClick={() =>
+                                    toggleChild(suborganization.id)
+                                  }
+                                  controls={`org-settings-${suborganization.id}`}
+                                />
+                              </div>
+                              <Collapsible
+                                open={childOpen}
+                                id={`org-settings-${suborganization.id}`}
+                                className="overflow-hidden"
+                              >
+                                <div className="space-y-4 border-t border-border bg-background/50 px-4 py-4 sm:px-5">
+                                  <OrganizationSettingsForm
+                                    organization={suborganization}
+                                    parentName={root.name}
+                                  />
+                                  <div className="flex justify-end border-t border-border pt-3">
+                                    <DeleteOrganizationButton
+                                      organizationId={suborganization.id}
+                                      name={suborganization.name}
+                                      isSuborganization
                                     />
                                   </div>
-                                  <AnimatePresence initial={false}>
-                                    {childOpen ? (
-                                      <motion.div
-                                        key="child-panel"
-                                        id={`org-settings-${suborganization.id}`}
-                                        initial={
-                                          reducedMotion
-                                            ? false
-                                            : { height: 0, opacity: 0 }
-                                        }
-                                        animate={{ height: "auto", opacity: 1 }}
-                                        exit={{ height: 0, opacity: 0 }}
-                                        transition={
-                                          reducedMotion
-                                            ? { duration: 0 }
-                                            : {
-                                                ...SPRING_SNAPPY,
-                                                opacity: { duration: 0.2 },
-                                              }
-                                        }
-                                        className="overflow-hidden"
-                                      >
-                                        <div className="space-y-4 border-t border-border bg-background/50 px-4 py-4 sm:px-5">
-                                          <OrganizationSettingsForm
-                                            organization={suborganization}
-                                            parentName={root.name}
-                                          />
-                                          <div className="flex justify-end border-t border-border pt-3">
-                                            <DeleteOrganizationButton
-                                              organizationId={
-                                                suborganization.id
-                                              }
-                                              name={suborganization.name}
-                                              isSuborganization
-                                            />
-                                          </div>
-                                        </div>
-                                      </motion.div>
-                                    ) : null}
-                                  </AnimatePresence>
                                 </div>
-                              );
-                            })}
-                          </div>
-                        )}
+                              </Collapsible>
+                            </div>
+                          );
+                        })}
                       </div>
-                    </div>
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
+                    )}
+                  </div>
+                </div>
+              </Collapsible>
             </motion.article>
           );
         })

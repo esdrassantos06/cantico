@@ -72,7 +72,7 @@ export function OrganizationCreateDialog() {
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         aria-modal="true"
-        className="confirm-dialog m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-border bg-card p-0 text-card-foreground shadow-2xl outline-none backdrop:bg-foreground/30 backdrop:backdrop-blur-[2px]"
+        className="confirm-dialog m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-border bg-card p-0 text-card-foreground shadow-2xl outline-none backdrop:bg-foreground/40"
       >
         <div className="space-y-5 p-5 sm:p-6">
           <div className="flex items-start justify-between gap-4">

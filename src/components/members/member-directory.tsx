@@ -176,6 +176,7 @@ export function MemberProfileView({
             config={member.avatar}
             name={member.name}
             size={260}
+            animateIdle
             className="h-auto w-full max-w-[210px]"
           />
         </div>

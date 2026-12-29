@@ -152,7 +152,7 @@ export function InstallTourDialog({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0, transition: TRANSITION_FAST }}
         transition={TRANSITION_BASE}
-        className="absolute inset-0 bg-foreground/30 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-foreground/40"
         onClick={onCloseAction}
       />
       <motion.div

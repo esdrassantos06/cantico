@@ -33,7 +33,7 @@ export function PublicShell({
       >
         Saltar para o conteúdo
       </a>
-      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-border bg-background">
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between gap-3 px-5 sm:px-8">
           <Link
             href="/"

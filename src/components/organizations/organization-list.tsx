@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 import { setActiveOrganizationAction } from "@/app/organizacoes/actions";
 import { MinistryIcon } from "@/components/organizations/ministry-icon";
+import { Collapsible } from "@/components/ui/collapsible";
 import { PageHeader } from "@/components/ui/page-header";
 import type { UserOrganization } from "@/lib/organizations/context";
 import {
@@ -197,7 +198,6 @@ export function OrganizationList({
 
       {activeOrganization ? (
         <motion.section
-          layout
           aria-label="Contexto atual"
           initial={reducedMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -314,195 +314,169 @@ export function OrganizationList({
                 </p>
               </motion.div>
             ) : (
-              <motion.div layout className="space-y-3">
-                <AnimatePresence initial={false} mode="popLayout">
-                  {filteredGroups.map(({ root, children }) => {
-                    const groupContainsActive =
-                      root.id === activeOrganizationId ||
-                      children.some(
-                        (child) => child.id === activeOrganizationId,
-                      );
-                    const isCollapsed =
-                      !normalizedQuery && collapsed.has(root.id);
-                    const panelId = `suborganizations-${root.id}`;
-                    return (
-                      <motion.article
-                        key={root.id}
-                        layout
-                        aria-label={root.name}
-                        initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={
-                          reducedMotion
-                            ? { opacity: 0 }
-                            : { opacity: 0, scale: 0.98 }
-                        }
-                        whileHover={reducedMotion ? undefined : { y: -2 }}
-                        transition={SPRING_SNAPPY}
-                        className={cn(
-                          "surface overflow-hidden transition-[border-color,box-shadow] duration-300 hover:border-ring/30 hover:shadow-[0_16px_40px_-30px_rgb(var(--shadow-color)/0.45)]",
-                          groupContainsActive &&
-                            "border-primary/30 ring-1 ring-primary/20",
-                        )}
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
-                          <div className="flex min-w-0 flex-1 items-center gap-3">
-                            {root.parentId === null && children.length > 0 ? (
-                              <button
-                                type="button"
-                                onClick={() => toggleGroup(root.id)}
-                                aria-expanded={!isCollapsed}
-                                aria-controls={panelId}
-                                aria-label={`${
-                                  isCollapsed ? "Mostrar" : "Ocultar"
-                                } suborganizações de ${root.name}`}
-                                className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-ring/40 hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                              >
-                                <motion.span
-                                  animate={{ rotate: isCollapsed ? -90 : 0 }}
-                                  transition={SPRING_SNAPPY}
-                                  className="inline-flex"
-                                  aria-hidden="true"
-                                >
-                                  <ChevronDown className="size-4" />
-                                </motion.span>
-                              </button>
-                            ) : null}
-                            <span
-                              className={cn(
-                                "inline-flex size-11 shrink-0 items-center justify-center rounded-2xl ring-1",
-                                groupContainsActive
-                                  ? "bg-primary text-primary-foreground ring-primary/20"
-                                  : "bg-primary/10 text-primary ring-primary/15",
-                              )}
-                              aria-hidden="true"
+              <div className="space-y-3">
+                {filteredGroups.map(({ root, children }) => {
+                  const groupContainsActive =
+                    root.id === activeOrganizationId ||
+                    children.some((child) => child.id === activeOrganizationId);
+                  const isCollapsed =
+                    !normalizedQuery && collapsed.has(root.id);
+                  const panelId = `suborganizations-${root.id}`;
+                  return (
+                    <motion.article
+                      key={root.id}
+                      aria-label={root.name}
+                      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={
+                        reducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.98 }
+                      }
+                      transition={SPRING_SNAPPY}
+                      className={cn(
+                        "surface overflow-hidden transition-[border-color,box-shadow] duration-300 hover:border-ring/30 hover:shadow-[0_16px_40px_-30px_rgb(var(--shadow-color)/0.45)]",
+                        groupContainsActive &&
+                          "border-primary/30 ring-1 ring-primary/20",
+                      )}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
+                        <div className="flex min-w-0 flex-1 items-center gap-3">
+                          {root.parentId === null && children.length > 0 ? (
+                            <button
+                              type="button"
+                              onClick={() => toggleGroup(root.id)}
+                              aria-expanded={!isCollapsed}
+                              aria-controls={panelId}
+                              aria-label={`${
+                                isCollapsed ? "Mostrar" : "Ocultar"
+                              } suborganizações de ${root.name}`}
+                              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-ring/40 hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                              <Building2 className="size-5" />
-                            </span>
-                            <div className="min-w-0">
-                              <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                                <p className="truncate text-sm font-semibold">
-                                  {root.name}
-                                </p>
-                                {root.role === "master" ? (
-                                  <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                                    Acesso global
-                                  </span>
-                                ) : null}
-                              </div>
-                              <p className="mt-0.5 text-xs text-muted-foreground">
-                                {kindLabel(root.kind)} · {roleLabel(root.role)}
+                              <motion.span
+                                animate={{ rotate: isCollapsed ? -90 : 0 }}
+                                transition={SPRING_SNAPPY}
+                                className="inline-flex"
+                                aria-hidden="true"
+                              >
+                                <ChevronDown className="size-4" />
+                              </motion.span>
+                            </button>
+                          ) : null}
+                          <span
+                            className={cn(
+                              "inline-flex size-11 shrink-0 items-center justify-center rounded-2xl ring-1",
+                              groupContainsActive
+                                ? "bg-primary text-primary-foreground ring-primary/20"
+                                : "bg-primary/10 text-primary ring-primary/15",
+                            )}
+                            aria-hidden="true"
+                          >
+                            <Building2 className="size-5" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                              <p className="truncate text-sm font-semibold">
+                                {root.name}
                               </p>
-                              {children.length > 0 ? (
-                                <p className="mt-0.5 text-[11px] text-muted-foreground">
-                                  {children.length}{" "}
-                                  {children.length === 1
-                                    ? "suborganização"
-                                    : "suborganizações"}
-                                  {isCollapsed
-                                    ? ` · ${children
-                                        .slice(0, 3)
-                                        .map((child) => child.name)
-                                        .join(", ")}${
-                                        children.length > 3 ? "…" : ""
-                                      }`
-                                    : ""}
-                                </p>
+                              {root.role === "master" ? (
+                                <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                                  Acesso global
+                                </span>
                               ) : null}
                             </div>
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                              {kindLabel(root.kind)} · {roleLabel(root.role)}
+                            </p>
+                            {children.length > 0 ? (
+                              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                                {children.length}{" "}
+                                {children.length === 1
+                                  ? "suborganização"
+                                  : "suborganizações"}
+                                {isCollapsed
+                                  ? ` · ${children
+                                      .slice(0, 3)
+                                      .map((child) => child.name)
+                                      .join(", ")}${
+                                      children.length > 3 ? "…" : ""
+                                    }`
+                                  : ""}
+                              </p>
+                            ) : null}
                           </div>
-                          {openButton(root)}
                         </div>
+                        {openButton(root)}
+                      </div>
 
-                        <AnimatePresence initial={false}>
-                          {children.length > 0 && !isCollapsed ? (
-                            <motion.div
-                              key="children"
-                              id={panelId}
-                              initial={
-                                reducedMotion
-                                  ? false
-                                  : { height: 0, opacity: 0 }
-                              }
-                              animate={{ height: "auto", opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              transition={
-                                reducedMotion
-                                  ? { duration: 0 }
-                                  : {
-                                      ...SPRING_SNAPPY,
-                                      opacity: { duration: 0.2 },
-                                    }
-                              }
-                              className="overflow-hidden"
-                            >
-                              <div className="border-t border-border bg-background/40">
-                                <div className="divide-y divide-border">
-                                  {children.map((child) => {
-                                    const childActive =
-                                      child.id === activeOrganizationId;
-                                    return (
-                                      <motion.div
-                                        layout
-                                        key={child.id}
-                                        className={cn(
-                                          "flex min-h-16 flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors duration-200 sm:px-5",
-                                          childActive
-                                            ? "bg-accent/35"
-                                            : "hover:bg-accent/20",
-                                        )}
-                                      >
-                                        <div className="flex min-w-0 items-center gap-3 pl-1 sm:pl-10">
-                                          <span
-                                            className={cn(
-                                              "inline-flex size-9 shrink-0 items-center justify-center rounded-xl border transition-colors",
-                                              childActive
-                                                ? "border-primary/30 bg-primary text-primary-foreground"
-                                                : "border-border bg-card text-primary",
-                                            )}
-                                            aria-hidden="true"
-                                          >
-                                            <MinistryIcon
-                                              icon={child.ministryIcon}
-                                              className="size-4"
-                                            />
-                                          </span>
-                                          <div className="min-w-0">
-                                            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                                              <p className="truncate text-sm font-medium">
-                                                {child.name}
-                                              </p>
-                                              <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                                                {
-                                                  MINISTRY_TYPE_LABELS[
-                                                    child.ministryType
-                                                  ]
-                                                }
-                                              </span>
-                                            </div>
-                                            <p className="mt-0.5 text-xs text-muted-foreground">
-                                              {roleLabel(child.role)} ·{" "}
-                                              {organizationAccessLabel({
-                                                role: child.role,
-                                                inherited: child.inherited,
-                                              })}
-                                            </p>
-                                          </div>
-                                        </div>
-                                        {openButton(child)}
-                                      </motion.div>
-                                    );
-                                  })}
+                      <Collapsible
+                        open={children.length > 0 && !isCollapsed}
+                        id={panelId}
+                        className="overflow-hidden"
+                      >
+                        <div className="border-t border-border bg-background/40">
+                          <div className="divide-y divide-border">
+                            {children.map((child) => {
+                              const childActive =
+                                child.id === activeOrganizationId;
+                              return (
+                                <div
+                                  key={child.id}
+                                  className={cn(
+                                    "flex min-h-16 flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors duration-200 sm:px-5",
+                                    childActive
+                                      ? "bg-accent/35"
+                                      : "hover:bg-accent/20",
+                                  )}
+                                >
+                                  <div className="flex min-w-0 items-center gap-3 pl-1 sm:pl-10">
+                                    <span
+                                      className={cn(
+                                        "inline-flex size-9 shrink-0 items-center justify-center rounded-xl border transition-colors",
+                                        childActive
+                                          ? "border-primary/30 bg-primary text-primary-foreground"
+                                          : "border-border bg-card text-primary",
+                                      )}
+                                      aria-hidden="true"
+                                    >
+                                      <MinistryIcon
+                                        icon={child.ministryIcon}
+                                        className="size-4"
+                                      />
+                                    </span>
+                                    <div className="min-w-0">
+                                      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                                        <p className="truncate text-sm font-medium">
+                                          {child.name}
+                                        </p>
+                                        <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                                          {
+                                            MINISTRY_TYPE_LABELS[
+                                              child.ministryType
+                                            ]
+                                          }
+                                        </span>
+                                      </div>
+                                      <p className="mt-0.5 text-xs text-muted-foreground">
+                                        {roleLabel(child.role)} ·{" "}
+                                        {organizationAccessLabel({
+                                          role: child.role,
+                                          inherited: child.inherited,
+                                        })}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  {openButton(child)}
                                 </div>
-                              </div>
-                            </motion.div>
-                          ) : null}
-                        </AnimatePresence>
-                      </motion.article>
-                    );
-                  })}
-                </AnimatePresence>
-              </motion.div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </Collapsible>
+                    </motion.article>
+                  );
+                })}
+              </div>
             )}
           </section>
         </>

@@ -176,7 +176,7 @@ export function UserMenu({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: TRANSITION_FAST }}
           transition={TRANSITION_BASE}
-          className="fixed inset-0 z-30 bg-foreground/20 backdrop-blur-[2px]"
+          className="fixed inset-0 z-30 bg-foreground/35"
           onClick={() => setOpen(false)}
         />
       ) : null}
