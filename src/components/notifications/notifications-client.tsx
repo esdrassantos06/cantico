@@ -12,19 +12,24 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Bell,
+  Check,
   CheckCheck,
   ChevronDown,
-  ChevronRight,
+  RotateCcw,
   Smartphone,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { InstallStepsGuide } from "@/components/pwa/install-steps-guide";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PageHeader } from "@/components/ui/page-header";
 import {
+  clearAllNotificationsAction,
+  deleteNotificationAction,
   markAllNotificationsReadAction,
   markNotificationReadAction,
+  markNotificationUnreadAction,
   removePushSubscriptionAction,
   removePushSubscriptionByEndpointAction,
   savePushSubscriptionAction,
@@ -162,6 +167,11 @@ export function NotificationsClient({
   const router = useRouter();
   const [notifications, setNotifications] = useState(initialNotifications);
   const [markingAll, setMarkingAll] = useState(false);
+  const [pendingNotificationId, setPendingNotificationId] = useState<
+    string | null
+  >(null);
+  const [clearingAll, setClearingAll] = useState(false);
+  const [clearDialogOpen, setClearDialogOpen] = useState(false);
   const device = useSyncExternalStore(
     subscribeDevice,
     getDeviceSnapshot,
@@ -359,6 +369,75 @@ export function NotificationsClient({
     router.refresh();
   }
 
+  async function handleToggleRead(item: NotificationInboxItem) {
+    if (pendingNotificationId) return;
+    setPendingNotificationId(item.id);
+    try {
+      const nextRead = !item.readAt;
+      const result = nextRead
+        ? await markNotificationReadAction(item.id)
+        : await markNotificationUnreadAction(item.id);
+      if (result?.error) {
+        toast.error(result.error);
+        return;
+      }
+      const readAt = nextRead ? new Date().toISOString() : null;
+      setNotifications((current) =>
+        current.map((notification) =>
+          notification.id === item.id
+            ? { ...notification, readAt }
+            : notification,
+        ),
+      );
+      router.refresh();
+    } catch {
+      toast.error("Não foi possível atualizar a notificação.");
+    } finally {
+      setPendingNotificationId(null);
+    }
+  }
+
+  async function handleDeleteNotification(id: string) {
+    if (pendingNotificationId) return;
+    setPendingNotificationId(id);
+    try {
+      const result = await deleteNotificationAction(id);
+      if (result?.error) {
+        toast.error(result.error);
+        return;
+      }
+      setNotifications((current) =>
+        current.filter((notification) => notification.id !== id),
+      );
+      toast.success("Notificação apagada.");
+      router.refresh();
+    } catch {
+      toast.error("Não foi possível apagar a notificação.");
+    } finally {
+      setPendingNotificationId(null);
+    }
+  }
+
+  async function handleClearAllNotifications() {
+    if (clearingAll) return;
+    setClearingAll(true);
+    try {
+      const result = await clearAllNotificationsAction();
+      if (result?.error) {
+        toast.error(result.error);
+        return;
+      }
+      setNotifications([]);
+      setClearDialogOpen(false);
+      toast.success("Notificações limpas.");
+      router.refresh();
+    } catch {
+      toast.error("Não foi possível limpar as notificações.");
+    } finally {
+      setClearingAll(false);
+    }
+  }
+
   async function handleMarkAllRead() {
     if (markingAll) return;
     setMarkingAll(true);
@@ -498,17 +577,30 @@ export function NotificationsClient({
             </p>
           </div>
         </div>
-        {unreadCount > 0 ? (
-          <button
-            type="button"
-            onClick={() => void handleMarkAllRead()}
-            disabled={markingAll}
-            className="btn btn-secondary btn-sm shrink-0"
-          >
-            <CheckCheck className="size-3.5" aria-hidden="true" />
-            {markingAll ? "A marcar..." : "Marcar todas como lidas"}
-          </button>
-        ) : null}
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {unreadCount > 0 ? (
+            <button
+              type="button"
+              onClick={() => void handleMarkAllRead()}
+              disabled={markingAll}
+              className="btn btn-secondary btn-sm"
+            >
+              <CheckCheck className="size-3.5" aria-hidden="true" />
+              {markingAll ? "A marcar..." : "Marcar todas como lidas"}
+            </button>
+          ) : null}
+          {notifications.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setClearDialogOpen(true)}
+              disabled={clearingAll}
+              className="btn btn-danger btn-sm"
+            >
+              <Trash2 className="size-3.5" aria-hidden="true" />
+              Limpar tudo
+            </button>
+          ) : null}
+        </div>
       </div>
       {notifications.length === 0 ? (
         <p className="px-5 py-8 text-center text-sm text-muted-foreground sm:px-6">
@@ -518,15 +610,19 @@ export function NotificationsClient({
         <ul className="divide-y divide-border">
           {notifications.map((item) => {
             const unread = !item.readAt;
+            const pending = pendingNotificationId === item.id;
             return (
-              <li key={item.id} className={cn(unread && "bg-accent/30")}>
+              <li
+                key={item.id}
+                className={cn("flex items-stretch", unread && "bg-accent/30")}
+              >
                 <Link
                   href={item.href}
                   prefetch
                   onClick={() => {
                     if (unread) void handleMarkRead(item.id);
                   }}
-                  className="flex min-h-16 items-start gap-3 px-5 py-4 transition-colors hover:bg-secondary/40 sm:px-6"
+                  className="flex min-h-16 min-w-0 flex-1 items-start gap-3 px-5 py-4 transition-colors hover:bg-secondary/40 sm:px-6"
                 >
                   <span
                     className={cn(
@@ -560,11 +656,39 @@ export function NotificationsClient({
                       {item.body}
                     </span>
                   </span>
-                  <ChevronRight
-                    className="mt-1 size-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
                 </Link>
+                <div className="flex shrink-0 items-center gap-0.5 pr-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleToggleRead(item)}
+                    disabled={pending}
+                    aria-label={
+                      unread
+                        ? `Marcar notificação ${item.title} como lida`
+                        : `Desmarcar notificação ${item.title} como não lida`
+                    }
+                    title={
+                      unread ? "Marcar como lida" : "Desmarcar como não lida"
+                    }
+                    className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {unread ? (
+                      <Check className="size-4" aria-hidden="true" />
+                    ) : (
+                      <RotateCcw className="size-4" aria-hidden="true" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteNotification(item.id)}
+                    disabled={pending}
+                    aria-label={`Apagar notificação ${item.title}`}
+                    title="Apagar notificação"
+                    className="inline-flex size-11 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Trash2 className="size-4" aria-hidden="true" />
+                  </button>
+                </div>
               </li>
             );
           })}
@@ -575,6 +699,17 @@ export function NotificationsClient({
 
   return (
     <div className="space-y-8">
+      <ConfirmDialog
+        open={clearDialogOpen}
+        onOpenChange={setClearDialogOpen}
+        title="Limpar todas as notificações?"
+        description="Remove da central todas as notificações recebidas. As escalas, eventos e repertório não são alterados."
+        confirmLabel="Limpar tudo"
+        pendingLabel="A limpar..."
+        cancelLabel="Cancelar"
+        onConfirm={() => void handleClearAllNotifications()}
+        pending={clearingAll}
+      />
       <PageHeader
         title="Notificações"
         description={`${device.platformLabel} · ${device.browser} · ${

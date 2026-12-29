@@ -1,10 +1,21 @@
 # Changelog
 
+## [1.54.0] - 2026-12-30
+
+### Adicionado
+
+- Central de notificações com ações por notificação para marcar como lida ou desmarcar como não lida e apagar individualmente, além de `Limpar tudo` com confirmação para remover todas as notificações recebidas do utilizador.
+
+### Documentação
+
+- Versão `1.54.0` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.54.0`.
+
 ## [1.53.0] - 2026-12-30
 
 ### Adicionado
 
-- Novo input de calendário partilhado para todos os campos de data (eventos, ensaios e auditoria): estilo igual aos restantes campos da aplicação, formato fixo `dd/mm/aaaa`, ícone de calendário à direita e abertura do seletor nativo.
+- Novo input partilhado para todos os campos de data e hora (eventos, ensaios, auditoria e configurações): estilo igual aos restantes campos da aplicação, formatos fixos `dd/mm/aaaa` e `hh:mm`, ícones à direita e abertura do seletor nativo.
 
 ### Documentação
 

@@ -122,6 +122,64 @@ export async function markNotificationReadAction(
   return { ok: true };
 }
 
+export async function markNotificationUnreadAction(
+  notificationId: string,
+): Promise<{ ok?: boolean; error?: string }> {
+  const currentUser = await requireUser();
+  const parsed = z.uuid().safeParse(notificationId);
+  if (!parsed.success) return { error: "Notificação inválida." };
+  await getDb()
+    .update(notificationJob)
+    .set({ readAt: null, updatedAt: new Date() })
+    .where(
+      and(
+        eq(notificationJob.id, parsed.data),
+        eq(notificationJob.userId, currentUser.id),
+      ),
+    );
+  revalidatePath("/notificacoes");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function deleteNotificationAction(
+  notificationId: string,
+): Promise<{ ok?: boolean; error?: string }> {
+  const currentUser = await requireUser();
+  const parsed = z.uuid().safeParse(notificationId);
+  if (!parsed.success) return { error: "Notificação inválida." };
+  await getDb()
+    .delete(notificationJob)
+    .where(
+      and(
+        eq(notificationJob.id, parsed.data),
+        eq(notificationJob.userId, currentUser.id),
+      ),
+    );
+  revalidatePath("/notificacoes");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function clearAllNotificationsAction(): Promise<{
+  ok?: boolean;
+  error?: string;
+}> {
+  const currentUser = await requireUser();
+  await getDb()
+    .delete(notificationJob)
+    .where(
+      and(
+        eq(notificationJob.userId, currentUser.id),
+        lte(notificationJob.scheduledAt, new Date()),
+        ne(notificationJob.status, "cancelled"),
+      ),
+    );
+  revalidatePath("/notificacoes");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 export async function markAllNotificationsReadAction(): Promise<{
   ok?: boolean;
   error?: string;
