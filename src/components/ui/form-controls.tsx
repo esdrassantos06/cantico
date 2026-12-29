@@ -75,11 +75,15 @@ const MONTH_LABELS = [
 
 const WEEKDAY_LABELS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 
-function pad2(value: number): string {
+export function pad2(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-function isValidDateParts(day: number, month: number, year: number): boolean {
+export function isValidDateParts(
+  day: number,
+  month: number,
+  year: number,
+): boolean {
   if (
     !Number.isInteger(day) ||
     !Number.isInteger(month) ||
@@ -101,12 +105,12 @@ function isValidDateParts(day: number, month: number, year: number): boolean {
   );
 }
 
-function toIsoDate(day: number, month: number, year: number): string {
+export function toIsoDate(day: number, month: number, year: number): string {
   if (!isValidDateParts(day, month, year)) return "";
   return `${String(year).padStart(4, "0")}-${pad2(month)}-${pad2(day)}`;
 }
 
-function parseIsoParts(
+export function parseIsoParts(
   iso: string,
 ): { year: number; monthIndex: number; day: number } | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
@@ -118,7 +122,7 @@ function parseIsoParts(
   return { year, monthIndex: month - 1, day };
 }
 
-function parseIsoOrBrDate(value: string | null | undefined): string {
+export function parseIsoOrBrDate(value: string | null | undefined): string {
   if (!value) return "";
   const trimmed = value.trim();
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
@@ -132,25 +136,25 @@ function parseIsoOrBrDate(value: string | null | undefined): string {
   return "";
 }
 
-function formatIsoToBrDate(iso: string): string {
+export function formatIsoToBrDate(iso: string): string {
   if (!iso) return "";
   const [year, month, day] = iso.split("-");
   return `${day}/${month}/${year}`;
 }
 
-function maskDateInput(raw: string): string {
+export function maskDateInput(raw: string): string {
   const digits = raw.replace(/\D/g, "").slice(0, 8);
   if (digits.length <= 2) return digits;
   if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
   return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
 }
 
-function localTodayIso(): string {
+export function localTodayIso(): string {
   const now = new Date();
   return toIsoDate(now.getDate(), now.getMonth() + 1, now.getFullYear());
 }
 
-function buildCalendarDays(
+export function buildCalendarDays(
   year: number,
   monthIndex: number,
 ): Array<{
@@ -636,7 +640,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
   },
 );
 
-function parseTimeValue(value: string | null | undefined): string {
+export function parseTimeValue(value: string | null | undefined): string {
   if (!value) return "";
   const match = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
   if (!match) return "";
@@ -646,7 +650,7 @@ function parseTimeValue(value: string | null | undefined): string {
   return `${pad2(hour)}:${pad2(minute)}`;
 }
 
-function maskTimeInput(raw: string): string {
+export function maskTimeInput(raw: string): string {
   const digits = raw.replace(/\D/g, "").slice(0, 4);
   if (digits.length <= 2) return digits;
   return `${digits.slice(0, 2)}:${digits.slice(2)}`;
@@ -1121,7 +1125,7 @@ const COLOR_OPTIONS = [
   "#f97316",
 ];
 
-function normalizeHex(value: string | null | undefined): string | null {
+export function normalizeHex(value: string | null | undefined): string | null {
   if (!value) return null;
   const trimmed = value.trim();
   return /^#[0-9a-fA-F]{6}$/.test(trimmed) ? trimmed.toLowerCase() : null;

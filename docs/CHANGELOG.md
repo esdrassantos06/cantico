@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.58.1] - 2026-12-30
+
+### Corrigido
+
+- Cobertura de testes reposta acima do limite global com testes dos helpers de data/hora/cor e do serviço de notificações.
+
+### Documentação
+
+- Versão `1.58.1` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.58.1`.
+
 ## [1.58.0] - 2026-12-30
 
 ### Adicionado
