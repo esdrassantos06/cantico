@@ -354,6 +354,124 @@ export function ProfilePageSkeleton() {
   );
 }
 
+export function LoginPageSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="A carregar início de sessão"
+      className="space-y-7"
+    >
+      <div className="space-y-2">
+        <Skeleton className="h-8 w-32" />
+        <Skeleton className="h-4 w-full max-w-xs" />
+      </div>
+      <div className="surface space-y-5 p-5 sm:p-6">
+        <FieldSkeleton />
+        <FieldSkeleton />
+        <Skeleton className="h-11 w-full rounded-full" />
+        <Skeleton className="h-11 w-full rounded-full" />
+      </div>
+    </div>
+  );
+}
+
+export function PrivacyPageSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="A carregar privacidade"
+      className="space-y-8"
+    >
+      <PageHeaderSkeleton titleWidth="w-72" withAction={false} />
+      <div className="surface divide-y divide-border">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div key={index} className="space-y-3 p-5 sm:p-6">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-11/12" />
+            <Skeleton className="h-4 w-3/4" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function StatusPageSkeleton() {
+  return (
+    <main
+      role="status"
+      aria-busy="true"
+      aria-label="A carregar página"
+      className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background px-5 py-10"
+    >
+      <Skeleton className="h-24 w-40 rounded-2xl" />
+      <Skeleton className="h-8 w-64 max-w-full" />
+      <Skeleton className="h-4 w-80 max-w-full" />
+      <Skeleton className="h-4 w-64 max-w-full" />
+      <div className="mt-2 flex flex-wrap justify-center gap-2">
+        <Skeleton className="h-11 w-36 rounded-full" />
+        <Skeleton className="h-11 w-32 rounded-full" />
+      </div>
+    </main>
+  );
+}
+
+export function OfflineEventsPageSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="A carregar eventos offline"
+      className="space-y-6"
+    >
+      <PageHeaderSkeleton titleWidth="w-52" withBack withAction={false} />
+      <div className="space-y-4">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <div key={index} className="surface space-y-3 p-4 sm:p-5">
+            <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="h-3 w-2/3" />
+            <Skeleton className="h-3 w-1/3" />
+            <div className="space-y-2 border-t border-border pt-3">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-4/5" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function OfflineRepertoirePageSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="A carregar repertório offline"
+      className="space-y-8"
+    >
+      <PageHeaderSkeleton titleWidth="w-56" withBack withAction={false} />
+      {Array.from({ length: 2 }).map((_, section) => (
+        <div key={section} className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-6 w-10 rounded-full" />
+          </div>
+          <div className="surface divide-y divide-border px-4 sm:px-5">
+            {Array.from({ length: 3 }).map((_, row) => (
+              <SongRowSkeleton key={row} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function AdminInvitesPageSkeleton() {
   return (
     <div

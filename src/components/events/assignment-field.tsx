@@ -6,6 +6,16 @@ import { formatAssignment, parseAssignment } from "@/lib/events/assignment";
 import { INSTRUMENT_TAGS, type InstrumentTag } from "@/lib/events/policy";
 import { cn } from "@/lib/utils";
 
+interface AssignmentFieldProps {
+  id: string;
+  label?: string;
+  value: string;
+  onChangeValue: (value: string) => void;
+  disabled?: boolean;
+  error?: string;
+  required?: boolean;
+}
+
 export function AssignmentField({
   id,
   label = "Instrumentos e funções",
@@ -14,15 +24,7 @@ export function AssignmentField({
   disabled,
   error,
   required,
-}: {
-  id: string;
-  label?: string;
-  value: string;
-  onChangeValue: (value: string) => void;
-  disabled?: boolean;
-  error?: string;
-  required?: boolean;
-}) {
+}: AssignmentFieldProps) {
   const initial = parseAssignment(value);
   const [tags, setTags] = useState<InstrumentTag[]>(initial.tags);
   const [otherEnabled, setOtherEnabled] = useState(initial.other.length > 0);

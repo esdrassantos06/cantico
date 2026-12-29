@@ -26,7 +26,7 @@ export function PublicShell({
   const smallLogo = brandLogoSmallUrl ?? brandLogoLargeUrl ?? null;
   const largeLogo = brandLogoLargeUrl ?? brandLogoSmallUrl ?? null;
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-foreground">
+    <div className="flex min-h-dvh min-w-0 max-w-full flex-col overflow-x-clip bg-background text-foreground">
       <a
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background"
@@ -57,7 +57,7 @@ export function PublicShell({
                   src={largeLogo}
                   alt=""
                   className={cn(
-                    "h-10 w-auto max-w-48 object-contain md:hidden",
+                    "h-10 w-auto max-w-32 object-contain sm:max-w-48 md:hidden",
                     logoInvertClass(brandLogoLargeInvertTheme),
                   )}
                 />
@@ -66,12 +66,12 @@ export function PublicShell({
               <LogoMark size={28} />
             )}
             {brandHideName ? null : (
-              <span className="truncate text-base font-semibold leading-none tracking-[-0.03em]">
+              <span className="min-w-0 truncate text-base font-semibold leading-none tracking-[-0.03em]">
                 {name}
               </span>
             )}
           </Link>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[11px] font-medium text-muted-foreground">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[11px] font-medium text-muted-foreground">
             <span
               className="size-1.5 rounded-full bg-primary"
               aria-hidden="true"
@@ -83,7 +83,7 @@ export function PublicShell({
 
       <main
         id="conteudo"
-        className="mx-auto w-full max-w-3xl flex-1 px-5 py-7 sm:px-8 sm:py-10"
+        className="mx-auto w-full min-w-0 max-w-3xl flex-1 px-5 py-7 sm:px-8 sm:py-10"
       >
         <PageTransition>{children}</PageTransition>
       </main>

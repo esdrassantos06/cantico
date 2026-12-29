@@ -43,7 +43,7 @@ export function FormSelect({
   const current = value ?? internal;
   const errorId = id ? `${id}-error` : undefined;
   return (
-    <div className="w-full space-y-1">
+    <div className="w-full min-w-0 max-w-full space-y-1">
       {name ? <input type="hidden" name={name} value={current} /> : null}
       <SelectMenu
         id={id}

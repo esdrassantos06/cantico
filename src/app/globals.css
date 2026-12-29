@@ -518,6 +518,10 @@ html.dark[data-theme-dark="oled"] {
   }
   html {
     @apply font-sans scroll-smooth;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
     scroll-padding-top: 5rem;
     scroll-padding-bottom: 5rem;
     -webkit-text-size-adjust: 100%;
@@ -529,8 +533,41 @@ html.dark[data-theme-dark="oled"] {
   }
   body {
     @apply bg-background text-foreground selection:bg-primary/20 selection:text-foreground;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-wrap: break-word;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+  }
+  main {
+    min-width: 0;
+  }
+  .grid > * {
+    min-width: 0;
+  }
+  input,
+  select,
+  textarea {
+    min-width: 0;
+    max-width: 100%;
+  }
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="month"],
+  input[type="week"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="time"]::-webkit-date-and-time-value {
+    text-align: left;
   }
   a,
   button,
@@ -738,7 +775,8 @@ html.dark[data-theme-dark="oled"] {
   }
 }
 
-.home-avatar-motion [data-avatar-character="true"] {
+.home-avatar-motion [data-avatar-character="true"],
+.avatar-motion [data-avatar-character="true"] {
   transform-box: fill-box;
   transform-origin: 50% 92%;
   animation: home-avatar-idle 5.2s ease-in-out infinite;
@@ -834,6 +872,7 @@ html.dark[data-theme-dark="oled"] {
   }
   .avatar-instrument-play,
   .home-avatar-motion [data-avatar-character="true"],
+  .avatar-motion [data-avatar-character="true"],
   .avatar-step-node-chosen {
     animation: none;
   }
