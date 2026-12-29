@@ -17,6 +17,7 @@ import {
 import { AppShell } from "@/components/layout/app-shell";
 import { HomeAvatarCard } from "@/components/home/home-avatar-card";
 import { HomeExtras } from "@/components/home/home-extras";
+import { HomeFirstSteps } from "@/components/home/home-first-steps";
 import { HomeQuickActions } from "@/components/home/home-quick-actions";
 import { RemindersBanner } from "@/components/home/reminders-banner";
 import { HomeReveal } from "@/components/motion/home-reveal";
@@ -36,6 +37,7 @@ import {
 } from "@/lib/events/policy";
 import { getEventDetail, getUpcomingAgendaEvents } from "@/lib/events/queries";
 import { getUserAvatar } from "@/lib/avatar/queries";
+import { buildHomeFirstSteps } from "@/lib/home/first-steps";
 import { canUseWorshipTools } from "@/lib/organizations/ministry";
 import { getUserBio } from "@/lib/profile/queries";
 
@@ -79,6 +81,10 @@ async function HomeContent() {
   ]);
   const canManage =
     user.role === "master" || user.role === "admin" || user.role === "leader";
+  const firstSteps = buildHomeFirstSteps({
+    modules: user.enabledModules,
+    role: user.role,
+  });
   const hasEvents =
     user.enabledModules.includes("events") ||
     user.enabledModules.includes("agenda");
@@ -107,6 +113,7 @@ async function HomeContent() {
           bio={bio}
           avatarConfig={avatarConfig}
         />
+        <HomeFirstSteps userId={user.id} steps={firstSteps} />
         <OrganizationLauncher
           root={root}
           suborganizations={suborganizations}
@@ -186,6 +193,7 @@ async function HomeContent() {
   return (
     <HomeReveal>
       <HomeAvatarCard name={user.name} bio={bio} avatarConfig={avatarConfig} />
+      <HomeFirstSteps userId={user.id} steps={firstSteps} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="meta-label flex items-center gap-1.5">
@@ -207,7 +215,7 @@ async function HomeContent() {
             prefetch
             className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-xs font-medium text-primary transition-colors hover:text-primary/80"
           >
-            Mudar de organização
+            Ver todas as organizações
             <ChevronRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>

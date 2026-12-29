@@ -9,6 +9,7 @@ import {
   shouldShowInstallTour,
   type InstallContext,
 } from "@/lib/pwa/install-tutorial";
+import { markInstallTourClosed } from "@/lib/pwa/install-tour-session";
 
 let cachedContext: InstallContext | null | undefined;
 
@@ -49,7 +50,10 @@ export function PwaInstallTour({ active }: { active: boolean }) {
     getServerContextSnapshot,
   );
   const [dismissed, setDismissed] = useState(false);
-  const handleClose = useCallback(() => setDismissed(true), []);
+  const handleClose = useCallback(() => {
+    markInstallTourClosed();
+    setDismissed(true);
+  }, []);
 
   if (
     !portalReady ||

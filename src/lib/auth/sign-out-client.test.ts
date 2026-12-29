@@ -44,6 +44,7 @@ describe("signOutAndRedirect", () => {
   it("remove os rascunhos locais de avatar antes de sair", async () => {
     const values = new Map<string, string>([
       ["cantico:avatar-draft:user-1", "{}"],
+      ["cantico-primeiros-passos-ignorados:user-1", "1"],
       ["cantico:tema", "dark"],
     ]);
     const localStorage = {
