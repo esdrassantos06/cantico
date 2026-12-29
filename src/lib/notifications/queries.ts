@@ -1,4 +1,4 @@
-import { and, count, desc, eq, isNull, lte, ne } from "drizzle-orm";
+import { and, count, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { getDb } from "@/lib/db";
 import {
@@ -254,7 +254,7 @@ export async function getUserNotifications(
     .where(
       and(
         eq(notificationJob.userId, userId),
-        lte(notificationJob.scheduledAt, new Date()),
+        sql`${notificationJob.scheduledAt} <= now()`,
         ne(notificationJob.status, "cancelled"),
       ),
     )
@@ -278,7 +278,7 @@ export async function getUnreadNotificationCount(
       and(
         eq(notificationJob.userId, userId),
         isNull(notificationJob.readAt),
-        lte(notificationJob.scheduledAt, new Date()),
+        sql`${notificationJob.scheduledAt} <= now()`,
         ne(notificationJob.status, "cancelled"),
       ),
     );

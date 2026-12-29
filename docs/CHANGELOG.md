@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.49.4] - 2026-12-29
+
+### Corrigido
+
+- Consultas da central de notificações usam `now()` do PostgreSQL em vez de `new Date()` no servidor, evitando o erro de prerender do Next.js com `cacheComponents`.
+
+### Documentação
+
+- Versão `1.49.4` em `package.json` e `worker/package.json`.
+
 ## [1.49.3] - 2026-12-29
 
 ### Corrigido
