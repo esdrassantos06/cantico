@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.49.6] - 2026-12-29
+
+### Corrigido
+
+- Setlist numerado no detalhe do evento mostra a contagem sobre 4 posições por defeito, com a opção `Adicionar mais músicas (até 10)` depois de preencher as quatro; ao passar das quatro músicas, a contagem e as posições passam a refletir o limite de 10.
+- Linhas de música do setlist no detalhe do evento ficam responsivas no iPhone: o título e os metadados ocupam a largura toda e as ações passam para uma linha abaixo em ecrãs pequenos, evitando títulos truncados a uma letra.
+
+### Documentação
+
+- Versão `1.49.6` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.49.6`.
+
 ## [1.49.5] - 2026-12-29
 
 ### Alterado

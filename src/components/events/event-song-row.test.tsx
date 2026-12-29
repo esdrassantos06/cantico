@@ -46,6 +46,16 @@ describe("EventSongRow", () => {
     expect(html).toContain('data-song-bpm="120"');
   });
 
+  it("coloca o título acima das ações no telemóvel", () => {
+    const html = renderToStaticMarkup(
+      <EventSongRow eventId={item.eventId} item={item} label="1" canEdit />,
+    );
+
+    expect(html).toContain("flex-col");
+    expect(html).toContain("sm:flex-row");
+    expect(html).toContain("break-words");
+  });
+
   it("mostra travessão quando a música não tem BPM", () => {
     const html = renderToStaticMarkup(
       <EventSongRow

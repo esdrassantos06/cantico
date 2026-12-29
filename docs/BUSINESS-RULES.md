@@ -43,7 +43,8 @@
 
 ## Setlist e limites
 
-- Até 10 músicas numeradas.
+- Até 10 músicas numeradas, mostradas em 4 posições por defeito com expansão opcional até 10.
+- Linhas de música do setlist adaptam as ações para uma segunda linha em ecrãs pequenos, mantendo o título legível.
 - Categorias especiais fora da numeração: Oferta, Ceia e Pós Palavra, máximo 1 cada.
 - Músicas externas:
   - numeradas + Oferta somadas: máximo 1 externa;

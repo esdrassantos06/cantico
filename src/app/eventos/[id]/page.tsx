@@ -4,14 +4,7 @@ import { cacheLife } from "next/cache";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
-import {
-  AlertTriangle,
-  Link2,
-  ListMusic,
-  Music2,
-  Pencil,
-  Users,
-} from "lucide-react";
+import { AlertTriangle, Link2, Music2, Pencil, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import {
   EventCancelForm,
@@ -28,6 +21,7 @@ import { EventMinisterForm } from "@/components/events/event-minister-form";
 import { EventMinisterRow } from "@/components/events/event-minister-row";
 import { EventSongRow } from "@/components/events/event-song-row";
 import { EventSetlistReviewPanel } from "@/components/events/event-setlist-review-panel";
+import { NumberedSetlist } from "@/components/events/numbered-setlist";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventDetailPageSkeleton } from "@/components/ui/skeletons";
 import { EventShareControls } from "@/components/events/event-share-controls";
@@ -56,26 +50,6 @@ import { getSongsByBank, getUserPreferredKeys } from "@/lib/repertoire/queries";
 import { getActiveEventShare } from "@/lib/sharing/queries";
 import { buildOrganizationPageMetadata } from "@/lib/organization-metadata";
 import { parseServerEnv } from "@/lib/env";
-
-const SortableSetlist = dynamic(
-  () =>
-    import("@/components/events/sortable-setlist").then(
-      (mod) => mod.SortableSetlist,
-    ),
-  {
-    loading: () => (
-      <div
-        role="status"
-        aria-busy="true"
-        aria-label="A carregar setlist editável"
-        className="space-y-3 py-3"
-      >
-        <div aria-hidden="true" className="skeleton-shimmer h-14 rounded-lg" />
-        <div aria-hidden="true" className="skeleton-shimmer h-14 rounded-lg" />
-      </div>
-    ),
-  },
-);
 
 const AddSongPanel = dynamic(
   () =>
@@ -393,51 +367,11 @@ async function EventDetailView({ id }: { id: string }) {
         </section>
       ) : null}
 
-      <section aria-label="Setlist numerado" className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="section-title flex items-center gap-2">
-            <ListMusic className="size-4 text-primary" aria-hidden="true" />
-            Setlist numerado
-          </h2>
-          <span className="chip font-mono tabular-nums">
-            {numbered.length}/10
-          </span>
-        </div>
-        {numbered.length === 0 ? (
-          <div className="surface divide-y divide-border px-4 sm:px-5">
-            {[1, 2, 3, 4].map((position) => (
-              <div
-                key={position}
-                className="flex min-h-14 items-center gap-3 py-3.5"
-              >
-                <span className="w-5 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-                  {position}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  Posição disponível por defeito. Adicione uma música abaixo até
-                  10.
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : canEditSetlist ? (
-          <div className="surface px-4 sm:px-5">
-            <SortableSetlist eventId={event.id} items={numbered} />
-          </div>
-        ) : (
-          <div className="surface divide-y divide-border px-4 sm:px-5">
-            {numbered.map((item, index) => (
-              <EventSongRow
-                key={item.id}
-                eventId={event.id}
-                item={item}
-                label={String(item.position ?? index + 1)}
-                canEdit={false}
-              />
-            ))}
-          </div>
-        )}
-      </section>
+      <NumberedSetlist
+        eventId={event.id}
+        items={numbered}
+        canEdit={canEditSetlist}
+      />
 
       <section aria-label="Categorias especiais" className="space-y-3">
         <h2 className="section-title flex items-center gap-2">

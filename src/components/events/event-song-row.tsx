@@ -31,7 +31,7 @@ export function EventSongRow({
 
   return (
     <div className="py-3">
-      <div className="flex min-h-10 items-center justify-between gap-2">
+      <div className="flex flex-col gap-2 sm:min-h-10 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           {dragHandle}
           <span
@@ -44,11 +44,13 @@ export function EventSongRow({
           >
             {label}
           </span>
-          <div className="min-w-0">
-            <p className="truncate text-[15px] font-medium">{item.title}</p>
-            <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] leading-snug font-medium break-words sm:truncate">
+              {item.title}
+            </p>
+            <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1.5">
               {canEdit ? <SongBpmBadge bpm={item.bpm} /> : null}
-              <p className="truncate text-xs text-muted-foreground">
+              <p className="min-w-0 text-xs text-muted-foreground break-words sm:truncate">
                 {item.mainArtist}
                 {item.versionLabel ? ` · ${item.versionLabel}` : ""}
                 {item.versionPerformer ? ` · ${item.versionPerformer}` : ""}
@@ -57,7 +59,7 @@ export function EventSongRow({
             </div>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-0.5">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-0.5 self-end sm:self-auto">
           {preview ? (
             <button
               type="button"
