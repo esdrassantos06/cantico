@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, ne } from "drizzle-orm";
+import { and, asc, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import {
   invalidateExternalSongsCache,
@@ -162,7 +162,12 @@ export async function updateSongAction(input: unknown): Promise<SongFormState> {
 
   const db = getDb();
   const [existing] = await db
-    .select({ id: song.id, bank: song.bank })
+    .select({
+      id: song.id,
+      bank: song.bank,
+      chordsUrl: song.chordsUrl,
+      chordsVerified: song.chordsVerified,
+    })
     .from(song)
     .where(
       and(
@@ -181,8 +186,14 @@ export async function updateSongAction(input: unknown): Promise<SongFormState> {
       mainArtist: parsed.data.mainArtist.trim(),
       originalKey: parsed.data.originalKey || null,
       bpm: parseBpm(parsed.data.bpm),
-      chordsUrl: parsed.data.chordsUrl?.trim() || null,
-      chordsVerified: parsed.data.chordsVerified ?? false,
+      chordsUrl:
+        parsed.data.chordsUrl === undefined
+          ? existing.chordsUrl
+          : parsed.data.chordsUrl?.trim() || null,
+      chordsVerified:
+        parsed.data.chordsVerified === undefined
+          ? existing.chordsVerified
+          : parsed.data.chordsVerified,
     })
     .where(
       and(
@@ -309,6 +320,16 @@ export async function updateVersionAction(
     return { error: "Esta versão já está registada para esta música." };
   }
 
+  const [firstVersion] = await db
+    .select({ id: songVersion.id })
+    .from(songVersion)
+    .where(eq(songVersion.songId, parsed.data.songId))
+    .orderBy(asc(songVersion.createdAt), asc(songVersion.id))
+    .limit(1);
+
+  const versionChordsUrl = parsed.data.chordsUrl?.trim() || null;
+  const versionChordsVerified = parsed.data.chordsVerified ?? false;
+
   await db
     .update(songVersion)
     .set({
@@ -319,8 +340,8 @@ export async function updateVersionAction(
       youtubeMusicUrl: parsed.data.youtubeMusicUrl?.trim() || null,
       spotifyUrl: parsed.data.spotifyUrl?.trim() || null,
       musicalKey: parsed.data.musicalKey?.trim() || null,
-      chordsUrl: parsed.data.chordsUrl?.trim() || null,
-      chordsVerified: parsed.data.chordsVerified ?? false,
+      chordsUrl: versionChordsUrl,
+      chordsVerified: versionChordsVerified,
     })
     .where(
       and(
@@ -328,6 +349,16 @@ export async function updateVersionAction(
         eq(songVersion.songId, parsed.data.songId),
       ),
     );
+
+  if (firstVersion?.id === parsed.data.versionId) {
+    await db
+      .update(song)
+      .set({
+        chordsUrl: versionChordsUrl,
+        chordsVerified: versionChordsVerified,
+      })
+      .where(eq(song.id, parsed.data.songId));
+  }
 
   invalidateBankCache(existingSong.bank, parsed.data.songId);
   revalidatePath("/repertorio");

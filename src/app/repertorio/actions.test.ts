@@ -55,17 +55,21 @@ function mockDb({
   songRows = [{ id: songId, bank: "official" }],
   versionRows = [{ id: versionId }],
   duplicateRows = [],
+  firstVersionRows = [{ id: versionId }],
 }: {
   songRows?: { id: string; bank: string }[];
   versionRows?: { id: string }[];
   duplicateRows?: { id: string }[];
+  firstVersionRows?: { id: string }[];
 } = {}) {
   const limit = vi
     .fn()
     .mockResolvedValueOnce(songRows)
     .mockResolvedValueOnce(versionRows)
-    .mockResolvedValueOnce(duplicateRows);
-  const where = vi.fn().mockReturnValue({ limit });
+    .mockResolvedValueOnce(duplicateRows)
+    .mockResolvedValueOnce(firstVersionRows);
+  const orderBy = vi.fn().mockReturnValue({ limit });
+  const where = vi.fn().mockReturnValue({ limit, orderBy });
   const from = vi.fn().mockReturnValue({ where });
   const select = vi.fn().mockReturnValue({ from });
   const updateWhere = vi.fn().mockResolvedValue(undefined);
@@ -265,6 +269,39 @@ describe("updateVersionAction", () => {
     expect(mocks.invalidateOfficialSongsCache).toHaveBeenCalledWith(songId);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/repertorio");
     expect(mocks.revalidatePath).toHaveBeenCalledWith(`/repertorio/${songId}`);
+  });
+
+  it("sincroniza a cifra da primeira versão com o resumo da música", async () => {
+    const db = mockDb();
+
+    await updateVersionAction(
+      versionInput({
+        chordsUrl: "https://www.cifraclub.com.br/get-worship/teu-toque/",
+        chordsVerified: true,
+      }),
+    );
+
+    expect(db.updateSet).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        chordsUrl: "https://www.cifraclub.com.br/get-worship/teu-toque/",
+        chordsVerified: true,
+      }),
+    );
+  });
+
+  it("não sincroniza o resumo da música ao editar outra versão", async () => {
+    const db = mockDb({
+      firstVersionRows: [{ id: otherVersionId }],
+    });
+
+    await updateVersionAction(
+      versionInput({
+        chordsUrl: "https://www.cifraclub.com.br/get-worship/teu-toque/",
+        chordsVerified: true,
+      }),
+    );
+
+    expect(db.updateSet).toHaveBeenCalledTimes(1);
   });
 
   it("guarda label e performer vazios como nulos", async () => {

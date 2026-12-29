@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.50.4] - 2026-12-29
+
+### Corrigido
+
+- Edição de música deixa de duplicar a cifra: `Dados da música` edita apenas título, artista, tom original, BPM e banco; `Link da cifra` e `Cifra verificada` ficam apenas em cada versão, incluindo a primeira. Ao editar a primeira versão, a cifra é sincronizada com o resumo da música para manter o link no cabeçalho, no repertório e nas páginas públicas.
+- Músicas antigas com cifra apenas ao nível da música mostram essa cifra na primeira versão para não se perder ao editar.
+
+### Documentação
+
+- Versão `1.50.4` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.50.4`.
+
 ## [1.50.3] - 2026-12-29
 
 ### Alterado

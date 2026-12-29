@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { updateSongAction } from "@/app/repertorio/actions";
 import { FieldLabelRow, FormField } from "@/components/ui/form-field";
-import { Checkbox, FormNumberField } from "@/components/ui/form-controls";
+import { FormNumberField } from "@/components/ui/form-controls";
 import { RhfSelect } from "@/components/ui/form-select";
 import {
   BPM_MAX,
@@ -22,8 +22,6 @@ interface SongEditFormProps {
   mainArtist: string;
   originalKey: string | null;
   bpm: number | null;
-  chordsUrl: string | null;
-  chordsVerified: boolean;
 }
 
 export function SongEditForm({
@@ -33,8 +31,6 @@ export function SongEditForm({
   mainArtist,
   originalKey,
   bpm,
-  chordsUrl,
-  chordsVerified,
 }: SongEditFormProps) {
   const {
     register,
@@ -51,8 +47,6 @@ export function SongEditForm({
       mainArtist,
       originalKey: originalKey ?? "",
       bpm: bpm !== null ? String(bpm) : "",
-      chordsUrl: chordsUrl ?? "",
-      chordsVerified,
     },
   });
 
@@ -130,23 +124,6 @@ export function SongEditForm({
             error={errors.bank?.message}
           />
         </div>
-      </div>
-
-      <FormField
-        id="chordsUrl"
-        label="Link da cifra (CifraClub, opcional)"
-        type="url"
-        maxLength={2048}
-        placeholder="https://www.cifraclub.com.br/..."
-        error={errors.chordsUrl?.message}
-        {...register("chordsUrl")}
-      />
-
-      <div className="flex min-h-11 items-center gap-2.5">
-        <Checkbox id="chordsVerified" {...register("chordsVerified")} />
-        <label htmlFor="chordsVerified" className="cursor-pointer text-sm">
-          Cifra verificada
-        </label>
       </div>
 
       <div>

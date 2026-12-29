@@ -81,8 +81,6 @@ async function EditSongView({ id }: { id: string }) {
           mainArtist={song.mainArtist}
           originalKey={song.originalKey}
           bpm={song.bpm}
-          chordsUrl={song.chordsUrl}
-          chordsVerified={song.chordsVerified}
         />
       </section>
 
@@ -117,7 +115,17 @@ async function EditSongView({ id }: { id: string }) {
                   key={version.id}
                   songId={song.id}
                   mainArtist={song.mainArtist}
-                  version={version}
+                  version={{
+                    ...version,
+                    chordsUrl:
+                      version.chordsUrl ??
+                      (versionIndex === 0 ? song.chordsUrl : null),
+                    chordsVerified: version.chordsUrl
+                      ? version.chordsVerified
+                      : versionIndex === 0
+                        ? song.chordsVerified
+                        : false,
+                  }}
                   versionIndex={versionIndex}
                 />
               ))}
