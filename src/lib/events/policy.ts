@@ -56,6 +56,44 @@ export const MEETING_TYPE_LABELS: Record<MeetingType, string> = {
   technical_rehearsal: "Ensaio Técnico",
 };
 
+export function parseMeetingTypes(
+  value: string | null | undefined,
+): MeetingType[] {
+  if (!value) return [];
+  const trimmed = value.trim();
+  if (!trimmed) return [];
+  let rawValues: string[];
+  if (trimmed.startsWith("[")) {
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      rawValues = Array.isArray(parsed)
+        ? parsed.filter((item): item is string => typeof item === "string")
+        : [];
+    } catch {
+      rawValues = [];
+    }
+  } else {
+    rawValues = trimmed.split(",").map((item) => item.trim());
+  }
+  const types: MeetingType[] = [];
+  for (const raw of rawValues) {
+    if (
+      (MEETING_TYPES as readonly string[]).includes(raw) &&
+      !types.includes(raw as MeetingType)
+    ) {
+      types.push(raw as MeetingType);
+    }
+  }
+  return MEETING_TYPES.filter((type) => types.includes(type));
+}
+
+export function formatMeetingTypes(
+  types: readonly MeetingType[],
+): string | null {
+  const unique = MEETING_TYPES.filter((type) => types.includes(type));
+  return unique.length > 0 ? JSON.stringify(unique) : null;
+}
+
 export const INSTRUMENT_TAGS = [
   "Bateria",
   "Baixo",
@@ -251,18 +289,23 @@ export const eventDetailsSchema = z
     startTime: optionalTimeSchema,
     responsibleId: optionalUserIdSchema,
     eventType: z.enum(EVENT_TYPES).optional(),
-    meetingType: z.union([z.enum(MEETING_TYPES), z.literal("")]).optional(),
+    meetingTypes: z
+      .array(z.enum(MEETING_TYPES))
+      .refine(
+        (items) => new Set(items).size === items.length,
+        "Não repita o tipo de reunião.",
+      )
+      .optional(),
   })
   .superRefine((data, ctx) => {
     if (
       data.eventType === "meeting" &&
-      (!data.meetingType ||
-        !(MEETING_TYPES as readonly string[]).includes(data.meetingType))
+      (!data.meetingTypes || data.meetingTypes.length === 0)
     ) {
       ctx.addIssue({
         code: "custom",
-        path: ["meetingType"],
-        message: "Escolha o tipo de reunião.",
+        path: ["meetingTypes"],
+        message: "Escolha pelo menos um tipo de reunião.",
       });
     }
   });

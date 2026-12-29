@@ -3,8 +3,10 @@ import {
   addEventSongSchema,
   addNewExternalEventSongSchema,
   createEventSchema,
+  formatMeetingTypes,
   formatSetlistVersionOption,
   instrumentTagsSchema,
+  parseMeetingTypes,
   reorderEventSongsSchema,
   isDuplicateSetlistSong,
   isValidDateString,
@@ -36,6 +38,62 @@ describe("events policy", () => {
         eventDate: "",
       }).success,
     ).toBe(false);
+  });
+
+  it("permite misturar tipos de reunião e exige pelo menos um", () => {
+    const base = {
+      name: "Reunião mensal com ensaio técnico",
+      eventDate: "2026-12-28",
+      startTime: "",
+      responsibleId: "",
+      eventType: "meeting" as const,
+    };
+    const multiple = createEventSchema.safeParse({
+      ...base,
+      meetingTypes: ["monthly_meeting", "technical_rehearsal"],
+    });
+    expect(multiple.success).toBe(true);
+
+    expect(
+      createEventSchema.safeParse({
+        ...base,
+        name: "Reunião sem tipo",
+        meetingTypes: [],
+      }).success,
+    ).toBe(false);
+
+    expect(
+      createEventSchema.safeParse({
+        ...base,
+        name: "Reunião repetida",
+        meetingTypes: ["monthly_meeting", "monthly_meeting"],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("guarda e lê vários tipos de reunião com compatibilidade para o valor único antigo", () => {
+    const stored = formatMeetingTypes([
+      "technical_rehearsal",
+      "monthly_meeting",
+      "technical_rehearsal",
+    ]);
+    expect(stored).toBe(
+      JSON.stringify(["monthly_meeting", "technical_rehearsal"]),
+    );
+    expect(parseMeetingTypes(stored)).toEqual([
+      "monthly_meeting",
+      "technical_rehearsal",
+    ]);
+    expect(parseMeetingTypes("extraordinary_meeting")).toEqual([
+      "extraordinary_meeting",
+    ]);
+    expect(parseMeetingTypes("monthly_meeting,technical_rehearsal")).toEqual([
+      "monthly_meeting",
+      "technical_rehearsal",
+    ]);
+    expect(parseMeetingTypes("invalid")).toEqual([]);
+    expect(parseMeetingTypes(null)).toEqual([]);
+    expect(formatMeetingTypes([])).toBeNull();
   });
 
   it("aplica limites de músicas numeradas e categorias especiais", () => {

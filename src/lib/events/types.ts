@@ -52,7 +52,7 @@ export type EventUnavailabilityDto = {
 
 export type EventDetail = EventListItem & {
   eventType: EventType;
-  meetingType: MeetingType | null;
+  meetingTypes: MeetingType[];
   ministers: EventMinisterDto[];
   songs: EventSongDto[];
   unavailabilities: EventUnavailabilityDto[];
