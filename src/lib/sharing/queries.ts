@@ -21,6 +21,10 @@ import {
   isShareTokenFormat,
 } from "./policy";
 import {
+  sanitizeMeetingSummary,
+  type MeetingSummaryBlock,
+} from "@/lib/events/policy";
+import {
   EMPTY_EVENT_SONG_LINKS,
   resolveEventSongLinks,
   type EventSongLinkFields,
@@ -62,6 +66,7 @@ export type PublicEvent = {
   calendarSequence: number;
   updatedAt: Date;
   responsibleName: string | null;
+  meetingSummary: MeetingSummaryBlock[];
   ministers: PublicEventMinister[];
   songs: PublicEventSong[];
 };
@@ -122,6 +127,7 @@ export async function getPublicEventByToken(
       eventDate: event.eventDate,
       startTime: event.startTime,
       status: event.status,
+      meetingSummary: event.meetingSummary,
       calendarSequence: event.calendarSequence,
       updatedAt: event.updatedAt,
       revokedAt: eventShare.revokedAt,
@@ -269,6 +275,7 @@ export async function getPublicEventByToken(
     calendarSequence: row.calendarSequence,
     updatedAt: row.updatedAt,
     responsibleName: row.responsibleName,
+    meetingSummary: sanitizeMeetingSummary(row.meetingSummary),
     ministers: ministers.map((item) => ({
       name: item.isGuest ? "Convidado(a)" : (item.name ?? "Membro"),
       assignment: item.assignment,

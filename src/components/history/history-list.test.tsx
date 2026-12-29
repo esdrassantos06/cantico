@@ -23,6 +23,7 @@ function event(
     responsibleName: null,
     eventType: options.eventType ?? "service",
     meetingTypes: options.meetingTypes ?? [],
+    meetingSummary: [],
     ministers: [],
     songs: [],
     unavailabilities: [],

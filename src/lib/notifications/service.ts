@@ -1,5 +1,10 @@
+import { createHash } from "node:crypto";
 import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
+import {
+  sanitizeMeetingSummary,
+  type MeetingSummaryBlock,
+} from "@/lib/events/policy";
 import {
   event,
   eventMinister,
@@ -875,6 +880,57 @@ export async function notifySongSuggestionRemoved(input: {
       scheduledAt: now,
       idempotencyKey: `song_suggestion_removed:${input.organizationId}:${input.recipientUserId}:${now.getTime()}`,
     });
+  });
+}
+
+export async function notifyMeetingSummaryWritten(input: {
+  eventId: string;
+  blocks: MeetingSummaryBlock[];
+  now?: Date;
+}): Promise<void> {
+  const summary = sanitizeMeetingSummary(input.blocks);
+  if (summary.length === 0) return;
+  const now = input.now ?? new Date();
+  const digest = createHash("sha256")
+    .update(JSON.stringify(summary))
+    .digest("hex")
+    .slice(0, 16);
+  const db = getDb();
+  await db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({
+        organizationId: event.organizationId,
+        suborganizationId: event.suborganizationId,
+      })
+      .from(event)
+      .where(
+        and(eq(event.id, input.eventId), sql`${event.status} <> 'cancelled'`),
+      )
+      .limit(1);
+    if (!row) return;
+    const recipients = new Set<string>();
+    for (const organizationId of [
+      row.organizationId,
+      ...(row.suborganizationId ? [row.suborganizationId] : []),
+    ]) {
+      for (const userId of await getOrganizationMemberIds(tx, organizationId)) {
+        recipients.add(userId);
+      }
+    }
+    const masters = await tx
+      .select({ userId: user.id })
+      .from(user)
+      .where(eq(user.isMasterAdmin, true));
+    for (const master of masters) recipients.add(master.userId);
+    for (const userId of recipients) {
+      await queueImmediateNotification(tx, {
+        eventId: input.eventId,
+        userId,
+        type: "event_meeting_summary",
+        scheduledAt: now,
+        idempotencyKey: `event_meeting_summary:${input.eventId}:${userId}:${digest}`,
+      });
+    }
   });
 }
 

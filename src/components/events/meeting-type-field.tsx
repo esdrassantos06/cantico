@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import {
   MEETING_TYPES,
   MEETING_TYPE_LABELS,
+  toggleMeetingType,
   type MeetingType,
 } from "@/lib/events/policy";
 import { cn } from "@/lib/utils";
@@ -26,10 +27,7 @@ export function MeetingTypeField({
   const errorId = `${id}-error`;
 
   function toggle(type: MeetingType) {
-    const next = value.includes(type)
-      ? value.filter((item) => item !== type)
-      : [...value, type];
-    onChangeValue(next);
+    onChangeValue(toggleMeetingType(value, type));
   }
 
   return (
@@ -40,7 +38,7 @@ export function MeetingTypeField({
           <span className="text-destructive"> *</span>
         </p>
         <p className="text-[11px] text-muted-foreground">
-          Pode escolher mais do que um
+          Um tipo de reunião, com Ensaio Técnico opcional
         </p>
       </div>
       <div

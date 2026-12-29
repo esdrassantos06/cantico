@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.58.0] - 2026-12-30
+
+### Adicionado
+
+- Reuniões passam a ter um sumário em blocos editoriais (`Título`, `Subtítulo`, `Parágrafo`, `Citação` e `Lista`), com reordenar e remover blocos, visível no detalhe do evento, histórico e link público.
+- Notificação `event_meeting_summary` para todos os membros da organização e suborganização quando um sumário novo ou alterado é guardado.
+- Migração `0038_daily_sumo.sql` adiciona `event.meeting_summary` (jsonb).
+
+### Alterado
+
+- `MeetingTypeField` passa a permitir apenas uma reunião entre Extraordinária e Mensal, mantendo `Ensaio Técnico` como opção adicional.
+
+### Documentação
+
+- Versão `1.58.0` em `package.json` e `worker/package.json`.
+- Estado do projeto, regras de negócio, base de dados, notificações e `DESIGN.md` atualizados.
+
 ## [1.57.0] - 2026-12-30
 
 ### Adicionado

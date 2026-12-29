@@ -18,7 +18,8 @@ export type WorkerNotificationType =
   | "song_suggestion_added"
   | "song_suggestion_removed"
   | "member_approval_requested"
-  | "member_substituted";
+  | "member_substituted"
+  | "event_meeting_summary";
 
 const WEEKDAYS = [
   "Domingo",
@@ -209,6 +210,13 @@ export function buildNotificationPayload(
     return {
       title: "Escala cancelada",
       body: `O evento ${event.name}, no dia ${date}, foi cancelado.`,
+      data: { url: `/eventos/${event.id}` },
+    };
+  }
+  if (type === "event_meeting_summary") {
+    return {
+      title: "Sumário de reunião disponível",
+      body: `Foi escrito o sumário de ${event.name}, no dia ${date}.`,
       data: { url: `/eventos/${event.id}` },
     };
   }

@@ -20,7 +20,7 @@ import type {
   EventSongDto,
   UserOption,
 } from "./types";
-import { parseMeetingTypes } from "./policy";
+import { parseMeetingTypes, sanitizeMeetingSummary } from "./policy";
 import {
   EMPTY_EVENT_SONG_LINKS,
   resolveEventSongLinks,
@@ -177,6 +177,7 @@ export async function getEventDetail(
       status: event.status,
       eventType: event.eventType,
       meetingType: event.meetingType,
+      meetingSummary: event.meetingSummary,
       responsibleId: event.responsibleId,
       responsibleName: user.name,
     })
@@ -308,10 +309,15 @@ export async function getEventDetail(
     return (left.position ?? 0) - (right.position ?? 0);
   });
 
-  const { meetingType: rawMeetingType, ...eventFields } = found;
+  const {
+    meetingType: rawMeetingType,
+    meetingSummary: rawMeetingSummary,
+    ...eventFields
+  } = found;
   return {
     ...eventFields,
     meetingTypes: parseMeetingTypes(rawMeetingType),
+    meetingSummary: sanitizeMeetingSummary(rawMeetingSummary),
     ministers: ministers.map((row) => ({
       id: row.id,
       userId: row.userId,

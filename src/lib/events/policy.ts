@@ -57,6 +57,67 @@ export const MEETING_TYPE_LABELS: Record<MeetingType, string> = {
   technical_rehearsal: "Ensaio Técnico",
 };
 
+export const MEETING_SUMMARY_BLOCK_TYPES = [
+  "heading",
+  "subheading",
+  "paragraph",
+  "quote",
+  "list",
+] as const;
+export type MeetingSummaryBlockType =
+  (typeof MEETING_SUMMARY_BLOCK_TYPES)[number];
+
+export type MeetingSummaryBlock = {
+  type: MeetingSummaryBlockType;
+  text: string;
+};
+
+export const MEETING_SUMMARY_BLOCK_LABELS: Record<
+  MeetingSummaryBlockType,
+  string
+> = {
+  heading: "Título",
+  subheading: "Subtítulo",
+  paragraph: "Parágrafo",
+  quote: "Citação",
+  list: "Lista",
+};
+
+export function toggleMeetingType(
+  current: readonly MeetingType[],
+  type: MeetingType,
+): MeetingType[] {
+  const selected = new Set(current);
+  if (selected.has(type)) {
+    selected.delete(type);
+  } else {
+    if (type === "monthly_meeting") selected.delete("extraordinary_meeting");
+    if (type === "extraordinary_meeting") selected.delete("monthly_meeting");
+    selected.add(type);
+  }
+  return MEETING_TYPES.filter((item) => selected.has(item));
+}
+
+const meetingSummaryBlockSchema = z.object({
+  type: z.enum(MEETING_SUMMARY_BLOCK_TYPES),
+  text: z.string().max(4000, "Bloco do sumário demasiado longo."),
+});
+
+export const meetingSummarySchema = z
+  .array(meetingSummaryBlockSchema)
+  .max(40, "O sumário aceita no máximo 40 blocos.");
+
+export function sanitizeMeetingSummary(
+  blocks: readonly MeetingSummaryBlock[] | null | undefined,
+): MeetingSummaryBlock[] {
+  return (blocks ?? [])
+    .map((block) => ({
+      type: block.type,
+      text: block.text.replace(/\r\n/g, "\n").trim(),
+    }))
+    .filter((block) => block.text.length > 0);
+}
+
 export function parseMeetingTypes(
   value: string | null | undefined,
 ): MeetingType[] {
@@ -297,6 +358,7 @@ export const eventDetailsSchema = z
         "Não repita o tipo de reunião.",
       )
       .optional(),
+    meetingSummary: meetingSummarySchema.optional(),
   })
   .superRefine((data, ctx) => {
     if (
@@ -307,6 +369,16 @@ export const eventDetailsSchema = z
         code: "custom",
         path: ["meetingTypes"],
         message: "Escolha pelo menos um tipo de reunião.",
+      });
+    }
+    if (
+      data.meetingTypes?.includes("monthly_meeting") &&
+      data.meetingTypes.includes("extraordinary_meeting")
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["meetingTypes"],
+        message: "Escolha Reunião Extraordinária ou Reunião Mensal, não ambas.",
       });
     }
   });

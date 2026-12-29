@@ -22,7 +22,8 @@
 
 ## Eventos
 
-- Eventos podem ser do tipo `service` ou `meeting`; reuniões podem misturar vários subtipos entre Reunião Extraordinária, Reunião Mensal e Ensaio Técnico, escolhidos em seleção múltipla (apenas admins/líderes criam).
+- Eventos podem ser do tipo `service` ou `meeting`; reuniões escolhem um tipo entre Reunião Extraordinária ou Reunião Mensal, com Ensaio Técnico opcional (nunca Extraordinária e Mensal em simultâneo; apenas admins/líderes criam).
+- Reuniões podem ter um sumário em blocos (Título, Subtítulo, Parágrafo, Citação e Lista), opcional, mostrado no detalhe do evento, histórico e link público. Ao guardar um sumário novo ou alterado, todos os membros da organização e suborganização e admins master recebem a notificação `event_meeting_summary`; guardar o mesmo conteúdo não reenvia.
 - Reuniões não têm equipa nem atribuições; apenas setlist.
 - A equipa aceita o participante fixo `Convidado(a)` sem conta, podendo existir uma escala só com convidados.
 - Ao marcar `Convidado(a) sem conta` no formulário de equipa, a seleção de membro da organização fica bloqueada e a seleção anterior é limpa; volta a ficar disponível depois de guardar o convidado ou desmarcar a opção.
@@ -71,7 +72,7 @@
 - Cada item do setlist guarda snapshot de título, artista principal, nome e intérprete da versão, link, tom, banco de origem, posição e categoria.
 - Alterações ou exclusões futuras no repertório não alteram eventos já realizados.
 - O setlist guarda também o BPM no snapshot, visível no repertório, no evento, no histórico, na home e nas páginas públicas.
-- `/historico` mostra eventos finalizados com os snapshots, agrupados por mês e com contagem de eventos por grupo.
+- `/historico` mostra eventos finalizados com os snapshots, separados por Eventos, Reuniões e Ensaios, agrupados por mês e com contagem por grupo; eventos com reunião e ensaio técnico aparecem nas duas categorias.
 - Clicar num snapshot abre `/historico/[id]`, uma vista de leitura do evento finalizado com equipa, atribuições e setlist, equivalente ao link público. Rascunhos não ficam acessíveis por esta rota.
 - Na Agenda, eventos com data anterior ao dia atual aparecem marcados como passados e ficam depois dos próximos eventos no mês. Quando o mês já passou ou não tem eventos futuros, é mostrada a secção "Próximas escalas" (ou "Próximos eventos" para administradores) com os eventos a partir do dia atual.
 - Rascunhos nunca contam como eventos passados, mesmo que a data já tenha passado.

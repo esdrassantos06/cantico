@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { MeetingTypeField } from "./meeting-type-field";
 
 describe("MeetingTypeField", () => {
-  it("mostra os tipos de reunião como seleção múltipla", () => {
+  it("mostra um tipo de reunião com ensaio técnico opcional", () => {
     const html = renderToStaticMarkup(
       <MeetingTypeField
         id="meetingTypes"
@@ -13,7 +13,7 @@ describe("MeetingTypeField", () => {
     );
 
     expect(html).toContain("Tipo de reunião");
-    expect(html).toContain("Pode escolher mais do que um");
+    expect(html).toContain("Um tipo de reunião, com Ensaio Técnico opcional");
     expect(html).toContain("Reunião Mensal");
     expect(html).toContain("Ensaio Técnico");
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(2);

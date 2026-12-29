@@ -39,6 +39,7 @@ import {
   isDuplicateSetlistSong,
   moveEventSongSchema,
   reorderEventSongsSchema,
+  sanitizeMeetingSummary,
   slotForCategory,
   updateEventSchema,
   updateEventSongKeySchema,
@@ -51,6 +52,7 @@ import {
   getSongWithVersionForEvent,
 } from "@/lib/events/queries";
 import {
+  notifyMeetingSummaryWritten,
   notifyMemberSubstituted,
   notifySetlistReviewDecision,
   notifySetlistReviewRequested,
@@ -170,6 +172,10 @@ export async function createEventAction(
   }
 
   const db = getDb();
+  const meetingSummary =
+    parsed.data.eventType === "meeting"
+      ? sanitizeMeetingSummary(parsed.data.meetingSummary)
+      : [];
   const sourceId = parsed.data.duplicateFromId || null;
   const source = sourceId
     ? await getEventDetail(
@@ -200,6 +206,7 @@ export async function createEventAction(
             ? (parsed.data.meetingTypes ?? [])
             : [],
         ),
+        meetingSummary: meetingSummary.length > 0 ? meetingSummary : null,
         createdBy: admin.id,
       })
       .returning({ id: event.id });
@@ -239,6 +246,12 @@ export async function createEventAction(
     }
   });
 
+  if (meetingSummary.length > 0) {
+    await notifyMeetingSummaryWritten({
+      eventId: newEventId,
+      blocks: meetingSummary,
+    });
+  }
   await recordAudit({
     actorUserId: admin.id,
     action: "event.create",
@@ -265,7 +278,11 @@ export async function updateEventAction(
 
   const db = getDb();
   const [existing] = await db
-    .select({ id: event.id, status: event.status })
+    .select({
+      id: event.id,
+      status: event.status,
+      meetingSummary: event.meetingSummary,
+    })
     .from(event)
     .where(
       and(
@@ -280,6 +297,14 @@ export async function updateEventAction(
     return { error: "Um evento cancelado não pode ser editado." };
   }
 
+  const meetingSummary =
+    parsed.data.eventType === "meeting"
+      ? sanitizeMeetingSummary(parsed.data.meetingSummary)
+      : [];
+  const previousSummary = sanitizeMeetingSummary(existing.meetingSummary);
+  const summaryChanged =
+    JSON.stringify(meetingSummary) !== JSON.stringify(previousSummary);
+
   await db
     .update(event)
     .set({
@@ -293,6 +318,7 @@ export async function updateEventAction(
           ? (parsed.data.meetingTypes ?? [])
           : [],
       ),
+      meetingSummary: meetingSummary.length > 0 ? meetingSummary : null,
     })
     .where(
       and(
@@ -303,6 +329,12 @@ export async function updateEventAction(
     );
 
   await syncEventNotifications(parsed.data.id, { notifyUpdate: true });
+  if (summaryChanged && meetingSummary.length > 0) {
+    await notifyMeetingSummaryWritten({
+      eventId: parsed.data.id,
+      blocks: meetingSummary,
+    });
+  }
   await recordAudit({
     actorUserId: admin.id,
     action: "event.update",

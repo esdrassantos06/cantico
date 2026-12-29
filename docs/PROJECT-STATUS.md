@@ -1,6 +1,6 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.57.0
+- **Versão atual**: 1.58.0
 - **Fase atual**: Blocos A-M concluídos (presença online adicionada)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
@@ -15,7 +15,7 @@
 - Estabilidade móvel sem scroll horizontal: campos nativos de data e hora limitados ao contentor no iPhone, inputs e selects com largura máxima do contentor, grelhas flexíveis com `min-width: 0` e skeletons de carregamento nas páginas que ainda mostravam texto ou nada enquanto carregavam.
 - Avatar com animação de palco em todos os locais onde aparece, incluindo página inicial, perfil próprio, perfil de membro, diretório, menu da conta, administração de membros, convites e editor de avatar, com balanço em repouso e pulse do instrumento ao passar o rato ou tocar.
 - Primeiros passos na página inicial enquanto não forem ignorados, com conjuntos distintos por papel (admin master, administrador, líder, ministro e membro) e módulos ativos, mostrados depois do tour de instalação PWA no telemóvel e com o estado de `Ignorar` guardado em `localStorage` e limpo no logout.
-- Tipos de reunião em seleção múltipla no formulário de evento, permitindo misturar Reunião Extraordinária, Reunião Mensal e Ensaio Técnico, com compatibilidade para os valores únicos existentes.
+- Reuniões com escolha exclusiva entre Reunião Extraordinária e Reunião Mensal, com Ensaio Técnico opcional, e sumário da reunião em blocos editoriais (Título, Subtítulo, Parágrafo, Citação e Lista) com notificação a todos os membros quando é escrito ou alterado.
 - Guia de administração em `/admin/ajuda` para administradores, admin masters e líderes, com explicação de todas as áreas geridas, ligações diretas e resumo de permissões por papel.
 - Menu e painel `/admin/master` exclusivos do admin master, com resumo global, pesquisa de organizações, totais de membros com suborganizações, ligação direta às configurações, troca de contexto e identificação do admin atual; página `/admin/membros` com seletor customizado de organização, filtros por suborganização e tags visíveis.
 - Página inicial com presença online (`user_presence`, heartbeat a cada 45 s), sugestões de louvores com adição pré-preenchida ao repertório, apagar individual/apagar todas e gestão de dízimos/ofertas obrigatoriamente completos.

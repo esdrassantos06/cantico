@@ -123,6 +123,11 @@ export function buildNotificationInboxItem(
       body = `Foste substituído na equipa do evento ${eventName}.`;
       href = eventHref;
       break;
+    case "event_meeting_summary":
+      title = "Sumário de reunião disponível";
+      body = `Foi escrito o sumário de ${eventName}${eventDate}.`;
+      href = eventHref;
+      break;
     case "rehearsal_reminder_24h":
       title = "Lembrete de ensaio";
       body = `Amanhã há ensaio: ${whoseRehearsal}, ${when}.`;

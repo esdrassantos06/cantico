@@ -207,6 +207,7 @@ async function processJob(
     job.notification_type === "song_suggestion_removed" ||
     job.notification_type === "member_approval_requested";
   const isSubstituted = job.notification_type === "member_substituted";
+  const isMeetingSummary = job.notification_type === "event_meeting_summary";
   const isCancellation = job.notification_type === "event_cancelled";
 
   if (isOrganizationNotification) {
@@ -541,6 +542,39 @@ async function processJob(
             job.user_id,
             [event.organization_id, event.suborganization_id].filter(Boolean),
             isSetlistDecision ? event.minister_id : null,
+          ],
+        )
+      : null;
+    if (
+      !event ||
+      event.status === "cancelled" ||
+      !recipient?.rows[0]?.allowed
+    ) {
+      await completeJob(
+        pool,
+        job,
+        "cancelled",
+        "Destinatário não autorizado ou evento em estado inválido",
+      );
+      return "cancelled";
+    }
+  } else if (isMeetingSummary) {
+    const recipient = event
+      ? await pool.query<{ allowed: boolean }>(
+          `SELECT (
+             EXISTS (
+               SELECT 1 FROM organization_member om
+               WHERE om.user_id = $1
+                 AND om.organization_id = ANY($2::uuid[])
+             )
+             OR EXISTS (
+               SELECT 1 FROM "user" u
+               WHERE u.id = $1 AND u.is_master_admin = true
+             )
+           ) AS allowed`,
+          [
+            job.user_id,
+            [event.organization_id, event.suborganization_id].filter(Boolean),
           ],
         )
       : null;

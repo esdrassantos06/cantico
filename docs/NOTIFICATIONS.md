@@ -24,14 +24,15 @@
 13. `song_suggestion_removed`: quando um líder ou administrador elimina a sugestão de outro autor, para o autor. Deep link `/`.
 14. `member_substituted`: quando um membro é substituído na equipa de um evento, para o membro substituído. Deep link `/eventos/[id]`.
 15. `member_approval_requested`: ao registar um pedido de adesão por link, para administradores, líderes e admin masters da organização, com envio best-effort de email aos líderes e administradores. Deep link `/admin/convites`. A aprovação e rejeição enviam email best-effort ao candidato.
-16. Remoção de membro da organização e anonimização de conta enviam email best-effort para o endereço original do membro.
+16. `event_meeting_summary`: ao guardar um sumário de reunião novo ou alterado, para todos os membros da organização e suborganização do evento e admins master. A chave de idempotência inclui o hash do conteúdo, pelo que guardar o mesmo sumário não reenvia. Título: "Sumário de reunião disponível". Deep link `/eventos/[id]`.
+17. Remoção de membro da organização e anonimização de conta enviam email best-effort para o endereço original do membro.
 
 ## Central de notificações
 
 - A aba `/notificacoes` lista as notificações do utilizador a partir de `notification_job` com `scheduled_at <= now()`, excluindo jobs cancelados. `read_at` guarda o estado de leitura.
 - O sino do cabeçalho móvel e a entrada `Notificações` na navegação lateral mostram o total de notificações por ler, até 9 ou `+9`.
 - Marcar uma notificação como lida ou `Marcar todas como lidas` atualiza `read_at` e revalida a shell.
-- Quando o dispositivo está instalado e com notificações ativas (`standalone`, permissão concedida e inscrição push atual), a central aparece em primeiro lugar e o bloco de instalação é omitido. Caso contrário, o bloco de instalação fica num `details` compacto acima da central.
+- Quando o dispositivo está instalado e com notificações ativas (`standalone`, permissão concedida e inscrição push atual), a central aparece em primeiro lugar e o bloco de instalação é omitido. Caso contrário, o bloco de instalação fica num painel recolhível com botão próprio acima da central.
 
 Instantes calculados em `src/lib/notifications/policy.ts` usando `APP_TIMEZONE` e `DEFAULT_EVENT_TIME` para eventos sem hora. Todos os payloads incluem deep link para `/eventos/[id]` e evitam dados pessoais desnecessários.
 
@@ -51,7 +52,7 @@ Instantes calculados em `src/lib/notifications/policy.ts` usando `APP_TIMEZONE` 
 - Ao voltar para rascunho: todos os jobs pendentes/falhados do evento são cancelados.
 - Evento eliminado remove jobs e logs por cascata.
 - Evento duplicado não copia jobs nem logs.
-- Antes do envio, o worker confirma que o evento continua finalizado (ou cancelado, no caso de `event_cancelled`) e que o membro continua escalado. Para indisponibilidade, confirma que o destinatário é admin master ou tem papel `admin`/`leader` na organização do evento, e que o evento continua finalizado e futuro. Para `setlist_review_requested` confirma papel de liderança na organização/suborganização; para decisões de setlist confirma que o destinatário é membro da organização, admin master ou o ministro do evento; para notificações de organização confirma a associação e o papel exigido.
+- Antes do envio, o worker confirma que o evento continua finalizado (ou cancelado, no caso de `event_cancelled`) e que o membro continua escalado. Para indisponibilidade, confirma que o destinatário é admin master ou tem papel `admin`/`leader` na organização do evento, e que o evento continua finalizado e futuro. Para `setlist_review_requested` confirma papel de liderança na organização/suborganização; para decisões de setlist confirma que o destinatário é membro da organização, admin master ou o ministro do evento; para `event_meeting_summary` confirma a associação à organização/suborganização do evento ou admin master, e que o evento não está cancelado; para notificações de organização confirma a associação e o papel exigido.
 - Notificações de organização usam `notification_job.organization_id`; notificações de evento usam `event_id`; notificações de ensaio usam `rehearsal_id`.
 - Indisponibilidade usa `notification_job.subject_user_id` e chaves idempotentes por evento, destinatário, membro e instante do registo; ao mudar de estado, jobs pendentes do estado anterior são cancelados.
 - Séries no máximo com `WORKER_MAX_ATTEMPTS` tentativas e backoff exponencial (60s até 3600s). No fim de cada tick o worker aplica a retenção configurada.

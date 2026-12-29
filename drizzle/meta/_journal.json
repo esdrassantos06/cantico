@@ -267,6 +267,13 @@
       "when": 1798548810607,
       "tag": "0037_orange_nitro",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798550852203,
+      "tag": "0038_daily_sumo",
+      "breakpoints": true
     }
   ]
 }

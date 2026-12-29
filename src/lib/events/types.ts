@@ -1,6 +1,7 @@
 import type {
   EventStatus,
   EventType,
+  MeetingSummaryBlock,
   MeetingType,
   SetlistCategory,
 } from "./policy";
@@ -54,6 +55,7 @@ export type EventUnavailabilityDto = {
 export type EventDetail = EventListItem & {
   eventType: EventType;
   meetingTypes: MeetingType[];
+  meetingSummary: MeetingSummaryBlock[];
   ministers: EventMinisterDto[];
   songs: EventSongDto[];
   unavailabilities: EventUnavailabilityDto[];

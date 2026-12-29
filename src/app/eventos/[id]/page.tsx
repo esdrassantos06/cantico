@@ -18,6 +18,7 @@ import {
   type AvailabilityState,
 } from "@/components/events/event-availability-panel";
 import { EventMinisterForm } from "@/components/events/event-minister-form";
+import { MeetingSummary } from "@/components/events/meeting-summary";
 import { EventMinisterRow } from "@/components/events/event-minister-row";
 import { EventSongRow } from "@/components/events/event-song-row";
 import { EventSetlistReviewPanel } from "@/components/events/event-setlist-review-panel";
@@ -251,6 +252,10 @@ async function EventDetailView({ id }: { id: string }) {
           requestedAt={setlistReview.requestedAt}
           canReview={isAdmin}
         />
+      ) : null}
+
+      {isMeeting && event.meetingSummary.length > 0 ? (
+        <MeetingSummary blocks={event.meetingSummary} />
       ) : null}
 
       {isAdmin ? (
