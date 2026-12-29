@@ -41,6 +41,7 @@ export default function GlobalError({
           attribute="class"
           defaultTheme="system"
           enableSystem
+          enableColorScheme={false}
           disableTransitionOnChange
         >
           <StatusScreen

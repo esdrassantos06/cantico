@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.49.7] - 2026-12-29
+
+### Corrigido
+
+- Cores da aplicação deixam de ser invertidas pelo `Auto Dark Theme` do Chrome Android quando o telemóvel está no tema escuro: o `next-themes` deixa de escrever `color-scheme` inline no `<html>` e o CSS declara `color-scheme: only light` no tema claro e `color-scheme: only dark` no tema escuro, preservando as paletas próprias da aplicação em ambos os modos.
+
+### Documentação
+
+- Versão `1.49.7` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.49.7`.
+
 ## [1.49.6] - 2026-12-29
 
 ### Corrigido

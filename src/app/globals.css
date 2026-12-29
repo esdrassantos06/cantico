@@ -44,7 +44,7 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --radius: 0.75rem;
   --motion-fast: 120ms;
   --motion-base: 200ms;
@@ -83,7 +83,7 @@
 }
 
 .dark {
-  color-scheme: dark;
+  color-scheme: only dark;
   --background: #111214;
   --foreground: #f4f4f0;
   --card: #16181b;
