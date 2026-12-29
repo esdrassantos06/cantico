@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.57.0] - 2026-12-30
+
+### Adicionado
+
+- Histórico de eventos separado por Eventos, Reuniões e Ensaios, com contagens por categoria e pesquisa dentro da categoria ativa.
+- Eventos que combinam reunião e ensaio técnico aparecem nas duas categorias.
+
+### Documentação
+
+- Versão `1.57.0` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.57.0`.
+
 ## [1.56.0] - 2026-12-30
 
 ### Alterado

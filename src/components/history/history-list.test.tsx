@@ -1,9 +1,18 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { HistoryList } from "./history-list";
+import { HistoryList, historyCategoriesForEvent } from "./history-list";
 import type { EventDetail } from "@/lib/events/types";
+import type { MeetingType } from "@/lib/events/policy";
 
-function event(id: string, name: string, eventDate: string): EventDetail {
+function event(
+  id: string,
+  name: string,
+  eventDate: string,
+  options: {
+    eventType?: EventDetail["eventType"];
+    meetingTypes?: MeetingType[];
+  } = {},
+): EventDetail {
   return {
     id,
     name,
@@ -12,8 +21,8 @@ function event(id: string, name: string, eventDate: string): EventDetail {
     status: "finalized",
     responsibleId: null,
     responsibleName: null,
-    eventType: "service",
-    meetingTypes: [],
+    eventType: options.eventType ?? "service",
+    meetingTypes: options.meetingTypes ?? [],
     ministers: [],
     songs: [],
     unavailabilities: [],
@@ -66,6 +75,89 @@ describe("HistoryList", () => {
     expect(html).toContain("1 evento");
     expect(html).toContain("<h3");
     expect(html).toContain("Culto de Dezembro");
+  });
+
+  it("classifica eventos, reuniões e ensaios", () => {
+    const service = event("1", "Culto", "2026-12-20");
+    const meeting = event("2", "Reunião mensal", "2026-12-15", {
+      eventType: "meeting",
+      meetingTypes: ["monthly_meeting"],
+    });
+    const rehearsal = event("3", "Ensaio técnico", "2026-12-10", {
+      eventType: "meeting",
+      meetingTypes: ["technical_rehearsal"],
+    });
+    const combined = event("4", "Reunião mensal + Ensaio", "2027-01-03", {
+      eventType: "meeting",
+      meetingTypes: ["monthly_meeting", "technical_rehearsal"],
+    });
+
+    expect(historyCategoriesForEvent(service)).toEqual(["events"]);
+    expect(historyCategoriesForEvent(meeting)).toEqual(["meetings"]);
+    expect(historyCategoriesForEvent(rehearsal)).toEqual(["rehearsals"]);
+    expect(historyCategoriesForEvent(combined)).toEqual([
+      "meetings",
+      "rehearsals",
+    ]);
+  });
+
+  it("mostra separadores por eventos, reuniões e ensaios com contagem", () => {
+    const html = renderToStaticMarkup(
+      <HistoryList
+        events={[
+          event("1", "Culto de Dezembro", "2026-12-20"),
+          event("2", "Reunião mensal", "2026-12-15", {
+            eventType: "meeting",
+            meetingTypes: ["monthly_meeting"],
+          }),
+          event("3", "Ensaio técnico", "2026-12-10", {
+            eventType: "meeting",
+            meetingTypes: ["technical_rehearsal"],
+          }),
+        ]}
+      />,
+    );
+
+    expect(html).toContain("Eventos · 1");
+    expect(html).toContain("Reuniões · 1");
+    expect(html).toContain("Ensaios · 1");
+    expect(html).toContain("Culto de Dezembro");
+    expect(html).not.toContain("Reunião mensal");
+    expect(html).not.toContain("Ensaio técnico");
+  });
+
+  it("conta reuniões com ensaio técnico nas duas categorias", () => {
+    const html = renderToStaticMarkup(
+      <HistoryList
+        events={[
+          event("1", "Reunião mensal + Ensaio", "2027-01-03", {
+            eventType: "meeting",
+            meetingTypes: ["monthly_meeting", "technical_rehearsal"],
+          }),
+        ]}
+      />,
+    );
+
+    expect(html).toContain("Eventos · 0");
+    expect(html).toContain("Reuniões · 1");
+    expect(html).toContain("Ensaios · 1");
+    expect(html).toContain("Reunião mensal + Ensaio");
+  });
+
+  it("abre na primeira categoria que tem eventos", () => {
+    const html = renderToStaticMarkup(
+      <HistoryList
+        events={[
+          event("1", "Reunião mensal", "2026-12-15", {
+            eventType: "meeting",
+            meetingTypes: ["monthly_meeting"],
+          }),
+        ]}
+      />,
+    );
+
+    expect(html).toContain("Reunião mensal");
+    expect(html).toContain("1 reunião");
   });
 
   it("abre o detalhe do evento ao clicar no snapshot", () => {
