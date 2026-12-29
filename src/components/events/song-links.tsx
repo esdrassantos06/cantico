@@ -74,7 +74,6 @@ export function SongMediaLinks({
       ? {
           key: "youtube",
           label: "YouTube",
-          shortLabel: "YouTube",
           url: youtubeUrl,
           icon: <YouTubeIcon />,
         }
@@ -83,7 +82,6 @@ export function SongMediaLinks({
       ? {
           key: "youtube-music",
           label: "YouTube Music",
-          shortLabel: "YT Music",
           url: youtubeMusicUrl,
           icon: <YouTubeMusicIcon />,
         }
@@ -92,7 +90,6 @@ export function SongMediaLinks({
       ? {
           key: "spotify",
           label: "Spotify",
-          shortLabel: "Spotify",
           url: spotifyUrl,
           icon: <SpotifyIcon />,
         }
@@ -106,9 +103,8 @@ export function SongMediaLinks({
             {
               key: "primary",
               label: "Ouvir",
-              shortLabel: "Ouvir",
               url: versionUrl,
-              icon: <ExternalLink className="size-3.5" aria-hidden="true" />,
+              icon: <ExternalLink className="size-4" aria-hidden="true" />,
             },
           ]
         : [];
@@ -127,10 +123,9 @@ export function SongMediaLinks({
               : `Ouvir ${title} no ${link.label}`
           }
           title={link.label}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
         >
           {link.icon}
-          {link.shortLabel}
         </a>
       ))}
     </>

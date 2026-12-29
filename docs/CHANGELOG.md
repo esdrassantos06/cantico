@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.50.2] - 2026-12-29
+
+### Alterado
+
+- Links de mídia do setlist mostram apenas o ícone da plataforma, sem o nome visível; o nome mantém-se no `aria-label` e no `title` para acessibilidade.
+
+### Documentação
+
+- Versão `1.50.2` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.50.2`.
+
 ## [1.50.1] - 2026-12-29
 
 ### Alterado
