@@ -66,6 +66,7 @@ async function EditEventView({ id }: { id: string }) {
             responsibleId: event.responsibleId ?? "",
             eventType: event.eventType,
             meetingTypes: event.meetingTypes,
+            meetingSummary: event.meetingSummary,
           }}
         />
       </div>

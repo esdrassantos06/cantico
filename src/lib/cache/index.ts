@@ -12,6 +12,7 @@ export function revalidateEventViews(eventId?: string): void {
   if (eventId) {
     revalidatePath(`/eventos/${eventId}`);
     revalidatePath(`/eventos/${eventId}/editar`);
+    revalidatePath(`/historico/${eventId}`);
   }
 }
 

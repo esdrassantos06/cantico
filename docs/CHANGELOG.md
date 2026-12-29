@@ -1,5 +1,280 @@
 # Changelog
 
+## [1.58.2] - 2026-12-30
+
+### Corrigido
+
+- Teste E2E atualizado para os campos próprios de data e hora (`dd/mm/aaaa` e `hh:mm`) e seletores acessíveis sem ambiguidade.
+
+### Documentação
+
+- Versão `1.58.2` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.58.2`.
+
+## [1.58.1] - 2026-12-30
+
+### Corrigido
+
+- Cobertura de testes reposta acima do limite global com testes dos helpers de data/hora/cor e do serviço de notificações.
+
+### Documentação
+
+- Versão `1.58.1` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.58.1`.
+
+## [1.58.0] - 2026-12-30
+
+### Adicionado
+
+- Reuniões passam a ter um sumário em blocos editoriais (`Título`, `Subtítulo`, `Parágrafo`, `Citação` e `Lista`), com reordenar e remover blocos, visível no detalhe do evento, histórico e link público.
+- Notificação `event_meeting_summary` para todos os membros da organização e suborganização quando um sumário novo ou alterado é guardado.
+- Migração `0038_daily_sumo.sql` adiciona `event.meeting_summary` (jsonb).
+
+### Alterado
+
+- `MeetingTypeField` passa a permitir apenas uma reunião entre Extraordinária e Mensal, mantendo `Ensaio Técnico` como opção adicional.
+
+### Documentação
+
+- Versão `1.58.0` em `package.json` e `worker/package.json`.
+- Estado do projeto, regras de negócio, base de dados, notificações e `DESIGN.md` atualizados.
+
+## [1.57.0] - 2026-12-30
+
+### Adicionado
+
+- Histórico de eventos separado por Eventos, Reuniões e Ensaios, com contagens por categoria e pesquisa dentro da categoria ativa.
+- Eventos que combinam reunião e ensaio técnico aparecem nas duas categorias.
+
+### Documentação
+
+- Versão `1.57.0` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.57.0`.
+
+## [1.56.0] - 2026-12-30
+
+### Alterado
+
+- Checkbox, seletor de cor, campo de ficheiro e BPM passam a usar componentes próprios no estilo da aplicação em vez de controlos nativos.
+- Os metadados da auditoria e o guia de instalação das notificações deixam de usar `details`/`summary` nativos e passam a ter abertura controlada com botão próprio.
+
+### Documentação
+
+- Versão `1.56.0` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.56.0`.
+
+## [1.55.1] - 2026-12-30
+
+### Corrigido
+
+- Todos os formulários desativam a validação nativa do browser, evitando mensagens e bolhas nativas ao submeter.
+
+### Documentação
+
+- Versão `1.55.1` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.55.1`.
+
+## [1.55.0] - 2026-12-30
+
+### Alterado
+
+- Datas e horas passam a usar calendário e seletor de hora próprios, no estilo da aplicação, em vez do seletor nativo do navegador.
+- O calendário e o seletor de hora ajustam a posição ao espaço disponível no ecrã para não ficarem cortados.
+- No calendário, clicar em `mês ano` permite escolher diretamente o mês e navegar entre anos.
+
+### Documentação
+
+- Versão `1.55.0` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.55.0`.
+
+## [1.54.1] - 2026-12-30
+
+### Adicionado
+
+- Ações globais na central de notificações para `Marcar todas como lidas` e `Marcar todas como não lidas`, além de `Limpar tudo`.
+- Ações por notificação com rótulos visíveis: `Marcar como lida`/`Desmarcar como não lida` e `Apagar`.
+
+### Documentação
+
+- Versão `1.54.1` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.54.1`.
+
+## [1.54.0] - 2026-12-30
+
+### Adicionado
+
+- Central de notificações com ações por notificação para marcar como lida ou desmarcar como não lida e apagar individualmente, além de `Limpar tudo` com confirmação para remover todas as notificações recebidas do utilizador.
+
+### Documentação
+
+- Versão `1.54.0` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.54.0`.
+
+## [1.53.0] - 2026-12-30
+
+### Adicionado
+
+- Novo input partilhado para todos os campos de data e hora (eventos, ensaios, auditoria e configurações): estilo igual aos restantes campos da aplicação, formatos fixos `dd/mm/aaaa` e `hh:mm`, ícones à direita e abertura do seletor nativo.
+
+### Documentação
+
+- Versão `1.53.0` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.53.0`.
+
+## [1.52.0] - 2026-12-30
+
+### Adicionado
+
+- Painel `Adicionar música` no detalhe do evento dividido em três abas: `Oficial` (repertório oficial), `Externa` (músicas externas) e `Criar nova` (nova música externa), cada uma com pesquisa e estado vazio próprios.
+
+### Documentação
+
+- Versão `1.52.0` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.52.0`.
+
+## [1.51.4] - 2026-12-30
+
+### Corrigido
+
+- Repertório deixa de mostrar indicadores vazios `-` para tom e BPM quando a música não os tem; os badges só aparecem quando há valor.
+- O resumo da música na listagem do repertório usa como fallback o tom, BPM e cifra da primeira versão, corrigindo músicas antigas cujo resumo ainda estava vazio.
+- Removido o link de cifra duplicado no painel expandido do repertório: a cifra aparece em cada versão.
+
+### Alterado
+
+- Botão de cifra no painel de versões do repertório com o mesmo estilo das restantes ações da versão (`Ouvir aqui` e `Abrir original`), com rótulo `Abrir cifra`, ícone, área de toque de 44px e indicação de cifra verificada, na mesma linha.
+
+### Documentação
+
+- Versão `1.51.4` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.51.4`.
+
+## [1.51.2] - 2026-12-30
+
+### Alterado
+
+- O formulário `Adicionar versão` deixa de ficar inline na página de editar música: passou para um diálogo modal aberto pelo botão `Adicionar versão` no cabeçalho da secção `Versões`, com fecho por `Cancelar`/`X`, `Escape` ou clique no fundo.
+
+### Documentação
+
+- Versão `1.51.2` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.51.2`.
+
+## [1.51.1] - 2026-12-30
+
+### Corrigido
+
+- Cada versão passa a ter um único campo de tom (`Tom original`): removido o campo duplicado `Tom desta versão` dos formulários de criar música, adicionar versão e editar versão.
+- Dados antigos guardados em `song_version.musical_key` continuam a ser lidos como fallback quando `original_key` está vazio; ao guardar, os dois campos ficam sincronizados para não perder tons existentes.
+
+### Documentação
+
+- Versão `1.51.1` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.51.1`.
+
+## [1.51.0] - 2026-12-29
+
+### Adicionado
+
+- Tom original e BPM passam a ser campos por versão, ao lado do tom, cifra e links de mídia. Os formulários de criar música, adicionar versão e editar versão incluem `Tom original` e `BPM` em cada versão.
+- Migração `0037_orange_nitro.sql`: adiciona `song_version.original_key` e `song_version.bpm` e preenche as versões existentes com os valores que estavam guardados na música, sem perder dados antigos.
+
+### Alterado
+
+- `Dados da música` passa a editar apenas título, artista e banco; tom original, BPM e cifra ficam nas versões e são sincronizados com o resumo da música quando a primeira versão é criada ou editada.
+- `getSongsByBank` passa a incluir os campos de cada versão (links de mídia, tons, BPM, cifra) na listagem do repertório.
+- Setlist ao adicionar música usa o BPM da versão selecionada, com fallback para o BPM do resumo da música.
+
+### Documentação
+
+- Versão `1.51.0` em `package.json` e `worker/package.json`.
+- Estado do projeto, base de dados e regras de negócio atualizados.
+
+## [1.50.4] - 2026-12-29
+
+### Corrigido
+
+- Edição de música deixa de duplicar a cifra: `Dados da música` edita apenas título, artista, tom original, BPM e banco; `Link da cifra` e `Cifra verificada` ficam apenas em cada versão, incluindo a primeira. Ao editar a primeira versão, a cifra é sincronizada com o resumo da música para manter o link no cabeçalho, no repertório e nas páginas públicas.
+- Músicas antigas com cifra apenas ao nível da música mostram essa cifra na primeira versão para não se perder ao editar.
+
+### Documentação
+
+- Versão `1.50.4` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.50.4`.
+
+## [1.50.3] - 2026-12-29
+
+### Alterado
+
+- Edição de versão no repertório com estado visual claro: cabeçalho `A editar versão <nome>`, selo `Em edição`, descrição de que a versão existente será substituída e botões `Guardar alterações` e `Cancelar edição`, distinguindo-a do formulário de adicionar nova versão.
+
+### Documentação
+
+- Versão `1.50.3` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.50.3`.
+
+## [1.50.2] - 2026-12-29
+
+### Alterado
+
+- Links de mídia do setlist mostram apenas o ícone da plataforma, sem o nome visível; o nome mantém-se no `aria-label` e no `title` para acessibilidade.
+
+### Documentação
+
+- Versão `1.50.2` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.50.2`.
+
+## [1.50.1] - 2026-12-29
+
+### Alterado
+
+- Links de mídia no setlist usam os ícones das plataformas: logótipos próprios para YouTube, YouTube Music e Spotify em vez de ícones genéricos.
+
+### Documentação
+
+- Versão `1.50.1` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.50.1`.
+
+## [1.50.0] - 2026-12-29
+
+### Adicionado
+
+- Link `Cifra` no setlist do detalhe do evento, no histórico e na página pública de eventos partilhados, com indicação quando a cifra está verificada.
+- Todos os links de mídia disponíveis na versão selecionada são mostrados na página do evento e na página pública: YouTube, YouTube Music e Spotify aparecem em separado quando existem, com fallback para o link original.
+
+### Corrigido
+
+- A cifra e os links de mídia do setlist passam a ser lidos do repertório atual em vez de ficarem presos ao snapshot da música: adicionar ou alterar a cifra e os links depois de a música já estar no setlist atualiza o detalhe do evento e o link público, sem alterar o tom definido no evento nem o snapshot de título, artista e versão.
+
+### Documentação
+
+- Versão `1.50.0` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.50.0`.
+
+## [1.49.9] - 2026-12-29
+
+### Corrigido
+
+- Formulário de criação de música deixa de duplicar os campos de cifra: o link e o estado `Cifra verificada` ficam apenas na primeira versão, tal como nas restantes versões. Ao guardar, a cifra da primeira versão é copiada para o resumo da música para manter o link no cabeçalho e no repertório.
+- Adicionado teste de regressão para impedir a duplicação dos campos de cifra no formulário de criação.
+
+### Documentação
+
+- Versão `1.49.9` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.49.9`.
+
+## [1.49.8] - 2026-12-29
+
+### Alterado
+
+- Tutorial de instalação PWA deixa de ter passos e ilustrações próprios do Samsung Internet: no Android fica orientado ao Chrome e, quando o utilizador está noutro navegador, mostra primeiro o passo `Abra o Cântico no Chrome` com opção de copiar o endereço. No iPhone/iPad mantém o fluxo do Safari, incluindo o passo para abrir no Safari noutros navegadores.
+- Guia de administração e documentação atualizados para refletir os tutoriais de Chrome no Android e Safari no iPhone/iPad.
+
+### Documentação
+
+- Versão `1.49.8` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.49.8`.
+
 ## [1.49.7] - 2026-12-29
 
 ### Corrigido

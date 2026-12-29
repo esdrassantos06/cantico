@@ -66,6 +66,7 @@ export function RehearsalForm({
 
   return (
     <form
+      noValidate
       ref={formRef}
       onSubmit={handleSubmit}
       className="min-w-0 max-w-full space-y-4"

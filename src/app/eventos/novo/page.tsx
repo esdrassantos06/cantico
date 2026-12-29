@@ -70,6 +70,7 @@ async function NewEventView({ duplicateFromId }: { duplicateFromId?: string }) {
             responsibleId: source?.responsibleId ?? "",
             eventType: source?.eventType ?? "service",
             meetingTypes: source?.meetingTypes ?? [],
+            meetingSummary: source?.meetingSummary ?? [],
           }}
         />
       </div>

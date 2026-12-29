@@ -19,6 +19,11 @@ const item: EventSongDto = {
   versionUrl: "https://example.com/video",
   musicalKey: "G",
   bpm: 120,
+  youtubeUrl: "https://example.com/video",
+  youtubeMusicUrl: null,
+  spotifyUrl: null,
+  chordsUrl: null,
+  chordsVerified: false,
 };
 
 describe("EventSongRow", () => {
@@ -54,6 +59,32 @@ describe("EventSongRow", () => {
     expect(html).toContain("flex-col");
     expect(html).toContain("sm:flex-row");
     expect(html).toContain("break-words");
+  });
+
+  it("mostra os três links de mídia e a cifra quando existem", () => {
+    const html = renderToStaticMarkup(
+      <EventSongRow
+        eventId={item.eventId}
+        item={{
+          ...item,
+          youtubeUrl: "https://youtube.com/watch?v=1",
+          youtubeMusicUrl: "https://music.youtube.com/watch?v=2",
+          spotifyUrl: "https://open.spotify.com/track/3",
+          chordsUrl: "https://www.cifraclub.com.br/artista/musica/",
+          chordsVerified: true,
+        }}
+        label="1"
+        canEdit={false}
+      />,
+    );
+
+    expect(html).toContain("Ouvir Música de teste no YouTube");
+    expect(html).toContain("Ouvir Música de teste no YouTube Music");
+    expect(html).toContain("Ouvir Música de teste no Spotify");
+    expect(html).toContain('data-media-icon="youtube"');
+    expect(html).toContain('data-media-icon="youtube-music"');
+    expect(html).toContain('data-media-icon="spotify"');
+    expect(html).toContain("Abrir cifra verificada de Música de teste");
   });
 
   it("mostra travessão quando a música não tem BPM", () => {

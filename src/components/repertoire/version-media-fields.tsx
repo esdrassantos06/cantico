@@ -2,8 +2,9 @@
 
 import type { ReactNode } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
-import { Checkbox } from "@/components/ui/form-controls";
+import { Checkbox, NumberField } from "@/components/ui/form-controls";
 import { FieldLabelRow, fieldClassName } from "@/components/ui/form-field";
+import { BPM_MAX, BPM_MIN } from "@/lib/repertoire/policy";
 import { cn } from "@/lib/utils";
 
 export function VersionMediaFields({
@@ -11,7 +12,8 @@ export function VersionMediaFields({
   registerYoutube,
   registerYoutubeMusic,
   registerSpotify,
-  keySelect,
+  originalKeySelect,
+  registerBpm,
   registerChords,
   registerChordsVerified,
   errors,
@@ -20,14 +22,16 @@ export function VersionMediaFields({
   registerYoutube: UseFormRegisterReturn;
   registerYoutubeMusic: UseFormRegisterReturn;
   registerSpotify: UseFormRegisterReturn;
-  keySelect: ReactNode;
+  originalKeySelect: ReactNode;
+  registerBpm: UseFormRegisterReturn;
   registerChords: UseFormRegisterReturn;
   registerChordsVerified: UseFormRegisterReturn;
   errors: {
     youtubeUrl?: string;
     youtubeMusicUrl?: string;
     spotifyUrl?: string;
-    musicalKey?: string;
+    originalKey?: string;
+    bpm?: string;
     chordsUrl?: string;
   };
 }) {
@@ -99,13 +103,30 @@ export function VersionMediaFields({
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <FieldLabelRow
-            id={`${idPrefix}-key`}
-            label="Tom desta versão (opcional)"
-            error={errors.musicalKey}
+            id={`${idPrefix}-original-key`}
+            label="Tom original (opcional)"
+            error={errors.originalKey}
           />
-          {keySelect}
+          {originalKeySelect}
         </div>
         <div className="space-y-1">
+          <FieldLabelRow
+            id={`${idPrefix}-bpm`}
+            label="BPM (opcional)"
+            error={errors.bpm}
+          />
+          <NumberField
+            id={`${idPrefix}-bpm`}
+            inputMode="numeric"
+            min={BPM_MIN}
+            max={BPM_MAX}
+            step={1}
+            placeholder="Ex.: 120"
+            aria-invalid={errors.bpm ? true : undefined}
+            {...registerBpm}
+          />
+        </div>
+        <div className="space-y-1 sm:col-span-2">
           <FieldLabelRow
             id={`${idPrefix}-chords`}
             label="Link da cifra (opcional)"

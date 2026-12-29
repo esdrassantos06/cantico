@@ -518,7 +518,7 @@ Para o Google Chrome, orientar o utilizador:
 7. Tocar em `Ativar notificações`.
 8. Permitir notificações quando o Android ou o navegador solicitar autorização.
 
-A interface deverá adaptar as instruções aos navegadores compatíveis, como Chrome e Samsung Internet.
+A interface deverá adaptar as instruções aos navegadores compatíveis: Chrome no Android e Safari no iPhone/iPad.
 
 Não assumir que todos os navegadores Android apresentam exatamente os mesmos menus. Se o navegador não suportar a instalação ou Web Push, explicar a limitação e oferecer a utilização pelo navegador quando possível.
 

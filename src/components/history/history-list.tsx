@@ -7,8 +7,9 @@ import { ChevronRight, History, Search } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { groupEventsByMonth } from "@/lib/events/calendar";
-import { formatEventDate } from "@/lib/events/policy";
+import { formatEventDate, MEETING_TYPE_LABELS } from "@/lib/events/policy";
 import type { EventDetail } from "@/lib/events/types";
 import { TRANSITION_BASE } from "@/lib/motion";
 import { paginate } from "@/lib/pagination";
@@ -17,13 +18,86 @@ import { SongBpmBadge } from "@/components/ui/song-bpm-badge";
 
 const PAGE_SIZE = 10;
 
+export type HistoryCategory = "events" | "meetings" | "rehearsals";
+
+export const HISTORY_CATEGORY_LABELS: Record<HistoryCategory, string> = {
+  events: "Eventos",
+  meetings: "Reuniões",
+  rehearsals: "Ensaios",
+};
+
+const CATEGORY_ORDER: HistoryCategory[] = ["events", "meetings", "rehearsals"];
+
+const CATEGORY_NOUNS: Record<HistoryCategory, [string, string]> = {
+  events: ["evento", "eventos"],
+  meetings: ["reunião", "reuniões"],
+  rehearsals: ["ensaio", "ensaios"],
+};
+
+const CATEGORY_EMPTY: Record<
+  HistoryCategory,
+  { title: string; description: string }
+> = {
+  events: {
+    title: "Ainda sem eventos finalizados",
+    description:
+      "Quando um evento for finalizado, o setlist fica guardado aqui.",
+  },
+  meetings: {
+    title: "Ainda sem reuniões finalizadas",
+    description:
+      "Quando uma reunião for finalizada, o setlist fica guardado aqui.",
+  },
+  rehearsals: {
+    title: "Ainda sem ensaios finalizados",
+    description:
+      "Quando um ensaio técnico for finalizado, o setlist fica guardado aqui.",
+  },
+};
+
+export function historyCategoriesForEvent(
+  event: EventDetail,
+): HistoryCategory[] {
+  if (event.eventType !== "meeting") return ["events"];
+  const categories: HistoryCategory[] = [];
+  const hasMeeting =
+    event.meetingTypes.includes("monthly_meeting") ||
+    event.meetingTypes.includes("extraordinary_meeting");
+  if (hasMeeting || event.meetingTypes.length === 0) {
+    categories.push("meetings");
+  }
+  if (event.meetingTypes.includes("technical_rehearsal")) {
+    categories.push("rehearsals");
+  }
+  return categories;
+}
+
+function eventBelongsToCategory(
+  event: EventDetail,
+  category: HistoryCategory,
+): boolean {
+  return historyCategoriesForEvent(event).includes(category);
+}
+
+function initialCategory(events: EventDetail[]): HistoryCategory {
+  for (const category of CATEGORY_ORDER) {
+    if (events.some((event) => eventBelongsToCategory(event, category))) {
+      return category;
+    }
+  }
+  return "events";
+}
+
 export function HistoryList({ events }: { events: EventDetail[] }) {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [category, setCategory] = useState<HistoryCategory>(() =>
+    initialCategory(events),
+  );
   const debouncedQuery = useDebouncedValue(query);
   const normalizedQuery = debouncedQuery.trim().toLowerCase();
 
-  const filtered = useMemo(
+  const searched = useMemo(
     () =>
       events.filter((event) => {
         if (!normalizedQuery) return true;
@@ -38,6 +112,23 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
       }),
     [events, normalizedQuery],
   );
+  const categoryCounts = useMemo(
+    () =>
+      CATEGORY_ORDER.reduce<Record<HistoryCategory, number>>(
+        (counts, item) => {
+          counts[item] = searched.filter((event) =>
+            eventBelongsToCategory(event, item),
+          ).length;
+          return counts;
+        },
+        { events: 0, meetings: 0, rehearsals: 0 },
+      ),
+    [searched],
+  );
+  const filtered = useMemo(
+    () => searched.filter((event) => eventBelongsToCategory(event, category)),
+    [searched, category],
+  );
   const result = useMemo(
     () => paginate(filtered, page, PAGE_SIZE),
     [filtered, page],
@@ -46,12 +137,31 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
     () => groupEventsByMonth(result.items),
     [result.items],
   );
+  const categoryLabel = HISTORY_CATEGORY_LABELS[category];
+  const categoryNouns = CATEGORY_NOUNS[category];
+  const categoryEmpty = CATEGORY_EMPTY[category];
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Histórico de eventos"
         description="Consulte eventos finalizados e o setlist exatamente como ficou em cada culto."
+      />
+
+      <SegmentedTabs
+        idBase="history-category"
+        ariaLabel="Separar histórico por tipo"
+        layoutId="history-category-pill"
+        value={category}
+        onValueChange={(nextCategory) => {
+          setCategory(nextCategory as HistoryCategory);
+          setPage(1);
+        }}
+        items={CATEGORY_ORDER.map((item) => ({
+          value: item,
+          label: `${HISTORY_CATEGORY_LABELS[item]} · ${categoryCounts[item]}`,
+        }))}
+        className="grid w-full grid-cols-3 gap-1 rounded-xl bg-secondary p-1"
       />
 
       <div className="relative">
@@ -77,12 +187,10 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
 
       <p role="status" aria-live="polite" className="sr-only">
         {filtered.length === 0
-          ? "Nenhum evento encontrado."
+          ? `Nenhum resultado em ${categoryLabel.toLowerCase()}.`
           : `${filtered.length} ${
-              filtered.length === 1
-                ? "evento encontrado"
-                : "eventos encontrados"
-            }.`}
+              filtered.length === 1 ? "resultado" : "resultados"
+            } em ${categoryLabel.toLowerCase()}.`}
       </p>
 
       {filtered.length === 0 ? (
@@ -91,17 +199,21 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
           title={
             events.length === 0
               ? "Ainda sem eventos finalizados"
-              : "Nenhum evento corresponde à pesquisa"
+              : normalizedQuery
+                ? "Nenhum resultado nesta categoria"
+                : categoryEmpty.title
           }
           description={
             events.length === 0
               ? "Quando um evento for finalizado, o setlist fica guardado aqui."
-              : "Tente outro termo ou limpe o filtro para ver todos os eventos."
+              : normalizedQuery
+                ? "Tente outro termo ou escolha outra categoria para ver os restantes eventos."
+                : categoryEmpty.description
           }
         />
       ) : (
         <motion.div
-          key={`${normalizedQuery}-${result.page}`}
+          key={`${category}-${normalizedQuery}-${result.page}`}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={TRANSITION_BASE}
@@ -119,7 +231,9 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
                 </h2>
                 <span className="font-mono text-xs text-muted-foreground tabular-nums">
                   {group.events.length}{" "}
-                  {group.events.length === 1 ? "evento" : "eventos"}
+                  {group.events.length === 1
+                    ? categoryNouns[0]
+                    : categoryNouns[1]}
                 </span>
               </div>
               <div className="space-y-4">
@@ -150,6 +264,13 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
                             ? ` · Resp. ${event.responsibleName}`
                             : ""}
                         </p>
+                        {event.meetingTypes.length > 0 ? (
+                          <p className="text-xs text-muted-foreground">
+                            {event.meetingTypes
+                              .map((type) => MEETING_TYPE_LABELS[type])
+                              .join(" · ")}
+                          </p>
+                        ) : null}
                       </div>
                       <span className="chip shrink-0 font-mono text-[11px]">
                         Snapshot imutável
@@ -230,7 +351,7 @@ export function HistoryList({ events }: { events: EventDetail[] }) {
             page={result.page}
             totalPages={result.totalPages}
             totalItems={result.totalItems}
-            itemLabel="eventos"
+            itemLabel={categoryNouns[1]}
             onPrevious={() => setPage(result.page - 1)}
             onNext={() => setPage(result.page + 1)}
           />

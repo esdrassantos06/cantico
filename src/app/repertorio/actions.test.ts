@@ -55,17 +55,21 @@ function mockDb({
   songRows = [{ id: songId, bank: "official" }],
   versionRows = [{ id: versionId }],
   duplicateRows = [],
+  firstVersionRows = [{ id: versionId }],
 }: {
   songRows?: { id: string; bank: string }[];
   versionRows?: { id: string }[];
   duplicateRows?: { id: string }[];
+  firstVersionRows?: { id: string }[];
 } = {}) {
   const limit = vi
     .fn()
     .mockResolvedValueOnce(songRows)
     .mockResolvedValueOnce(versionRows)
-    .mockResolvedValueOnce(duplicateRows);
-  const where = vi.fn().mockReturnValue({ limit });
+    .mockResolvedValueOnce(duplicateRows)
+    .mockResolvedValueOnce(firstVersionRows);
+  const orderBy = vi.fn().mockReturnValue({ limit });
+  const where = vi.fn().mockReturnValue({ limit, orderBy });
   const from = vi.fn().mockReturnValue({ where });
   const select = vi.fn().mockReturnValue({ from });
   const updateWhere = vi.fn().mockResolvedValue(undefined);
@@ -144,6 +148,32 @@ describe("createSongAction", () => {
       expect.objectContaining({ chordsVerified: true }),
     );
     expect(mocks.invalidateOfficialSongsCache).toHaveBeenCalledWith(songId);
+  });
+
+  it("copia tom original, bpm e cifra da primeira versão para o resumo da música", async () => {
+    const db = mockCreateDb();
+
+    await createSongAction({
+      bank: "official",
+      title: "Mais",
+      mainArtist: "Lagoinha Worship",
+      version: {
+        youtubeUrl: "https://www.youtube.com/watch?v=LwsaGDvSPuw",
+        originalKey: "D",
+        bpm: "80",
+        chordsUrl: "https://www.cifraclub.com.br/lagoinha-worship/mais/",
+        chordsVerified: true,
+      },
+    });
+
+    expect(db.songValues).toHaveBeenCalledWith(
+      expect.objectContaining({
+        originalKey: "D",
+        bpm: 80,
+        chordsUrl: "https://www.cifraclub.com.br/lagoinha-worship/mais/",
+        chordsVerified: true,
+      }),
+    );
   });
 
   it("apaga a sugestão de louvores ao guardar no repertório", async () => {
@@ -243,6 +273,43 @@ describe("updateVersionAction", () => {
     expect(mocks.invalidateOfficialSongsCache).toHaveBeenCalledWith(songId);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/repertorio");
     expect(mocks.revalidatePath).toHaveBeenCalledWith(`/repertorio/${songId}`);
+  });
+
+  it("sincroniza tom original, bpm e cifra da primeira versão com o resumo da música", async () => {
+    const db = mockDb();
+
+    await updateVersionAction(
+      versionInput({
+        originalKey: "D",
+        bpm: "80",
+        chordsUrl: "https://www.cifraclub.com.br/get-worship/teu-toque/",
+        chordsVerified: true,
+      }),
+    );
+
+    expect(db.updateSet).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        originalKey: "D",
+        bpm: 80,
+        chordsUrl: "https://www.cifraclub.com.br/get-worship/teu-toque/",
+        chordsVerified: true,
+      }),
+    );
+  });
+
+  it("não sincroniza o resumo da música ao editar outra versão", async () => {
+    const db = mockDb({
+      firstVersionRows: [{ id: otherVersionId }],
+    });
+
+    await updateVersionAction(
+      versionInput({
+        chordsUrl: "https://www.cifraclub.com.br/get-worship/teu-toque/",
+        chordsVerified: true,
+      }),
+    );
+
+    expect(db.updateSet).toHaveBeenCalledTimes(1);
   });
 
   it("guarda label e performer vazios como nulos", async () => {

@@ -20,6 +20,11 @@ function song(index: number): EventSongDto {
     versionUrl: "https://example.com/video",
     musicalKey: "G",
     bpm: 120,
+    youtubeUrl: null,
+    youtubeMusicUrl: null,
+    spotifyUrl: null,
+    chordsUrl: null,
+    chordsVerified: false,
   };
 }
 

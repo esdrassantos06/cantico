@@ -20,7 +20,12 @@ import type {
   EventSongDto,
   UserOption,
 } from "./types";
-import { parseMeetingTypes } from "./policy";
+import { parseMeetingTypes, sanitizeMeetingSummary } from "./policy";
+import {
+  EMPTY_EVENT_SONG_LINKS,
+  resolveEventSongLinks,
+  type EventSongLinkFields,
+} from "./song-links";
 
 export type AgendaItem = EventListItem & {
   assignment: string | null;
@@ -172,6 +177,7 @@ export async function getEventDetail(
       status: event.status,
       eventType: event.eventType,
       meetingType: event.meetingType,
+      meetingSummary: event.meetingSummary,
       responsibleId: event.responsibleId,
       responsibleName: user.name,
     })
@@ -221,8 +227,17 @@ export async function getEventDetail(
         versionUrl: eventSong.versionUrl,
         musicalKey: eventSong.musicalKey,
         bpm: eventSong.bpm,
+        liveYoutubeUrl: songVersion.youtubeUrl,
+        liveYoutubeMusicUrl: songVersion.youtubeMusicUrl,
+        liveSpotifyUrl: songVersion.spotifyUrl,
+        liveVersionChordsUrl: songVersion.chordsUrl,
+        liveVersionChordsVerified: songVersion.chordsVerified,
+        liveSongChordsUrl: song.chordsUrl,
+        liveSongChordsVerified: song.chordsVerified,
       })
       .from(eventSong)
+      .leftJoin(songVersion, eq(songVersion.id, eventSong.versionId))
+      .leftJoin(song, eq(song.id, eventSong.songId))
       .where(eq(eventSong.eventId, eventId)),
     db
       .select({
@@ -248,11 +263,45 @@ export async function getEventDetail(
     communion: 2,
     post_word: 3,
   };
+  const liveLinksByVersion = new Map<string, EventSongLinkFields>();
+  const liveLinksBySong = new Map<string, EventSongLinkFields>();
+  const songsWithLinks: EventSongDto[] = songs.map((row) => {
+    const {
+      liveYoutubeUrl,
+      liveYoutubeMusicUrl,
+      liveSpotifyUrl,
+      liveVersionChordsUrl,
+      liveVersionChordsVerified,
+      liveSongChordsUrl,
+      liveSongChordsVerified,
+      ...songFields
+    } = row;
+    const links = resolveEventSongLinks({
+      youtubeUrl: liveYoutubeUrl,
+      youtubeMusicUrl: liveYoutubeMusicUrl,
+      spotifyUrl: liveSpotifyUrl,
+      versionChordsUrl: liveVersionChordsUrl,
+      versionChordsVerified: liveVersionChordsVerified,
+      songChordsUrl: liveSongChordsUrl,
+      songChordsVerified: liveSongChordsVerified,
+    });
+    if (row.versionId) liveLinksByVersion.set(row.versionId, links);
+    if (row.songId) liveLinksBySong.set(row.songId, links);
+    return { ...songFields, ...links };
+  });
   const approvedSnapshot = reviewRows[0]?.snapshot;
   const visibleSongs: EventSongDto[] =
     approvedSnapshot && !options.includePendingSetlist
-      ? approvedSnapshot.map((row) => ({ ...row, eventId }))
-      : songs;
+      ? approvedSnapshot.map((row) => ({
+          ...row,
+          eventId,
+          ...((row.versionId
+            ? liveLinksByVersion.get(row.versionId)
+            : undefined) ??
+            (row.songId ? liveLinksBySong.get(row.songId) : undefined) ??
+            EMPTY_EVENT_SONG_LINKS),
+        }))
+      : songsWithLinks;
   visibleSongs.sort((left: EventSongDto, right: EventSongDto) => {
     const categoryDiff =
       categoryOrder[left.category] - categoryOrder[right.category];
@@ -260,10 +309,15 @@ export async function getEventDetail(
     return (left.position ?? 0) - (right.position ?? 0);
   });
 
-  const { meetingType: rawMeetingType, ...eventFields } = found;
+  const {
+    meetingType: rawMeetingType,
+    meetingSummary: rawMeetingSummary,
+    ...eventFields
+  } = found;
   return {
     ...eventFields,
     meetingTypes: parseMeetingTypes(rawMeetingType),
+    meetingSummary: sanitizeMeetingSummary(rawMeetingSummary),
     ministers: ministers.map((row) => ({
       id: row.id,
       userId: row.userId,
@@ -375,6 +429,7 @@ export async function getSongWithVersionForEvent(
       versionLabel: songVersion.label,
       versionPerformer: songVersion.performer,
       versionUrl: songVersion.url,
+      versionBpm: songVersion.bpm,
       bpm: song.bpm,
     })
     .from(song)
@@ -388,7 +443,9 @@ export async function getSongWithVersionForEvent(
     )
     .limit(1);
 
-  return row ?? null;
+  if (!row) return null;
+  const { versionBpm, ...songFields } = row;
+  return { ...songFields, bpm: versionBpm ?? songFields.bpm };
 }
 
 export type EventMinisterRow = EventMinisterDto;

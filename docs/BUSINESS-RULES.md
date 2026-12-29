@@ -3,12 +3,13 @@
 ## Repertório
 
 - Dois bancos independentes: Oficial e Externas (`song.bank`), apresentados no repertório em blocos expansíveis com descrição do papel de cada banco, pesquisa e filtros de tags aplicados a ambos.
-- Cada música tem várias versões/gravações; cada versão pode ter nome e intérprete opcionais, tom e cifra próprios e links de mídia YouTube, YouTube Music e Spotify (pelo menos um obrigatório), com URLs http(s) até 2048 caracteres. A cifra é um link separado para tocar.
+- Cada música tem várias versões/gravações; cada versão pode ter nome e intérprete opcionais, tom, BPM, cifra e links de mídia YouTube, YouTube Music e Spotify (pelo menos um obrigatório), com URLs http(s) até 2048 caracteres. A cifra é um link separado para tocar.
+- Tom original, BPM e cifra são preenchidos por versão (incluindo a primeira) e copiados para o resumo da música para listagens e pesquisas; versões existentes anteriores a esta organização receberam esses valores automaticamente a partir da música.
 - A primeira versão é criada apenas com o link e recebe o nome predefinido `Original`.
 - O mesmo link não pode repetir-se na mesma música.
 - Cada utilizador escolhe o seu tom preferido por música; a preferência é individual e privada.
 - Tom original é opcional ao criar/editar/importar músicas; na falta de preferência pessoal, é usado ao adicionar ao setlist quando definido.
-- Cifra do CifraClub é opcional e pode ser marcada como verificada manualmente ao criar, editar ou importar músicas; cada item da importação tem a sua própria opção.
+- Cifra do CifraClub é opcional e pode ser marcada como verificada manualmente ao criar, editar ou importar músicas; cada item da importação tem a sua própria opção. Na criação, a cifra é preenchida uma única vez na primeira versão e copiada para o resumo da música.
 - BPM (batidas por minuto) é opcional, inteiro entre 20 e 400; é guardado na música e copiado como snapshot para o setlist. Músicas externas criadas diretamente no evento também aceitam BPM opcional.
 - Tons aceites: `C`, `C#`, `Db`, `D`, `Eb`, `E`, `F`, `F#`, `Gb`, `G`, `Ab`, `A`, `Bb`, `B`.
 - O repertório permite filtrar por tags, tom (preferido, original ou da versão), última vez cantada e ordenar por título ou última utilização.
@@ -21,7 +22,8 @@
 
 ## Eventos
 
-- Eventos podem ser do tipo `service` ou `meeting`; reuniões podem misturar vários subtipos entre Reunião Extraordinária, Reunião Mensal e Ensaio Técnico, escolhidos em seleção múltipla (apenas admins/líderes criam).
+- Eventos podem ser do tipo `service` ou `meeting`; reuniões escolhem um tipo entre Reunião Extraordinária ou Reunião Mensal, com Ensaio Técnico opcional (nunca Extraordinária e Mensal em simultâneo; apenas admins/líderes criam).
+- Reuniões podem ter um sumário em blocos (Título, Subtítulo, Parágrafo, Citação e Lista), opcional, mostrado no detalhe do evento, histórico e link público. Ao guardar um sumário novo ou alterado, todos os membros da organização e suborganização e admins master recebem a notificação `event_meeting_summary`; guardar o mesmo conteúdo não reenvia.
 - Reuniões não têm equipa nem atribuições; apenas setlist.
 - A equipa aceita o participante fixo `Convidado(a)` sem conta, podendo existir uma escala só com convidados.
 - Ao marcar `Convidado(a) sem conta` no formulário de equipa, a seleção de membro da organização fica bloqueada e a seleção anterior é limpa; volta a ficar disponível depois de guardar o convidado ou desmarcar a opção.
@@ -52,6 +54,7 @@
   - Pós Palavra: máximo 1 externa;
   - total máximo: 3 externas por evento.
 - Os limites são validados no servidor dentro de transação com bloqueio do evento e também na política partilhada.
+- O setlist guarda o snapshot de título, artista, versão, tom e BPM; a cifra e os links de mídia da versão selecionada são lidos do repertório atual, pelo que alterações posteriores aparecem no detalhe do evento e no link público sem mudar o tom do evento.
 - O tom é obrigatório ao adicionar uma música ao setlist do evento, tanto em músicas existentes como em novas externas.
 - Não é permitida a mesma música repetida no setlist do evento (por música de origem, URL da versão ou título + artista).
 
@@ -69,7 +72,7 @@
 - Cada item do setlist guarda snapshot de título, artista principal, nome e intérprete da versão, link, tom, banco de origem, posição e categoria.
 - Alterações ou exclusões futuras no repertório não alteram eventos já realizados.
 - O setlist guarda também o BPM no snapshot, visível no repertório, no evento, no histórico, na home e nas páginas públicas.
-- `/historico` mostra eventos finalizados com os snapshots, agrupados por mês e com contagem de eventos por grupo.
+- `/historico` mostra eventos finalizados com os snapshots, separados por Eventos, Reuniões e Ensaios, agrupados por mês e com contagem por grupo; eventos com reunião e ensaio técnico aparecem nas duas categorias.
 - Clicar num snapshot abre `/historico/[id]`, uma vista de leitura do evento finalizado com equipa, atribuições e setlist, equivalente ao link público. Rascunhos não ficam acessíveis por esta rota.
 - Na Agenda, eventos com data anterior ao dia atual aparecem marcados como passados e ficam depois dos próximos eventos no mês. Quando o mês já passou ou não tem eventos futuros, é mostrada a secção "Próximas escalas" (ou "Próximos eventos" para administradores) com os eventos a partir do dia atual.
 - Rascunhos nunca contam como eventos passados, mesmo que a data já tenha passado.

@@ -35,6 +35,13 @@ describe("worker notifications", () => {
       data: { url: "/eventos/ev-1" },
     });
     expect(
+      buildNotificationPayload("event_meeting_summary", event),
+    ).toMatchObject({
+      title: "Sumário de reunião disponível",
+      body: "Foi escrito o sumário de Culto de Domingo, no dia 28/12/2026.",
+      data: { url: "/eventos/ev-1" },
+    });
+    expect(
       buildNotificationPayload("member_unavailable", event, {
         name: "Ana",
         startDate: "2026-12-28",

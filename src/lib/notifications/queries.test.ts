@@ -27,6 +27,31 @@ describe("notification inbox", () => {
     });
   });
 
+  it("constrói a notificação de sumário de reunião com link para o evento", () => {
+    const item = buildNotificationInboxItem({
+      id: "n-summary",
+      type: "event_meeting_summary",
+      scheduledAt: new Date("2026-12-28T10:00:00.000Z"),
+      readAt: null,
+      eventId: "ev-1",
+      eventName: "Reunião mensal",
+      eventDate: "2026-12-28",
+      rehearsalId: null,
+      rehearsalName: null,
+      replacesName: null,
+      rehearsalDate: null,
+      rehearsalWeekday: null,
+      rehearsalStartTime: null,
+      organizationName: null,
+      subjectName: null,
+    });
+    expect(item).toMatchObject({
+      title: "Sumário de reunião disponível",
+      body: "Foi escrito o sumário de Reunião mensal, em 28/12/2026.",
+      href: "/eventos/ev-1",
+    });
+  });
+
   it("constrói a notificação de sugestão removida", () => {
     const item = buildNotificationInboxItem({
       id: "n-2",

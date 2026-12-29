@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   syncEventNotifications: vi.fn(),
   notifySetlistReviewRequested: vi.fn(),
   notifySetlistReviewDecision: vi.fn(),
+  notifyMeetingSummaryWritten: vi.fn(),
   notifyMemberSubstituted: vi.fn(),
   queueMemberAvailabilityNotification: vi.fn(),
   recordAudit: vi.fn(),
@@ -31,6 +32,7 @@ vi.mock("@/lib/notifications/service", () => ({
   syncEventNotifications: mocks.syncEventNotifications,
   notifySetlistReviewRequested: mocks.notifySetlistReviewRequested,
   notifySetlistReviewDecision: mocks.notifySetlistReviewDecision,
+  notifyMeetingSummaryWritten: mocks.notifyMeetingSummaryWritten,
   notifyMemberSubstituted: mocks.notifyMemberSubstituted,
   queueMemberAvailabilityNotification:
     mocks.queueMemberAvailabilityNotification,
@@ -185,6 +187,72 @@ describe("event form actions", () => {
         meetingType: JSON.stringify(["monthly_meeting", "technical_rehearsal"]),
       }),
     );
+  });
+
+  it("notifica todos quando o sumário da reunião é escrito ou alterado", async () => {
+    const limit = vi
+      .fn()
+      .mockResolvedValue([
+        { id: eventId, status: "draft", meetingSummary: null },
+      ]);
+    const selectWhere = vi.fn().mockReturnValue({ limit });
+    const from = vi.fn().mockReturnValue({ where: selectWhere });
+    const select = vi.fn().mockReturnValue({ from });
+    const db = mockUpdateDb();
+    mocks.getDb.mockReturnValue({ select, update: db.update });
+
+    const blocks = [
+      { type: "heading" as const, text: "Decisões" },
+      { type: "paragraph" as const, text: "Resumo da reunião." },
+    ];
+    const result = await updateEventAction({
+      id: eventId,
+      name: "Reunião mensal",
+      eventDate: "2026-12-28",
+      startTime: "",
+      responsibleId: "",
+      eventType: "meeting",
+      meetingTypes: ["monthly_meeting"],
+      meetingSummary: blocks,
+    });
+
+    expect(result).toEqual({ success: "Evento atualizado.", eventId });
+    expect(db.set).toHaveBeenCalledWith(
+      expect.objectContaining({
+        meetingSummary: blocks,
+      }),
+    );
+    expect(mocks.notifyMeetingSummaryWritten).toHaveBeenCalledWith({
+      eventId,
+      blocks,
+    });
+  });
+
+  it("não reenvia notificação quando o sumário não muda", async () => {
+    const blocks = [{ type: "paragraph" as const, text: "Resumo." }];
+    const limit = vi
+      .fn()
+      .mockResolvedValue([
+        { id: eventId, status: "draft", meetingSummary: blocks },
+      ]);
+    const selectWhere = vi.fn().mockReturnValue({ limit });
+    const from = vi.fn().mockReturnValue({ where: selectWhere });
+    const select = vi.fn().mockReturnValue({ from });
+    const db = mockUpdateDb();
+    mocks.getDb.mockReturnValue({ select, update: db.update });
+
+    await updateEventAction({
+      id: eventId,
+      name: "Reunião mensal",
+      eventDate: "2026-12-28",
+      startTime: "",
+      responsibleId: "",
+      eventType: "meeting",
+      meetingTypes: ["monthly_meeting"],
+      meetingSummary: blocks,
+    });
+
+    expect(mocks.notifyMeetingSummaryWritten).not.toHaveBeenCalled();
   });
 
   it("prepara a duplicação devolvendo o evento de origem", async () => {

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { addVersionAction } from "@/app/repertorio/actions";
 import { VersionMediaFields } from "@/components/repertoire/version-media-fields";
@@ -16,10 +16,11 @@ import {
 
 interface VersionAddFormProps {
   songId: string;
+  onSuccess?: () => void;
 }
 
-export function VersionAddForm({ songId }: VersionAddFormProps) {
-  const [justAdded, setJustAdded] = useState(false);
+export function VersionAddForm({ songId, onSuccess }: VersionAddFormProps) {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -36,14 +37,14 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
       youtubeUrl: "",
       youtubeMusicUrl: "",
       spotifyUrl: "",
-      musicalKey: "",
+      originalKey: "",
+      bpm: "",
       chordsUrl: "",
       chordsVerified: false,
     },
   });
 
   async function onSubmit(values: CreateVersionInput) {
-    setJustAdded(false);
     const response = await addVersionAction(values);
     if (response?.error) {
       toast.error(response.error);
@@ -51,7 +52,6 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
     }
     if (response?.success) {
       toast.success(response.success);
-      setJustAdded(true);
       reset({
         songId,
         label: "",
@@ -59,22 +59,18 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
         youtubeUrl: "",
         youtubeMusicUrl: "",
         spotifyUrl: "",
-        musicalKey: "",
+        originalKey: "",
+        bpm: "",
         chordsUrl: "",
         chordsVerified: false,
       });
+      router.refresh();
+      onSuccess?.();
     }
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      onInput={() => {
-        if (justAdded) setJustAdded(false);
-      }}
-      noValidate
-      className="space-y-5"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       <input type="hidden" {...register("songId")} />
 
       <div className="grid gap-5 sm:grid-cols-2">
@@ -102,12 +98,12 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
         registerYoutube={register("youtubeUrl")}
         registerYoutubeMusic={register("youtubeMusicUrl")}
         registerSpotify={register("spotifyUrl")}
-        keySelect={
+        originalKeySelect={
           <RhfSelect
-            id="new-version-key"
+            id="new-version-original-key"
             control={control}
-            name="musicalKey"
-            ariaLabel="Tom desta versão"
+            name="originalKey"
+            ariaLabel="Tom original"
             placeholder="Sem tom definido"
             options={[
               { value: "", label: "Sem tom definido" },
@@ -115,13 +111,15 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
             ]}
           />
         }
+        registerBpm={register("bpm")}
         registerChords={register("chordsUrl")}
         registerChordsVerified={register("chordsVerified")}
         errors={{
           youtubeUrl: errors.youtubeUrl?.message,
           youtubeMusicUrl: errors.youtubeMusicUrl?.message,
           spotifyUrl: errors.spotifyUrl?.message,
-          musicalKey: errors.musicalKey?.message,
+          originalKey: errors.originalKey?.message,
+          bpm: errors.bpm?.message,
           chordsUrl: errors.chordsUrl?.message,
         }}
       />

@@ -1,4 +1,5 @@
 import type { AvatarConfig } from "@/lib/avatar/config";
+import type { MeetingSummaryBlock } from "@/lib/events/policy";
 import type { EventSongSnapshot } from "@/lib/events/types";
 import { MINISTRY_ICON_KEYS } from "@/lib/organizations/ministry-icons";
 import {
@@ -391,6 +392,8 @@ export const songVersion = pgTable(
     youtubeUrl: text("youtube_url"),
     youtubeMusicUrl: text("youtube_music_url"),
     spotifyUrl: text("spotify_url"),
+    originalKey: text("original_key"),
+    bpm: integer("bpm"),
     musicalKey: text("musical_key"),
     chordsUrl: text("chords_url"),
     chordsVerified: boolean("chords_verified").default(false).notNull(),
@@ -464,6 +467,7 @@ export const event = pgTable(
       .default("service")
       .notNull(),
     meetingType: text("meeting_type"),
+    meetingSummary: jsonb("meeting_summary").$type<MeetingSummaryBlock[]>(),
     calendarSequence: integer("calendar_sequence").default(0).notNull(),
     createdBy: text("created_by").references(() => user.id, {
       onDelete: "set null",
@@ -814,6 +818,7 @@ export const notificationJob = pgTable(
         "song_suggestion_removed",
         "member_approval_requested",
         "member_substituted",
+        "event_meeting_summary",
       ],
     }).notNull(),
     subjectUserId: text("subject_user_id").references(() => user.id, {
@@ -890,6 +895,7 @@ export const notificationLog = pgTable(
         "song_suggestion_removed",
         "member_approval_requested",
         "member_substituted",
+        "event_meeting_summary",
       ],
     }).notNull(),
     subscriptionId: uuid("subscription_id").references(

@@ -20,6 +20,15 @@ import {
   hashShareToken,
   isShareTokenFormat,
 } from "./policy";
+import {
+  sanitizeMeetingSummary,
+  type MeetingSummaryBlock,
+} from "@/lib/events/policy";
+import {
+  EMPTY_EVENT_SONG_LINKS,
+  resolveEventSongLinks,
+  type EventSongLinkFields,
+} from "@/lib/events/song-links";
 
 export type PublicEventMinister = {
   name: string;
@@ -27,7 +36,7 @@ export type PublicEventMinister = {
   isMinister: boolean;
 };
 
-export type PublicEventSong = {
+export type PublicEventSong = EventSongLinkFields & {
   id: string;
   slot: string;
   category: "numbered" | "offering" | "communion" | "post_word";
@@ -57,6 +66,7 @@ export type PublicEvent = {
   calendarSequence: number;
   updatedAt: Date;
   responsibleName: string | null;
+  meetingSummary: MeetingSummaryBlock[];
   ministers: PublicEventMinister[];
   songs: PublicEventSong[];
 };
@@ -85,7 +95,8 @@ export type PublicSong = {
     youtubeUrl: string | null;
     youtubeMusicUrl: string | null;
     spotifyUrl: string | null;
-    musicalKey: string | null;
+    originalKey: string | null;
+    bpm: number | null;
     chordsUrl: string | null;
     chordsVerified: boolean;
   }[];
@@ -116,6 +127,7 @@ export async function getPublicEventByToken(
       eventDate: event.eventDate,
       startTime: event.startTime,
       status: event.status,
+      meetingSummary: event.meetingSummary,
       calendarSequence: event.calendarSequence,
       updatedAt: event.updatedAt,
       revokedAt: eventShare.revokedAt,
@@ -154,6 +166,8 @@ export async function getPublicEventByToken(
         slot: eventSong.slot,
         category: eventSong.category,
         position: eventSong.position,
+        songId: eventSong.songId,
+        versionId: eventSong.versionId,
         title: eventSong.title,
         mainArtist: eventSong.mainArtist,
         versionLabel: eventSong.versionLabel,
@@ -161,8 +175,17 @@ export async function getPublicEventByToken(
         versionUrl: eventSong.versionUrl,
         musicalKey: eventSong.musicalKey,
         bpm: eventSong.bpm,
+        liveYoutubeUrl: songVersion.youtubeUrl,
+        liveYoutubeMusicUrl: songVersion.youtubeMusicUrl,
+        liveSpotifyUrl: songVersion.spotifyUrl,
+        liveVersionChordsUrl: songVersion.chordsUrl,
+        liveVersionChordsVerified: songVersion.chordsVerified,
+        liveSongChordsUrl: song.chordsUrl,
+        liveSongChordsVerified: song.chordsVerified,
       })
       .from(eventSong)
+      .leftJoin(songVersion, eq(songVersion.id, eventSong.versionId))
+      .leftJoin(song, eq(song.id, eventSong.songId))
       .where(eq(eventSong.eventId, row.eventId)),
     db
       .select({ snapshot: eventSetlistReview.snapshot })
@@ -177,8 +200,36 @@ export async function getPublicEventByToken(
     communion: 2,
     post_word: 3,
   };
+  const liveLinksByVersion = new Map<string, EventSongLinkFields>();
+  const liveLinksBySong = new Map<string, EventSongLinkFields>();
+  const songsWithLinks: PublicEventSong[] = songs.map((item) => {
+    const {
+      songId,
+      versionId,
+      liveYoutubeUrl,
+      liveYoutubeMusicUrl,
+      liveSpotifyUrl,
+      liveVersionChordsUrl,
+      liveVersionChordsVerified,
+      liveSongChordsUrl,
+      liveSongChordsVerified,
+      ...songFields
+    } = item;
+    const links = resolveEventSongLinks({
+      youtubeUrl: liveYoutubeUrl,
+      youtubeMusicUrl: liveYoutubeMusicUrl,
+      spotifyUrl: liveSpotifyUrl,
+      versionChordsUrl: liveVersionChordsUrl,
+      versionChordsVerified: liveVersionChordsVerified,
+      songChordsUrl: liveSongChordsUrl,
+      songChordsVerified: liveSongChordsVerified,
+    });
+    if (versionId) liveLinksByVersion.set(versionId, links);
+    if (songId) liveLinksBySong.set(songId, links);
+    return { ...songFields, ...links };
+  });
   const approvedSnapshot = reviewRows[0]?.snapshot;
-  const visibleSongs = approvedSnapshot
+  const visibleSongs: PublicEventSong[] = approvedSnapshot
     ? approvedSnapshot.map((item) => ({
         id: item.id,
         slot: item.slot,
@@ -191,8 +242,13 @@ export async function getPublicEventByToken(
         versionUrl: item.versionUrl,
         musicalKey: item.musicalKey,
         bpm: item.bpm,
+        ...((item.versionId
+          ? liveLinksByVersion.get(item.versionId)
+          : undefined) ??
+          (item.songId ? liveLinksBySong.get(item.songId) : undefined) ??
+          EMPTY_EVENT_SONG_LINKS),
       }))
-    : songs;
+    : songsWithLinks;
   visibleSongs.sort((left, right) => {
     const categoryDiff = order[left.category] - order[right.category];
     if (categoryDiff !== 0) return categoryDiff;
@@ -219,6 +275,7 @@ export async function getPublicEventByToken(
     calendarSequence: row.calendarSequence,
     updatedAt: row.updatedAt,
     responsibleName: row.responsibleName,
+    meetingSummary: sanitizeMeetingSummary(row.meetingSummary),
     ministers: ministers.map((item) => ({
       name: item.isGuest ? "Convidado(a)" : (item.name ?? "Membro"),
       assignment: item.assignment,
@@ -257,7 +314,7 @@ export async function getPublicSongById(
     .limit(1);
   if (!found) return null;
 
-  const versions = await db
+  const versionRows = await db
     .select({
       id: songVersion.id,
       label: songVersion.label,
@@ -266,13 +323,21 @@ export async function getPublicSongById(
       youtubeUrl: songVersion.youtubeUrl,
       youtubeMusicUrl: songVersion.youtubeMusicUrl,
       spotifyUrl: songVersion.spotifyUrl,
-      musicalKey: songVersion.musicalKey,
+      versionOriginalKey: songVersion.originalKey,
+      versionMusicalKey: songVersion.musicalKey,
+      bpm: songVersion.bpm,
       chordsUrl: songVersion.chordsUrl,
       chordsVerified: songVersion.chordsVerified,
     })
     .from(songVersion)
     .where(eq(songVersion.songId, songId))
     .orderBy(asc(songVersion.createdAt));
+  const versions = versionRows.map(
+    ({ versionOriginalKey, versionMusicalKey, ...version }) => ({
+      ...version,
+      originalKey: versionMusicalKey ?? versionOriginalKey,
+    }),
+  );
   return {
     ...found,
     organizationLogoSmallInvertTheme: parseLogoInvertTheme(

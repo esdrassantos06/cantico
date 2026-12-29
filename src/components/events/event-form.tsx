@@ -5,6 +5,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createEventAction, updateEventAction } from "@/app/eventos/actions";
+import { MeetingSummaryEditor } from "@/components/events/meeting-summary-editor";
 import { MeetingTypeField } from "@/components/events/meeting-type-field";
 import { FieldLabelRow, FormField } from "@/components/ui/form-field";
 import { FormDateField, FormTimeField } from "@/components/ui/form-controls";
@@ -94,12 +95,21 @@ export function EventForm({
 
       <div className="grid min-w-0 gap-5 sm:grid-cols-2">
         <div className="min-w-0 space-y-1.5">
-          <FormDateField
-            id="eventDate"
-            label="Data"
-            required
-            error={errors.eventDate?.message}
-            {...register("eventDate")}
+          <Controller
+            control={control}
+            name="eventDate"
+            render={({ field }) => (
+              <FormDateField
+                id="eventDate"
+                label="Data"
+                required
+                name={field.name}
+                value={field.value}
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+                error={errors.eventDate?.message}
+              />
+            )}
           />
           {hasDateConflict ? (
             <p
@@ -111,11 +121,20 @@ export function EventForm({
           ) : null}
         </div>
 
-        <FormTimeField
-          id="startTime"
-          label="Hora (opcional)"
-          error={errors.startTime?.message}
-          {...register("startTime")}
+        <Controller
+          control={control}
+          name="startTime"
+          render={({ field }) => (
+            <FormTimeField
+              id="startTime"
+              label="Hora (opcional)"
+              name={field.name}
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              error={errors.startTime?.message}
+            />
+          )}
         />
       </div>
 
@@ -137,19 +156,34 @@ export function EventForm({
           />
         </div>
         {selectedEventType === "meeting" ? (
-          <Controller
-            control={control}
-            name="meetingTypes"
-            render={({ field }) => (
-              <MeetingTypeField
-                id="meetingTypes"
-                value={field.value ?? []}
-                onChangeValue={field.onChange}
-                disabled={isSubmitting}
-                error={errors.meetingTypes?.message}
-              />
-            )}
-          />
+          <>
+            <Controller
+              control={control}
+              name="meetingTypes"
+              render={({ field }) => (
+                <MeetingTypeField
+                  id="meetingTypes"
+                  value={field.value ?? []}
+                  onChangeValue={field.onChange}
+                  disabled={isSubmitting}
+                  error={errors.meetingTypes?.message}
+                />
+              )}
+            />
+            <Controller
+              control={control}
+              name="meetingSummary"
+              render={({ field, fieldState }) => (
+                <MeetingSummaryEditor
+                  id="meetingSummary"
+                  value={field.value ?? []}
+                  onChange={field.onChange}
+                  disabled={isSubmitting}
+                  error={fieldState.error?.message}
+                />
+              )}
+            />
+          </>
         ) : null}
       </div>
 

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { History } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { EventSchedule } from "@/components/events/event-schedule";
+import { MeetingSummary } from "@/components/events/meeting-summary";
 import { PageHeader } from "@/components/ui/page-header";
 import { EventDetailPageSkeleton } from "@/components/ui/skeletons";
 import { requireModule } from "@/lib/auth/session";
@@ -61,6 +62,9 @@ async function HistoryDetailView({ id }: { id: string }) {
           </p>
         }
       />
+      {event.meetingSummary.length > 0 ? (
+        <MeetingSummary blocks={event.meetingSummary} />
+      ) : null}
       <EventSchedule ministers={event.ministers} songs={event.songs} />
     </div>
   );

@@ -4,6 +4,7 @@ import { CalendarPlus, Music2 } from "lucide-react";
 import { PrintButton } from "@/components/sharing/print-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { EventSchedule } from "@/components/events/event-schedule";
+import { MeetingSummary } from "@/components/events/meeting-summary";
 import { PageHeader } from "@/components/ui/page-header";
 import { PublicPageSkeleton } from "@/components/ui/skeletons";
 import { PublicShell } from "@/components/sharing/public-shell";
@@ -96,6 +97,9 @@ async function PublicEventContent({
             </>
           }
         />
+        {event.meetingSummary.length > 0 ? (
+          <MeetingSummary blocks={event.meetingSummary} />
+        ) : null}
         <EventSchedule ministers={event.ministers} songs={event.songs} />
       </div>
     </PublicShell>

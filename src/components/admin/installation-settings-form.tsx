@@ -31,7 +31,7 @@ export function InstallationSettingsForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form noValidate onSubmit={handleSubmit} className="space-y-4">
       <div className="w-full max-w-xs min-w-0 space-y-1.5">
         <label
           htmlFor="defaultEventTime"

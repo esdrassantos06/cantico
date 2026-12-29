@@ -49,4 +49,58 @@ describe("RepertoireClient", () => {
     expect(html).toContain("Grande é o Senhor");
     expect(html).toContain("1 música");
   });
+
+  it("destaca o botão de abrir cifra na versão", () => {
+    const html = renderToStaticMarkup(
+      <RepertoireClient
+        officialSongs={[
+          {
+            ...baseSong,
+            versions: [
+              {
+                id: "version-1",
+                label: "Original",
+                performer: "Artista",
+                url: "https://youtu.be/dQw4w9WgXcQ",
+                chordsUrl:
+                  "https://www.cifraclub.com.br/artista/grande-e-o-senhor/",
+                chordsVerified: true,
+              },
+            ],
+          },
+        ]}
+        externalSongs={[]}
+        preferredKeys={{}}
+        allTags={[]}
+        isAdmin={false}
+      />,
+    );
+
+    expect(html).toContain("Abrir cifra");
+    expect(html).toContain("Abrir cifra verificada de Grande é o Senhor");
+  });
+
+  it("não mostra indicadores vazios quando faltam tom e BPM", () => {
+    const html = renderToStaticMarkup(
+      <RepertoireClient
+        officialSongs={[
+          {
+            ...baseSong,
+            originalKey: null,
+            bpm: null,
+            versions: [],
+          },
+        ]}
+        externalSongs={[]}
+        preferredKeys={{}}
+        allTags={[]}
+        isAdmin={false}
+      />,
+    );
+
+    expect(html).not.toContain('data-song-bpm="none"');
+    expect(html).not.toContain(">-<");
+    expect(html).not.toContain("Tom original:");
+    expect(html).not.toContain("BPM:");
+  });
 });

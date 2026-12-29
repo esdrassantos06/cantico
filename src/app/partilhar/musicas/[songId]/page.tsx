@@ -130,9 +130,10 @@ async function PublicSongContent({
                       </p>
                       <p className="mt-0.5 truncate text-xs text-muted-foreground">
                         {version.performer ?? song.mainArtist}
-                        {version.musicalKey
-                          ? ` · Tom ${version.musicalKey}`
+                        {version.originalKey
+                          ? ` · Tom original ${version.originalKey}`
                           : ""}
+                        {version.bpm ? ` · ${version.bpm} BPM` : ""}
                       </p>
                       {version.chordsUrl ? (
                         <a

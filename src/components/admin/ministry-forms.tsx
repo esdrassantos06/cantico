@@ -41,7 +41,12 @@ export function MinistryCreateForm() {
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
+    <form
+      noValidate
+      ref={formRef}
+      onSubmit={handleSubmit}
+      className="space-y-4"
+    >
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px]">
         <label className="flex flex-col gap-1.5 text-xs font-medium">
           <span>Nome da suborganização</span>
@@ -118,7 +123,7 @@ export function MinistryDeleteForm({
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form noValidate onSubmit={handleSubmit}>
       <input type="hidden" name="ministryId" value={ministryId} />
       <button
         type="submit"
@@ -165,7 +170,7 @@ export function MinistryUnassignForm({
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form noValidate onSubmit={handleSubmit}>
       <input type="hidden" name="userId" value={userId} />
       <input type="hidden" name="ministryId" value={ministryId} />
       <button
@@ -221,6 +226,7 @@ export function MinistryAssignForm({
 
   return (
     <form
+      noValidate
       ref={formRef}
       onSubmit={handleSubmit}
       className="flex w-full items-center gap-2 sm:w-auto"

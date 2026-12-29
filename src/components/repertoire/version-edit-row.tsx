@@ -30,7 +30,8 @@ interface VersionEditRowProps {
     youtubeUrl?: string | null;
     youtubeMusicUrl?: string | null;
     spotifyUrl?: string | null;
-    musicalKey?: string | null;
+    originalKey?: string | null;
+    bpm?: number | null;
     chordsUrl?: string | null;
     chordsVerified?: boolean;
   };
@@ -48,7 +49,11 @@ function initialMedia(version: VersionEditRowProps["version"]) {
     youtubeUrl: version.youtubeUrl ?? (isYoutube ? url : ""),
     youtubeMusicUrl: version.youtubeMusicUrl ?? (isYoutubeMusic ? url : ""),
     spotifyUrl: version.spotifyUrl ?? (isSpotify ? url : ""),
-    musicalKey: version.musicalKey ?? "",
+    originalKey: version.originalKey ?? "",
+    bpm:
+      version.bpm !== null && version.bpm !== undefined
+        ? String(version.bpm)
+        : "",
     chordsUrl: version.chordsUrl ?? "",
     chordsVerified: version.chordsVerified ?? false,
   };
@@ -130,10 +135,27 @@ export function VersionEditRow({
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
-        className="space-y-4 py-4"
+        className="my-2 space-y-4 rounded-xl border border-primary/30 bg-secondary/30 p-4"
       >
         <input type="hidden" {...register("songId")} />
         <input type="hidden" {...register("versionId")} />
+        <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3">
+          <div className="min-w-0 space-y-1">
+            <p className="section-title flex items-center gap-2">
+              <Pencil className="size-4 text-primary" aria-hidden="true" />
+              <span className="min-w-0 wrap-break-word">
+                A editar versão {versionTitle}
+              </span>
+            </p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Está a alterar uma versão já existente. Ao guardar, os dados
+              atuais desta versão são substituídos.
+            </p>
+          </div>
+          <span className="chip shrink-0 bg-accent text-accent-foreground">
+            Em edição
+          </span>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
             id={`${idPrefix}-label`}
@@ -159,12 +181,12 @@ export function VersionEditRow({
           registerYoutube={register("youtubeUrl")}
           registerYoutubeMusic={register("youtubeMusicUrl")}
           registerSpotify={register("spotifyUrl")}
-          keySelect={
+          originalKeySelect={
             <RhfSelect
-              id={`${idPrefix}-media-key`}
+              id={`${idPrefix}-media-original-key`}
               control={control}
-              name="musicalKey"
-              ariaLabel="Tom desta versão"
+              name="originalKey"
+              ariaLabel="Tom original"
               placeholder="Sem tom definido"
               options={[
                 { value: "", label: "Sem tom definido" },
@@ -172,13 +194,15 @@ export function VersionEditRow({
               ]}
             />
           }
+          registerBpm={register("bpm")}
           registerChords={register("chordsUrl")}
           registerChordsVerified={register("chordsVerified")}
           errors={{
             youtubeUrl: errors.youtubeUrl?.message,
             youtubeMusicUrl: errors.youtubeMusicUrl?.message,
             spotifyUrl: errors.spotifyUrl?.message,
-            musicalKey: errors.musicalKey?.message,
+            originalKey: errors.originalKey?.message,
+            bpm: errors.bpm?.message,
             chordsUrl: errors.chordsUrl?.message,
           }}
         />
@@ -188,7 +212,7 @@ export function VersionEditRow({
             disabled={isSubmitting}
             className="btn btn-primary btn-sm"
           >
-            {isSubmitting ? "A guardar..." : "Guardar versão"}
+            {isSubmitting ? "A guardar..." : "Guardar alterações"}
           </button>
           <button
             type="button"
@@ -196,7 +220,7 @@ export function VersionEditRow({
             onClick={() => setEditing(false)}
             className="btn btn-secondary btn-sm"
           >
-            Cancelar
+            Cancelar edição
           </button>
         </div>
       </form>
@@ -229,7 +253,7 @@ export function VersionEditRow({
         >
           <Pencil className="size-4" aria-hidden="true" />
         </button>
-        <form onSubmit={onDelete}>
+        <form noValidate onSubmit={onDelete}>
           <input type="hidden" name="songId" value={songId} />
           <input type="hidden" name="versionId" value={version.id} />
           <button

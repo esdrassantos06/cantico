@@ -56,6 +56,8 @@ export async function getSongsByBank(
       versionYoutubeUrl: songVersion.youtubeUrl,
       versionYoutubeMusicUrl: songVersion.youtubeMusicUrl,
       versionSpotifyUrl: songVersion.spotifyUrl,
+      versionOriginalKey: songVersion.originalKey,
+      versionBpm: songVersion.bpm,
       versionMusicalKey: songVersion.musicalKey,
       versionChordsUrl: songVersion.chordsUrl,
       versionChordsVerified: songVersion.chordsVerified,
@@ -135,11 +137,26 @@ export async function getSongsByBank(
       songs.set(row.id, entry);
     }
     if (row.versionId) {
+      const versionOriginalKey =
+        row.versionMusicalKey ?? row.versionOriginalKey ?? null;
+      entry.originalKey ??= versionOriginalKey;
+      entry.bpm ??= row.versionBpm ?? null;
+      if (!entry.chordsUrl && row.versionChordsUrl) {
+        entry.chordsUrl = row.versionChordsUrl;
+        entry.chordsVerified = row.versionChordsVerified ?? false;
+      }
       entry.versions.push({
         id: row.versionId,
         label: row.versionLabel ?? null,
         performer: row.versionPerformer ?? null,
         url: row.versionUrl ?? "",
+        youtubeUrl: row.versionYoutubeUrl,
+        youtubeMusicUrl: row.versionYoutubeMusicUrl,
+        spotifyUrl: row.versionSpotifyUrl,
+        originalKey: versionOriginalKey,
+        bpm: row.versionBpm,
+        chordsUrl: row.versionChordsUrl,
+        chordsVerified: row.versionChordsVerified ?? false,
       });
     }
   }
@@ -179,7 +196,7 @@ export async function getSongById(songId: string, organizationId: string) {
     .limit(1);
   if (!found) return null;
 
-  const versions = await db
+  const versionRows = await db
     .select({
       id: songVersion.id,
       label: songVersion.label,
@@ -188,13 +205,21 @@ export async function getSongById(songId: string, organizationId: string) {
       youtubeUrl: songVersion.youtubeUrl,
       youtubeMusicUrl: songVersion.youtubeMusicUrl,
       spotifyUrl: songVersion.spotifyUrl,
-      musicalKey: songVersion.musicalKey,
+      versionOriginalKey: songVersion.originalKey,
+      versionMusicalKey: songVersion.musicalKey,
+      bpm: songVersion.bpm,
       chordsUrl: songVersion.chordsUrl,
       chordsVerified: songVersion.chordsVerified,
     })
     .from(songVersion)
     .where(eq(songVersion.songId, songId))
     .orderBy(asc(songVersion.createdAt));
+  const versions = versionRows.map(
+    ({ versionOriginalKey, versionMusicalKey, ...version }) => ({
+      ...version,
+      originalKey: versionMusicalKey ?? versionOriginalKey,
+    }),
+  );
 
   const tags = await db
     .select({ id: songTag.id, name: songTag.name, color: songTag.color })

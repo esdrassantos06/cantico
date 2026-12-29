@@ -22,6 +22,12 @@ describe("EventSchedule", () => {
             versionUrl: "https://youtu.be/dQw4w9WgXcQ",
             musicalKey: "G",
             bpm: 120,
+            youtubeUrl: "https://youtu.be/dQw4w9WgXcQ",
+            youtubeMusicUrl: "https://music.youtube.com/watch?v=dQw4w9WgXcQ",
+            spotifyUrl: "https://open.spotify.com/track/abc",
+            chordsUrl:
+              "https://www.cifraclub.com.br/artista/grande-e-o-senhor/",
+            chordsVerified: true,
           },
           {
             id: "song-2",
@@ -46,6 +52,12 @@ describe("EventSchedule", () => {
     expect(html).toContain("Grande é o Senhor");
     expect(html).toContain('data-song-bpm="120"');
     expect(html).toContain("https://youtu.be/dQw4w9WgXcQ");
+    expect(html).toContain("https://music.youtube.com/watch?v=dQw4w9WgXcQ");
+    expect(html).toContain("https://open.spotify.com/track/abc");
+    expect(html).toContain(
+      "https://www.cifraclub.com.br/artista/grande-e-o-senhor/",
+    );
+    expect(html).toContain("Abrir cifra verificada de Grande é o Senhor");
     expect(html).toContain('aria-label="Ouvir aqui Grande é o Senhor"');
     expect(html).toContain("https://example.com/oferta");
   });

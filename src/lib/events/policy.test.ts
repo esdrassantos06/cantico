@@ -11,6 +11,9 @@ import {
   isDuplicateSetlistSong,
   isValidDateString,
   isValidTimeString,
+  meetingSummarySchema,
+  sanitizeMeetingSummary,
+  toggleMeetingType,
   validateSetlist,
 } from "./policy";
 
@@ -40,7 +43,7 @@ describe("events policy", () => {
     ).toBe(false);
   });
 
-  it("permite misturar tipos de reunião e exige pelo menos um", () => {
+  it("permite um tipo de reunião com ensaio técnico e exige pelo menos um", () => {
     const base = {
       name: "Reunião mensal com ensaio técnico",
       eventDate: "2026-12-28",
@@ -57,6 +60,14 @@ describe("events policy", () => {
     expect(
       createEventSchema.safeParse({
         ...base,
+        name: "Reunião extraordinária com ensaio técnico",
+        meetingTypes: ["extraordinary_meeting", "technical_rehearsal"],
+      }).success,
+    ).toBe(true);
+
+    expect(
+      createEventSchema.safeParse({
+        ...base,
         name: "Reunião sem tipo",
         meetingTypes: [],
       }).success,
@@ -69,6 +80,55 @@ describe("events policy", () => {
         meetingTypes: ["monthly_meeting", "monthly_meeting"],
       }).success,
     ).toBe(false);
+
+    expect(
+      createEventSchema.safeParse({
+        ...base,
+        name: "Reunião mensal e extraordinária",
+        meetingTypes: ["monthly_meeting", "extraordinary_meeting"],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("troca entre reunião mensal e extraordinária mantendo ensaio técnico", () => {
+    expect(
+      toggleMeetingType(
+        ["monthly_meeting", "technical_rehearsal"],
+        "extraordinary_meeting",
+      ),
+    ).toEqual(["extraordinary_meeting", "technical_rehearsal"]);
+    expect(
+      toggleMeetingType(["monthly_meeting"], "technical_rehearsal"),
+    ).toEqual(["monthly_meeting", "technical_rehearsal"]);
+    expect(
+      toggleMeetingType(
+        ["monthly_meeting", "technical_rehearsal"],
+        "monthly_meeting",
+      ),
+    ).toEqual(["technical_rehearsal"]);
+  });
+
+  it("valida e limpa blocos do sumário da reunião", () => {
+    expect(
+      meetingSummarySchema.safeParse([
+        { type: "heading", text: "Decisões" },
+        { type: "paragraph", text: "Resumo da reunião." },
+      ]).success,
+    ).toBe(true);
+    expect(
+      meetingSummarySchema.safeParse([{ type: "video", text: "Inválido" }])
+        .success,
+    ).toBe(false);
+    expect(
+      sanitizeMeetingSummary([
+        { type: "heading", text: "  Decisões  " },
+        { type: "paragraph", text: "   " },
+        { type: "list", text: "Item 1\r\nItem 2" },
+      ]),
+    ).toEqual([
+      { type: "heading", text: "Decisões" },
+      { type: "list", text: "Item 1\nItem 2" },
+    ]);
   });
 
   it("guarda e lê vários tipos de reunião com compatibilidade para o valor único antigo", () => {

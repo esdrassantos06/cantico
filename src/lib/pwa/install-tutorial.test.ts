@@ -68,13 +68,13 @@ describe("detectInstallContext", () => {
     });
   });
 
-  it("reconhece Android, Samsung Internet e iPad em modo desktop", () => {
+  it("reconhece Android, outros navegadores no Android e iPad em modo desktop", () => {
     expect(detectInstallContext(ANDROID_CHROME)).toEqual({
       platform: "android",
       browser: "chrome",
       standalone: false,
     });
-    expect(detectInstallContext(ANDROID_SAMSUNG).browser).toBe("samsung");
+    expect(detectInstallContext(ANDROID_SAMSUNG).browser).toBe("other");
     expect(detectInstallContext(IPAD_DESKTOP_UA).platform).toBe("ios");
   });
 
@@ -134,12 +134,9 @@ describe("getInstallTourSteps", () => {
     expect(steps.map((step) => step.id)).toContain("ios-share");
   });
 
-  it("adapta o menu ao Chrome e ao Samsung Internet no Android", () => {
+  it("guia a instalação pelo Chrome no Android", () => {
     const chromeSteps = getInstallTourSteps(
       detectInstallContext(ANDROID_CHROME),
-    );
-    const samsungSteps = getInstallTourSteps(
-      detectInstallContext(ANDROID_SAMSUNG),
     );
 
     expect(chromeSteps.map((step) => step.id)).toEqual([
@@ -149,14 +146,23 @@ describe("getInstallTourSteps", () => {
       "android-open-app",
     ]);
     expect(chromeSteps[1]?.title).toBe("Escolha Instalar aplicativo");
-    expect(samsungSteps.map((step) => step.id)).toEqual([
-      "android-samsung-menu",
-      "android-samsung-add-home",
+  });
+
+  it("pede para abrir no Chrome quando o Android está noutro navegador", () => {
+    const otherSteps = getInstallTourSteps(
+      detectInstallContext(ANDROID_SAMSUNG),
+    );
+
+    expect(otherSteps.map((step) => step.id)).toEqual([
+      "android-open-chrome",
+      "android-chrome-menu",
+      "android-install-app",
       "android-confirm-install",
       "android-open-app",
     ]);
-    expect(samsungSteps[1]?.title).toBe(
-      "Escolha Adicionar página à ecrã inicial",
+    expect(otherSteps[0]?.title).toBe("Abra o Cântico no Chrome");
+    expect(otherSteps.map((step) => step.id)).not.toContain(
+      "android-samsung-menu",
     );
   });
 

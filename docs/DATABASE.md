@@ -32,10 +32,18 @@
 
 ### `song` (campos da Fase 8 e BPM)
 
-- `original_key`: tom original da música.
-- `chords_url`: link de cifra (CifraClub) opcional.
-- `chords_verified`: indica se a cifra foi verificada manualmente.
-- `bpm`: andamento opcional em batidas por minuto (inteiro entre 20 e 400).
+- `original_key`: resumo do tom original da primeira versão, usado em listagens e pesquisas.
+- `chords_url`: resumo do link de cifra da primeira versão.
+- `chords_verified`: indica se a cifra da primeira versão foi verificada manualmente.
+- `bpm`: resumo do andamento da primeira versão em batidas por minuto.
+
+### `song_version` (campos por versão)
+
+- `original_key`: tom original opcional da versão.
+- `bpm`: andamento opcional da versão, inteiro entre 20 e 400.
+- `chords_url`, `chords_verified`, `youtube_url`, `youtube_music_url` e `spotify_url`: dados próprios de cada versão.
+- `musical_key`: campo legado mantido sincronizado com `original_key` para compatibilidade com tons já existentes; a interface usa apenas `original_key`.
+- A migração `0037_orange_nitro.sql` adiciona `original_key` e `bpm` às versões existentes a partir dos valores ao nível da música, sem perder dados antigos.
 
 ### `member_unavailability`
 
@@ -75,13 +83,14 @@ Registo de ações sensíveis: `actor_user_id` (FK `user.id`, set null), `action
 ### `push_subscription`, `notification_job`, `notification_log`
 
 - `push_subscription`: inscrição por dispositivo (`endpoint` único, `p256dh`, `auth`, `device_label`, `user_agent`, `revoked_at`).
-- `notification_job`: agendamento (`event_id`, `rehearsal_id`, `organization_id`, `user_id`, `notification_type`, `scheduled_at`, `read_at`, `status`, `idempotency_key` único, `attempts`, `next_attempt_at`, `locked_at`, `sent_at`, `error_message`). Tipos: `event_published`, `reminder_24h`, `reminder_day`, `event_updated`, `event_cancelled`, `member_unavailable`, `member_available`, `rehearsal_created`, `rehearsal_replaced`, `rehearsal_updated`, `rehearsal_cancelled`, `rehearsal_reminder_24h`, `setlist_review_requested`, `setlist_review_approved`, `setlist_review_rejected`, `song_suggestion_created`, `song_suggestion_added`, `song_suggestion_removed`, `member_approval_requested` e `member_substituted`. `organization_id` identifica notificações ao nível da organização e `read_at` a leitura na central de notificações.
+- `notification_job`: agendamento (`event_id`, `rehearsal_id`, `organization_id`, `user_id`, `notification_type`, `scheduled_at`, `read_at`, `status`, `idempotency_key` único, `attempts`, `next_attempt_at`, `locked_at`, `sent_at`, `error_message`). Tipos: `event_published`, `reminder_24h`, `reminder_day`, `event_updated`, `event_cancelled`, `member_unavailable`, `member_available`, `rehearsal_created`, `rehearsal_replaced`, `rehearsal_updated`, `rehearsal_cancelled`, `rehearsal_reminder_24h`, `setlist_review_requested`, `setlist_review_approved`, `setlist_review_rejected`, `song_suggestion_created`, `song_suggestion_added`, `song_suggestion_removed`, `member_approval_requested`, `member_substituted` e `event_meeting_summary`. `organization_id` identifica notificações ao nível da organização e `read_at` a leitura na central de notificações.
 - `notification_log`: histórico de envio por subscrição (`status`, `sent_at`, `error_message`), com índice em `created_at` para retenção.
 - `notification_job`: índice composto em `(updated_at, status)` para a limpeza de jobs terminais.
 
 ### `event`, `event_minister`, `event_song`
 
-- `event.event_type` (`service`/`meeting`) e `event.meeting_type` (um ou mais tipos entre `extraordinary_meeting`, `monthly_meeting` e `technical_rehearsal`, guardados como lista JSON em texto; valores únicos antigos continuam legíveis).
+- `event.event_type` (`service`/`meeting`) e `event.meeting_type` (escolha exclusiva entre `extraordinary_meeting` e `monthly_meeting`, com `technical_rehearsal` opcional, guardados como lista JSON em texto; valores únicos antigos continuam legíveis).
+- `event.meeting_summary` (jsonb, migração `0038_daily_sumo.sql`): lista de blocos `{ type, text }` do sumário da reunião, com tipos `heading`, `subheading`, `paragraph`, `quote` e `list`.
 - `event_minister.is_guest` identifica o participante fixo `Convidado(a)`, com `user_id` opcional.
 
 - `event`: nome, `event_date` obrigatória, `start_time` opcional, responsável, estado (`draft`/`finalized`/`cancelled`), `calendar_sequence` (incrementado quando o evento finalizado muda, para `SEQUENCE` do ICS) e auditoria.
@@ -164,6 +173,7 @@ Armazena configurações por organização (avisos, dízimos/ofertas, horário p
 - `drizzle/0030_user_bio.sql`: Adiciona `user.bio` para a descrição curta do perfil.
 - `drizzle/0031_organization_ministry_type.sql`: Adiciona `organization.ministry_type` e preenche o tipo das suborganizações existentes pelo nome (`worship`, `diaconate`, `kids` ou `other`).
 - `drizzle/0032_organization_ministry_icon.sql`: Adiciona `organization.ministry_icon` e define os ícones iniciais conforme o tipo de ministério.
+- `drizzle/0038_daily_sumo.sql`: Adiciona `event.meeting_summary` (jsonb) para o sumário da reunião em blocos.
 
 ### Como aplicar
 

@@ -7,7 +7,7 @@ import { AlertTriangle, ExternalLink, Layers, Pencil } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { DeleteSongForm } from "@/components/repertoire/delete-song-form";
 import { SongEditForm } from "@/components/repertoire/song-edit-form";
-import { VersionAddForm } from "@/components/repertoire/version-add-form";
+import { VersionAddDialog } from "@/components/repertoire/version-add-dialog";
 import { VersionEditRow } from "@/components/repertoire/version-edit-row";
 import { SongTagsForm } from "@/components/repertoire/song-tags-form";
 import { PageHeader } from "@/components/ui/page-header";
@@ -79,10 +79,6 @@ async function EditSongView({ id }: { id: string }) {
           bank={song.bank}
           title={song.title}
           mainArtist={song.mainArtist}
-          originalKey={song.originalKey}
-          bpm={song.bpm}
-          chordsUrl={song.chordsUrl}
-          chordsVerified={song.chordsVerified}
         />
       </section>
 
@@ -96,14 +92,17 @@ async function EditSongView({ id }: { id: string }) {
       </section>
 
       <section aria-label="Versões" className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="section-title flex items-center gap-2">
             <Layers className="size-4 text-primary" aria-hidden="true" />
             Versões
           </h2>
-          <span className="chip font-mono tabular-nums">
-            {song.versions.length}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="chip font-mono tabular-nums">
+              {song.versions.length}
+            </span>
+            <VersionAddDialog songId={song.id} />
+          </div>
         </div>
         <div className="surface px-4 sm:px-5">
           {song.versions.length === 0 ? (
@@ -117,21 +116,27 @@ async function EditSongView({ id }: { id: string }) {
                   key={version.id}
                   songId={song.id}
                   mainArtist={song.mainArtist}
-                  version={version}
+                  version={{
+                    ...version,
+                    originalKey:
+                      version.originalKey ??
+                      (versionIndex === 0 ? song.originalKey : null),
+                    bpm: version.bpm ?? (versionIndex === 0 ? song.bpm : null),
+                    chordsUrl:
+                      version.chordsUrl ??
+                      (versionIndex === 0 ? song.chordsUrl : null),
+                    chordsVerified: version.chordsUrl
+                      ? version.chordsVerified
+                      : versionIndex === 0
+                        ? song.chordsVerified
+                        : false,
+                  }}
                   versionIndex={versionIndex}
                 />
               ))}
             </div>
           )}
         </div>
-      </section>
-
-      <section
-        aria-label="Adicionar versão"
-        className="surface space-y-4 p-5 sm:p-6"
-      >
-        <h2 className="section-title">Adicionar versão</h2>
-        <VersionAddForm songId={song.id} />
       </section>
 
       <section

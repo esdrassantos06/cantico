@@ -1,6 +1,6 @@
 # Estado do Projeto
 
-- **Versão atual**: 1.49.7
+- **Versão atual**: 1.58.2
 - **Fase atual**: Blocos A-M concluídos (presença online adicionada)
 - **Última fase concluída**: Fase 8: Funcionalidades Avançadas
 - **Workspace**: `/Volumes/Z Code/programming/louvor-app`
@@ -15,7 +15,7 @@
 - Estabilidade móvel sem scroll horizontal: campos nativos de data e hora limitados ao contentor no iPhone, inputs e selects com largura máxima do contentor, grelhas flexíveis com `min-width: 0` e skeletons de carregamento nas páginas que ainda mostravam texto ou nada enquanto carregavam.
 - Avatar com animação de palco em todos os locais onde aparece, incluindo página inicial, perfil próprio, perfil de membro, diretório, menu da conta, administração de membros, convites e editor de avatar, com balanço em repouso e pulse do instrumento ao passar o rato ou tocar.
 - Primeiros passos na página inicial enquanto não forem ignorados, com conjuntos distintos por papel (admin master, administrador, líder, ministro e membro) e módulos ativos, mostrados depois do tour de instalação PWA no telemóvel e com o estado de `Ignorar` guardado em `localStorage` e limpo no logout.
-- Tipos de reunião em seleção múltipla no formulário de evento, permitindo misturar Reunião Extraordinária, Reunião Mensal e Ensaio Técnico, com compatibilidade para os valores únicos existentes.
+- Reuniões com escolha exclusiva entre Reunião Extraordinária e Reunião Mensal, com Ensaio Técnico opcional, e sumário da reunião em blocos editoriais (Título, Subtítulo, Parágrafo, Citação e Lista) com notificação a todos os membros quando é escrito ou alterado.
 - Guia de administração em `/admin/ajuda` para administradores, admin masters e líderes, com explicação de todas as áreas geridas, ligações diretas e resumo de permissões por papel.
 - Menu e painel `/admin/master` exclusivos do admin master, com resumo global, pesquisa de organizações, totais de membros com suborganizações, ligação direta às configurações, troca de contexto e identificação do admin atual; página `/admin/membros` com seletor customizado de organização, filtros por suborganização e tags visíveis.
 - Página inicial com presença online (`user_presence`, heartbeat a cada 45 s), sugestões de louvores com adição pré-preenchida ao repertório, apagar individual/apagar todas e gestão de dízimos/ofertas obrigatoriamente completos.
@@ -60,7 +60,7 @@
 - Revisão de acessibilidade e performance em todo o app: tabs acessíveis por teclado, labels específicos, erros associados aos campos, regiões dinâmicas, calendário legível por leitores de ecrã, contraste AA ajustado, `lang="pt-BR"`, pesquisa MiniSearch diferida e carregamento diferido de blocos pesados do evento.
 - Histórico de eventos separado por mês com cabeçalhos mensais e contagem de eventos; cada snapshot abre o detalhe em `/historico/[id]` no mesmo formato de leitura do link público.
 - Agenda com dias e eventos passados visualmente distintos, próximos eventos primeiro e secção "Próximas escalas" quando o mês já passou ou não tem eventos futuros.
-- Tour de instalação do PWA na ecrã inicial do telemóvel (fora do modo instalado): bottom sheet em passos com ilustrações animadas, adaptado a Safari, Chrome, Samsung Internet e outros navegadores no iPhone. Desktop inalterado; `/notificacoes` reutiliza o mesmo guia.
+- Tour de instalação do PWA na ecrã inicial do telemóvel (fora do modo instalado): bottom sheet em passos com ilustrações animadas, orientado ao Safari no iPhone/iPad e ao Chrome no Android, com passo para abrir no navegador correto quando o utilizador está noutro navegador. Desktop inalterado; `/notificacoes` reutiliza o mesmo guia.
 
 ## Plano de Evolução
 
@@ -116,6 +116,7 @@ O plano completo dos blocos C a M, incluindo multitenancy, ensaios, reuniões, c
 - `drizzle/0032_organization_ministry_icon.sql` (`organization.ministry_icon`)
 - `drizzle/0035_notifications_org_and_feedback.sql` (`notification_job.organization_id` para notificações de organização)
 - `drizzle/0036_notification_inbox_read_at.sql` (`notification_job.read_at` e índice para a central de notificações)
+- `drizzle/0037_orange_nitro.sql` (`song_version.original_key`, `song_version.bpm` e preenchimento das versões existentes com os valores ao nível da música)
 
 ## Últimas Decisões Arquiteturais
 

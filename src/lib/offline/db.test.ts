@@ -33,6 +33,7 @@ const snapshot: OfflineSnapshot = {
       responsibleName: "Ana",
       eventType: "service",
       meetingTypes: [],
+      meetingSummary: [],
       ministers: [
         {
           id: "em-1",
@@ -61,6 +62,11 @@ const snapshot: OfflineSnapshot = {
           versionUrl: "https://youtu.be/abc",
           musicalKey: "G",
           bpm: 80,
+          youtubeUrl: "https://youtu.be/abc",
+          youtubeMusicUrl: null,
+          spotifyUrl: null,
+          chordsUrl: null,
+          chordsVerified: false,
         },
       ],
       unavailabilities: [],

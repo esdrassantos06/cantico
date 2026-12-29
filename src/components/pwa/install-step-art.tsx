@@ -548,7 +548,11 @@ function HomeScreenIllustration() {
   );
 }
 
-function OpenSafariIllustration() {
+function OpenBrowserIllustration({
+  browser,
+}: {
+  browser: "Safari" | "Chrome";
+}) {
   const reduced = Boolean(useReducedMotion());
   return (
     <DrawFrame reduced={reduced}>
@@ -606,9 +610,22 @@ function OpenSafariIllustration() {
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <circle cx={226} cy={84} r={17} />
-        <path d="M226 67l5.5 13.5L218 75z" fill="var(--primary-foreground)" />
-        <path d="M226 101l-5.5-13.5L233.5 93z" />
+        {browser === "Safari" ? (
+          <>
+            <circle cx={226} cy={84} r={17} />
+            <path
+              d="M226 67l5.5 13.5L218 75z"
+              fill="var(--primary-foreground)"
+            />
+            <path d="M226 101l-5.5-13.5L233.5 93z" />
+          </>
+        ) : (
+          <>
+            <circle cx={226} cy={84} r={17} />
+            <circle cx={226} cy={84} r={6.5} />
+            <path d="M226 67v11M226 90v11M209 84h11M232 84h11" />
+          </>
+        )}
       </g>
       <PulseRing cx={226} cy={84} r={34} reduced={reduced} />
       <text
@@ -620,7 +637,7 @@ function OpenSafariIllustration() {
         fontWeight={600}
         fill="var(--foreground)"
       >
-        Safari
+        {browser}
       </text>
       <text
         x={94}
@@ -718,109 +735,8 @@ function ChromeMenuIllustration() {
   );
 }
 
-function SamsungMenuIllustration() {
+function InstallMenuIllustration() {
   const reduced = Boolean(useReducedMotion());
-  return (
-    <DrawFrame reduced={reduced}>
-      <rect
-        x={20}
-        y={14}
-        width={280}
-        height={36}
-        rx={13}
-        fill="var(--card)"
-        stroke="var(--border)"
-        strokeWidth={1.5}
-      />
-      <rect
-        x={34}
-        y={23}
-        width={182}
-        height={18}
-        rx={9}
-        fill="var(--secondary)"
-      />
-      <circle
-        cx={45}
-        cy={32}
-        r={2.5}
-        fill="var(--muted-foreground)"
-        opacity={0.6}
-      />
-      <rect
-        x={54}
-        y={30}
-        width={92}
-        height={4}
-        rx={2}
-        fill="var(--muted-foreground)"
-        opacity={0.35}
-      />
-      <circle cx={276} cy={32} r={2} fill="var(--muted-foreground)" />
-      <circle cx={284} cy={32} r={2} fill="var(--muted-foreground)" />
-      <rect
-        x={20}
-        y={60}
-        width={280}
-        height={62}
-        rx={14}
-        fill="var(--card)"
-        stroke="var(--border)"
-        strokeWidth={1.5}
-      />
-      <rect
-        x={42}
-        y={78}
-        width={128}
-        height={9}
-        rx={4.5}
-        fill="var(--foreground)"
-        opacity={0.16}
-      />
-      <rect x={42} y={96} width={84} height={5} rx={2.5} fill="var(--border)" />
-      <rect
-        x={20}
-        y={132}
-        width={280}
-        height={36}
-        rx={14}
-        fill="var(--card)"
-        stroke="var(--border)"
-        strokeWidth={1.5}
-      />
-      <g
-        fill="none"
-        stroke="var(--muted-foreground)"
-        strokeWidth={1.6}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity={0.75}
-      >
-        <path d="M52 144l-5 6 5 6" />
-        <path d="M82 144l5 6-5 6" />
-        <path d="M111 150l5-5 5 5v5h-10z" />
-      </g>
-      <g stroke="var(--foreground)" strokeWidth={1.8} strokeLinecap="round">
-        <path d="M264 143h16" />
-        <path d="M264 150h16" />
-        <path d="M264 157h16" />
-      </g>
-      <PulseRing cx={272} cy={150} r={14} reduced={reduced} />
-      <TapDot cx={272} cy={150} reduced={reduced} />
-    </DrawFrame>
-  );
-}
-
-function InstallMenuIllustration({
-  variant,
-}: {
-  variant: "chrome" | "samsung";
-}) {
-  const reduced = Boolean(useReducedMotion());
-  const label =
-    variant === "samsung"
-      ? "Adicionar página à ecrã inicial"
-      : "Instalar aplicativo";
   return (
     <DrawFrame reduced={reduced}>
       <rect
@@ -870,28 +786,19 @@ function InstallMenuIllustration({
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        {variant === "samsung" ? (
-          <>
-            <rect x={115} y={84} width={14} height={14} rx={3} />
-            <path d="M122 87v8M118 91h8" />
-          </>
-        ) : (
-          <>
-            <path d="M122 85v8" />
-            <path d="M118.5 89.5L122 93l3.5-3.5" />
-            <path d="M116 93v2h12v-2" />
-          </>
-        )}
+        <path d="M122 85v8" />
+        <path d="M118.5 89.5L122 93l3.5-3.5" />
+        <path d="M116 93v2h12v-2" />
       </g>
       <text
         x={136}
         y={96}
         fontFamily={FONT}
-        fontSize={variant === "samsung" ? 9.4 : 10.5}
+        fontSize={10.5}
         fontWeight={600}
         fill="var(--accent-foreground)"
       >
-        {label}
+        Instalar aplicativo
       </text>
       <PulseRing
         cx={279}
@@ -1025,7 +932,7 @@ function ConfirmInstallIllustration() {
 export function InstallStepArt({ stepId }: { stepId: InstallStepId }) {
   switch (stepId) {
     case "ios-open-safari":
-      return <OpenSafariIllustration />;
+      return <OpenBrowserIllustration browser="Safari" />;
     case "ios-share":
       return <ShareIllustration />;
     case "ios-add-to-home":
@@ -1034,14 +941,12 @@ export function InstallStepArt({ stepId }: { stepId: InstallStepId }) {
       return <ConfirmAddIllustration />;
     case "ios-open-app":
       return <HomeScreenIllustration />;
+    case "android-open-chrome":
+      return <OpenBrowserIllustration browser="Chrome" />;
     case "android-chrome-menu":
       return <ChromeMenuIllustration />;
     case "android-install-app":
-      return <InstallMenuIllustration variant="chrome" />;
-    case "android-samsung-menu":
-      return <SamsungMenuIllustration />;
-    case "android-samsung-add-home":
-      return <InstallMenuIllustration variant="samsung" />;
+      return <InstallMenuIllustration />;
     case "android-confirm-install":
       return <ConfirmInstallIllustration />;
     case "android-open-app":

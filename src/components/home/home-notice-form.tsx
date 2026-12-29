@@ -31,6 +31,7 @@ export function HomeNoticeForm({
 
   return (
     <form
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
         save(notice);

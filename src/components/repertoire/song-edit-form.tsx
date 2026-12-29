@@ -5,12 +5,8 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { updateSongAction } from "@/app/repertorio/actions";
 import { FieldLabelRow, FormField } from "@/components/ui/form-field";
-import { Checkbox, FormNumberField } from "@/components/ui/form-controls";
 import { RhfSelect } from "@/components/ui/form-select";
 import {
-  BPM_MAX,
-  BPM_MIN,
-  MUSICAL_KEYS,
   songDetailsSchema,
   type SongDetailsInput,
 } from "@/lib/repertoire/policy";
@@ -20,10 +16,6 @@ interface SongEditFormProps {
   bank: "official" | "external";
   title: string;
   mainArtist: string;
-  originalKey: string | null;
-  bpm: number | null;
-  chordsUrl: string | null;
-  chordsVerified: boolean;
 }
 
 export function SongEditForm({
@@ -31,10 +23,6 @@ export function SongEditForm({
   bank,
   title,
   mainArtist,
-  originalKey,
-  bpm,
-  chordsUrl,
-  chordsVerified,
 }: SongEditFormProps) {
   const {
     register,
@@ -49,10 +37,6 @@ export function SongEditForm({
       bank,
       title,
       mainArtist,
-      originalKey: originalKey ?? "",
-      bpm: bpm !== null ? String(bpm) : "",
-      chordsUrl: chordsUrl ?? "",
-      chordsVerified,
     },
   });
 
@@ -84,69 +68,19 @@ export function SongEditForm({
         {...register("mainArtist")}
       />
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="space-y-1.5">
-          <FieldLabelRow
-            id="originalKey"
-            label="Tom original (opcional)"
-            error={errors.originalKey?.message}
-          />
-          <RhfSelect
-            id="originalKey"
-            control={control}
-            name="originalKey"
-            ariaLabel="Tom original"
-            placeholder="Sem tom definido"
-            options={[
-              { value: "", label: "Sem tom definido" },
-              ...MUSICAL_KEYS.map((key) => ({ value: key, label: key })),
-            ]}
-            error={errors.originalKey?.message}
-          />
-        </div>
-
-        <FormNumberField
-          id="bpm"
-          label="BPM (opcional)"
-          min={BPM_MIN}
-          max={BPM_MAX}
-          step={1}
-          placeholder="Ex.: 120"
-          error={errors.bpm?.message}
-          {...register("bpm")}
+      <div className="max-w-xs space-y-1.5">
+        <FieldLabelRow id="bank" label="Banco" error={errors.bank?.message} />
+        <RhfSelect
+          id="bank"
+          control={control}
+          name="bank"
+          ariaLabel="Banco"
+          options={[
+            { value: "official", label: "Oficial" },
+            { value: "external", label: "Externas" },
+          ]}
+          error={errors.bank?.message}
         />
-
-        <div className="space-y-1.5">
-          <FieldLabelRow id="bank" label="Banco" error={errors.bank?.message} />
-          <RhfSelect
-            id="bank"
-            control={control}
-            name="bank"
-            ariaLabel="Banco"
-            options={[
-              { value: "official", label: "Oficial" },
-              { value: "external", label: "Externas" },
-            ]}
-            error={errors.bank?.message}
-          />
-        </div>
-      </div>
-
-      <FormField
-        id="chordsUrl"
-        label="Link da cifra (CifraClub, opcional)"
-        type="url"
-        maxLength={2048}
-        placeholder="https://www.cifraclub.com.br/..."
-        error={errors.chordsUrl?.message}
-        {...register("chordsUrl")}
-      />
-
-      <div className="flex min-h-11 items-center gap-2.5">
-        <Checkbox id="chordsVerified" {...register("chordsVerified")} />
-        <label htmlFor="chordsVerified" className="cursor-pointer text-sm">
-          Cifra verificada
-        </label>
       </div>
 
       <div>
