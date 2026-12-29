@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.55.0] - 2026-12-30
+
+### Alterado
+
+- Datas e horas passam a usar calendário e seletor de hora próprios, no estilo da aplicação, em vez do seletor nativo do navegador.
+- O calendário e o seletor de hora ajustam a posição ao espaço disponível no ecrã para não ficarem cortados.
+- No calendário, clicar em `mês ano` permite escolher diretamente o mês e navegar entre anos.
+
+### Documentação
+
+- Versão `1.55.0` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.55.0`.
+
 ## [1.54.1] - 2026-12-30
 
 ### Adicionado

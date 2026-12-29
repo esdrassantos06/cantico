@@ -2,12 +2,24 @@
 
 import {
   forwardRef,
+  useCallback,
+  useEffect,
+  useId,
   useRef,
   useState,
+  type CSSProperties,
   type InputHTMLAttributes,
   type ReactNode,
 } from "react";
-import { CalendarDays, Clock, Minus, Plus } from "lucide-react";
+import { createPortal } from "react-dom";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Minus,
+  Plus,
+} from "lucide-react";
 import { FieldLabelRow, fieldClassName } from "@/components/ui/form-field";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +55,27 @@ function FieldFrame({ id, label, error, hint, children }: FieldFrameProps) {
 
 type NativeInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
 
+const MONTH_LABELS = [
+  "janeiro",
+  "fevereiro",
+  "março",
+  "abril",
+  "maio",
+  "junho",
+  "julho",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro",
+];
+
+const WEEKDAY_LABELS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+
+function pad2(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
 function isValidDateParts(day: number, month: number, year: number): boolean {
   if (
     !Number.isInteger(day) ||
@@ -67,7 +100,19 @@ function isValidDateParts(day: number, month: number, year: number): boolean {
 
 function toIsoDate(day: number, month: number, year: number): string {
   if (!isValidDateParts(day, month, year)) return "";
-  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  return `${String(year).padStart(4, "0")}-${pad2(month)}-${pad2(day)}`;
+}
+
+function parseIsoParts(
+  iso: string,
+): { year: number; monthIndex: number; day: number } | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (!isValidDateParts(day, month, year)) return null;
+  return { year, monthIndex: month - 1, day };
 }
 
 function parseIsoOrBrDate(value: string | null | undefined): string {
@@ -95,6 +140,165 @@ function maskDateInput(raw: string): string {
   if (digits.length <= 2) return digits;
   if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
   return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
+function localTodayIso(): string {
+  const now = new Date();
+  return toIsoDate(now.getDate(), now.getMonth() + 1, now.getFullYear());
+}
+
+function buildCalendarDays(
+  year: number,
+  monthIndex: number,
+): Array<{
+  iso: string;
+  day: number;
+  inMonth: boolean;
+  monthIndex: number;
+  year: number;
+}> {
+  const firstWeekday = new Date(Date.UTC(year, monthIndex, 1)).getUTCDay();
+  const mondayOffset = (firstWeekday + 6) % 7;
+  const start = Date.UTC(year, monthIndex, 1 - mondayOffset);
+  return Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(start + index * 86_400_000);
+    const dayYear = date.getUTCFullYear();
+    const dayMonth = date.getUTCMonth();
+    const day = date.getUTCDate();
+    return {
+      iso: toIsoDate(day, dayMonth + 1, dayYear),
+      day,
+      inMonth: dayYear === year && dayMonth === monthIndex,
+      monthIndex: dayMonth,
+      year: dayYear,
+    };
+  });
+}
+
+function computePopoverPosition(
+  rect: DOMRect,
+  width: number,
+  estimatedHeight: number,
+): CSSProperties {
+  const margin = 8;
+  const gap = 6;
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const resolvedWidth = Math.min(width, viewportWidth - margin * 2);
+  const maxHeight = Math.max(160, viewportHeight - margin * 2);
+  const resolvedHeight = Math.min(estimatedHeight, maxHeight);
+  const left = Math.min(
+    Math.max(rect.left, margin),
+    Math.max(margin, viewportWidth - resolvedWidth - margin),
+  );
+  const spaceBelow = viewportHeight - rect.bottom - gap - margin;
+  const spaceAbove = rect.top - gap - margin;
+  let top: number;
+  if (spaceBelow >= resolvedHeight) {
+    top = rect.bottom + gap;
+  } else if (spaceAbove >= resolvedHeight) {
+    top = rect.top - gap - resolvedHeight;
+  } else if (spaceBelow >= spaceAbove) {
+    top = rect.bottom + gap;
+  } else {
+    top = rect.top - gap - resolvedHeight;
+  }
+  top = Math.min(
+    Math.max(top, margin),
+    Math.max(margin, viewportHeight - margin - resolvedHeight),
+  );
+  return {
+    position: "fixed",
+    top,
+    left,
+    width: resolvedWidth,
+    maxHeight,
+    zIndex: 70,
+  };
+}
+
+function usePickerPopover(
+  width: number,
+  estimatedHeight: number,
+  disabled?: boolean,
+) {
+  const [open, setOpen] = useState(false);
+  const [style, setStyle] = useState<CSSProperties>({ position: "fixed" });
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const popoverId = useId();
+
+  const reposition = useCallback(() => {
+    const rect = anchorRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const measuredHeight = popoverRef.current?.getBoundingClientRect().height;
+    setStyle(
+      computePopoverPosition(
+        rect,
+        width,
+        measuredHeight && measuredHeight > 0 ? measuredHeight : estimatedHeight,
+      ),
+    );
+  }, [width, estimatedHeight]);
+
+  const openPopover = useCallback(() => {
+    if (disabled) return;
+    reposition();
+    setOpen(true);
+  }, [disabled, reposition]);
+
+  const closePopover = useCallback((restoreFocus = false) => {
+    setOpen(false);
+    if (restoreFocus) triggerRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    popoverRef.current?.focus();
+    reposition();
+    function handlePointer(event: PointerEvent) {
+      const target = event.target as Node;
+      if (
+        anchorRef.current?.contains(target) ||
+        popoverRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setOpen(false);
+    }
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closePopover(true);
+      }
+    }
+    function handleViewportChange() {
+      reposition();
+    }
+    document.addEventListener("pointerdown", handlePointer);
+    document.addEventListener("keydown", handleKey);
+    window.addEventListener("resize", handleViewportChange);
+    window.addEventListener("scroll", handleViewportChange, true);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointer);
+      document.removeEventListener("keydown", handleKey);
+      window.removeEventListener("resize", handleViewportChange);
+      window.removeEventListener("scroll", handleViewportChange, true);
+    };
+  }, [open, closePopover, reposition]);
+
+  return {
+    open,
+    setOpen,
+    style,
+    anchorRef,
+    triggerRef,
+    popoverRef,
+    popoverId,
+    openPopover,
+    closePopover,
+  };
 }
 
 type DateFieldProps = Omit<
@@ -142,9 +346,34 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
         });
       }
     }
-    const pickerRef = useRef<HTMLInputElement>(null);
+    const initialParts = parseIsoParts(initialIso);
+    const [view, setView] = useState(() => {
+      if (initialParts) {
+        return {
+          year: initialParts.year,
+          monthIndex: initialParts.monthIndex,
+        };
+      }
+      const now = new Date();
+      return { year: now.getFullYear(), monthIndex: now.getMonth() };
+    });
+    const [viewMode, setViewMode] = useState<"days" | "months">("days");
+    const {
+      open,
+      setOpen,
+      style,
+      anchorRef,
+      triggerRef,
+      popoverRef,
+      popoverId,
+      openPopover,
+      closePopover,
+    } = usePickerPopover(304, 382, disabled);
     const iso = state.iso;
     const text = state.text;
+    const todayIso = localTodayIso();
+    const todayParts = parseIsoParts(todayIso);
+    const days = buildCalendarDays(view.year, view.monthIndex);
 
     function handleTextChange(nextText: string) {
       const masked = maskDateInput(nextText);
@@ -156,34 +385,60 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       if (nextIso !== iso) onValueChange?.(nextIso);
     }
 
-    function handlePickerChange(nextValue: string) {
-      const nextIso = parseIsoOrBrDate(nextValue);
-      setState({
-        iso: nextIso,
-        text: formatIsoToBrDate(nextIso),
-      });
-      onValueChange?.(nextIso);
-    }
-
-    function openPicker() {
-      if (disabled) return;
-      const picker = pickerRef.current;
-      if (!picker) return;
-      try {
-        if (typeof picker.showPicker === "function") {
-          picker.showPicker();
-        } else {
-          picker.focus();
-          picker.click();
-        }
-      } catch {
-        picker.focus();
-        picker.click();
+    function syncViewToIso(nextIso: string) {
+      const parts = parseIsoParts(nextIso);
+      if (parts) {
+        setView({ year: parts.year, monthIndex: parts.monthIndex });
+      } else {
+        const now = new Date();
+        setView({ year: now.getFullYear(), monthIndex: now.getMonth() });
       }
     }
 
+    function handleTogglePopover() {
+      if (open) {
+        setOpen(false);
+        return;
+      }
+      syncViewToIso(iso);
+      setViewMode("days");
+      openPopover();
+    }
+
+    function selectDate(nextIso: string) {
+      if (!nextIso) return;
+      setState({ iso: nextIso, text: formatIsoToBrDate(nextIso) });
+      onValueChange?.(nextIso);
+      closePopover(true);
+    }
+
+    function shiftMonth(direction: -1 | 1) {
+      setView((current) => {
+        const next = new Date(
+          Date.UTC(current.year, current.monthIndex + direction, 1),
+        );
+        return {
+          year: next.getUTCFullYear(),
+          monthIndex: next.getUTCMonth(),
+        };
+      });
+    }
+
+    function shiftYear(direction: -1 | 1) {
+      setView((current) => ({
+        ...current,
+        year: current.year + direction,
+      }));
+    }
+
+    function clearDate() {
+      setState({ iso: "", text: "" });
+      onValueChange?.("");
+      closePopover(true);
+    }
+
     return (
-      <div className="relative w-full min-w-0 max-w-full">
+      <div ref={anchorRef} className="relative w-full min-w-0 max-w-full">
         <input
           {...props}
           ref={ref}
@@ -207,26 +462,172 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
             className,
           )}
         />
-        <input
-          ref={pickerRef}
-          type="date"
-          tabIndex={-1}
-          aria-hidden="true"
-          name={name}
-          value={iso}
-          disabled={disabled}
-          onChange={(event) => handlePickerChange(event.target.value)}
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
-        />
+        <input type="hidden" name={name} value={iso} disabled={disabled} />
         <button
+          ref={triggerRef}
           type="button"
-          onClick={openPicker}
+          onClick={handleTogglePopover}
           disabled={disabled}
           aria-label={calendarLabel}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={open ? popoverId : undefined}
           className="absolute top-1/2 right-1 inline-flex size-9 shrink-0 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
         >
           <CalendarDays className="size-4" aria-hidden="true" />
         </button>
+        {open
+          ? createPortal(
+              <div
+                ref={popoverRef}
+                id={popoverId}
+                role="dialog"
+                aria-label="Calendário"
+                tabIndex={-1}
+                style={style}
+                className="motion-fade max-h-[calc(100vh-1rem)] overflow-y-auto rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-xl outline-none"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        viewMode === "days" ? shiftMonth(-1) : shiftYear(-1)
+                      }
+                      aria-label={
+                        viewMode === "days" ? "Mês anterior" : "Ano anterior"
+                      }
+                      className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                    >
+                      <ChevronLeft className="size-4" aria-hidden="true" />
+                    </button>
+                    {viewMode === "days" ? (
+                      <button
+                        type="button"
+                        onClick={() => setViewMode("months")}
+                        aria-label="Escolher mês e ano"
+                        className="min-h-9 min-w-0 rounded-lg px-2 text-sm font-semibold capitalize transition-colors hover:bg-secondary"
+                      >
+                        {MONTH_LABELS[view.monthIndex]} {view.year}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setViewMode("days")}
+                        aria-label="Voltar ao calendário"
+                        className="min-h-9 min-w-0 rounded-lg px-2 text-sm font-semibold tabular-nums transition-colors hover:bg-secondary"
+                      >
+                        {view.year}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        viewMode === "days" ? shiftMonth(1) : shiftYear(1)
+                      }
+                      aria-label={
+                        viewMode === "days" ? "Mês seguinte" : "Ano seguinte"
+                      }
+                      className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                    >
+                      <ChevronRight className="size-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                  {viewMode === "days" ? (
+                    <div className="grid grid-cols-7 gap-0.5 text-center">
+                      {WEEKDAY_LABELS.map((label) => (
+                        <span
+                          key={label}
+                          className="py-1 text-[11px] font-medium text-muted-foreground"
+                          aria-hidden="true"
+                        >
+                          {label}
+                        </span>
+                      ))}
+                      {days.map((item) => {
+                        const selected = item.iso === iso;
+                        const isToday = item.iso === todayIso;
+                        return (
+                          <button
+                            key={item.iso}
+                            type="button"
+                            onClick={() => selectDate(item.iso)}
+                            aria-label={`${item.day} de ${MONTH_LABELS[item.monthIndex]} de ${item.year}`}
+                            aria-pressed={selected}
+                            className={cn(
+                              "inline-flex size-9 items-center justify-center rounded-lg text-sm tabular-nums transition-colors",
+                              selected
+                                ? "bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
+                                : "hover:bg-secondary hover:text-foreground",
+                              !selected &&
+                                !item.inMonth &&
+                                "text-muted-foreground/50",
+                              !selected &&
+                                isToday &&
+                                "font-semibold text-foreground ring-1 ring-primary/50",
+                            )}
+                          >
+                            {item.day}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-3 gap-1">
+                      {MONTH_LABELS.map((label, index) => {
+                        const selected = index === view.monthIndex;
+                        const isCurrentMonth =
+                          view.year === todayParts?.year &&
+                          index === todayParts?.monthIndex;
+                        return (
+                          <button
+                            key={label}
+                            type="button"
+                            onClick={() => {
+                              setView((current) => ({
+                                ...current,
+                                monthIndex: index,
+                              }));
+                              setViewMode("days");
+                            }}
+                            aria-pressed={selected}
+                            className={cn(
+                              "min-h-10 rounded-lg px-2 text-sm capitalize transition-colors",
+                              selected
+                                ? "bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
+                                : "hover:bg-secondary hover:text-foreground",
+                              !selected &&
+                                isCurrentMonth &&
+                                "font-semibold text-foreground ring-1 ring-primary/50",
+                            )}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between border-t border-border pt-2.5">
+                    <button
+                      type="button"
+                      onClick={clearDate}
+                      className="min-h-9 rounded-lg px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                    >
+                      Limpar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => selectDate(todayIso)}
+                      className="min-h-9 rounded-lg bg-secondary px-3 text-xs font-medium text-secondary-foreground transition-colors hover:bg-secondary/80"
+                    >
+                      Hoje
+                    </button>
+                  </div>
+                </div>
+              </div>,
+              document.body,
+            )
+          : null}
       </div>
     );
   },
@@ -239,7 +640,7 @@ function parseTimeValue(value: string | null | undefined): string {
   const hour = Number(match[1]);
   const minute = Number(match[2]);
   if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return "";
-  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+  return `${pad2(hour)}:${pad2(minute)}`;
 }
 
 function maskTimeInput(raw: string): string {
@@ -247,6 +648,9 @@ function maskTimeInput(raw: string): string {
   if (digits.length <= 2) return digits;
   return `${digits.slice(0, 2)}:${digits.slice(2)}`;
 }
+
+const HOUR_OPTIONS = Array.from({ length: 24 }, (_, index) => pad2(index));
+const MINUTE_OPTIONS = Array.from({ length: 60 }, (_, index) => pad2(index));
 
 type TimeFieldProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -290,9 +694,26 @@ export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
         setState({ time: externalTime, text: externalTime });
       }
     }
-    const pickerRef = useRef<HTMLInputElement>(null);
+    const {
+      open,
+      setOpen,
+      style,
+      anchorRef,
+      triggerRef,
+      popoverRef,
+      popoverId,
+      openPopover,
+      closePopover,
+    } = usePickerPopover(224, 320, disabled);
+    const hourListRef = useRef<HTMLDivElement>(null);
+    const minuteListRef = useRef<HTMLDivElement>(null);
+    const timeSnapshotRef = useRef("");
     const time = state.time;
     const text = state.text;
+    const selectedHour = time.slice(0, 2);
+    const selectedMinute = time.slice(3, 5);
+    const now = new Date();
+    const currentTime = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
 
     function handleTextChange(nextText: string) {
       const masked = maskTimeInput(nextText);
@@ -304,31 +725,47 @@ export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
       if (nextTime !== time) onValueChange?.(nextTime);
     }
 
-    function handlePickerChange(nextValue: string) {
-      const nextTime = parseTimeValue(nextValue);
+    function handleTogglePopover() {
+      if (open) {
+        setOpen(false);
+        return;
+      }
+      timeSnapshotRef.current = state.time;
+      openPopover();
+    }
+
+    function applyTime(nextTime: string, restoreFocus: boolean) {
       setState({ time: nextTime, text: nextTime });
       onValueChange?.(nextTime);
+      if (restoreFocus) closePopover(true);
     }
 
-    function openPicker() {
-      if (disabled) return;
-      const picker = pickerRef.current;
-      if (!picker) return;
-      try {
-        if (typeof picker.showPicker === "function") {
-          picker.showPicker();
-        } else {
-          picker.focus();
-          picker.click();
+    useEffect(() => {
+      if (!open) return;
+      const snapshot = timeSnapshotRef.current;
+      const hour = snapshot.slice(0, 2);
+      const minute = snapshot.slice(3, 5);
+      for (const [list, valuePart] of [
+        [hourListRef.current, hour],
+        [minuteListRef.current, minute],
+      ] as const) {
+        if (!list || !valuePart) continue;
+        const selected = list.querySelector<HTMLElement>(
+          '[aria-pressed="true"]',
+        );
+        if (selected) {
+          list.scrollTop = Math.max(
+            0,
+            selected.offsetTop -
+              list.clientHeight / 2 +
+              selected.offsetHeight / 2,
+          );
         }
-      } catch {
-        picker.focus();
-        picker.click();
       }
-    }
+    }, [open]);
 
     return (
-      <div className="relative w-full min-w-0 max-w-full">
+      <div ref={anchorRef} className="relative w-full min-w-0 max-w-full">
         <input
           {...props}
           ref={ref}
@@ -352,26 +789,127 @@ export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
             className,
           )}
         />
-        <input
-          ref={pickerRef}
-          type="time"
-          tabIndex={-1}
-          aria-hidden="true"
-          name={name}
-          value={time}
-          disabled={disabled}
-          onChange={(event) => handlePickerChange(event.target.value)}
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
-        />
+        <input type="hidden" name={name} value={time} disabled={disabled} />
         <button
+          ref={triggerRef}
           type="button"
-          onClick={openPicker}
+          onClick={handleTogglePopover}
           disabled={disabled}
           aria-label={pickerLabel}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={open ? popoverId : undefined}
           className="absolute top-1/2 right-1 inline-flex size-9 shrink-0 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
         >
           <Clock className="size-4" aria-hidden="true" />
         </button>
+        {open
+          ? createPortal(
+              <div
+                ref={popoverRef}
+                id={popoverId}
+                role="dialog"
+                aria-label="Seletor de hora"
+                tabIndex={-1}
+                style={style}
+                className="motion-fade max-h-[calc(100vh-1rem)] overflow-y-auto rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-xl outline-none"
+              >
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="min-w-0">
+                      <p className="mb-1.5 px-1 text-[11px] font-medium text-muted-foreground">
+                        Hora
+                      </p>
+                      <div
+                        ref={hourListRef}
+                        className="max-h-56 space-y-0.5 overflow-y-auto rounded-lg border border-border bg-background p-1"
+                      >
+                        {HOUR_OPTIONS.map((hour) => {
+                          const selected = selectedHour === hour;
+                          return (
+                            <button
+                              key={hour}
+                              type="button"
+                              onClick={() =>
+                                applyTime(
+                                  `${hour}:${selectedMinute || "00"}`,
+                                  false,
+                                )
+                              }
+                              aria-pressed={selected}
+                              className={cn(
+                                "flex h-9 w-full items-center justify-center rounded-md text-sm tabular-nums transition-colors",
+                                selected
+                                  ? "bg-primary font-semibold text-primary-foreground"
+                                  : "text-foreground hover:bg-secondary",
+                              )}
+                            >
+                              {hour}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="mb-1.5 px-1 text-[11px] font-medium text-muted-foreground">
+                        Minuto
+                      </p>
+                      <div
+                        ref={minuteListRef}
+                        className="max-h-56 space-y-0.5 overflow-y-auto rounded-lg border border-border bg-background p-1"
+                      >
+                        {MINUTE_OPTIONS.map((minute) => {
+                          const selected = selectedMinute === minute;
+                          return (
+                            <button
+                              key={minute}
+                              type="button"
+                              onClick={() =>
+                                applyTime(
+                                  `${selectedHour || pad2(new Date().getHours())}:${minute}`,
+                                  true,
+                                )
+                              }
+                              aria-pressed={selected}
+                              className={cn(
+                                "flex h-9 w-full items-center justify-center rounded-md text-sm tabular-nums transition-colors",
+                                selected
+                                  ? "bg-primary font-semibold text-primary-foreground"
+                                  : "text-foreground hover:bg-secondary",
+                              )}
+                            >
+                              {minute}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-border pt-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setState({ time: "", text: "" });
+                        onValueChange?.("");
+                        closePopover(true);
+                      }}
+                      className="min-h-9 rounded-lg px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                    >
+                      Limpar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyTime(currentTime, true)}
+                      className="min-h-9 rounded-lg bg-secondary px-3 text-xs font-medium text-secondary-foreground transition-colors hover:bg-secondary/80"
+                    >
+                      Agora
+                    </button>
+                  </div>
+                </div>
+              </div>,
+              document.body,
+            )
+          : null}
       </div>
     );
   },

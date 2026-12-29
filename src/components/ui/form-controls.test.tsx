@@ -19,14 +19,19 @@ describe("form-controls", () => {
 
     expect(dateHtml).toContain('placeholder="dd/mm/aaaa"');
     expect(dateHtml).toContain('value="31/12/2026"');
-    expect(dateHtml).toContain('type="date"');
+    expect(dateHtml).toContain('value="2026-12-31"');
+    expect(dateHtml).not.toContain('type="date"');
     expect(dateHtml).toContain('aria-label="Abrir calendário"');
+    expect(dateHtml).toContain('aria-haspopup="dialog"');
+    expect(dateHtml).toContain('aria-expanded="false"');
     expect(dateHtml).toContain("tabular-nums");
     expect(dateHtml).toContain("min-w-0");
     expect(dateHtml).toContain("max-w-full");
     expect(timeHtml).toContain('placeholder="hh:mm"');
-    expect(timeHtml).toContain('type="time"');
+    expect(timeHtml).not.toContain('type="time"');
     expect(timeHtml).toContain('aria-label="Abrir seletor de hora"');
+    expect(timeHtml).toContain('aria-haspopup="dialog"');
+    expect(timeHtml).toContain('aria-expanded="false"');
     expect(timeHtml).toContain("tabular-nums");
     expect(timeHtml).toContain("min-w-0");
     expect(timeHtml).toContain("max-w-full");
