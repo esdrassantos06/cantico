@@ -1,15 +1,20 @@
 import { requireUser } from "@/lib/auth/session";
 import { getUserAvatar } from "@/lib/avatar/queries";
+import { getUnreadNotificationCount } from "@/lib/notifications/queries";
 import { AppShellClient } from "./app-shell-client";
 
 export async function AppShell({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const avatarConfig = await getUserAvatar(user.id);
+  const [avatarConfig, unreadNotifications] = await Promise.all([
+    getUserAvatar(user.id),
+    getUnreadNotificationCount(user.id),
+  ]);
   return (
     <AppShellClient
       context={{
         userId: user.id,
         avatarConfig,
+        unreadNotifications,
         activeOrganizationId: user.activeOrganizationId,
         activeOrganizationName: user.organizationName,
         brandName: user.brandName,

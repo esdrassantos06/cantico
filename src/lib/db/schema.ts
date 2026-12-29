@@ -463,9 +463,7 @@ export const event = pgTable(
     eventType: text("event_type", { enum: ["service", "meeting"] })
       .default("service")
       .notNull(),
-    meetingType: text("meeting_type", {
-      enum: ["extraordinary_meeting", "monthly_meeting", "technical_rehearsal"],
-    }),
+    meetingType: text("meeting_type"),
     calendarSequence: integer("calendar_sequence").default(0).notNull(),
     createdBy: text("created_by").references(() => user.id, {
       onDelete: "set null",
@@ -788,6 +786,9 @@ export const notificationJob = pgTable(
       (): AnyPgColumn => rehearsal.id,
       { onDelete: "cascade" },
     ),
+    organizationId: uuid("organization_id").references(() => organization.id, {
+      onDelete: "cascade",
+    }),
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
@@ -800,16 +801,26 @@ export const notificationJob = pgTable(
         "event_cancelled",
         "member_unavailable",
         "member_available",
+        "rehearsal_created",
         "rehearsal_replaced",
         "rehearsal_updated",
         "rehearsal_cancelled",
         "rehearsal_reminder_24h",
+        "setlist_review_requested",
+        "setlist_review_approved",
+        "setlist_review_rejected",
+        "song_suggestion_created",
+        "song_suggestion_added",
+        "song_suggestion_removed",
+        "member_approval_requested",
+        "member_substituted",
       ],
     }).notNull(),
     subjectUserId: text("subject_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
     scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
+    readAt: timestamp("read_at", { withTimezone: true }),
     status: text("status", {
       enum: ["pending", "processing", "sent", "failed", "cancelled", "skipped"],
     })
@@ -831,6 +842,7 @@ export const notificationJob = pgTable(
   },
   (table) => [
     index("notification_job_event_id_idx").on(table.eventId),
+    index("notification_job_user_read_idx").on(table.userId, table.readAt),
     index("notification_job_status_scheduled_idx").on(
       table.status,
       table.scheduledAt,
@@ -865,10 +877,19 @@ export const notificationLog = pgTable(
         "event_cancelled",
         "member_unavailable",
         "member_available",
+        "rehearsal_created",
         "rehearsal_replaced",
         "rehearsal_updated",
         "rehearsal_cancelled",
         "rehearsal_reminder_24h",
+        "setlist_review_requested",
+        "setlist_review_approved",
+        "setlist_review_rejected",
+        "song_suggestion_created",
+        "song_suggestion_added",
+        "song_suggestion_removed",
+        "member_approval_requested",
+        "member_substituted",
       ],
     }).notNull(),
     subscriptionId: uuid("subscription_id").references(

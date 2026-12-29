@@ -17,7 +17,8 @@ import {
   userInstrumentTag,
   userSongPreference,
 } from "@/lib/db/schema";
-import { parseServerEnv } from "@/lib/env";
+import { parsePublicEnv, parseServerEnv } from "@/lib/env";
+import { sendNoticeEmail } from "@/lib/email/brevo";
 import { isSuborganizationMinistryType } from "@/lib/organizations/ministry";
 import { isMinistryIconKey } from "@/lib/organizations/ministry-icons";
 import { recordAudit } from "@/lib/security/audit";
@@ -201,7 +202,13 @@ export async function deleteMemberAction(
     return { error: "Não é possível remover a sua própria conta." };
   }
 
-  const [deleted] = await getDb()
+  const db = getDb();
+  const [member] = await db
+    .select({ name: user.name, email: user.email })
+    .from(user)
+    .where(eq(user.id, parsed.data.userId))
+    .limit(1);
+  const [deleted] = await db
     .delete(organizationMember)
     .where(
       and(
@@ -220,6 +227,23 @@ export async function deleteMemberAction(
     entityType: "user",
     entityId: deleted.userId,
   });
+  if (member?.email) {
+    try {
+      const appUrl = parsePublicEnv().NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+      await sendNoticeEmail({
+        to: member.email,
+        eyebrow: "Organização",
+        title: `Foste removido de ${admin.brandName}`,
+        message: `A tua conta foi removida da organização ${admin.brandName}. Se precisares de voltar a aceder, contacta um administrador.`,
+        ctaLabel: "Abrir o Cântico",
+        ctaUrl: `${appUrl}/login`,
+        brandName: admin.brandName,
+        brandLogoUrl: admin.brandLogoLargeUrl ?? admin.brandLogoSmallUrl,
+      });
+    } catch {
+      // O envio de email é best-effort.
+    }
+  }
   revalidatePath("/admin/membros");
   revalidatePath("/admin/convites");
   revalidateEventViews();
@@ -250,7 +274,7 @@ export async function anonymizeMemberAction(
 
   const db = getDb();
   const [member] = await db
-    .select({ id: user.id, name: user.name })
+    .select({ id: user.id, name: user.name, email: user.email })
     .from(user)
     .innerJoin(organizationMember, eq(organizationMember.userId, user.id))
     .where(
@@ -296,6 +320,23 @@ export async function anonymizeMemberAction(
     entityType: "user",
     entityId: member.id,
   });
+  if (member.email) {
+    try {
+      const appUrl = parsePublicEnv().NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+      await sendNoticeEmail({
+        to: member.email,
+        eyebrow: "Organização",
+        title: `Conta anonimizada em ${admin.brandName}`,
+        message: `Os teus dados pessoais foram anonimizados e a conta foi removida de ${admin.brandName}.`,
+        ctaLabel: "Abrir o Cântico",
+        ctaUrl: `${appUrl}/login`,
+        brandName: admin.brandName,
+        brandLogoUrl: admin.brandLogoLargeUrl ?? admin.brandLogoSmallUrl,
+      });
+    } catch {
+      // O envio de email é best-effort.
+    }
+  }
   revalidatePath("/admin/membros");
   revalidatePath("/admin/convites");
   revalidateEventViews();

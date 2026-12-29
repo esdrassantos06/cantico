@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   invalidateOfficialSongsCache: vi.fn(),
   invalidateExternalSongsCache: vi.fn(),
   recordAudit: vi.fn(),
+  notifySongSuggestionAdded: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
@@ -20,6 +21,9 @@ vi.mock("@/lib/auth/session", () => ({
 }));
 vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
 vi.mock("@/lib/security/audit", () => ({ recordAudit: mocks.recordAudit }));
+vi.mock("@/lib/notifications/service", () => ({
+  notifySongSuggestionAdded: mocks.notifySongSuggestionAdded,
+}));
 vi.mock("@/lib/cache", () => ({
   invalidateOfficialSongsCache: mocks.invalidateOfficialSongsCache,
   invalidateExternalSongsCache: mocks.invalidateExternalSongsCache,
@@ -83,7 +87,9 @@ function mockCreateDb(removedSuggestion = false) {
   const suggestionWhere = vi.fn().mockReturnValue({
     returning: vi
       .fn()
-      .mockResolvedValue(removedSuggestion ? [{ id: songId }] : []),
+      .mockResolvedValue(
+        removedSuggestion ? [{ id: songId, userId: "member-1" }] : [],
+      ),
   });
   const deleteSuggestion = vi.fn().mockReturnValue({ where: suggestionWhere });
   const transaction = vi.fn(
@@ -159,6 +165,12 @@ describe("createSongAction", () => {
         action: "home.suggestion.add_to_repertoire",
       }),
     );
+    expect(mocks.notifySongSuggestionAdded).toHaveBeenCalledWith({
+      organizationId: "org-1",
+      suggestionId: "3b5f0f8a-5e1f-4c1a-9d4c-6a1b2c3d4e5f",
+      recipientUserId: "member-1",
+      actorUserId: "admin-1",
+    });
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
   });
 

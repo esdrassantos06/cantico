@@ -1,12 +1,12 @@
 "use server";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, lte, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { pushSubscription } from "@/lib/db/schema";
+import { notificationJob, pushSubscription } from "@/lib/db/schema";
 
 const subscriptionSchema = z.object({
   endpoint: z.url().max(2048),
@@ -98,5 +98,47 @@ export async function removePushSubscriptionAction(
       ),
     );
   revalidatePath("/notificacoes");
+  return { ok: true };
+}
+
+export async function markNotificationReadAction(
+  notificationId: string,
+): Promise<{ ok?: boolean; error?: string }> {
+  const currentUser = await requireUser();
+  const parsed = z.uuid().safeParse(notificationId);
+  if (!parsed.success) return { error: "Notificação inválida." };
+  await getDb()
+    .update(notificationJob)
+    .set({ readAt: new Date(), updatedAt: new Date() })
+    .where(
+      and(
+        eq(notificationJob.id, parsed.data),
+        eq(notificationJob.userId, currentUser.id),
+        isNull(notificationJob.readAt),
+      ),
+    );
+  revalidatePath("/notificacoes");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function markAllNotificationsReadAction(): Promise<{
+  ok?: boolean;
+  error?: string;
+}> {
+  const currentUser = await requireUser();
+  await getDb()
+    .update(notificationJob)
+    .set({ readAt: new Date(), updatedAt: new Date() })
+    .where(
+      and(
+        eq(notificationJob.userId, currentUser.id),
+        isNull(notificationJob.readAt),
+        lte(notificationJob.scheduledAt, new Date()),
+        ne(notificationJob.status, "cancelled"),
+      ),
+    );
+  revalidatePath("/notificacoes");
+  revalidatePath("/", "layout");
   return { ok: true };
 }

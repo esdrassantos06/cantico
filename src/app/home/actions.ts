@@ -12,6 +12,10 @@ import {
 import { getDb } from "@/lib/db";
 import { songSuggestion } from "@/lib/db/schema";
 import { saveGivingOptions, saveHomeNotice } from "@/lib/home/settings";
+import {
+  notifySongSuggestionCreated,
+  notifySongSuggestionRemoved,
+} from "@/lib/notifications/service";
 import { canUseWorshipTools } from "@/lib/organizations/ministry";
 import { recordAudit } from "@/lib/security/audit";
 import {
@@ -125,6 +129,10 @@ export async function submitSongSuggestionAction(
       link: parsed.data.link || null,
       note: parsed.data.note || null,
     });
+  await notifySongSuggestionCreated({
+    organizationId: user.organizationId,
+    actorUserId: user.id,
+  });
   revalidatePath("/");
   return { ok: true };
 }
@@ -153,7 +161,7 @@ export async function deleteSongSuggestionAction(input: {
         canManage ? undefined : eq(songSuggestion.userId, user.id),
       ),
     )
-    .returning({ id: songSuggestion.id });
+    .returning({ id: songSuggestion.id, userId: songSuggestion.userId });
   if (deleted.length === 0) return { error: "Sugestão não encontrada." };
   await recordAudit({
     actorUserId: user.id,
@@ -162,6 +170,14 @@ export async function deleteSongSuggestionAction(input: {
     entityType: "song_suggestion",
     entityId: parsed.data.suggestionId,
   });
+  const ownerId = deleted[0]?.userId;
+  if (ownerId) {
+    await notifySongSuggestionRemoved({
+      organizationId: user.organizationId,
+      recipientUserId: ownerId,
+      actorUserId: user.id,
+    });
+  }
   revalidatePath("/");
   return { ok: true };
 }
@@ -179,7 +195,7 @@ export async function clearSongSuggestionsAction(): Promise<HomeActionState> {
   const removed = await getDb()
     .delete(songSuggestion)
     .where(eq(songSuggestion.organizationId, user.organizationId))
-    .returning({ id: songSuggestion.id });
+    .returning({ id: songSuggestion.id, userId: songSuggestion.userId });
   await recordAudit({
     actorUserId: user.id,
     organizationId: user.organizationId,
@@ -188,6 +204,16 @@ export async function clearSongSuggestionsAction(): Promise<HomeActionState> {
     entityId: user.organizationId,
     metadata: { removed: removed.length },
   });
+  const owners = Array.from(
+    new Set(removed.map((item) => item.userId).filter(Boolean)),
+  );
+  for (const ownerId of owners) {
+    await notifySongSuggestionRemoved({
+      organizationId: user.organizationId,
+      recipientUserId: ownerId,
+      actorUserId: user.id,
+    });
+  }
   revalidatePath("/");
   return { ok: true };
 }

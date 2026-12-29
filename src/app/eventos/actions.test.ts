@@ -9,6 +9,9 @@ const mocks = vi.hoisted(() => ({
   revalidateEventViews: vi.fn(),
   invalidateExternalSongsCache: vi.fn(),
   syncEventNotifications: vi.fn(),
+  notifySetlistReviewRequested: vi.fn(),
+  notifySetlistReviewDecision: vi.fn(),
+  notifyMemberSubstituted: vi.fn(),
   queueMemberAvailabilityNotification: vi.fn(),
   recordAudit: vi.fn(),
 }));
@@ -26,6 +29,9 @@ vi.mock("@/lib/cache", () => ({
 }));
 vi.mock("@/lib/notifications/service", () => ({
   syncEventNotifications: mocks.syncEventNotifications,
+  notifySetlistReviewRequested: mocks.notifySetlistReviewRequested,
+  notifySetlistReviewDecision: mocks.notifySetlistReviewDecision,
+  notifyMemberSubstituted: mocks.notifyMemberSubstituted,
   queueMemberAvailabilityNotification:
     mocks.queueMemberAvailabilityNotification,
 }));
@@ -151,6 +157,36 @@ describe("event form actions", () => {
     expect(mocks.revalidateEventViews).toHaveBeenCalledWith(eventId);
   });
 
+  it("guarda vários tipos de reunião no evento", async () => {
+    const limit = vi.fn().mockResolvedValue([{ id: eventId, status: "draft" }]);
+    const selectWhere = vi.fn().mockReturnValue({ limit });
+    const from = vi.fn().mockReturnValue({ where: selectWhere });
+    const select = vi.fn().mockReturnValue({ from });
+    const db = mockUpdateDb();
+    mocks.getDb.mockReturnValue({ select, update: db.update });
+
+    const result = await updateEventAction({
+      id: eventId,
+      name: "Reunião mensal com ensaio técnico",
+      eventDate: "2026-12-28",
+      startTime: "",
+      responsibleId: "",
+      eventType: "meeting",
+      meetingTypes: ["monthly_meeting", "technical_rehearsal"],
+    });
+
+    expect(result).toEqual({
+      success: "Evento atualizado.",
+      eventId,
+    });
+    expect(db.set).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventType: "meeting",
+        meetingType: JSON.stringify(["monthly_meeting", "technical_rehearsal"]),
+      }),
+    );
+  });
+
   it("prepara a duplicação devolvendo o evento de origem", async () => {
     mockSelectDb([{ id: eventId }]);
 
@@ -217,6 +253,10 @@ describe("event form actions", () => {
       notifyUpdate: true,
     });
     expect(mocks.queueMemberAvailabilityNotification).toHaveBeenCalled();
+    expect(mocks.notifyMemberSubstituted).toHaveBeenCalledWith({
+      eventId,
+      userId: "user-1",
+    });
     expect(mocks.revalidateEventViews).toHaveBeenCalledWith(eventId);
 
     expect(
@@ -389,6 +429,11 @@ describe("setlist review actions", () => {
     expect(mocks.syncEventNotifications).toHaveBeenCalledWith(eventId, {
       notifyUpdate: true,
     });
+    expect(mocks.notifySetlistReviewDecision).toHaveBeenCalledWith({
+      eventId,
+      requestedBy: "user-1",
+      approved: true,
+    });
     expect(mocks.recordAudit).toHaveBeenCalledWith(
       expect.objectContaining({ action: "event_setlist.approve" }),
     );
@@ -402,6 +447,11 @@ describe("setlist review actions", () => {
     expect(result).toEqual({ success: "Alterações ao setlist rejeitadas." });
     expect(tx.delete).toHaveBeenCalledTimes(2);
     expect(mocks.syncEventNotifications).not.toHaveBeenCalled();
+    expect(mocks.notifySetlistReviewDecision).toHaveBeenCalledWith({
+      eventId,
+      requestedBy: "user-1",
+      approved: false,
+    });
     expect(mocks.recordAudit).toHaveBeenCalledWith(
       expect.objectContaining({ action: "event_setlist.reject" }),
     );

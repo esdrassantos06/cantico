@@ -15,10 +15,12 @@ import { getDb } from "@/lib/db";
 import {
   account,
   inviteLink,
+  organization,
   organizationMember,
   pendingMember,
   user,
 } from "@/lib/db/schema";
+import { sendNoticeEmail } from "@/lib/email/brevo";
 import { parsePublicEnv } from "@/lib/env";
 import { recordAudit } from "@/lib/security/audit";
 import {
@@ -102,6 +104,44 @@ export async function revokeMemberInviteLinkAction(input: {
   return { ok: true };
 }
 
+async function sendApprovalDecisionEmail(input: {
+  organizationId: string;
+  to: string;
+  approved: boolean;
+}): Promise<void> {
+  try {
+    const [brand] = await getDb()
+      .select({
+        name: organization.name,
+        logoLargeUrl: organization.logoLargeUrl,
+        logoSmallUrl: organization.logoSmallUrl,
+        faviconUrl: organization.faviconUrl,
+      })
+      .from(organization)
+      .where(eq(organization.id, input.organizationId))
+      .limit(1);
+    const appUrl = parsePublicEnv().NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+    const brandName = brand?.name ?? "Cântico";
+    await sendNoticeEmail({
+      to: input.to,
+      eyebrow: "Adesões",
+      title: input.approved
+        ? "Pedido de adesão aprovado"
+        : "Pedido de adesão não aprovado",
+      message: input.approved
+        ? `O teu pedido de adesão a ${brandName} foi aprovado. Já podes entrar com o email e a palavra-passe que definiste.`
+        : `O teu pedido de adesão a ${brandName} não foi aprovado.`,
+      ctaLabel: input.approved ? "Entrar" : "Abrir o Cântico",
+      ctaUrl: `${appUrl}/login`,
+      brandName,
+      brandLogoUrl:
+        brand?.logoLargeUrl ?? brand?.logoSmallUrl ?? brand?.faviconUrl ?? null,
+    });
+  } catch {
+    // O envio de email é best-effort.
+  }
+}
+
 export async function approvePendingMemberAction(input: {
   pendingId: string;
 }): Promise<{ ok?: true; error?: string }> {
@@ -167,6 +207,11 @@ export async function approvePendingMemberAction(input: {
     entityId: userId,
     metadata: { email, source: "invite_link" },
   });
+  await sendApprovalDecisionEmail({
+    organizationId: admin.organizationId,
+    to: pending.email,
+    approved: true,
+  });
   revalidatePath("/admin/convites");
   revalidatePath("/admin/membros");
   return { ok: true };
@@ -195,6 +240,11 @@ export async function rejectPendingMemberAction(input: {
     entityType: "pending_member",
     entityId: deleted.id,
     metadata: { email: deleted.email, source: "invite_link" },
+  });
+  await sendApprovalDecisionEmail({
+    organizationId: admin.organizationId,
+    to: deleted.email,
+    approved: false,
   });
   revalidatePath("/admin/convites");
   return { ok: true };

@@ -6,10 +6,19 @@ export type WorkerNotificationType =
   | "event_cancelled"
   | "member_unavailable"
   | "member_available"
+  | "rehearsal_created"
   | "rehearsal_replaced"
   | "rehearsal_updated"
   | "rehearsal_cancelled"
-  | "rehearsal_reminder_24h";
+  | "rehearsal_reminder_24h"
+  | "setlist_review_requested"
+  | "setlist_review_approved"
+  | "setlist_review_rejected"
+  | "song_suggestion_created"
+  | "song_suggestion_added"
+  | "song_suggestion_removed"
+  | "member_approval_requested"
+  | "member_substituted";
 
 const WEEKDAYS = [
   "Domingo",
@@ -23,6 +32,7 @@ const WEEKDAYS = [
 
 export function buildRehearsalNotificationPayload(
   type:
+    | "rehearsal_created"
     | "rehearsal_replaced"
     | "rehearsal_updated"
     | "rehearsal_cancelled"
@@ -44,9 +54,14 @@ export function buildRehearsalNotificationPayload(
   if (type === "rehearsal_reminder_24h") {
     return {
       title: "Lembrete de ensaio",
-      body: date
-        ? `Amanhã há ensaio: ${rehearsal.name}, em ${date} às ${rehearsal.startTime}.`
-        : `Amanhã há ensaio: ${rehearsal.name}, às ${rehearsal.startTime}.`,
+      body: `Amanhã há ensaio: ${rehearsal.name}, ${when}.`,
+      data: { url: "/ensaios" },
+    };
+  }
+  if (type === "rehearsal_created") {
+    return {
+      title: "Novo ensaio",
+      body: `${rehearsal.name}, ${when}.`,
       data: { url: "/ensaios" },
     };
   }
@@ -55,21 +70,98 @@ export function buildRehearsalNotificationPayload(
       title: "Ensaio substituído",
       body: rehearsal.replacesName
         ? `O ensaio fixo ${rehearsal.replacesName} foi substituído por ${rehearsal.name}, em ${when}.`
-        : `O ensaio ${rehearsal.name} foi marcado como extraordinário em ${when}.`,
+        : `${rehearsal.name} foi marcado como extraordinário, em ${when}.`,
       data: { url: "/ensaios" },
     };
   }
   if (type === "rehearsal_updated") {
     return {
-      title: "Ensaio atualizado",
-      body: `O ensaio ${rehearsal.name} foi alterado. Nova informação: ${when}.`,
+      title: "Ensaio alterado",
+      body: `${rehearsal.name}, ${when}, foi alterado.`,
       data: { url: "/ensaios" },
     };
   }
   return {
     title: "Ensaio cancelado",
-    body: `O ensaio ${rehearsal.name}${date ? ` de ${date}` : ""} foi cancelado.`,
+    body: `${rehearsal.name}, ${when}, foi cancelado.`,
     data: { url: "/ensaios" },
+  };
+}
+
+export function buildSetlistNotificationPayload(
+  type:
+    | "setlist_review_requested"
+    | "setlist_review_approved"
+    | "setlist_review_rejected",
+  event: { id: string; name: string },
+  requestedByName?: string | null,
+) {
+  const data = { url: `/eventos/${event.id}` };
+  if (type === "setlist_review_requested") {
+    return {
+      title: "Alterações ao setlist pendentes",
+      body: `${requestedByName?.trim() || "Um ministro"} propôs alterações ao setlist de ${event.name}.`,
+      data,
+    };
+  }
+  if (type === "setlist_review_approved") {
+    return {
+      title: "Alterações ao setlist aceites",
+      body: `As alterações ao setlist de ${event.name} foram aceites.`,
+      data,
+    };
+  }
+  return {
+    title: "Alterações ao setlist rejeitadas",
+    body: `As alterações ao setlist de ${event.name} foram rejeitadas e o setlist anterior foi reposto.`,
+    data,
+  };
+}
+
+export function buildOrganizationNotificationPayload(
+  type:
+    | "song_suggestion_created"
+    | "song_suggestion_added"
+    | "song_suggestion_removed"
+    | "member_approval_requested",
+  organizationName: string,
+) {
+  if (type === "song_suggestion_created") {
+    return {
+      title: "Nova sugestão de louvor",
+      body: `Foi enviada uma nova sugestão de louvor em ${organizationName}.`,
+      data: { url: "/" },
+    };
+  }
+  if (type === "song_suggestion_added") {
+    return {
+      title: "Sugestão adicionada ao repertório",
+      body: `A tua sugestão de louvor foi adicionada ao repertório de ${organizationName}.`,
+      data: { url: "/repertorio" },
+    };
+  }
+  if (type === "song_suggestion_removed") {
+    return {
+      title: "Sugestão removida",
+      body: `A tua sugestão de louvor foi removida de ${organizationName}.`,
+      data: { url: "/" },
+    };
+  }
+  return {
+    title: "Novo pedido de adesão",
+    body: `Há um novo pedido de adesão pendente em ${organizationName}.`,
+    data: { url: "/admin/convites" },
+  };
+}
+
+export function buildSubstitutionNotificationPayload(event: {
+  id: string;
+  name: string;
+}) {
+  return {
+    title: "Foste substituído",
+    body: `Foste substituído na equipa do evento ${event.name}.`,
+    data: { url: `/eventos/${event.id}` },
   };
 }
 

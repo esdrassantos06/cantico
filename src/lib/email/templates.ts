@@ -218,3 +218,31 @@ export function renderPasswordResetEmail(input: {
   });
   return { subject, text, html };
 }
+
+export function renderNoticeEmail(input: {
+  eyebrow?: string;
+  title: string;
+  message: string;
+  ctaLabel?: string;
+  ctaUrl: string;
+  footerNote?: string;
+  brandName?: string;
+  brandLogoUrl?: string | null;
+}): { subject: string; text: string; html: string } {
+  const brandName = input.brandName?.trim() || "Cântico";
+  const subject = input.title;
+  const text = `${input.title}\n\n${input.message}\n\n${input.ctaUrl}`;
+  const bodyHtml = `<p style="margin:0;">${escapeHtml(input.message).replaceAll("\n", "<br />")}</p>`;
+  const html = renderEmailLayout({
+    preheader: input.message.slice(0, 140),
+    eyebrow: input.eyebrow ?? "Aviso",
+    title: input.title,
+    bodyHtml,
+    ctaLabel: input.ctaLabel ?? "Abrir o Cântico",
+    ctaUrl: input.ctaUrl,
+    footerNote: input.footerNote ?? `Este email foi enviado por ${brandName}.`,
+    brandName,
+    brandLogoUrl: input.brandLogoUrl,
+  });
+  return { subject, text, html };
+}

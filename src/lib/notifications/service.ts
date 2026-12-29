@@ -575,7 +575,11 @@ async function syncRehearsalReminderJobs(
 
 export async function notifyRehearsal(input: {
   rehearsalId: string;
-  type: "rehearsal_replaced" | "rehearsal_updated" | "rehearsal_cancelled";
+  type:
+    | "rehearsal_created"
+    | "rehearsal_replaced"
+    | "rehearsal_updated"
+    | "rehearsal_cancelled";
   now?: Date;
 }): Promise<void> {
   const env = parseServerEnv();
@@ -645,5 +649,239 @@ export async function notifyRehearsal(input: {
     if (row.replacesRehearsalId) {
       await syncRehearsalReminderJobs(tx, row.replacesRehearsalId, now, env);
     }
+  });
+}
+
+async function getOrganizationApproverIds(
+  tx: Tx,
+  organizationId: string,
+): Promise<string[]> {
+  const [members, masters] = await Promise.all([
+    tx
+      .selectDistinct({ userId: organizationMember.userId })
+      .from(organizationMember)
+      .where(
+        and(
+          eq(organizationMember.organizationId, organizationId),
+          inArray(organizationMember.role, ["admin", "leader"]),
+        ),
+      ),
+    tx
+      .select({ userId: user.id })
+      .from(user)
+      .where(eq(user.isMasterAdmin, true)),
+  ]);
+  return Array.from(
+    new Set([
+      ...members.map((row) => row.userId),
+      ...masters.map((row) => row.userId),
+    ]),
+  );
+}
+
+async function queueImmediateNotification(
+  tx: Tx,
+  input: {
+    userId: string;
+    type: NotificationType;
+    idempotencyKey: string;
+    scheduledAt: Date;
+    eventId?: string;
+    organizationId?: string;
+    subjectUserId?: string;
+  },
+): Promise<void> {
+  await tx
+    .insert(notificationJob)
+    .values({
+      eventId: input.eventId ?? null,
+      organizationId: input.organizationId ?? null,
+      userId: input.userId,
+      notificationType: input.type,
+      subjectUserId: input.subjectUserId ?? null,
+      scheduledAt: input.scheduledAt,
+      idempotencyKey: input.idempotencyKey,
+    })
+    .onConflictDoNothing();
+}
+
+export async function notifySetlistReviewRequested(input: {
+  eventId: string;
+  requestedBy: string;
+  now?: Date;
+}): Promise<void> {
+  const now = input.now ?? new Date();
+  const db = getDb();
+  await db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({
+        organizationId: event.organizationId,
+        suborganizationId: event.suborganizationId,
+      })
+      .from(event)
+      .where(eq(event.id, input.eventId))
+      .limit(1);
+    if (!row) return;
+    const recipients = new Set<string>();
+    for (const organizationId of [
+      row.organizationId,
+      ...(row.suborganizationId ? [row.suborganizationId] : []),
+    ]) {
+      for (const userId of await getOrganizationApproverIds(
+        tx,
+        organizationId,
+      )) {
+        recipients.add(userId);
+      }
+    }
+    recipients.delete(input.requestedBy);
+    const bucket = Math.floor(now.getTime() / EVENT_UPDATE_GROUPING_MS);
+    for (const userId of recipients) {
+      await queueImmediateNotification(tx, {
+        eventId: input.eventId,
+        userId,
+        subjectUserId: input.requestedBy,
+        type: "setlist_review_requested",
+        scheduledAt: now,
+        idempotencyKey: notificationJobKey(
+          "setlist_review_requested",
+          input.eventId,
+          userId,
+          bucket,
+        ),
+      });
+    }
+  });
+}
+
+export async function notifySetlistReviewDecision(input: {
+  eventId: string;
+  requestedBy: string;
+  approved: boolean;
+  now?: Date;
+}): Promise<void> {
+  const now = input.now ?? new Date();
+  const type = input.approved
+    ? "setlist_review_approved"
+    : "setlist_review_rejected";
+  const db = getDb();
+  await db.transaction(async (tx) => {
+    await queueImmediateNotification(tx, {
+      eventId: input.eventId,
+      userId: input.requestedBy,
+      type,
+      scheduledAt: now,
+      idempotencyKey: `${type}:${input.eventId}:${input.requestedBy}:${now.getTime()}`,
+    });
+  });
+}
+
+export async function notifySongSuggestionCreated(input: {
+  organizationId: string;
+  actorUserId: string;
+  now?: Date;
+}): Promise<void> {
+  const now = input.now ?? new Date();
+  const db = getDb();
+  await db.transaction(async (tx) => {
+    const recipients = await getOrganizationApproverIds(
+      tx,
+      input.organizationId,
+    );
+    for (const userId of recipients) {
+      if (userId === input.actorUserId) continue;
+      await queueImmediateNotification(tx, {
+        organizationId: input.organizationId,
+        userId,
+        subjectUserId: input.actorUserId,
+        type: "song_suggestion_created",
+        scheduledAt: now,
+        idempotencyKey: `song_suggestion_created:${input.organizationId}:${input.actorUserId}:${userId}:${now.getTime()}`,
+      });
+    }
+  });
+}
+
+export async function notifySongSuggestionAdded(input: {
+  organizationId: string;
+  suggestionId: string;
+  recipientUserId: string;
+  actorUserId: string;
+  now?: Date;
+}): Promise<void> {
+  if (input.recipientUserId === input.actorUserId) return;
+  const now = input.now ?? new Date();
+  const db = getDb();
+  await db.transaction(async (tx) => {
+    await queueImmediateNotification(tx, {
+      organizationId: input.organizationId,
+      userId: input.recipientUserId,
+      type: "song_suggestion_added",
+      scheduledAt: now,
+      idempotencyKey: `song_suggestion_added:${input.organizationId}:${input.suggestionId}:${input.recipientUserId}`,
+    });
+  });
+}
+
+export async function notifyMemberApprovalRequested(input: {
+  organizationId: string;
+  pendingId: string;
+  now?: Date;
+}): Promise<void> {
+  const now = input.now ?? new Date();
+  const db = getDb();
+  await db.transaction(async (tx) => {
+    const recipients = await getOrganizationApproverIds(
+      tx,
+      input.organizationId,
+    );
+    for (const userId of recipients) {
+      await queueImmediateNotification(tx, {
+        organizationId: input.organizationId,
+        userId,
+        type: "member_approval_requested",
+        scheduledAt: now,
+        idempotencyKey: `member_approval_requested:${input.organizationId}:${input.pendingId}:${userId}`,
+      });
+    }
+  });
+}
+
+export async function notifySongSuggestionRemoved(input: {
+  organizationId: string;
+  recipientUserId: string;
+  actorUserId: string;
+  now?: Date;
+}): Promise<void> {
+  if (input.recipientUserId === input.actorUserId) return;
+  const now = input.now ?? new Date();
+  const db = getDb();
+  await db.transaction(async (tx) => {
+    await queueImmediateNotification(tx, {
+      organizationId: input.organizationId,
+      userId: input.recipientUserId,
+      type: "song_suggestion_removed",
+      scheduledAt: now,
+      idempotencyKey: `song_suggestion_removed:${input.organizationId}:${input.recipientUserId}:${now.getTime()}`,
+    });
+  });
+}
+
+export async function notifyMemberSubstituted(input: {
+  eventId: string;
+  userId: string;
+  now?: Date;
+}): Promise<void> {
+  const now = input.now ?? new Date();
+  const db = getDb();
+  await db.transaction(async (tx) => {
+    await queueImmediateNotification(tx, {
+      eventId: input.eventId,
+      userId: input.userId,
+      subjectUserId: input.userId,
+      type: "member_substituted",
+      scheduledAt: now,
+      idempotencyKey: `member_substituted:${input.eventId}:${input.userId}:${now.getTime()}`,
+    });
   });
 }
