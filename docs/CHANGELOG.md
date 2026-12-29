@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.51.2] - 2026-12-30
+
+### Alterado
+
+- O formulário `Adicionar versão` deixa de ficar inline na página de editar música: passou para um diálogo modal aberto pelo botão `Adicionar versão` no cabeçalho da secção `Versões`, com fecho por `Cancelar`/`X`, `Escape` ou clique no fundo.
+
+### Documentação
+
+- Versão `1.51.2` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.51.2`.
+
 ## [1.51.1] - 2026-12-30
 
 ### Corrigido

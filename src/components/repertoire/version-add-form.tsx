@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { addVersionAction } from "@/app/repertorio/actions";
 import { VersionMediaFields } from "@/components/repertoire/version-media-fields";
@@ -16,10 +16,11 @@ import {
 
 interface VersionAddFormProps {
   songId: string;
+  onSuccess?: () => void;
 }
 
-export function VersionAddForm({ songId }: VersionAddFormProps) {
-  const [justAdded, setJustAdded] = useState(false);
+export function VersionAddForm({ songId, onSuccess }: VersionAddFormProps) {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -44,7 +45,6 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
   });
 
   async function onSubmit(values: CreateVersionInput) {
-    setJustAdded(false);
     const response = await addVersionAction(values);
     if (response?.error) {
       toast.error(response.error);
@@ -52,7 +52,6 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
     }
     if (response?.success) {
       toast.success(response.success);
-      setJustAdded(true);
       reset({
         songId,
         label: "",
@@ -65,18 +64,13 @@ export function VersionAddForm({ songId }: VersionAddFormProps) {
         chordsUrl: "",
         chordsVerified: false,
       });
+      router.refresh();
+      onSuccess?.();
     }
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      onInput={() => {
-        if (justAdded) setJustAdded(false);
-      }}
-      noValidate
-      className="space-y-5"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       <input type="hidden" {...register("songId")} />
 
       <div className="grid gap-5 sm:grid-cols-2">
