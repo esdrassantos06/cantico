@@ -174,6 +174,7 @@ export function NotificationsClient({
   >(null);
   const [clearingAll, setClearingAll] = useState(false);
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
+  const [installOpen, setInstallOpen] = useState(false);
   const device = useSyncExternalStore(
     subscribeDevice,
     getDeviceSnapshot,
@@ -547,8 +548,14 @@ export function NotificationsClient({
   const installedAndConfigured =
     device.standalone && permission === "granted" && Boolean(currentEndpoint);
   const installSection = (
-    <details className="surface group overflow-hidden">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-xs font-medium text-foreground transition-colors hover:bg-secondary/50 [&::-webkit-details-marker]:hidden">
+    <section className="surface overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setInstallOpen((current) => !current)}
+        aria-expanded={installOpen}
+        aria-controls="install-guide-content"
+        className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs font-medium text-foreground transition-colors hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      >
         <span className="flex min-w-0 items-center gap-2">
           <Smartphone
             className="size-4 shrink-0 text-muted-foreground"
@@ -561,22 +568,30 @@ export function NotificationsClient({
           </span>
         </span>
         <ChevronDown
-          className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+          className={cn(
+            "size-4 shrink-0 text-muted-foreground transition-transform",
+            installOpen && "rotate-180",
+          )}
           aria-hidden="true"
         />
-      </summary>
-      <div className="space-y-4 border-t border-border p-4 sm:p-5">
-        {steps.length > 0 ? (
-          <InstallStepsGuide steps={steps} />
-        ) : (
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {device.standalone
-              ? "O Cântico já está instalado neste dispositivo. Ative as notificações abaixo para receber os lembretes das escalas."
-              : "Para receber lembretes no telemóvel, instale o app: abra o Cântico no Safari (iPhone) ou no Chrome (Android) e adicione-o à ecrã inicial. No computador, o app funciona direto no navegador."}
-          </p>
-        )}
-      </div>
-    </details>
+      </button>
+      {installOpen ? (
+        <div
+          id="install-guide-content"
+          className="space-y-4 border-t border-border p-4 sm:p-5"
+        >
+          {steps.length > 0 ? (
+            <InstallStepsGuide steps={steps} />
+          ) : (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {device.standalone
+                ? "O Cântico já está instalado neste dispositivo. Ative as notificações abaixo para receber os lembretes das escalas."
+                : "Para receber lembretes no telemóvel, instale o app: abra o Cântico no Safari (iPhone) ou no Chrome (Android) e adicione-o à ecrã inicial. No computador, o app funciona direto no navegador."}
+            </p>
+          )}
+        </div>
+      ) : null}
+    </section>
   );
   const notificationCenter = (
     <section

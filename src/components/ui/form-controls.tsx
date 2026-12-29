@@ -14,11 +14,14 @@ import {
 import { createPortal } from "react-dom";
 import {
   CalendarDays,
+  Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
   Minus,
   Plus,
+  Upload,
 } from "lucide-react";
 import { FieldLabelRow, fieldClassName } from "@/components/ui/form-field";
 import { cn } from "@/lib/utils";
@@ -1078,50 +1081,267 @@ export function FormNumberField({
 export const Checkbox = forwardRef<
   HTMLInputElement,
   Omit<InputHTMLAttributes<HTMLInputElement>, "type">
->(function Checkbox({ className, ...props }, ref) {
+>(function Checkbox({ className, disabled, ...props }, ref) {
   return (
-    <input
-      ref={ref}
-      type="checkbox"
+    <span
       className={cn(
-        "size-4 shrink-0 rounded border-input accent-primary disabled:cursor-not-allowed disabled:opacity-50",
+        "relative inline-flex size-4 shrink-0 items-center justify-center",
         className,
       )}
-      {...props}
-    />
+    >
+      <input
+        ref={ref}
+        type="checkbox"
+        disabled={disabled}
+        className="peer sr-only"
+        {...props}
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none flex size-4 items-center justify-center rounded border border-input bg-background text-transparent transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-hover:border-ring peer-focus-visible:ring-2 peer-focus-visible:ring-ring/40 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
+      >
+        <Check className="size-3 stroke-[3]" />
+      </span>
+    </span>
   );
 });
 
-export const ColorField = forwardRef<
-  HTMLInputElement,
-  Omit<InputHTMLAttributes<HTMLInputElement>, "type">
->(function ColorField({ className, ...props }, ref) {
-  return (
-    <input
-      ref={ref}
-      type="color"
-      className={cn(
-        "h-11 w-16 max-w-full shrink-0 cursor-pointer rounded-lg border border-input bg-background p-1 disabled:cursor-not-allowed disabled:opacity-50",
-        className,
-      )}
-      {...props}
-    />
-  );
-});
+const COLOR_OPTIONS = [
+  "#0f766e",
+  "#1d4ed8",
+  "#6d28d9",
+  "#be185d",
+  "#b91c1c",
+  "#b45309",
+  "#4d7c0f",
+  "#475569",
+  "#18181b",
+  "#0ea5e9",
+  "#d946ef",
+  "#f97316",
+];
+
+function normalizeHex(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  return /^#[0-9a-fA-F]{6}$/.test(trimmed) ? trimmed.toLowerCase() : null;
+}
+
+type ColorFieldProps = Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "type" | "value" | "defaultValue" | "onChange"
+> & {
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: (value: string) => void;
+};
+
+export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(
+  function ColorField(
+    {
+      id,
+      name,
+      value,
+      defaultValue,
+      onValueChange,
+      disabled,
+      className,
+      "aria-label": ariaLabel = "Selecionar cor",
+      ...props
+    },
+    ref,
+  ) {
+    const initialColor =
+      normalizeHex(value ?? defaultValue) ?? COLOR_OPTIONS[0];
+    const [color, setColor] = useState(initialColor);
+    const [draft, setDraft] = useState(initialColor);
+    const externalColor = value === undefined ? null : normalizeHex(value);
+    const [lastExternalColor, setLastExternalColor] = useState(externalColor);
+    if (externalColor !== null && externalColor !== lastExternalColor) {
+      setLastExternalColor(externalColor);
+      if (externalColor !== color) {
+        setColor(externalColor);
+        setDraft(externalColor);
+      }
+    }
+    const {
+      open,
+      setOpen,
+      style,
+      anchorRef,
+      triggerRef,
+      popoverRef,
+      popoverId,
+      openPopover,
+      closePopover,
+    } = usePickerPopover(248, 190, disabled);
+
+    function selectColor(nextColor: string) {
+      const normalized = normalizeHex(nextColor) ?? COLOR_OPTIONS[0];
+      setColor(normalized);
+      setDraft(normalized);
+      onValueChange?.(normalized);
+      closePopover(true);
+    }
+
+    function handleHexChange(raw: string) {
+      const prefixed = raw.startsWith("#") ? raw : `#${raw}`;
+      const nextDraft = prefixed.slice(0, 7);
+      setDraft(nextDraft);
+      const normalized = normalizeHex(nextDraft);
+      if (normalized) {
+        setColor(normalized);
+        onValueChange?.(normalized);
+      }
+    }
+
+    return (
+      <div
+        ref={anchorRef}
+        className="relative inline-flex shrink-0 items-center"
+      >
+        <button
+          ref={triggerRef}
+          id={id}
+          type="button"
+          onClick={() => (open ? setOpen(false) : openPopover())}
+          disabled={disabled}
+          aria-label={ariaLabel}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={open ? popoverId : undefined}
+          className={cn(
+            "relative inline-flex h-11 w-16 max-w-full shrink-0 items-center justify-center rounded-lg border border-input bg-background p-1.5 text-muted-foreground transition-colors hover:border-ring hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50",
+            className,
+          )}
+        >
+          <span
+            className="size-full rounded-md border border-border"
+            style={{ backgroundColor: color }}
+            aria-hidden="true"
+          />
+          <ChevronDown
+            className="absolute right-1 bottom-1 size-3 rounded-full bg-popover text-foreground"
+            aria-hidden="true"
+          />
+        </button>
+        <input
+          ref={ref}
+          type="hidden"
+          name={name}
+          value={color}
+          disabled={disabled}
+          {...props}
+        />
+        {open
+          ? createPortal(
+              <div
+                ref={popoverRef}
+                id={popoverId}
+                role="dialog"
+                aria-label="Escolher cor"
+                tabIndex={-1}
+                style={style}
+                className="motion-fade max-h-[calc(100vh-1rem)] overflow-y-auto rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-xl outline-none"
+              >
+                <div className="space-y-3">
+                  <div className="grid grid-cols-6 gap-1.5">
+                    {COLOR_OPTIONS.map((option) => {
+                      const selected = option === color;
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          onClick={() => selectColor(option)}
+                          aria-label={`Cor ${option}`}
+                          aria-pressed={selected}
+                          className={cn(
+                            "inline-flex size-8 items-center justify-center rounded-full border border-border transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            selected && "ring-2 ring-primary ring-offset-2",
+                          )}
+                          style={{ backgroundColor: option }}
+                        >
+                          {selected ? (
+                            <Check
+                              className="size-4 text-white drop-shadow"
+                              aria-hidden="true"
+                            />
+                          ) : null}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="space-y-1">
+                    <label
+                      htmlFor={`${popoverId}-hex`}
+                      className="text-[11px] font-medium text-muted-foreground"
+                    >
+                      Cor personalizada
+                    </label>
+                    <input
+                      id={`${popoverId}-hex`}
+                      value={draft}
+                      onChange={(event) => handleHexChange(event.target.value)}
+                      onBlur={() => setDraft(color)}
+                      autoComplete="off"
+                      spellCheck={false}
+                      maxLength={7}
+                      aria-label="Cor em hexadecimal"
+                      className={cn(
+                        fieldClassName,
+                        "h-9 px-3 font-mono text-xs uppercase",
+                      )}
+                    />
+                  </div>
+                </div>
+              </div>,
+              document.body,
+            )
+          : null}
+      </div>
+    );
+  },
+);
 
 export const FileField = forwardRef<
   HTMLInputElement,
   Omit<InputHTMLAttributes<HTMLInputElement>, "type">
->(function FileField({ className, ...props }, ref) {
+>(function FileField({ id, className, disabled, onChange, ...props }, ref) {
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
+  const [fileName, setFileName] = useState("");
+
   return (
-    <input
-      ref={ref}
-      type="file"
+    <label
+      htmlFor={inputId}
       className={cn(
-        "block min-h-11 w-full min-w-0 max-w-full cursor-pointer overflow-hidden rounded-lg border border-input bg-background px-3 py-2 text-xs file:mr-3 file:rounded-full file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-secondary-foreground disabled:cursor-not-allowed disabled:opacity-50",
+        "flex min-h-11 w-full min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-lg border border-input bg-background px-3 py-1.5 text-xs transition-colors hover:border-ring has-focus-visible:ring-2 has-focus-visible:ring-ring/40",
+        disabled && "cursor-not-allowed opacity-50",
         className,
       )}
-      {...props}
-    />
+    >
+      <input
+        ref={ref}
+        id={inputId}
+        type="file"
+        disabled={disabled}
+        onChange={(event) => {
+          onChange?.(event);
+          setFileName(event.currentTarget.files?.[0]?.name ?? "");
+        }}
+        className="sr-only"
+        {...props}
+      />
+      <span
+        className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full bg-secondary px-3 text-xs font-medium text-secondary-foreground"
+        aria-hidden="true"
+      >
+        <Upload className="size-3.5" />
+        Escolher ficheiro
+      </span>
+      <span className="min-w-0 flex-1 truncate text-muted-foreground">
+        {fileName || "Nenhum ficheiro selecionado"}
+      </span>
+    </label>
   );
 });

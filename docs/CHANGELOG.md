@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.56.0] - 2026-12-30
+
+### Alterado
+
+- Checkbox, seletor de cor, campo de ficheiro e BPM passam a usar componentes próprios no estilo da aplicação em vez de controlos nativos.
+- Os metadados da auditoria e o guia de instalação das notificações deixam de usar `details`/`summary` nativos e passam a ter abertura controlada com botão próprio.
+
+### Documentação
+
+- Versão `1.56.0` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.56.0`.
+
 ## [1.55.1] - 2026-12-30
 
 ### Corrigido

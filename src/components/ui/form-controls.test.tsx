@@ -71,9 +71,17 @@ describe("form-controls", () => {
     const colorHtml = renderToStaticMarkup(<ColorField id="color" />);
     const fileHtml = renderToStaticMarkup(<FileField id="file" />);
 
-    expect(checkboxHtml).toContain("accent-primary");
-    expect(colorHtml).toContain('type="color"');
+    expect(checkboxHtml).toContain('type="checkbox"');
+    expect(checkboxHtml).toContain("peer sr-only");
+    expect(checkboxHtml).toContain("peer-checked:bg-primary");
+    expect(checkboxHtml).not.toContain("accent-primary");
+    expect(colorHtml).not.toContain('type="color"');
+    expect(colorHtml).toContain('aria-haspopup="dialog"');
+    expect(colorHtml).toContain('aria-expanded="false"');
+    expect(colorHtml).toContain('type="hidden"');
     expect(fileHtml).toContain('type="file"');
+    expect(fileHtml).toContain("sr-only");
+    expect(fileHtml).toContain("Escolher ficheiro");
     expect(fileHtml).toContain("min-h-11");
     expect(fileHtml).toContain("max-w-full");
   });

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
-import { Checkbox } from "@/components/ui/form-controls";
+import { Checkbox, NumberField } from "@/components/ui/form-controls";
 import { FieldLabelRow, fieldClassName } from "@/components/ui/form-field";
 import { BPM_MAX, BPM_MIN } from "@/lib/repertoire/policy";
 import { cn } from "@/lib/utils";
@@ -115,19 +115,14 @@ export function VersionMediaFields({
             label="BPM (opcional)"
             error={errors.bpm}
           />
-          <input
+          <NumberField
             id={`${idPrefix}-bpm`}
-            type="number"
             inputMode="numeric"
             min={BPM_MIN}
             max={BPM_MAX}
             step={1}
             placeholder="Ex.: 120"
             aria-invalid={errors.bpm ? true : undefined}
-            className={cn(
-              fieldClassName,
-              errors.bpm && "border-destructive/60",
-            )}
             {...registerBpm}
           />
         </div>

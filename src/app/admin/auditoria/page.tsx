@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { EventsPageSkeleton } from "@/components/ui/skeletons";
 import { DateField } from "@/components/ui/form-controls";
 import { fieldClassName } from "@/components/ui/form-field";
+import { AuditMetadataDisclosure } from "@/components/admin/audit-metadata-disclosure";
 import { requireAdmin } from "@/lib/auth/session";
 import { AUDIT_PAGE_SIZE_VALUE, listAuditLogs } from "@/lib/security/audit";
 import { parsePageParam } from "@/lib/pagination";
@@ -154,14 +155,7 @@ async function AuditView({
                   {item.ip ? ` · ${item.ip}` : ""}
                 </p>
                 {item.metadata ? (
-                  <details className="text-xs">
-                    <summary className="cursor-pointer text-muted-foreground">
-                      Metadados
-                    </summary>
-                    <pre className="mt-2 overflow-x-auto rounded-lg bg-secondary p-3 font-mono text-[11px] whitespace-pre-wrap">
-                      {JSON.stringify(item.metadata, null, 2)}
-                    </pre>
-                  </details>
+                  <AuditMetadataDisclosure metadata={item.metadata} />
                 ) : null}
               </article>
             ))}
