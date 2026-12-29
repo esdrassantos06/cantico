@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.51.4] - 2026-12-30
+
+### Corrigido
+
+- Repertório deixa de mostrar indicadores vazios `-` para tom e BPM quando a música não os tem; os badges só aparecem quando há valor.
+- O resumo da música na listagem do repertório usa como fallback o tom, BPM e cifra da primeira versão, corrigindo músicas antigas cujo resumo ainda estava vazio.
+- Removido o link de cifra duplicado no painel expandido do repertório: a cifra aparece em cada versão.
+
+### Alterado
+
+- Botão de cifra no painel de versões do repertório com o mesmo estilo das restantes ações da versão (`Ouvir aqui` e `Abrir original`), com rótulo `Abrir cifra`, ícone, área de toque de 44px e indicação de cifra verificada, na mesma linha.
+
+### Documentação
+
+- Versão `1.51.4` em `package.json` e `worker/package.json`.
+- Estado do projeto atualizado para `1.51.4`.
+
 ## [1.51.2] - 2026-12-30
 
 ### Alterado

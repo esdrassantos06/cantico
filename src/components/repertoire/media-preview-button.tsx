@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ExternalLink, Play } from "lucide-react";
 import { MediaFrame } from "@/components/media/media-frame";
 import { parseMediaUrl } from "@/lib/repertoire/media";
@@ -8,9 +8,11 @@ import { parseMediaUrl } from "@/lib/repertoire/media";
 export function MediaPreviewButton({
   url,
   title,
+  leadingAction,
 }: {
   url: string;
   title: string;
+  leadingAction?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const preview = parseMediaUrl(url);
@@ -19,6 +21,7 @@ export function MediaPreviewButton({
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1.5">
+        {leadingAction}
         <button
           type="button"
           onClick={() => setOpen((current) => !current)}

@@ -5,10 +5,12 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { toast } from "sonner";
 import {
+  Check,
   ChevronDown,
   Disc3,
   Download,
   ExternalLink,
+  FileMusic,
   Music2,
   Pencil,
   Plus,
@@ -31,7 +33,7 @@ import { formatBpm, MUSICAL_KEYS } from "@/lib/repertoire/policy";
 import { parseMediaUrl } from "@/lib/repertoire/media";
 import { createSongsSearchIndex, searchSongIds } from "@/lib/search";
 import { useDebouncedValue } from "@/lib/search/use-debounced-value";
-import type { SongWithVersions } from "@/lib/repertoire/types";
+import type { SongVersionDto, SongWithVersions } from "@/lib/repertoire/types";
 import { cn } from "@/lib/utils";
 
 type BankKey = "official" | "external";
@@ -70,6 +72,40 @@ function formatDatePt(date: string): string {
 function songCountLabel(count: number, total: number): string {
   const noun = count === 1 ? "música" : "músicas";
   return count === total ? `${total} ${noun}` : `${count} de ${total} ${noun}`;
+}
+
+function VersionChordLink({
+  songTitle,
+  version,
+}: {
+  songTitle: string;
+  version: SongVersionDto;
+}) {
+  if (!version.chordsUrl) return null;
+  return (
+    <a
+      href={version.chordsUrl}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={
+        version.chordsVerified
+          ? `Abrir cifra verificada de ${songTitle}`
+          : `Abrir cifra de ${songTitle}`
+      }
+      title={
+        version.chordsVerified
+          ? "Abrir cifra verificada no CifraClub"
+          : "Abrir cifra no CifraClub"
+      }
+      className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-xs font-medium text-primary transition-colors hover:bg-background"
+    >
+      <FileMusic className="size-3.5" aria-hidden="true" />
+      Abrir cifra
+      {version.chordsVerified ? (
+        <Check className="size-3.5" aria-hidden="true" />
+      ) : null}
+    </a>
+  );
 }
 
 function SongItem({
@@ -134,10 +170,12 @@ function SongItem({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <span className="inline-flex items-center justify-center rounded-full bg-accent px-2.5 py-1 font-mono text-xs font-semibold text-accent-foreground tabular-nums">
-            {preferredKey ?? song.originalKey ?? "-"}
-          </span>
-          <SongBpmBadge bpm={song.bpm} />
+          {(preferredKey ?? song.originalKey) ? (
+            <span className="inline-flex items-center justify-center rounded-full bg-accent px-2.5 py-1 font-mono text-xs font-semibold text-accent-foreground tabular-nums">
+              {preferredKey ?? song.originalKey}
+            </span>
+          ) : null}
+          {song.bpm ? <SongBpmBadge bpm={song.bpm} /> : null}
           <ChevronDown
             className={cn(
               "size-4 text-muted-foreground transition-transform",
@@ -173,31 +211,36 @@ function SongItem({
                         : ""}
                       {version.bpm ? ` · ${version.bpm} BPM` : ""}
                     </p>
-                    {version.chordsUrl ? (
-                      <a
-                        href={version.chordsUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
-                      >
-                        Cifra{version.chordsVerified ? " · verificada" : ""}
-                      </a>
-                    ) : null}
                     {parseMediaUrl(version.url) ? (
                       <MediaPreviewButton
                         url={version.url}
                         title={`${song.title} · ${version.label ?? "Original"}`}
+                        leadingAction={
+                          <VersionChordLink
+                            songTitle={song.title}
+                            version={version}
+                          />
+                        }
                       />
                     ) : (
-                      <a
-                        href={version.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
-                      >
-                        Ouvir
-                        <ExternalLink className="size-3.5" aria-hidden="true" />
-                      </a>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <VersionChordLink
+                          songTitle={song.title}
+                          version={version}
+                        />
+                        <a
+                          href={version.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-xs font-medium text-primary transition-colors hover:bg-background"
+                        >
+                          Ouvir
+                          <ExternalLink
+                            className="size-3.5"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -206,18 +249,22 @@ function SongItem({
           </div>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="text-xs text-muted-foreground">
-              Tom original:{" "}
-              <span className="font-mono font-medium text-foreground">
-                {song.originalKey ?? "-"}
+            {song.originalKey ? (
+              <span className="text-xs text-muted-foreground">
+                Tom original:{" "}
+                <span className="font-mono font-medium text-foreground">
+                  {song.originalKey}
+                </span>
               </span>
-            </span>
-            <span className="text-xs text-muted-foreground">
-              BPM:{" "}
-              <span className="font-mono font-medium text-foreground">
-                {formatBpm(song.bpm) ?? "-"}
+            ) : null}
+            {song.bpm ? (
+              <span className="text-xs text-muted-foreground">
+                BPM:{" "}
+                <span className="font-mono font-medium text-foreground">
+                  {formatBpm(song.bpm)}
+                </span>
               </span>
-            </span>
+            ) : null}
             {song.lastSung ? (
               <span className="text-xs text-muted-foreground">
                 Última vez cantada:{" "}
@@ -230,16 +277,6 @@ function SongItem({
                 Ainda sem registo em eventos finalizados
               </span>
             )}
-            {song.chordsUrl ? (
-              <a
-                href={song.chordsUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
-              >
-                Cifra{song.chordsVerified ? " · verificada" : ""}
-              </a>
-            ) : null}
           </div>
 
           <div className="flex flex-wrap items-end justify-between gap-3">

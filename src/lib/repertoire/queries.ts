@@ -137,6 +137,14 @@ export async function getSongsByBank(
       songs.set(row.id, entry);
     }
     if (row.versionId) {
+      const versionOriginalKey =
+        row.versionMusicalKey ?? row.versionOriginalKey ?? null;
+      entry.originalKey ??= versionOriginalKey;
+      entry.bpm ??= row.versionBpm ?? null;
+      if (!entry.chordsUrl && row.versionChordsUrl) {
+        entry.chordsUrl = row.versionChordsUrl;
+        entry.chordsVerified = row.versionChordsVerified ?? false;
+      }
       entry.versions.push({
         id: row.versionId,
         label: row.versionLabel ?? null,
@@ -145,7 +153,7 @@ export async function getSongsByBank(
         youtubeUrl: row.versionYoutubeUrl,
         youtubeMusicUrl: row.versionYoutubeMusicUrl,
         spotifyUrl: row.versionSpotifyUrl,
-        originalKey: row.versionMusicalKey ?? row.versionOriginalKey,
+        originalKey: versionOriginalKey,
         bpm: row.versionBpm,
         chordsUrl: row.versionChordsUrl,
         chordsVerified: row.versionChordsVerified ?? false,
